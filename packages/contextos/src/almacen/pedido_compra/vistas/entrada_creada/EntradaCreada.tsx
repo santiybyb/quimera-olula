@@ -1,6 +1,7 @@
+import { urlFicha } from "#/almacen/comun/fichas.ts";
+import { ValorConEnlace } from "@olula/componentes/atomos/qenlace_ficha.tsx";
 import { QModal } from "@olula/componentes/moleculas/qmodal.tsx";
 import { EmitirEvento } from "@olula/lib/diseño.ts";
-import { Link } from "react-router";
 
 export const EntradaCreada = ({
     publicar,
@@ -21,9 +22,11 @@ export const EntradaCreada = ({
             <div className="mensaje">
                 La entrada se ha creado correctamente.
             </div>
-            <Link to={`/almacen/ordenes?id=${idOrden}`}>
-                Ver orden de entrada {idOrden}
-            </Link>
+            <p>
+                <ValorConEnlace href={urlFicha.orden(idOrden)} etiqueta={`Abrir orden ${idOrden}`}>
+                    Orden de entrada {idOrden}
+                </ValorConEnlace>
+            </p>
 
         </QModal>
     );

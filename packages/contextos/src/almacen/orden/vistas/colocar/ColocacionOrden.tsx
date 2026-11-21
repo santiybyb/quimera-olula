@@ -1,9 +1,10 @@
+import { urlFicha } from "#/almacen/comun/fichas.ts";
+import { ValorConEnlace } from "@olula/componentes/atomos/qenlace_ficha.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QModal } from "@olula/componentes/moleculas/qmodal.tsx";
 import { ContextoError } from "@olula/lib/contexto.ts";
 import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { useCallback, useContext, useState } from "react";
-import { Link } from "react-router";
 import { OrdenAlmacen } from "../../diseño.ts";
 import { postColocacion } from "../../infraestructura.ts";
 
@@ -32,11 +33,16 @@ export const ColocacionOrden = ({
                 titulo="Orden de colocación creada"
                 onCerrar={() => publicar("colocacion_creada")}
             >
-                <p>Orden de colocación <strong>{idOrdenColocacion}</strong> creada con éxito.</p>
                 <p>
-                    <Link to={`/almacen/ordenes?id=${idOrdenColocacion}`} onClick={() => publicar("colocacion_creada")}>
-                        Ir a la orden de colocación
-                    </Link>
+                    Orden de colocación{" "}
+                    <ValorConEnlace
+                        href={urlFicha.orden(idOrdenColocacion)}
+                        etiqueta={`Abrir orden ${idOrdenColocacion}`}
+                        onClick={() => publicar("colocacion_creada")}
+                    >
+                        <strong>{idOrdenColocacion}</strong>
+                    </ValorConEnlace>{" "}
+                    creada con éxito.
                 </p>
                 <div className="maestro-botones">
                     <QBoton onClick={() => publicar("colocacion_creada")}>Cerrar</QBoton>

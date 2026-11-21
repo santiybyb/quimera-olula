@@ -1,3 +1,4 @@
+import { ValorConEnlace } from "@olula/componentes/atomos/qenlace_ficha.tsx";
 import { urlFicha, urlMapa } from "#/almacen/comun/fichas.ts";
 import { CrearCaja } from "#/almacen/caja/crear/CrearCaja.tsx";
 import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEstado.tsx";
@@ -17,7 +18,7 @@ import { useModelo } from "@olula/lib/useModelo.ts";
 import { usePreferencia } from "@olula/lib/usePreferencia.ts";
 import { desbloquearTTS, useSintesisVoz } from "@olula/lib/voz/useSintesisVoz.ts";
 import { useCallback, useContext, useEffect } from "react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 import { TipoOrden } from "../../../comun/componentes/TipoOrden.tsx";
 import { LineaOrdenAlmacen, OrdenAlmacen } from "../../diseño.ts";
 import {
@@ -192,7 +193,9 @@ export const DetalleOrden = ({
                     {pedidoUnico && (
                         <div className="DetalleOrden__albaranes">
                             <span>Pedido</span>
-                            <Link to={urlFicha.pedidoVenta(pedidoUnico.id) ?? ""}>{pedidoUnico.codigo}</Link>
+                            <ValorConEnlace href={urlFicha.pedidoVenta(pedidoUnico.id)} etiqueta={`Abrir pedido ${pedidoUnico.codigo}`}>
+                                {pedidoUnico.codigo}
+                            </ValorConEnlace>
                             {pedidoUnico.cliente && <span>{pedidoUnico.cliente}</span>}
                         </div>
                     )}
@@ -201,7 +204,9 @@ export const DetalleOrden = ({
                             <span>{modelo.albaranes.length === 1 ? "Albarán" : "Albaranes"}</span>
                             {modelo.albaranes.map(({ id, codigo, agenciaEnvio, numeroTracking }) => (
                                 <span key={id} className="DetalleOrden__albaran">
-                                    <Link to={`/ventas/albaran?id=${id}`}>{codigo}</Link>
+                                    <ValorConEnlace href={`/ventas/albaran?id=${id}`} etiqueta={`Abrir albarán ${codigo}`}>
+                                        {codigo}
+                                    </ValorConEnlace>
                                     {numeroTracking && (
                                         <>
                                             <span>{agenciaEnvio} {numeroTracking}</span>

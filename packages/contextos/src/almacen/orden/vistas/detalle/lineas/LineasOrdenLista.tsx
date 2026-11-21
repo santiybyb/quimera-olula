@@ -1,3 +1,4 @@
+import { ValorConEnlace } from "@olula/componentes/atomos/qenlace_ficha.tsx";
 import { urlFicha } from "#/almacen/comun/fichas.ts";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QEtiqueta } from "@olula/componentes/atomos/qetiqueta.tsx";
@@ -8,7 +9,6 @@ import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { criteriaDefecto, plugin } from "@olula/lib/dominio.js";
 import { ContextoError } from "@olula/lib/contexto.ts";
 import { useContext } from "react";
-import { Link } from "react-router";
 import { LecturaLineaOrden, LineaOrdenAlmacen, OrdenAlmacen } from "../../../diseño.ts";
 import { deleteLecturaOrden } from "../../../infraestructura.ts";
 import { pedidoUnicoDeOrden, sobranteLinea, textoCambioPedido } from "../../../dominio.ts";
@@ -93,13 +93,14 @@ const MarcaCambioPedido = ({ linea }: { linea: LineaOrdenAlmacen }) => {
 const PedidoLinea = ({ linea }: { linea: LineaOrdenAlmacen }) => {
     if (!linea.pedidoVentaId) return null;
     return (
-        <Link
-            to={urlFicha.pedidoVenta(linea.pedidoVentaId) ?? ""}
-            onClick={(e) => e.stopPropagation()}
-            title={linea.cliente ?? undefined}
-        >
-            {linea.pedidoVenta ?? linea.pedidoVentaId}
-        </Link>
+        <span title={linea.cliente ?? undefined}>
+            <ValorConEnlace
+                href={urlFicha.pedidoVenta(linea.pedidoVentaId)}
+                etiqueta={`Abrir pedido ${linea.pedidoVenta ?? linea.pedidoVentaId}`}
+            >
+                {linea.pedidoVenta ?? linea.pedidoVentaId}
+            </ValorConEnlace>
+        </span>
     );
 };
 

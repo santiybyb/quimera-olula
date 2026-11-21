@@ -6,7 +6,6 @@ import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { MetaTabla, QTabla } from "@olula/componentes/atomos/qtabla.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.ts";
 import { Entidad } from "@olula/lib/diseño.ts";
-import { Link } from "react-router";
 import { NecesidadReposicion } from "./diseño.ts";
 import {
     necesidadSeleccionable, ParteSituacion, puedeGenerarSeleccion, puedeGenerarTraspaso, situacion,
@@ -73,9 +72,9 @@ export const ReposicionPicking = () => {
                     {reposicion.ordenId ? (
                         <>
                             Traspaso generado:{" "}
-                            <Link to={`/almacen/ordenes?id=${reposicion.ordenId}`}>
+                            <ValorConEnlace href={urlFicha.orden(reposicion.ordenId)} etiqueta={`Abrir orden ${reposicion.ordenId}`}>
                                 orden {reposicion.ordenId}
-                            </Link>
+                            </ValorConEnlace>
                         </>
                     ) : (
                         "No había nada que reponer con origen: no se ha creado ninguna orden."

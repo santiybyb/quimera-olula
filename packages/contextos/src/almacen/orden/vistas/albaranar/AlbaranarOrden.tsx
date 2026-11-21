@@ -1,10 +1,10 @@
+import { ValorConEnlace } from "@olula/componentes/atomos/qenlace_ficha.tsx";
 import { QAviso } from "@olula/componentes/atomos/qaviso.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QModal } from "@olula/componentes/moleculas/qmodal.tsx";
 import { ContextoError } from "@olula/lib/contexto.ts";
 import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { useCallback, useContext, useEffect, useState } from "react";
-import { Link } from "react-router";
 import { AlbaranGenerado, DiferenciaPedidoOrden, OrdenAlmacen } from "../../diseño.ts";
 import { textoDiferenciaPedido } from "../../dominio.ts";
 import { albaranarOrden, getDiferenciasPedidoOrden } from "../../infraestructura.ts";
@@ -58,9 +58,9 @@ export const AlbaranarOrden = ({
                         <ul>
                             {albaranes.map(({ id, codigo }) => (
                                 <li key={id}>
-                                    <Link to={`/ventas/albaran?id=${id}`} onClick={cerrar}>
+                                    <ValorConEnlace href={`/ventas/albaran?id=${id}`} etiqueta={`Abrir albarán ${codigo}`} onClick={cerrar}>
                                         Albarán {codigo}
-                                    </Link>
+                                    </ValorConEnlace>
                                 </li>
                             ))}
                         </ul>
