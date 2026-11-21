@@ -48,6 +48,7 @@ export const urlFicha = {
 /** Listados filtrados. */
 export const urlListado = {
     stockDeArticulo: (articuloId: string) => `/almacen/stock?${igual("articulo_id", articuloId)}`,
+    articulosDeClase: (claseId: string) => `/almacen/articulo?${igual("clase_almacenamiento_id", claseId)}`,
     pickingFijoDeArticulo: (articuloId: string) => `/almacen/picking_fijo?${igual("articulo_id", articuloId)}`,
     ubicacionesDePasillo: (pasilloId: string) => `/almacen/ubicaciones?${igual("pasillo_id", pasilloId)}`,
     ubicacionesDeZona: (zonaId: string) => `/almacen/ubicaciones?${igual("zona_id", zonaId)}`,
