@@ -12,6 +12,7 @@ const igual = (campo: string, valor: string) => `${campo}==__${q(valor)}`;
 /** Plantillas con `{id}` para la prop `enlace` de los campos (QSelect, QAutocompletar, QInput). */
 export const PLANTILLA_FICHA = {
     articulo: "/almacen/articulo?id={id}",
+    stock: "/almacen/stock?id={id}",
     almacen: "/almacen/almacenes?id={id}",
     ubicacion: "/almacen/ubicaciones?id={id}",
     caja: "/almacen/cajas?id={id}",
@@ -30,6 +31,7 @@ const ficha = (plantilla: string) => (id: string | null | undefined): string | n
 
 export const urlFicha = {
     articulo: ficha(PLANTILLA_FICHA.articulo),
+    stock: ficha(PLANTILLA_FICHA.stock),
     almacen: ficha(PLANTILLA_FICHA.almacen),
     ubicacion: ficha(PLANTILLA_FICHA.ubicacion),
     caja: ficha(PLANTILLA_FICHA.caja),

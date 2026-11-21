@@ -38,6 +38,8 @@ export interface StockUbicacionItem extends Entidad {
     stockId: string;
     ubicacionId: string;
     ubicacion: string;
+    /** Almacén del stock (vacío si la API no lo da). */
+    almacenId: string;
     articulo: string;
     articuloId: string;
     cantidadFisica: number;

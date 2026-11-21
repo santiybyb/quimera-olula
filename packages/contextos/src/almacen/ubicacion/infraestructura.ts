@@ -28,6 +28,7 @@ export interface StockUbicacionItemApi {
     articulo: string;
     /** Referencia del artículo. */
     sku: string;
+    almacen_id?: string;
     cantidad_fisica: number;
 }
 
@@ -157,10 +158,18 @@ const stockUbicacionItemFromApi = (api: StockUbicacionItemApi): StockUbicacionIt
     stockId: api.stock_id,
     ubicacionId: api.ubicacion_id,
     ubicacion: api.ubicacion,
+    almacenId: api.almacen_id ?? "",
     articulo: api.articulo,
     articuloId: api.sku,
     cantidadFisica: api.cantidad_fisica,
 });
+
+/** El stock de un artículo en cada ubicación (de todos los almacenes). */
+export const getStocksUbicacionDeArticulo = async (articuloId: string): Promise<StockUbicacionItem[]> => {
+    const filtro: Filtro = [["articulo_id", "==", articuloId]];
+    const respuesta = await RestAPI.get<{ datos: StockUbicacionItemApi[] }>(baseUrlStockUbicacion + criteriaQuery(filtro, []));
+    return respuesta.datos.map(stockUbicacionItemFromApi);
+};
 
 export const getStocksUbicacion: GetStocksUbicacion = async (ubicacionId) => {
     const filtro: Filtro = [["ubicacion_id", "==", ubicacionId]];
