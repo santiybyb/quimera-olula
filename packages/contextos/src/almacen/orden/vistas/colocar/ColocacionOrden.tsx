@@ -33,21 +33,21 @@ export const ColocacionOrden = ({
                 abierto={true}
                 nombre="colocacionCreada"
                 titulo={t("orden.ordenDeColocacionCreada")}
-                onCerrar={() => publicar("colocacion_creada")}
+                onCerrar={() => publicar("colocacion_creada", { id: idOrdenColocacion, abrir: false })}
             >
                 <p>
                     {t("orden.ordenDeColocacion")}{" "}
                     <ValorConEnlace
                         href={urlFicha.orden(idOrdenColocacion)}
                         etiqueta={t("mapa.abrirOrdenOrdenid", { ordenId: idOrdenColocacion })}
-                        onClick={() => publicar("colocacion_creada")}
+                        onClick={() => publicar("colocacion_creada", { id: idOrdenColocacion, abrir: true })}
                     >
                         <strong>{idOrdenColocacion}</strong>
                     </ValorConEnlace>{" "}
                     {t("orden.creadaConExito")}
                 </p>
                 <div className="maestro-botones">
-                    <QBoton onClick={() => publicar("colocacion_creada")}>{t("orden.cerrar")}</QBoton>
+                    <QBoton onClick={() => publicar("colocacion_creada", { id: idOrdenColocacion, abrir: false })}>{t("orden.cerrar")}</QBoton>
                 </div>
             </QModal>
         );

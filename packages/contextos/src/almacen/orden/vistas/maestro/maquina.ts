@@ -22,6 +22,7 @@ export const getMaquina: () => Maquina<EstadoMaestroOrden, ContextoMaestroOrden>
             siguiente_pagina: [maestro.Ordenes.filtrar, maestro.ampliarOrdenes],
             crear_modulo_solicitado: "CREANDO",
             adquirir_solicitado: maestro.adquirirOrdenActiva,
+            orden_creada: maestro.incluirOrdenCreada,
         },
 
         CREANDO: {
