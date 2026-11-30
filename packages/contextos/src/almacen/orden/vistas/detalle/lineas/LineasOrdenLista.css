@@ -17,13 +17,27 @@
     font-weight: normal;
 }
 
-/* Cantidad y botones en fila; solo bajan de línea si no caben. */
+/* El aviso de sobrante arriba; debajo, una columna por fase. */
 .TarjetaLineaOrden__derecha {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 4px;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--espaciado-xs);
+}
+
+.TarjetaLineaOrden__fases {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--espaciado-s);
+}
+
+/* Lo hecho de la fase encima de su botón. */
+.TarjetaLineaOrden__fase {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--espaciado-xxs);
+    text-align: center;
 }
 
 /* La columna derecha de QTarjetaGenerica recorta en una línea; aquí lleva botones. */

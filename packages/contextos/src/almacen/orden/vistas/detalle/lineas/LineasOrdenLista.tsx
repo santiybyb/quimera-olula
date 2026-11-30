@@ -127,6 +127,27 @@ const CantidadLinea = ({ orden, linea }: PropsLinea) => {
     return <QEtiqueta variante={varianteProgreso(hecho, prevista)}>{hecho} / {prevista}</QEtiqueta>;
 };
 
+/** Una fase de la línea en la tarjeta: lo hecho (P n/N o D n/N) y, debajo, su botón de lectura. */
+const ColumnaFase = ({ orden, linea, publicar, fase, conPrefijo }: PropsLinea & {
+    publicar: EmitirEvento; fase: "PICK" | "DROP"; conPrefijo: boolean;
+}) => {
+    const prevista = linea.cantidadPrevista;
+    const hecho = cantidadHecha(linea, orden, fase);
+    const texto = !conPrefijo
+        ? `${hecho} / ${prevista}`
+        : fase === "PICK"
+          ? tAlmacen("orden.pPickPrevista", { pick: hecho, prevista })
+          : tAlmacen("orden.dDropPrevista", { drop: hecho, prevista });
+    return (
+        <div className="TarjetaLineaOrden__fase">
+            <QEtiqueta variante={varianteProgreso(hecho, prevista)}>{texto}</QEtiqueta>
+            {fase === "PICK"
+                ? <BotonPick orden={orden} linea={linea} publicar={publicar} tamaño="pequeño" />
+                : <BotonDrop orden={orden} linea={linea} publicar={publicar} tamaño="pequeño" />}
+        </div>
+    );
+};
+
 const BotonPick = ({ orden, linea, publicar, tamaño }: PropsLinea & { publicar: EmitirEvento; tamaño?: TamañoBoton }) => {
     if (!definicionDeLinea(linea, orden, "PICK")) return null;
     return (
@@ -195,6 +216,8 @@ const tarjetaLineaOrden = (orden: OrdenAlmacen, publicar: EmitirEvento) => {
         ].filter(Boolean).join(" · ");
         const mostrarPedido = variosPedidos && !!linea.pedidoVentaId;
         const mostrarMarca = orden.tipo === "SALIDA" && !!linea.cambioPedido;
+        const conPick = !!definicionDeLinea(linea, orden, "PICK");
+        const conDrop = tieneFaseDrop(linea, orden);
         const detalles = [ubicaciones, linea.loteId ? tAlmacen("orden.loteLoteid", { loteId: linea.loteId }) : null].filter(Boolean).join(" · ");
         return (
             <QTarjetaGenerica
@@ -218,11 +241,14 @@ const tarjetaLineaOrden = (orden: OrdenAlmacen, publicar: EmitirEvento) => {
                 }
                 arribaDerecha={
                     <div className="TarjetaLineaOrden__derecha">
-                        <CantidadLinea orden={orden} linea={linea} />
                         {/* Arriba, lejos del "Ver más" del pie, para no pulsar uno por otro. */}
                         <AvisoSobrante linea={linea} publicar={publicar} tamaño="pequeño" />
-                        <BotonPick orden={orden} linea={linea} publicar={publicar} tamaño="pequeño" />
-                        <BotonDrop orden={orden} linea={linea} publicar={publicar} tamaño="pequeño" />
+                        {/* Una columna por fase (cantidad hecha y su botón), no los cuatro en fila. */}
+                        <div className="TarjetaLineaOrden__fases">
+                            {conPick && <ColumnaFase orden={orden} linea={linea} publicar={publicar} fase="PICK" conPrefijo={conDrop} />}
+                            {conDrop && <ColumnaFase orden={orden} linea={linea} publicar={publicar} fase="DROP" conPrefijo={conPick} />}
+                            {!conPick && !conDrop && <CantidadLinea orden={orden} linea={linea} />}
+                        </div>
                     </div>
                 }
                 expansion={<Lecturas entidad={linea} />}
