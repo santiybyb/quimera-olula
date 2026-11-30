@@ -81,6 +81,7 @@ interface OrdenAlmacenApi {
     lecturas_caja: LecturaCajaOrdenApi[];
     albaranes?: AlbaranOrdenApi[];
     es_colocacion?: boolean;
+    tiene_cajas?: boolean;
 }
 
 interface AlbaranOrdenApi {
@@ -206,6 +207,7 @@ export const ordenDesdeApi = (api: OrdenAlmacenApi): OrdenAlmacen => ({
     lecturasCaja: (api.lecturas_caja ?? []).map(lecturaCajaOrdenDesdeApi),
     albaranes: (api.albaranes ?? []).map(albaranOrdenDesdeApi),
     esColocacion: !!api.es_colocacion,
+    tieneCajas: !!api.tiene_cajas,
 });
 
 export const lecturaLineaOrdenDesdeApi = (api: LecturaLineaOrdenApi): LecturaLineaOrden => ({

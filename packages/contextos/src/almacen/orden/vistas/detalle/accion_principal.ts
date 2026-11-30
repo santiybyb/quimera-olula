@@ -22,7 +22,7 @@ type Handlers = {
 };
 
 /** Líneas que se dejan en una caja que todavía no existe: hay que crearla (y etiquetarla) antes. */
-const faltanCajas = (orden: OrdenAlmacen): boolean =>
+export const faltanCajas = (orden: OrdenAlmacen): boolean =>
     orden.tipo === "ENTRADA" &&
     orden.lineas.some((l) =>
         definicionDeLinea(l, orden, "DROP")?.destino === "CAJA" && !l.idCajaDestino

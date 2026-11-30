@@ -28,6 +28,8 @@ export interface OrdenAlmacen extends Entidad {
     albaranes: AlbaranGenerado[];
     /** La colocación de una entrada: el lector sugiere dónde dejar cada palé. */
     esColocacion?: boolean;
+    /** Si tiene cajas creadas (las que imprime «Imprimir etiquetas»). */
+    tieneCajas?: boolean;
 }
 
 export interface LineaOrdenAlmacen extends Entidad {

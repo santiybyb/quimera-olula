@@ -7,9 +7,10 @@ import { Ubicacion } from "#/almacen/comun/componentes/Ubicacion.tsx";
 import { urlFicha, urlMapa } from "#/almacen/comun/fichas.ts";
 import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEstado.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
+import { QInput, QuimeraAcciones } from "@olula/componentes/index.js";
+import { accionesDeOrden } from "./acciones_orden.ts";
 import { Detalle } from "@olula/componentes/detalle/Detalle.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
-import { QInput } from "@olula/componentes/index.js";
 import { ContextoError } from "@olula/lib/contexto.ts";
 import { EmitirEvento } from "@olula/lib/diseño.js";
 import { plugin } from "@olula/lib/dominio.js";
@@ -19,7 +20,7 @@ import { useModelo } from "@olula/lib/useModelo.ts";
 import { usePreferencia } from "@olula/lib/usePreferencia.ts";
 import { desbloquearTTS, useSintesisVoz } from "@olula/lib/voz/useSintesisVoz.ts";
 import { useCallback, useContext, useEffect } from "react";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { TipoOrden } from "../../../comun/componentes/TipoOrden.tsx";
 import { useTAlmacen } from "../../../i18n/index.ts";
 import { LineaOrdenAlmacen, OrdenAlmacen } from "../../diseño.ts";
@@ -28,8 +29,6 @@ import {
     hayAgenciasEnvio,
     impresionEtiquetasActiva,
     metaOrden,
-    ordenAlbaranable,
-    ordenPermiteEnvio,
     ordenVacia,
     pedidoUnicoDeOrden,
 } from "../../dominio.ts";
@@ -76,6 +75,7 @@ export const DetalleOrden = ({
     const { intentar } = useContext(ContextoError);
     const [modoVoz, setModoVoz] = usePreferencia("sga.modo-voz", false);
     const tts = useSintesisVoz();
+    const navegar = useNavigate();
     const imprimirEtiquetas = useCallback(async () => {
         await intentar(async () => {
             const blob = await getReportEtiquetasOrden(ctx.orden.id);
@@ -141,6 +141,20 @@ export const DetalleOrden = ({
     if (!ctx.orden.id) return null;
 
     const pedidoUnico = modelo.tipo === "SALIDA" ? pedidoUnicoDeOrden(modelo) : null;
+    const accionesOrden = accionesDeOrden(modelo, {
+        sga: sgaActivo,
+        agencias: hayAgenciasEnvio(),
+        impresora: impresionEtiquetasActiva(),
+        modoVoz,
+        emitir,
+        imprimirEtiquetas,
+        crearCajas: generarCajas,
+        cambiarVoz: () => {
+            if (!modoVoz) desbloquearTTS();
+            setModoVoz(!modoVoz);
+        },
+        irAlMapa: () => navegar(urlMapa({ almacenId: modelo.almacenId, ordenId: modelo.id })),
+    });
 
     return (
         <Detalle
@@ -152,46 +166,13 @@ export const DetalleOrden = ({
             cerrarDetalle={() => publicar("cancelar_seleccion")}
         >
             <div className="maestro-botones">
-                <QBoton variante="borde" onClick={() => emitir("borrado_solicitado")}>{t("orden.borrar")}</QBoton>
-                {modelo.estado !== "TERMINADA" && modelo.estado !== "PREPARADA" && (
-                    <QBoton variante="borde" onClick={() => emitir("terminado_solicitado")}>{t("orden.terminar")}</QBoton>
-                )}
-                {modelo.tipo === "SALIDA" && modelo.estado !== "TERMINADA" && (
-                    <QBoton
-                        variante="borde"
-                        deshabilitado={!ordenAlbaranable(modelo)}
-                        onClick={() => emitir("albaranado_solicitado")}
-                    >
-                        {t("orden.albaranar")}
-                    </QBoton>
-                )}
-                {modelo.tipo === "ENTRADA" && (
-                    <QBoton
-                        variante="borde"
-                        deshabilitado={modelo.estado !== "TERMINADA"}
-                        onClick={() => emitir("colocacion_solicitada")}
-                    >
-                        {t("orden.colocar")}
-                    </QBoton>
-                )}
-                {ordenPermiteEnvio(modelo, hayAgenciasEnvio()) && (
-                    <QBoton variante="borde" onClick={() => emitir("envio_solicitado")}>{t("orden.generarEnvio")}</QBoton>
-                )}
-                <QBoton variante="borde" onClick={() => emitir("recorrido_solicitado")}>{t("orden.recorrido")}</QBoton>
-                {plugin("sga") === "activo" && (
-                    <QBoton variante="borde" enlace={urlMapa({ almacenId: modelo.almacenId, ordenId: modelo.id })}>
-                        {t("orden.verEnElMapa")}
-                    </QBoton>
-                )}
-                <QBoton variante="borde" onClick={imprimirEtiquetas}>{t("orden.imprimirEtiquetas")}</QBoton>
-                {impresionEtiquetasActiva() && (
-                    <QBoton variante="borde" onClick={() => emitir("impresion_etiquetas_solicitada")}>
-                        {t("orden.etiquetasAImpresora")}
-                    </QBoton>
-                )}
-                {sgaActivo && (
-                    <QBoton variante="borde" onClick={generarCajas}>{t("orden.crearCajas")}</QBoton>
-                )}
+                <QuimeraAcciones
+                    acciones={accionesOrden}
+                    vertical
+                    pantalla="almacen.orden"
+                    grupo="detalle"
+                    contexto={ctx.orden}
+                />
             </div>
             {accionPrincipal && (
                 <div className="accion-principal">
@@ -203,10 +184,13 @@ export const DetalleOrden = ({
             )}
             <div className="DetalleOrden">
                 <quimera-formulario>
-                    <QInput label={t("orden.descripcion")} {...orden.uiProps("descripcion")}/>
-                    <TipoOrden {...orden.uiProps("tipo")} soloLectura />
-                    <Almacen {...orden.uiProps("almacenId")} soloLectura />
-                    <QInput label={t("orden.fecha")} {...orden.uiProps("fecha")} soloLectura />
+                    {/* En móvil se ocultan: la orden ya se identifica por su código y estado. */}
+                    <div className="DetalleOrden__datos">
+                        <QInput label={t("orden.descripcion")} {...orden.uiProps("descripcion")}/>
+                        <TipoOrden {...orden.uiProps("tipo")} soloLectura />
+                        <Almacen {...orden.uiProps("almacenId")} soloLectura />
+                        <QInput label={t("orden.fecha")} {...orden.uiProps("fecha")} soloLectura />
+                    </div>
                     {pedidoUnico && (
                         <div className="DetalleOrden__albaranes">
                             <span>{t("orden.pedido")}</span>
@@ -273,7 +257,7 @@ export const DetalleOrden = ({
                     )}
                 </quimera-formulario>
             </div>
-            <div className="maestro-botones">
+            <div className="maestro-botones DetalleOrden__botones-lectura">
                 {ocultarTemporalDemos && (
                 <QBoton variante="borde" onClick={() => emitir("lectura_solicitada")}>{t("orden.lectura")}</
                 QBoton>
@@ -304,7 +288,7 @@ export const DetalleOrden = ({
                 )}
             </div>
             {usarCajasCabecera && sgaActivo && <LecturasCajaOrden orden={ctx.orden} />}
-            <h3>{t("orden.lineas")}</h3>
+            <h3 className="DetalleOrden__titulo-lineas">{t("orden.lineas")}</h3>
             <LineasOrden
                 orden={ctx.orden}
                 lineas={ctx.lineas}
