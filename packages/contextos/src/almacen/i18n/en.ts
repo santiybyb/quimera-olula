@@ -954,6 +954,7 @@ export const en: Traduccion<typeof es> = {
         paletizado2: "Palletised",
         nPalets: "No. pallets",
         cajaInterior: "Inner box",
+        palet: "Pallet",
         palet1Auto: "Pallet 1 (auto)",
         recibirAlbaran12: "Receive delivery note (1/2)",
         cajasDestino22: "Destination boxes (2/2)",

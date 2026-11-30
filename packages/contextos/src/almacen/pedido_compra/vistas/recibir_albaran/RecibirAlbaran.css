@@ -48,3 +48,88 @@
 .recibir-lote-label {
     padding-left: 1.5rem !important;
 }
+
+.recibir-botones-palet {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaciado-xs);
+}
+
+/* Móvil: cada fila de la tabla es una tarjeta; cada celda, un rótulo (data-etiqueta) sobre su
+   valor, en dos columnas. El artículo encabeza su tarjeta; los lotes y cajas siguientes del mismo
+   artículo van debajo, sin separación, como parte de él. */
+@media (max-width: 768px) {
+    .recibir-tabla,
+    .recibir-tabla tbody {
+        display: block;
+    }
+
+    .recibir-tabla thead {
+        display: none;
+    }
+
+    .recibir-tabla tr {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--espaciado-s) var(--espaciado-m);
+        padding: var(--espaciado-m) 0;
+        border-top: 1px solid var(--color-borde-tabla);
+    }
+
+    .recibir-tabla tr.recibir-fila-extra {
+        border-top: 1px dashed var(--color-borde-sutil);
+        padding-left: var(--espaciado-m);
+    }
+
+    .recibir-tabla td {
+        display: flex;
+        flex-direction: column;
+        gap: var(--espaciado-xxs);
+        min-width: 0;
+        padding: 0;
+        border: none;
+        text-align: left !important;
+    }
+
+    .recibir-tabla td:empty {
+        display: none;
+    }
+
+    .recibir-tabla td[data-etiqueta]::before {
+        content: attr(data-etiqueta);
+        font-size: var(--tamaño-letra-xs);
+        color: var(--color-texto-secundario);
+    }
+
+    .recibir-tabla .recibir-titulo,
+    .recibir-tabla .recibir-ancho {
+        grid-column: 1 / -1;
+    }
+
+    .recibir-tabla .recibir-titulo {
+        font-weight: var(--grosor-letra-5);
+    }
+
+    .recibir-tabla .recibir-sku {
+        font-size: var(--tamaño-letra-xs);
+        color: var(--color-texto-secundario);
+    }
+
+    .recibir-acciones {
+        flex-direction: row !important;
+        align-items: end;
+        gap: var(--espaciado-xs);
+    }
+
+    /* Los controles caben en media columna y no desbordan */
+    .recibir-tabla td > * {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    /* Objetivos táctiles cómodos (+, -, palés, paletizado) */
+    .recibir-tabla quimera-boton button {
+        min-height: 2.5rem;
+        min-width: 2.5rem;
+    }
+}

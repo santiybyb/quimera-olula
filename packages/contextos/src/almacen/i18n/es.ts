@@ -955,6 +955,7 @@ export const es = {
         paletizado2: "Paletizado",
         nPalets: "Nº palets",
         cajaInterior: "Caja interior",
+        palet: "Palé",
         palet1Auto: "Palet 1 (auto)",
         recibirAlbaran12: "Recibir albarán (1/2)",
         cajasDestino22: "Cajas destino (2/2)",
