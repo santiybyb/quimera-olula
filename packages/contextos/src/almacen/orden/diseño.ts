@@ -26,6 +26,8 @@ export interface OrdenAlmacen extends Entidad {
     lecturasCaja: LecturaCajaOrden[];
     /** Albaranes de venta generados al albaranar la orden (solo SALIDA). */
     albaranes: AlbaranGenerado[];
+    /** La colocación de una entrada: el lector sugiere dónde dejar cada palé. */
+    esColocacion?: boolean;
 }
 
 export interface LineaOrdenAlmacen extends Entidad {

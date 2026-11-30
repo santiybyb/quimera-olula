@@ -821,6 +821,8 @@ export const en: Traduccion<typeof es> = {
         codigoNoCorrespondeANingunaLinea: "{{codigo}} does not match any pending line",
         laLineaSkuNoTienePasos: "Line {{sku}} has no reading steps",
         codigoTextoNoReconocido: "Code {{texto}} not recognised",
+        llevaloAUbicacionOOtras: "Take the pallet to {{ubicacion}} (or {{otras}})",
+        llevaloAUbicacion: "Take the pallet to {{ubicacion}}",
         leeElPrimerCodigo: "Scan the first code",
         cCorrecto: "{{c}}, correct?",
         leerValorValor2: "Scan {{valor}}{{valor2}}",

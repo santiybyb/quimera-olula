@@ -40,6 +40,8 @@ import { useFocus } from "@olula/lib/useFocus.js";
 import { useFlujoVoz } from "@olula/lib/voz/useFlujoVoz.ts";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import "./LeerPasosOrden.css";
+import { debeSugerir, textoSugerencia, useSugerenciasColocacion } from "./sugerencias.ts";
+import { plugin } from "@olula/lib/dominio.ts";
 import { tAlmacen, useTAlmacen } from "../../../../i18n/index.ts";
 
 type Mensaje = { exito: boolean; texto: string };
@@ -205,6 +207,10 @@ export const LeerPasosOrden = ({
 
     const hayPendientes = lineasPendientes(orden, fase).length > 0;
 
+    // Colocación: dónde dejar el palé (propuesta del slotting; solo una sugerencia).
+    const sugeridas = useSugerenciasColocacion(orden, fase, linea, dimension);
+    const sugerencia = textoSugerencia(sugeridas ?? []);
+
     const cancelar = useCallback(() => {
         flujoVoz.cancelar();
         if (lineaFija) return publicar("lectura_guion_cancelada");
@@ -361,7 +367,10 @@ export const LeerPasosOrden = ({
     useEffect(() => {
         if (!modoVoz || !flujoVoz.soportado || vozActiva.current) return;
         if (valores.lotesParaElegir || (!dimension && (def || !hayPendientes))) return;
-        const instruccion = def && dimension ? instruccionDimension(def, dimension, valores) : tx("orden.leeElPrimerCodigo");
+        if (debeSugerir(orden, fase, linea, dimension) && plugin("sga") === "activo" && sugeridas === null) return;
+        const instruccion = def && dimension
+            ? [sugerencia, instruccionDimension(def, dimension, valores)].filter(Boolean).join(". ")
+            : tx("orden.leeElPrimerCodigo");
         vozActiva.current = true;
         const pregunta = dimension === "cantidad"
             ? {
@@ -387,7 +396,7 @@ export const LeerPasosOrden = ({
             flujoVoz.cancelar();
             vozActiva.current = false;
         };
-    }, [modoVoz, clave]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [modoVoz, clave, sugeridas]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const titulo = tx("orden.leerValorValor2", { valor: fase === "DROP" ? "drop" : "pick", valor2: def ? ` · ${def.nombre}` : "" });
 
@@ -433,6 +442,11 @@ export const LeerPasosOrden = ({
                 ) : (
                     (dimension || !def) && (
                         <div className="paso-guion">
+                            {sugerencia && (
+                                <p className="paso-guion__sugerencia">
+                                    <QEtiqueta variante="primario">{sugerencia}</QEtiqueta>
+                                </p>
+                            )}
                             <p className="paso-guion__instruccion">
                                 {def && dimension
                                     ? instruccionDimension(def, dimension, valores)

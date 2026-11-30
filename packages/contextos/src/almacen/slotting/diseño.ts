@@ -41,7 +41,7 @@ export type OrigenRotacion = "ORDENES" | "VENTAS";
 
 export type GetAbc = (almacenId: string, dias: number, origen: OrigenRotacion) => Promise<ArticuloAbc[]>;
 export type GetPropuesta = (
-    almacenId: string, articuloId: string, limite: number, origen: OrigenRotacion
+    almacenId: string, articuloId: string, limite: number, origen: OrigenRotacion, dias?: number
 ) => Promise<PropuestaUbicacion>;
 export type GetRecolocacion = (
     almacenId: string, dias: number, limite: number, origen: OrigenRotacion

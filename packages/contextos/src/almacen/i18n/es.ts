@@ -822,6 +822,8 @@ export const es = {
         codigoNoCorrespondeANingunaLinea: "{{codigo}} no corresponde a ninguna línea pendiente",
         laLineaSkuNoTienePasos: "La línea {{sku}} no tiene pasos de lectura",
         codigoTextoNoReconocido: "Código {{texto}} no reconocido",
+        llevaloAUbicacionOOtras: "Lleva el palé a {{ubicacion}} (o {{otras}})",
+        llevaloAUbicacion: "Lleva el palé a {{ubicacion}}",
         leeElPrimerCodigo: "Lee el primer código",
         cCorrecto: "{{c}}, ¿correcto?",
         leerValorValor2: "Leer {{valor}}{{valor2}}",
