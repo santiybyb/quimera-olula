@@ -206,6 +206,8 @@ export const FormInput = ({
     onInput: manejarInput,
     onKeyUp: manejarKeyUp,
     autoFocus: autoFocus,
+    // Marca para QModal: al abrirse, devuelve aquí el foco que le quita `showModal()`.
+    ...(autoFocus ? { "data-autofocus": "" } : {}),
     ref: ref as React.RefObject<HTMLInputElement>,
   }
   if (tipo === "checkbox") {

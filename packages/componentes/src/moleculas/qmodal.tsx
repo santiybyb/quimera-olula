@@ -5,6 +5,35 @@ import { QBoton } from "../atomos/qboton.tsx";
 import { QIcono } from "../atomos/qicono.tsx";
 import "./qmodal.css";
 
+const NO_SON_DATOS = new Set(["hidden", "checkbox", "radio", "button", "submit", "reset", "file", "image"]);
+
+const esCampoDeDato = (el: Element): el is HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement => {
+  if (el instanceof HTMLInputElement) {
+    return !NO_SON_DATOS.has(el.type) && !el.disabled && !el.readOnly;
+  }
+  if (el instanceof HTMLTextAreaElement) return !el.disabled && !el.readOnly;
+  if (el instanceof HTMLSelectElement) return !el.disabled;
+  return false;
+};
+
+/**
+ * Al abrirse, `showModal()` lleva el foco al primer elemento enfocable (la X de cerrar) y pisa el
+ * de un campo que lo pidió al montarse (`useFocus`, `autoFocus`), porque el modal se abre después.
+ * Se devuelve al campo marcado con `data-autofocus` o, si el diálogo pide un solo dato, a ese campo.
+ */
+const enfocarCampo = (modal: HTMLDialogElement) => {
+  const contenido = modal.querySelector("main");
+  if (!contenido) return;
+  const marcado = contenido.querySelector<HTMLElement>("[data-autofocus]");
+  const campos = Array.from(contenido.querySelectorAll("input, textarea, select")).filter(esCampoDeDato);
+  const campo = marcado ?? (campos.length === 1 ? campos[0] : null);
+  if (!campo) return;
+  campo.focus();
+  if (campo.dataset.autofocus === "seleccionar" && "select" in campo) {
+    (campo as HTMLInputElement).select();
+  }
+};
+
 type QModalProps = {
   nombre: string;
   titulo?: string;
@@ -77,6 +106,7 @@ export const QModal = ({
 
     cerradoPorEstadoRef.current = false;
     modal.showModal();
+    enfocarCampo(modal);
   }, [abierto]);
 
   useEffect(() => {
