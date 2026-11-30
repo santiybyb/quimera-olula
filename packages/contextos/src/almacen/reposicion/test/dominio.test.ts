@@ -21,8 +21,8 @@ const necesidad: NecesidadReposicion = {
     cantidad: 48,
     falta: 0,
     origenes: [
-        { ubicacionId: "40", ubicacion: "APQ-B-07-2-3", cantidad: 36 },
-        { ubicacionId: "41", ubicacion: "APQ-B-07-2-4", cantidad: 12 },
+        { ubicacionId: "40", ubicacion: "APQ-B-07-2-3", cantidad: 36, forma: "SUELTO", cajaId: null, lpn: null, loteId: null },
+        { ubicacionId: "41", ubicacion: "APQ-B-07-2-4", cantidad: 12, forma: "SUELTO", cajaId: null, lpn: null, loteId: null },
     ],
 };
 

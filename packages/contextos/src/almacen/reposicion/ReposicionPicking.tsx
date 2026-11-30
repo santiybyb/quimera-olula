@@ -6,7 +6,7 @@ import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { MetaTabla, QTabla } from "@olula/componentes/atomos/qtabla.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.ts";
 import { Entidad } from "@olula/lib/diseño.ts";
-import { NecesidadReposicion } from "./diseño.ts";
+import { NecesidadReposicion, OrigenReposicion } from "./diseño.ts";
 import {
     necesidadSeleccionable, ParteSituacion, puedeGenerarSeleccion, puedeGenerarTraspaso, situacion,
     textoArticulo, todasSeleccionadas,
@@ -76,6 +76,7 @@ export const ReposicionPicking = () => {
                             <ValorConEnlace href={urlFicha.orden(reposicion.ordenId)} etiqueta={t("mapa.abrirOrdenOrdenid", { ordenId: reposicion.ordenId })}>
                                 {t("reposicion.ordenOrdenid", { ordenId: reposicion.ordenId })}
                             </ValorConEnlace>
+                            {abrePalets(reposicion) && <p>{t("reposicion.imprimeLasEtiquetasDeLasCajas")}</p>}
                         </>
                     ) : (
                         t("reposicion.noHabiaNadaQueReponerCon")
@@ -141,17 +142,29 @@ const columnasNecesidades: MetaTabla<FilaNecesidad> = [
         get cabecera() { return tAlmacen("reposicion.origenes"); },
         ancho: "25%",
         render: (n) => (n.origenes.length
-            ? n.origenes.map((o, i) => (
-                <span key={o.ubicacionId}>
-                    {i > 0 && ", "}
+            ? n.origenes.map((o) => (
+                <span key={o.ubicacionId} className="origen">
                     <ValorConEnlace href={urlFicha.ubicacion(o.ubicacionId)} etiqueta={tAlmacen("reposicion.abrirUbicacionUbicacion", { ubicacion: o.ubicacion })}>
                         {o.ubicacion} ({o.cantidad.toLocaleString("es-ES")})
                     </ValorConEnlace>
+                    {descripcionOrigen(o) && <span className="origen-detalle">{descripcionOrigen(o)}</span>}
                 </span>
             ))
             : tAlmacen("reposicion.sinStockEnReserva")),
     },
 ];
+
+const abrePalets = (r: { necesidades: NecesidadReposicion[] }) =>
+    r.necesidades.some((n) => n.origenes.some((o) => o.forma === "PALET"));
+
+/** « · palé BX-12 a cajas · lote L1»: de dónde y cómo se coge. */
+const descripcionOrigen = (o: OrigenReposicion): string => {
+    const partes = [
+        o.forma === "PALET" && o.lpn ? tAlmacen("reposicion.paletACajas", { lpn: o.lpn }) : null,
+        o.forma === "CAJA" && o.lpn ? tAlmacen("reposicion.cajaEntera", { lpn: o.lpn }) : null,
+        o.loteId ? tAlmacen("reposicion.loteLote", { lote: o.loteId }) : null,
+    ].filter(Boolean);
+    return partes.length ? ` · ${partes.join(" · ")}` : "";};
 
 const TablaNecesidades = ({ necesidades, seleccion, onMarcar }: {
     necesidades: NecesidadReposicion[];
