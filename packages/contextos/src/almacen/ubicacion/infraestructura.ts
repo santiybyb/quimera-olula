@@ -224,3 +224,14 @@ export const getDesgloseCajaStockUbicacion: GetDesgloseCajaStockUbicacion = asyn
     );
     return respuesta.datos.map(desgloseCajaFromApi);
 };
+
+/** Máximo de etiquetas por petición (como el servidor). */
+export const MAX_ETIQUETAS_UBICACION = 1000;
+
+export const getEtiquetasUbicacionPdf = async (ids: string[]): Promise<Blob> =>
+    RestAPI.blob(`${baseUrlUbicacion}/etiquetas/${ids.join(",")}`, tAlmacen("ubicacion.errorEtiquetas"));
+
+export const postImprimirEtiquetasUbicacion = async (ids: string[], impresora: string): Promise<void> => {
+    await RestAPI.post(`${baseUrlUbicacion}/etiquetas/imprimir`, { ids, impresora },
+        tAlmacen("ubicacion.errorImprimirEtiquetas"));
+};
