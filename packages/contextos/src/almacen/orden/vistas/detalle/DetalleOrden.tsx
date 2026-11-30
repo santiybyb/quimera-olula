@@ -89,10 +89,17 @@ export const DetalleOrden = ({
         });
     }, [intentar]);
 
+    // Crea las cajas que esperan las líneas y saca enseguida sus etiquetas (a la impresora de
+    // etiquetas si hay, si no en PDF): se pegan antes de leerlas.
     const generarCajas = useCallback(async () => {
         await intentar(async () => {
             await crearCajasOrden(ctx.orden.id);
             await emitir("orden_id_cambiada", ctx.orden.id, true);
+            if (impresionEtiquetasActiva()) {
+                await emitir("impresion_etiquetas_solicitada");
+            } else {
+                imprimir_blob(await getReportEtiquetasOrden(ctx.orden.id));
+            }
         });
     }, [ctx.orden.id, emitir, intentar]);
 
@@ -127,6 +134,7 @@ export const DetalleOrden = ({
               emitirColocacionSolicitada: () => emitir("colocacion_solicitada"),
               emitirAlbaranadoSolicitado: () => emitir("albaranado_solicitado"),
               emitirDevolucionSobrante: (linea) => emitir("devolucion_sobrante_solicitada", linea),
+              crearCajas: sgaActivo ? generarCajas : undefined,
           })
         : null;
 
@@ -176,10 +184,9 @@ export const DetalleOrden = ({
                     </QBoton>
                 )}
                 <QBoton variante="borde" onClick={imprimirEtiquetas}>{t("orden.imprimirEtiquetas")}</QBoton>
-                <QBoton variante="borde" onClick={imprimirEtiquetas}>Imprimir etiquetas</QBoton>
                 {impresionEtiquetasActiva() && (
                     <QBoton variante="borde" onClick={() => emitir("impresion_etiquetas_solicitada")}>
-                        Etiquetas a impresora
+                        {t("orden.etiquetasAImpresora")}
                     </QBoton>
                 )}
                 {sgaActivo && (

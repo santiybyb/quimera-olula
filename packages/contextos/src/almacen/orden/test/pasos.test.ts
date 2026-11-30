@@ -321,6 +321,24 @@ describe("[pasos-pick-cajas] CAJAS (traspaso) y CAJA-CANTIDAD", () => {
     });
 });
 
+describe("[pasos-pick-caja-contenido] sacar de una caja", () => {
+    test("LOTE_CAJA: de una caja se coge como mucho lo que tiene; el resto queda pendiente", () => {
+        const l = linea({ pasosPick: "LOTE_CAJA", pasosDrop: null, cantidadPrevista: 25 });
+        const o = ordenCon([l], { tipo: "SALIDA" });
+        const d = def("LOTE_CAJA", "PICK");
+        const v = leer(d, l, caja({ sku: "414911", cantidad: 20 }));
+        expect(cantidadALeer(d, l, o, v, "PICK")).toBe(20);
+    });
+
+    test("LOTE_CAJA: si la caja tiene más, solo lo pendiente", () => {
+        const l = linea({ pasosPick: "LOTE_CAJA", pasosDrop: null, cantidadPrevista: 7 });
+        const o = ordenCon([l], { tipo: "SALIDA" });
+        const d = def("LOTE_CAJA", "PICK");
+        const v = leer(d, l, caja({ sku: "414911", cantidad: 20 }));
+        expect(cantidadALeer(d, l, o, v, "PICK")).toBe(7);
+    });
+});
+
 describe("[pasos-cabecera] localizar la línea", () => {
     test("un lote localiza su línea aunque la orden tenga pasos mixtos", () => {
         expect(buscarLineaParaCodigo(e13, "DROP", articulo("414913", "1234"))?.id).toBe("298");

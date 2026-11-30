@@ -495,8 +495,15 @@ export const cantidadALeer = (
     switch (def.cantidad) {
         case "LEER":
             return v.cantidad ?? pendiente;
-        case "PENDIENTE":
-            return v.cantidadMaxima !== undefined ? Math.min(pendiente, v.cantidadMaxima) : pendiente;
+        case "PENDIENTE": {
+            // Tope: el stock suelto si se coge suelto; lo que tiene la caja si se saca de una caja
+            // (lo que falte de la línea se coge de otra).
+            const topes = [
+                v.cantidadMaxima,
+                v.idCajaOrigen && def.manejoCaja === "EXTRAER" ? v.cantidadCaja ?? undefined : undefined,
+            ].filter((t): t is number => t !== undefined);
+            return Math.min(pendiente, ...topes);
+        }
         case "CONTENIDO_CAJA":
             return v.cantidadCaja ?? pendiente;
         case "CAPACIDAD_CAJA_DESTINO":

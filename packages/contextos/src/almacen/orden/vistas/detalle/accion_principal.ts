@@ -17,7 +17,16 @@ type Handlers = {
     emitirColocacionSolicitada: () => void;
     emitirAlbaranadoSolicitado: () => void;
     emitirDevolucionSobrante?: (linea: LineaOrdenAlmacen) => void;
+    /** Crea las cajas o palés que esperan las líneas (y saca sus etiquetas). */
+    crearCajas?: () => void;
 };
+
+/** Líneas que se dejan en una caja que todavía no existe: hay que crearla (y etiquetarla) antes. */
+const faltanCajas = (orden: OrdenAlmacen): boolean =>
+    orden.tipo === "ENTRADA" &&
+    orden.lineas.some((l) =>
+        definicionDeLinea(l, orden, "DROP")?.destino === "CAJA" && !l.idCajaDestino
+        && cantidadPendiente(l, orden, "DROP") > 0);
 
 const tienePasos = (linea: LineaOrdenAlmacen, orden: OrdenAlmacen, fase: FaseLectura): boolean =>
     !!definicionDeLinea(linea, orden, fase);
@@ -139,6 +148,14 @@ export function calcularAccionPrincipal(
     }
 
     if (orden.estado !== "PENDIENTE") return null;
+
+    if (handlers.crearCajas && faltanCajas(orden)) {
+        return {
+            label: tAlmacen("orden.crearCajas"),
+            instruccion: tAlmacen("orden.creaLasCajasYPegaSusEtiquetas"),
+            onClick: handlers.crearCajas,
+        };
+    }
 
     const lineasOrdenadas = [...orden.lineas].sort((a, b) => a.id.localeCompare(b.id));
 
