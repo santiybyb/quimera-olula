@@ -29,6 +29,12 @@
             background: var(--color-superficie-elevada);
         }
 
+        .resumen-leer-linea__progreso {
+            font-size: var(--tamaño-letra-l);
+            font-weight: var(--grosor-letra-7);
+            font-variant-numeric: tabular-nums;
+        }
+
         .resumen-leer-linea__campo {
             font-weight: var(--grosor-letra-5);
             color: var(--color-texto-secundario);

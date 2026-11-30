@@ -17,6 +17,7 @@ import {
     aplicarCodigo,
     buscarLineaParaCodigo,
     cantidadALeer,
+    cantidadHecha,
     cantidadPendiente,
     definicionParaPalet,
     dimensionesPendientes,
@@ -38,7 +39,7 @@ import { ContextoError } from "@olula/lib/contexto.ts";
 import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { useFocus } from "@olula/lib/useFocus.js";
 import { useFlujoVoz } from "@olula/lib/voz/useFlujoVoz.ts";
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import "./LeerPasosOrden.css";
 import { debeSugerir, textoSugerencia, useSugerenciasColocacion } from "./sugerencias.ts";
 import { plugin } from "@olula/lib/dominio.ts";
@@ -89,7 +90,19 @@ const CampoCantidad = ({
     );
 };
 
-type Fila = [string, string | null, string | null];
+type Fila = [string, ReactNode, string | null];
+
+/** Lo hecho de la línea en esta fase sobre lo previsto, grande y con el color del avance:
+ *  rojo sin empezar, naranja a medias, verde completa. */
+const ProgresoLinea = ({ hecho, prevista }: { hecho: number; prevista: number }) => (
+    <QEtiqueta
+        tamaño="md"
+        className="resumen-leer-linea__progreso"
+        variante={hecho <= 0 ? "error" : hecho < prevista ? "advertencia" : "exito"}
+    >
+        {hecho}/{prevista}
+    </QEtiqueta>
+);
 
 const Resumen = ({
     orden,
@@ -121,7 +134,7 @@ const Resumen = ({
     }
     filas.push([tAlmacen("orden.articulo"), `${linea.sku} - ${linea.articulo}`, valores.sku ? `${valores.sku} - ${valores.articulo ?? ""}` : (def.que === "LINEA" ? linea.sku : null)]);
     if (linea.porLotes) filas.push([tAlmacen("orden.lote"), linea.loteId, valores.loteId ?? null]);
-    filas.push([tAlmacen("orden.cantidad"), tAlmacen("orden.lineaPendienteDeCantidadprevista", { linea: cantidadPendiente(linea, orden, fase), cantidadPrevista: linea.cantidadPrevista }), cantidadLeida]);
+    filas.push([tAlmacen("orden.cantidad"), <ProgresoLinea hecho={cantidadHecha(linea, orden, fase)} prevista={linea.cantidadPrevista} />, cantidadLeida]);
     if (def.destino !== "NINGUNO") {
         const previsto = linea.cajaDestino ? tAlmacen("orden.cajaCajadestino", { cajaDestino: linea.cajaDestino }) : linea.ubicacionDestino;
         const leido = def.destino === "LINEA"
