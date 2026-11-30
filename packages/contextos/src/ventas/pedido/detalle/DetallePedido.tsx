@@ -7,9 +7,8 @@ import { CambiarDivisa } from "#/ventas/comun/componentes/moleculas/CambiarDivis
 import "#/ventas/comun/estilos/campos.css";
 import "#/ventas/comun/estilos/detalle_documento.css";
 import { tituloDocumentoVenta } from "#/ventas/venta/dominio.ts";
-import { useDatosClaveDocumentoVenta } from "#/ventas/venta/vistas/useDatosClaveDocumentoVenta.ts";
-import { etiquetaEstadoPedido } from "../maestro/maestro.ts";
 import { TotalesVenta } from "#/ventas/venta/vistas/TotalesVenta.tsx";
+import { useDatosClaveDocumentoVenta } from "#/ventas/venta/vistas/useDatosClaveDocumentoVenta.ts";
 import { Detalle } from "@olula/componentes/detalle/Detalle.tsx";
 import { Tab, Tabs } from "@olula/componentes/detalle/tabs/Tabs.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
@@ -20,13 +19,15 @@ import { imprimir_blob } from "@olula/lib/impresion.ts";
 import { useModelo } from "@olula/lib/useModelo.js";
 import { useCallback, useContext, useEffect } from "react";
 import { useNavigate, useParams } from "react-router";
+import { useTVentas } from "../../i18n/index.ts";
 import { BorrarPedido } from "../borrar/BorrarPedido.tsx";
 import { Pedido } from "../diseño.ts";
 import { pedidoPendiente } from "../dominio.ts";
 import { getReportPedido, getTrazaPedido } from "../infraestructura.ts";
+import { etiquetaEstadoPedido } from "../maestro/maestro.ts";
+import { AvisoPreparacionAlmacen } from "./aviso_almacen/AvisoPreparacionAlmacen.tsx";
 import { editable, metaPedido, pedidoVacio } from "./detalle.ts";
 import "./DetallePedido.css";
-import { AvisoPreparacionAlmacen } from "./aviso_almacen/AvisoPreparacionAlmacen.tsx";
 import { Lineas } from "./lineas/Lineas.tsx";
 import { getMaquina } from "./maquina.ts";
 import { TabCliente } from "./TabCliente/TabCliente.tsx";
@@ -53,6 +54,7 @@ export const DetallePedidoBase = ({
   id,
   publicar = async () => {},
 }: DetallePedidoProps) => {
+  const t = useTVentas();
   const params = useParams();
   const navigate = useNavigate();
   const pedidoId = id ?? params.id;
@@ -86,7 +88,7 @@ export const DetallePedidoBase = ({
   const { estado, lineaActiva } = ctx;
 
   const titulo = (pedido: Pedido) =>
-    tituloDocumentoVenta(pedido, "Nuevo Pedido");
+    tituloDocumentoVenta(pedido, t("pedido.maestro.nuevo"));
 
   const handleAlbaranar = useCallback(() => {
     const id = ctx.pedido.id ?? params.id;
@@ -103,22 +105,29 @@ export const DetallePedidoBase = ({
   };
 
   const acciones = [
-    {
-      texto: "Albaran parcial",
+    {      
+      id: "albaranar",
+      icono: "camion",
+      texto: t("pedido.detalle.albaranParcial"),
       onClick: handleAlbaranar,
       deshabilitado: !esEditable,
     },
-    {
-      texto: "Imprimir",
+    { 
+      id: "imprimir",
+      icono: "imprimir",
+      texto: t("documento.detalle.imprimir"),
       onClick: imprimir,
     },
     {
-      texto: "Documentos relacionados",
+      id: "documentos_relacionados",
+      icono: "relacion",
+      texto: t("documento.detalle.documentosRelacionados"),
       onClick: () => emitir("traza_solicitada"),
     },
     {
+      id: "borrar",
       icono: "eliminar",
-      texto: "Borrar",
+      texto: t("documento.detalle.borrar"),
       advertencia: true,
       onClick: () => emitir("borrar_solicitado"),
       deshabilitado: !pedidoPendiente(ctx.pedido),
@@ -143,13 +152,19 @@ export const DetallePedidoBase = ({
           error={pedido.errorGuardado}
           guardados={pedido.guardados}
         />
-        <QuimeraAcciones acciones={acciones} vertical />
+        <QuimeraAcciones
+          acciones={acciones}
+          vertical
+          pantalla="ventas.pedido"
+          grupo="detalle"
+          contexto={ctx.pedido}
+        />
       </div>
 
       <AvisoPreparacionAlmacen pedido={ctx.pedido} />
 
       <Tabs>
-        <Tab label="Líneas">
+        <Tab label={t("documento.detalle.pestanas.lineas")}>
           <Lineas
             pedido={ctx.pedido}
             lineaActiva={lineaActiva}
@@ -158,15 +173,15 @@ export const DetallePedidoBase = ({
           />
         </Tab>
 
-        <Tab label="Cliente">
+        <Tab label={t("documento.detalle.pestanas.cliente")}>
           <TabCliente pedido={pedido} estado={estado} publicar={emitir} />
         </Tab>
 
-        <Tab label="Datos">
+        <Tab label={t("documento.detalle.pestanas.datos")}>
           <TabDatos pedido={pedido} estado={estado} publicar={emitir} />
         </Tab>
 
-        <Tab label="Observaciones">
+        <Tab label={t("documento.detalle.pestanas.observaciones")}>
           <TabObservaciones pedido={pedido} />
         </Tab>
       </Tabs>

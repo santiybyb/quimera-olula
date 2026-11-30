@@ -2,6 +2,7 @@ import { urlFicha } from "#/almacen/comun/fichas.ts";
 import { ValorConEnlace } from "@olula/componentes/atomos/qenlace_ficha.tsx";
 import { QModal } from "@olula/componentes/moleculas/qmodal.tsx";
 import { EmitirEvento } from "@olula/lib/diseño.ts";
+import { tAlmacen } from "../../../i18n/index.ts";
 
 export const EntradaCreada = ({
     publicar,
@@ -16,15 +17,15 @@ export const EntradaCreada = ({
         <QModal
             nombre="entradaCreada"
             abierto={true}
-            titulo="Entrada creada"
+            titulo={tAlmacen("pedido_compra.entradaCreada")}
             onCerrar={cerrar}
         >
             <div className="mensaje">
-                La entrada se ha creado correctamente.
+                {tAlmacen("pedido_compra.laEntradaSeHaCreadoCorrectamente")}
             </div>
             <p>
-                <ValorConEnlace href={urlFicha.orden(idOrden)} etiqueta={`Abrir orden ${idOrden}`}>
-                    Orden de entrada {idOrden}
+                <ValorConEnlace href={urlFicha.orden(idOrden)} etiqueta={tAlmacen("mapa.abrirOrdenOrdenid", { ordenId: idOrden })}>
+                    {tAlmacen("pedido_compra.verOrdenDeEntradaIdorden", { idOrden })}
                 </ValorConEnlace>
             </p>
 

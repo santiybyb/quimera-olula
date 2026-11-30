@@ -7,6 +7,7 @@ import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { useCallback, useContext, useState } from "react";
 import { OrdenAlmacen } from "../../diseño.ts";
 import { postColocacion } from "../../infraestructura.ts";
+import { useTAlmacen } from "../../../i18n/index.ts";
 
 export const ColocacionOrden = ({
     publicar,
@@ -15,6 +16,7 @@ export const ColocacionOrden = ({
     publicar: EmitirEvento;
     orden: OrdenAlmacen;
 }) => {
+    const t = useTAlmacen();
     const { intentar } = useContext(ContextoError);
     const [idOrdenColocacion, setIdOrdenColocacion] = useState<string | null>(null);
 
@@ -30,22 +32,22 @@ export const ColocacionOrden = ({
             <QModal
                 abierto={true}
                 nombre="colocacionCreada"
-                titulo="Orden de colocación creada"
+                titulo={t("orden.ordenDeColocacionCreada")}
                 onCerrar={() => publicar("colocacion_creada")}
             >
                 <p>
-                    Orden de colocación{" "}
+                    {t("orden.ordenDeColocacion")}{" "}
                     <ValorConEnlace
                         href={urlFicha.orden(idOrdenColocacion)}
-                        etiqueta={`Abrir orden ${idOrdenColocacion}`}
+                        etiqueta={t("mapa.abrirOrdenOrdenid", { ordenId: idOrdenColocacion })}
                         onClick={() => publicar("colocacion_creada")}
                     >
                         <strong>{idOrdenColocacion}</strong>
                     </ValorConEnlace>{" "}
-                    creada con éxito.
+                    {t("orden.creadaConExito")}
                 </p>
                 <div className="maestro-botones">
-                    <QBoton onClick={() => publicar("colocacion_creada")}>Cerrar</QBoton>
+                    <QBoton onClick={() => publicar("colocacion_creada")}>{t("orden.cerrar")}</QBoton>
                 </div>
             </QModal>
         );
@@ -55,13 +57,13 @@ export const ColocacionOrden = ({
         <QModal
             abierto={true}
             nombre="confirmarColocacion"
-            titulo="Crear orden de colocación"
+            titulo={t("orden.crearOrdenDeColocacion")}
             onCerrar={() => publicar("colocacion_cancelada")}
         >
-            <p>Se creará una orden de traspaso para la colocación de esta entrada. ¿Desea continuar?</p>
+            <p>{t("orden.seCrearaUnaOrdenDeTraspaso")}</p>
             <div className="maestro-botones">
-                <QBoton variante="borde" onClick={() => publicar("colocacion_cancelada")}>Cancelar</QBoton>
-                <QBoton onClick={crearColocacion}>Crear orden de colocación</QBoton>
+                <QBoton variante="borde" onClick={() => publicar("colocacion_cancelada")}>{t("orden.cancelar")}</QBoton>
+                <QBoton onClick={crearColocacion}>{t("orden.crearOrdenDeColocacion")}</QBoton>
             </div>
         </QModal>
     );

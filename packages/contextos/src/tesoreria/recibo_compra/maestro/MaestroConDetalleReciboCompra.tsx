@@ -1,8 +1,13 @@
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.ts";
-import { MetaTabla } from "@olula/componentes/index.js";
+import { MetaTabla, QEtiqueta } from "@olula/componentes/index.js";
 import { Listado } from "@olula/componentes/maestro/Listado.js";
+import {
+    filtroFechas,
+    MetaFiltro,
+} from "@olula/componentes/maestro/maestroFiltros/MaestroFiltrosActivoControlado.js";
 import { MaestroDetalle } from "@olula/componentes/maestro/MaestroDetalle.tsx";
+import { ClausulaFiltro, Criteria } from "@olula/lib/diseño.ts";
 import { criteriaDefecto, formatearMoneda, plugin } from "@olula/lib/dominio.js";
 import { listaActivaEntidadesInicial } from "@olula/lib/ListaActivaEntidades.js";
 import { getUrlParams, useUrlParams } from "@olula/lib/url-params.js";
@@ -10,24 +15,86 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { DetalleReciboCompra } from "../detalle/DetalleReciboCompra.js";
 import { ReciboCompra } from "../diseño.js";
+import {
+    ESTADOS_RECIBO_COMPRA_DEFECTO,
+    opcionesEstadoReciboCompra,
+} from "../dominio.js";
+import {
+    estadosDesdeFiltro,
+    filtroEstadoReciboVenta,
+    varianteEstadoReciboVenta,
+} from "../../recibo_venta/dominio.js";
 import { recibosSeleccionados } from "./maestro.js";
 import "./MaestroConDetalleReciboCompra.css";
 import { getMaquina } from "./maquina.js";
 import { RemesarRecibosCompra } from "./RemesarRecibosCompra.js";
+import { tTesoreria, useTTesoreria } from "../../i18n/index.ts";
+import { textoEstado } from "../../comun/estados.ts";
 
 const metaTablaReciboCompra: MetaTabla<ReciboCompra> = [
-    { id: 'codigo', cabecera: 'Código' },
-    { id: 'nombreProveedor', cabecera: 'Proveedor' },
-    { id: 'idFiscal', cabecera: 'ID Fiscal' },
-    { id: 'fechaEmision', cabecera: 'F. Emisión', tipo: 'fecha' },
-    { id: 'fechaVencimiento', cabecera: 'F. Vencimiento', tipo: 'fecha' },
-    { id: 'estado', cabecera: 'Estado' },
-    { id: 'importe', cabecera: 'Importe', tipo: 'moneda' },
+    { id: 'codigo', get cabecera() { return tTesoreria("recibo_compra.codigo"); } },
+    { id: 'nombreProveedor', get cabecera() { return tTesoreria("recibo_compra.proveedor"); } },
+    { id: 'idFiscal', get cabecera() { return tTesoreria("recibo_compra.idFiscal"); } },
+    { id: 'fechaEmision', get cabecera() { return tTesoreria("recibo_compra.fEmision"); }, tipo: 'fecha' },
+    { id: 'fechaVencimiento', get cabecera() { return tTesoreria("recibo_compra.fVencimiento"); }, tipo: 'fecha' },
+    {
+        id: 'estado',
+        get cabecera() { return tTesoreria("recibo_compra.estado"); },
+        // Como en recibos de cobro: emitido neutro, pagado en verde, devuelto en rojo, remesado en ámbar.
+        render: (recibo: ReciboCompra) => (
+            <QEtiqueta variante={varianteEstadoReciboVenta(recibo.estado)}>
+                {textoEstado(recibo.estado)}
+            </QEtiqueta>
+        ),
+    },
+    { id: 'importe', get cabecera() { return tTesoreria("recibo_compra.importe"); }, tipo: 'moneda' },
 ];
+
+// Filtros como en recibos de cobro: el estado con una casilla por estado y, por defecto, los pendientes.
+const metaFiltroReciboCompra: MetaFiltro = {
+    codigo: {
+        id: "codigo",
+        get label() { return tTesoreria("recibo_compra.codigo"); },
+        filtro: (v) => (v ? ["codigo", "~", v as string] : null),
+    },
+    nombre_proveedor: {
+        id: "nombre_proveedor",
+        get label() { return tTesoreria("recibo_compra.proveedor"); },
+        filtro: (v) => (v ? ["nombre_proveedor", "~", v as string] : null),
+    },
+    id_fiscal: {
+        id: "id_fiscal",
+        get label() { return tTesoreria("recibo_compra.idFiscal"); },
+        filtro: (v) => (v ? ["id_fiscal", "~", v as string] : null),
+    },
+    fecha_vencimiento: {
+        id: "fecha_vencimiento",
+        get label() { return tTesoreria("recibo_compra.fVencimiento"); },
+        tipo: "intervalo_fechas",
+        filtro: (v) => filtroFechas("fecha_vencimiento", v),
+    },
+    estado: {
+        id: "estado",
+        get label() { return tTesoreria("recibo_compra.estado"); },
+        tipo: "multiseleccion",
+        opciones: opcionesEstadoReciboCompra,
+        filtro: filtroEstadoReciboVenta,
+        fromFiltro: estadosDesdeFiltro,
+    },
+};
+
+const criteriaRecibosPendientes = (): Criteria => ({
+    ...criteriaDefecto,
+    filtro: [
+        ["estado", "in", ESTADOS_RECIBO_COMPRA_DEFECTO as unknown as string],
+    ] as ClausulaFiltro[],
+    paginacion: { ...criteriaDefecto.paginacion },
+});
 
 export const MaestroConDetalleReciboCompra = () => {
 
-    const criteriaBase = useMemo(() => criteriaDefecto, []);
+    const t = useTTesoreria();
+    const criteriaBase = useMemo(criteriaRecibosPendientes, []);
 
     const { id, criteria } = getUrlParams();
     const criteriaInicial = criteria.filtro.length > 0 ? criteria : criteriaBase;
@@ -65,9 +132,10 @@ export const MaestroConDetalleReciboCompra = () => {
             <MaestroDetalle<ReciboCompra>
                 Maestro={
                     <>
-                        <h2>Recibos de pago</h2>
+                        <h2>{t("recibo_compra.recibosDePago")}</h2>
                         <Listado<ReciboCompra>
                             metaTabla={metaTablaReciboCompra}
+                            metaFiltro={metaFiltroReciboCompra}
                             criteria={recibos.criteria}
                             modoInicial="tabla"
                             tarjeta={TarjetaReciboCompra}
@@ -87,7 +155,7 @@ export const MaestroConDetalleReciboCompra = () => {
                                             onClick={() => emitir("remesado_solicitado")}
                                             deshabilitado={elegidos.length === 0}
                                         >
-                                            {`Remesar (${elegidos.length})`}
+                                            {t("recibo_compra.remesarLength", { length: elegidos.length })}
                                         </QBoton>
                                     </div>
                                 )
@@ -117,8 +185,8 @@ const TarjetaReciboCompra = (recibo: ReciboCompra) => {
             <div className="tarjeta-recibo-compra-importe">
                 {formatearMoneda(recibo.importe, "EUR")}
             </div>
-            <div className={`tarjeta-recibo-compra-estado estado-${recibo.estado}`}>
-                {recibo.estado}
+            <div className={`tarjeta-recibo-compra-estado estado-${textoEstado(recibo.estado)}`}>
+                {textoEstado(recibo.estado)}
             </div>
         </div>
     );
