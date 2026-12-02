@@ -330,17 +330,6 @@
 
         quimera-tarjetas {
             max-height: none;
-            background: transparent;
-
-            .lista-contenedor-scroll {
-                padding: 0;
-            }
-        }
-
-        /* Fuera de una pestaña (que pone su margen lateral), las tarjetas de un listado van
-           de borde a borde de la pantalla: esquinas rectas. */
-        quimera-tarjetas:not(.tab-content *, dialog *) quimera-tarjeta {
-            border-radius: 0;
         }
     }
 }
