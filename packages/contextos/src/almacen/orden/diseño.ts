@@ -89,6 +89,8 @@ export interface LecturaLineaOrden {
     cajaDestino: string | null;
     fechaHora: Date;
     idLecturaCaja: string | null;
+    /** PICK (recogida), DROP (colocación) o null (lectura directa, sin fases). */
+    fase?: "PICK" | "DROP" | null;
 }
 
 export interface NuevaOrdenAlmacen extends Modelo {

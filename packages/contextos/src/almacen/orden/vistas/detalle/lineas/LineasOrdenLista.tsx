@@ -22,6 +22,20 @@ const formatearFechaHoraLectura = (fechaHora: Date | string): string => {
     return isNaN(d.getTime()) ? String(fechaHora) : d.toLocaleString();
 };
 
+const textoFase = (fase: LecturaLineaOrden["fase"]): string | null =>
+    fase === "PICK" ? tAlmacen("orden.faseRecogida") : fase === "DROP" ? tAlmacen("orden.faseColocacion") : null;
+
+/** «APQ-A-01-1-1 · Caja BX-001004», con lo que haya. */
+const lugar = (ubicacion: string | null, caja: string | null, claveCaja: "cajaCajaorigen" | "cajaCajadestino"): string =>
+    [
+        ubicacion,
+        caja ? tAlmacen(`orden.${claveCaja}`, claveCaja === "cajaCajaorigen" ? { cajaOrigen: caja } : { cajaDestino: caja }) : null,
+    ].filter(Boolean).join(" · ");
+
+/**
+ * Las lecturas de una línea («Ver más»). En escritorio, tabla; en móvil, un bloque por lectura:
+ * fase, cantidad y lote arriba; de dónde sale y adónde va; la fecha y el botón de borrar.
+ */
 const ExpansionLecturas = (orden: OrdenAlmacen, publicar: EmitirEvento) => {
     const Componente = ({ entidad }: { entidad: LineaOrdenAlmacen }) => {
         const t = useTAlmacen();
@@ -29,47 +43,76 @@ const ExpansionLecturas = (orden: OrdenAlmacen, publicar: EmitirEvento) => {
         const sgaActivo = plugin("sga") === "activo";
         const lecturas: LecturaLineaOrden[] = entidad.lecturas ?? [];
         if (!lecturas.length) return <p>{t("orden.sinLecturas")}</p>;
+        const conOrigen = sgaActivo && orden.tipo !== "ENTRADA";
+        const conDestino = sgaActivo && orden.tipo !== "SALIDA";
+        const conFase = lecturas.some((l) => !!l.fase);
+
+        const borrar = (l: LecturaLineaOrden) => (e?: React.MouseEvent) => {
+            e?.stopPropagation();
+            intentar(async () => {
+                await deleteLecturaOrden(orden.id, l.id);
+                publicar("lectura_registrada");
+            });
+        };
+
         return (
-            <table>
-                <thead>
-                    <tr>
-                        <th>{t("orden.lote")}</th>
-                        <th>{t("orden.cantidad")}</th>
-                        <th>{t("orden.fechaHora")}</th>
-                        {sgaActivo && orden.tipo !== "ENTRADA" && <th>{t("orden.ubiOrigen")}</th>}
-                        {sgaActivo && orden.tipo !== "ENTRADA" && <th>{t("orden.cajaOrigen3")}</th>}
-                        {sgaActivo && orden.tipo !== "SALIDA" && <th>{t("orden.ubiDestino")}</th>}
-                        {sgaActivo && orden.tipo !== "SALIDA" && <th>{t("orden.cajaDestino3")}</th>}
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {lecturas.map((l) => (
-                        <tr key={l.id}>
-                            <td>{l.loteId}</td>
-                            <td>{l.cantidad}</td>
-                            <td>{formatearFechaHoraLectura(l.fechaHora)}</td>
-                            {sgaActivo && orden.tipo !== "ENTRADA" && <td>{l.ubicacionOrigen}</td>}
-                            {sgaActivo && orden.tipo !== "ENTRADA" && <td>{l.cajaOrigen}</td>}
-                            {sgaActivo && orden.tipo !== "SALIDA" && <td>{l.ubicacionDestino}</td>}
-                            {sgaActivo && orden.tipo !== "SALIDA" && <td>{l.cajaDestino}</td>}
-                            <td>
-                                <QBoton
-                                    onClick={(e) => {
-                                        e?.stopPropagation();
-                                        intentar(async () => {
-                                            await deleteLecturaOrden(orden.id, l.id);
-                                            publicar("lectura_registrada");
-                                        });
-                                    }}
-                                >
-                                    {t("orden.borrar")}
-                                </QBoton>
-                            </td>
+            <div className="LecturasLinea">
+                <table className="LecturasLinea__tabla">
+                    <thead>
+                        <tr>
+                            {conFase && <th>{t("orden.fase")}</th>}
+                            <th>{t("orden.lote")}</th>
+                            <th>{t("orden.cantidad")}</th>
+                            <th>{t("orden.fechaHora")}</th>
+                            {conOrigen && <th>{t("orden.ubiOrigen")}</th>}
+                            {conOrigen && <th>{t("orden.cajaOrigen3")}</th>}
+                            {conDestino && <th>{t("orden.ubiDestino")}</th>}
+                            {conDestino && <th>{t("orden.cajaDestino3")}</th>}
+                            <th></th>
                         </tr>
-                    ))}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {lecturas.map((l) => (
+                            <tr key={l.id}>
+                                {conFase && <td>{textoFase(l.fase)}</td>}
+                                <td>{l.loteId}</td>
+                                <td>{l.cantidad}</td>
+                                <td>{formatearFechaHoraLectura(l.fechaHora)}</td>
+                                {conOrigen && <td>{l.ubicacionOrigen}</td>}
+                                {conOrigen && <td>{l.cajaOrigen}</td>}
+                                {conDestino && <td>{l.ubicacionDestino}</td>}
+                                {conDestino && <td>{l.cajaDestino}</td>}
+                                <td>
+                                    <QBoton onClick={borrar(l)}>{t("orden.borrar")}</QBoton>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+
+                <ul className="LecturasLinea__lista">
+                    {lecturas.map((l) => {
+                        const fase = textoFase(l.fase);
+                        const de = conOrigen ? lugar(l.ubicacionOrigen, l.cajaOrigen, "cajaCajaorigen") : "";
+                        const a = conDestino ? lugar(l.ubicacionDestino, l.cajaDestino, "cajaCajadestino") : "";
+                        return (
+                            <li key={l.id} className="LecturasLinea__lectura">
+                                <div className="LecturasLinea__cabecera">
+                                    {fase && <QEtiqueta variante={l.fase === "PICK" ? "advertencia" : "exito"}>{fase}</QEtiqueta>}
+                                    <strong>{t("orden.cantidadUds", { cantidad: l.cantidad })}</strong>
+                                    {l.loteId && <span>{t("orden.loteLoteid", { loteId: l.loteId })}</span>}
+                                </div>
+                                {de && <div className="LecturasLinea__lugar">{t("orden.lecturaDe", { lugar: de })}</div>}
+                                {a && <div className="LecturasLinea__lugar">{t("orden.lecturaA", { lugar: a })}</div>}
+                                <div className="LecturasLinea__pie">
+                                    <span className="LecturasLinea__fecha">{formatearFechaHoraLectura(l.fechaHora)}</span>
+                                    <QBoton variante="borde" tamaño="pequeño" onClick={borrar(l)}>{t("orden.borrar")}</QBoton>
+                                </div>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </div>
         );
     };
     return Componente;

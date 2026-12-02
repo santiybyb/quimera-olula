@@ -106,6 +106,7 @@ interface LecturaLineaOrdenApi {
     caja_destino: string | null;
     fecha_hora: string;
     lectura_caja_id: string | null;
+    fase?: "PICK" | "DROP" | null;
 }
 
 export interface LineaOrdenAlmacenApi {
@@ -225,6 +226,7 @@ export const lecturaLineaOrdenDesdeApi = (api: LecturaLineaOrdenApi): LecturaLin
     cajaDestino: api.caja_destino,
     fechaHora: new Date(api.fecha_hora),
     idLecturaCaja: api.lectura_caja_id,
+    fase: api.fase ?? null,
 });
 
 export const lineaOrdenDesdeApi = (api: LineaOrdenAlmacenApi): LineaOrdenAlmacen => ({
