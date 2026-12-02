@@ -105,3 +105,10 @@
         color: var(--color-texto-secundario);
     }
 }
+
+/* Nueva línea / Editar / Borrar: en móvil, solo con la orden abierta (cerrada no se pueden usar). */
+@media (max-width: 768px) {
+    .LineasOrden__botones[data-abierta="false"] {
+        display: none;
+    }
+}
