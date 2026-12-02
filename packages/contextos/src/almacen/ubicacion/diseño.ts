@@ -80,6 +80,8 @@ export interface DesgloseCajaStockUbicacion {
     caja: string | null;
     idLote: string | null;
     cantidad: number;
+    /** Caducidad del lote (ISO), si tiene. */
+    caducidad: string | null;
 }
 
 export type GetDesgloseCajaStockUbicacion = (stockUbicacionId: string) => Promise<DesgloseCajaStockUbicacion[]>;

@@ -209,6 +209,7 @@ interface DesgloseCajaStockUbicacionApi {
     lpn: string | null;
     lote_id: string | null;
     cantidad: number;
+    caducidad?: string | null;
 }
 
 const desgloseCajaFromApi = (api: DesgloseCajaStockUbicacionApi): DesgloseCajaStockUbicacion => ({
@@ -216,6 +217,7 @@ const desgloseCajaFromApi = (api: DesgloseCajaStockUbicacionApi): DesgloseCajaSt
     caja: api.lpn,
     idLote: api.lote_id,
     cantidad: api.cantidad,
+    caducidad: api.caducidad ?? null,
 });
 
 export const getDesgloseCajaStockUbicacion: GetDesgloseCajaStockUbicacion = async (stockUbicacionId) => {
