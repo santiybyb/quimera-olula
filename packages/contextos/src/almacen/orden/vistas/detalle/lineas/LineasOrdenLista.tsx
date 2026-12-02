@@ -11,7 +11,7 @@ import { ContextoError } from "@olula/lib/contexto.ts";
 import { useContext } from "react";
 import { LecturaLineaOrden, LineaOrdenAlmacen, OrdenAlmacen } from "../../../diseño.ts";
 import { deleteLecturaOrden } from "../../../infraestructura.ts";
-import { pedidoUnicoDeOrden, sobranteLinea, textoCambioPedido } from "../../../dominio.ts";
+import { ordenDeOtro, pedidoUnicoDeOrden, sobranteLinea, textoCambioPedido } from "../../../dominio.ts";
 import { definicionDeLinea, tieneFaseDrop, tieneFasePick } from "../../../pasos/catalogo.ts";
 import { cantidadHecha, cantidadPendiente } from "../../../pasos/lector.ts";
 import "./LineasOrdenLista.css";
@@ -196,7 +196,7 @@ const BotonPick = ({ orden, linea, publicar, tamaño }: PropsLinea & { publicar:
     return (
         <QBoton
             tamaño={tamaño}
-            deshabilitado={cantidadPendiente(linea, orden, "PICK") <= 0}
+            deshabilitado={ordenDeOtro(orden) || cantidadPendiente(linea, orden, "PICK") <= 0}
             onClick={(e) => {
                 e?.stopPropagation();
                 publicar("lectura_guion_pick_linea_solicitada", linea);
@@ -214,7 +214,7 @@ const BotonDrop = ({ orden, linea, publicar, tamaño }: PropsLinea & { publicar:
     return (
         <QBoton
             tamaño={tamaño}
-            deshabilitado={!hayRecogido || cantidadPendiente(linea, orden, "DROP") <= 0}
+            deshabilitado={ordenDeOtro(orden) || !hayRecogido || cantidadPendiente(linea, orden, "DROP") <= 0}
             onClick={(e) => {
                 e?.stopPropagation();
                 publicar("lectura_guion_drop_linea_solicitada", linea);

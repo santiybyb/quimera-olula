@@ -139,6 +139,12 @@ export const usuarioActualId = (): string | null => {
  * Una orden se puede adquirir si no está terminada y está libre o ya es del usuario.
  * Adquirir la propia sirve para liberar al usuario del resto de órdenes abiertas.
  */
+/** La orden la tiene adquirida otro usuario: no se lee en ella (pick ni drop) sin adquirirla antes. */
+export const ordenDeOtro = (
+    orden: Pick<OrdenAlmacen, "idResponsable">,
+    usuarioId: string | null = usuarioActualId(),
+): boolean => !!orden.idResponsable && orden.idResponsable !== usuarioId;
+
 export const ordenAdquirible = (
     orden: Pick<ItemOrdenAlmacen, "estado" | "idResponsable">,
     usuarioId: string | null,

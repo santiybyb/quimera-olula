@@ -9,6 +9,7 @@ import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEsta
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QInput, QuimeraAcciones } from "@olula/componentes/index.js";
 import { accionesDeOrden } from "./acciones_orden.ts";
+import { AdquirirOrdenDetalle } from "../adquirir/AdquirirOrdenDetalle.tsx";
 import { Detalle } from "@olula/componentes/detalle/Detalle.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
 import { ContextoError } from "@olula/lib/contexto.ts";
@@ -31,6 +32,7 @@ import {
     metaOrden,
     ordenVacia,
     pedidoUnicoDeOrden,
+    ordenDeOtro,
 } from "../../dominio.ts";
 import { crearCajasOrden, getEtiquetaEnvio, getReportEtiquetasOrden } from "../../infraestructura.ts";
 import { definicionDeLinea, tieneFaseDrop } from "../../pasos/catalogo.ts";
@@ -127,7 +129,9 @@ export const DetalleOrden = ({
         }
     }, [ordenId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    const accionPrincipal = sgaActivo && ctx.estado === "ABIERTA"
+    // En una orden de otro no se lee: primero hay que adquirirla (botón sobre las líneas).
+    const deOtro = ordenDeOtro(modelo);
+    const accionPrincipal = sgaActivo && ctx.estado === "ABIERTA" && !deOtro
         ? calcularAccionPrincipal(modelo, {
               emitirPickSolicitado: () => emitir("lectura_pick_solicitada"),
               emitirDropSolicitado: () => { iniciarAudioLectura(); emitir("lectura_drop_solicitada"); },
@@ -269,10 +273,10 @@ export const DetalleOrden = ({
                     <QBoton variante="borde" onClick={() => emitir("lectura_ubicacion_solicitada")}>{t("orden.lecturaBandeja")}</QBoton>
                 )}
                 {sgaActivo && modelo.lineas.some((l) => !!definicionDeLinea(l, modelo, "PICK")) && (
-                    <QBoton variante="borde" onClick={() => emitir("lectura_pick_solicitada")}>{t("orden.leerPick")}</QBoton>
+                    <QBoton variante="borde" deshabilitado={deOtro} onClick={() => emitir("lectura_pick_solicitada")}>{t("orden.leerPick")}</QBoton>
                 )}
                 {sgaActivo && modelo.lineas.some((l) => tieneFaseDrop(l, modelo)) && (
-                    <QBoton variante="borde" onClick={() => { iniciarAudioLectura(); emitir("lectura_drop_solicitada"); }}>{t("orden.leerDrop")}</QBoton>
+                    <QBoton variante="borde" deshabilitado={deOtro} onClick={() => { iniciarAudioLectura(); emitir("lectura_drop_solicitada"); }}>{t("orden.leerDrop")}</QBoton>
                 )}
                 {sgaActivo && (
                     <QBoton variante="borde" onClick={() => {
@@ -289,6 +293,12 @@ export const DetalleOrden = ({
             </div>
             {usarCajasCabecera && sgaActivo && <LecturasCajaOrden orden={ctx.orden} />}
             <h3 className="DetalleOrden__titulo-lineas">{t("orden.lineas")}</h3>
+            {sgaActivo && (
+                <AdquirirOrdenDetalle
+                    orden={ctx.orden}
+                    onAdquirida={() => emitir("orden_id_cambiada", ctx.orden.id, true)}
+                />
+            )}
             <LineasOrden
                 orden={ctx.orden}
                 lineas={ctx.lineas}

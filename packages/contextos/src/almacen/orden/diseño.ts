@@ -30,6 +30,8 @@ export interface OrdenAlmacen extends Entidad {
     esColocacion?: boolean;
     /** Si tiene cajas creadas (las que imprime «Imprimir etiquetas»). */
     tieneCajas?: boolean;
+    /** Quien la ha adquirido; en una orden adquirida solo lee (pick o drop) su responsable. */
+    idResponsable?: string | null;
 }
 
 export interface LineaOrdenAlmacen extends Entidad {
@@ -201,7 +203,8 @@ export interface DiferenciaPedidoOrden {
     diferencia: number;
 }
 export type GetDiferenciasPedidoOrden = (id: string) => Promise<DiferenciaPedidoOrden[]>;
-export type AdquirirOrden = (id: string) => Promise<void>;
+/** Con `forzar`, se la quita a otro responsable (antes se pide confirmación). */
+export type AdquirirOrden = (id: string, forzar?: boolean) => Promise<void>;
 export type PostColocacion = (id: string) => Promise<string>;
 export type GetReportEtiquetasOrden = (id: string) => Promise<Blob>;
 

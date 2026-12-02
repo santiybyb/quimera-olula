@@ -82,6 +82,7 @@ interface OrdenAlmacenApi {
     albaranes?: AlbaranOrdenApi[];
     es_colocacion?: boolean;
     tiene_cajas?: boolean;
+    responsable_id?: string | null;
 }
 
 interface AlbaranOrdenApi {
@@ -208,6 +209,7 @@ export const ordenDesdeApi = (api: OrdenAlmacenApi): OrdenAlmacen => ({
     lecturasCaja: (api.lecturas_caja ?? []).map(lecturaCajaOrdenDesdeApi),
     albaranes: (api.albaranes ?? []).map(albaranOrdenDesdeApi),
     esColocacion: !!api.es_colocacion,
+    idResponsable: api.responsable_id ?? null,
     tieneCajas: !!api.tiene_cajas,
 });
 
@@ -485,8 +487,9 @@ export const postEntradaDesdePedido: PostEntradaDesdePedido = async (nueva: Nuev
     return respuesta.id as string;
 };
 
-export const adquirirOrden: AdquirirOrden = async (id) => {
-    await RestAPI.patch(`${baseUrl}/${id}/adquirir`, {}, tAlmacen("orden.errorAlAdquirirLaOrden"));
+export const adquirirOrden: AdquirirOrden = async (id, forzar = false) => {
+    await RestAPI.patch(
+        `${baseUrl}/${id}/adquirir${forzar ? "?forzar=true" : ""}`, {}, tAlmacen("orden.errorAlAdquirirLaOrden"));
 };
 
 export interface DevolucionSobrante {
