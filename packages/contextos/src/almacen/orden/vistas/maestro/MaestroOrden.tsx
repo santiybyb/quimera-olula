@@ -13,6 +13,7 @@ import { listaActivaEntidadesInicial } from "@olula/lib/ListaActivaEntidades.js"
 import { getUrlParams, useUrlParams } from "@olula/lib/url-params.js";
 import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEstado.tsx";
 import { QTarjetaGenerica } from "@olula/componentes/moleculas/qtarjeta_generica.tsx";
+import { QIcono } from "@olula/componentes/atomos/qicono.tsx";
 import { formatearFechaString } from "@olula/lib/dominio.ts";
 import { useEffect, useMemo } from "react";
 import "./MaestroOrden.css";
@@ -205,7 +206,8 @@ const TEXTO_TIPO: Record<string, string> = {
     get TRASPASO() { return tAlmacen("comun.traspaso"); },
 };
 
-/** Tarjeta compacta: código y descripción con el estado en color; debajo, tipo, fecha y responsable. */
+/** Tarjeta compacta: código y descripción con el estado en color; debajo, tipo y fecha y, a la
+ *  derecha, el responsable (con el candado). */
 const TarjetaOrdenAlmacen = (orden: ItemOrdenAlmacen) => (
     <QTarjetaGenerica
         key={orden.id}
@@ -220,9 +222,15 @@ const TarjetaOrdenAlmacen = (orden: ItemOrdenAlmacen) => (
         arribaDerecha={<EtiquetaEstado {...etiquetaEstadoOrden(orden)} />}
         abajoIzquierda={
             <span className="TarjetaOrden__datos">
-                {[TEXTO_TIPO[orden.tipo] ?? orden.tipo, orden.fecha ? formatearFechaString(orden.fecha) : null, orden.idResponsable]
+                {[TEXTO_TIPO[orden.tipo] ?? orden.tipo, orden.fecha ? formatearFechaString(orden.fecha) : null]
                     .filter(Boolean).join(" · ")}
             </span>
         }
+        abajoDerecha={orden.idResponsable && (
+            <span className="TarjetaOrden__responsable" title={tAlmacen("orden.responsable")}>
+                <QIcono nombre="candado" tamaño="xs" />
+                {orden.idResponsable}
+            </span>
+        )}
     />
 );
