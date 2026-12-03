@@ -12,7 +12,7 @@ import "./AdquirirOrdenDetalle.css";
 /**
  * Sobre las líneas del detalle: adquirir la orden (pasar a ser su responsable) con un botón con el
  * candado y el usuario actual. Si la tiene otro, pide confirmación antes de quitársela. Si ya es
- * del usuario, lo indica con el candado cerrado. En una orden adquirida solo lee su responsable.
+ * del usuario, lo indica con el candado cerrado. Solo lee su responsable: libre, hay que adquirirla.
  */
 export const AdquirirOrdenDetalle = ({
     orden,
@@ -63,7 +63,11 @@ export const AdquirirOrdenDetalle = ({
                 <QIcono nombre="candado_abierto" tamaño="sm" />
                 {yo}
             </QBoton>
-            {responsable && <span className="AdquirirOrden__otro">{t("orden.laTieneUsuario", { usuario: responsable })}</span>}
+            <span className="AdquirirOrden__otro">
+                {responsable
+                    ? t("orden.laTieneUsuario", { usuario: responsable })
+                    : t("orden.adquierelaParaLeer")}
+            </span>
 
             {confirmando && responsable && (
                 <QModal abierto={true} nombre="quitarOrden" titulo={t("orden.ordenDeOtroUsuario")} onCerrar={() => setConfirmando(false)}>

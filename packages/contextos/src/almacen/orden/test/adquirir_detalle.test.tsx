@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { OrdenAlmacen } from "../diseño.ts";
-import { ordenDeOtro, ordenVacia } from "../dominio.ts";
+import { ordenNoEsMia, ordenVacia } from "../dominio.ts";
 
 const adquirirOrden = vi.fn(async () => {});
 vi.mock("../infraestructura.ts", () => ({ adquirirOrden: (...a: unknown[]) => adquirirOrden(...(a as [])) }));
@@ -17,10 +17,10 @@ describe("[orden-adquirir] adquirir desde el detalle", () => {
     });
     afterEach(() => localStorage.removeItem("whoami"));
 
-    test("es de otro solo si la tiene adquirida otro usuario", () => {
-        expect(ordenDeOtro(orden("ana"))).toBe(true);
-        expect(ordenDeOtro(orden("oscar"))).toBe(false);
-        expect(ordenDeOtro(orden(null))).toBe(false);
+    test("solo es mía si la tengo adquirida: libre o de otro, no se lee", () => {
+        expect(ordenNoEsMia(orden("ana"))).toBe(true);
+        expect(ordenNoEsMia(orden(null))).toBe(true);
+        expect(ordenNoEsMia(orden("oscar"))).toBe(false);
     });
 
     test("libre: el botón con el usuario la adquiere sin preguntar", async () => {

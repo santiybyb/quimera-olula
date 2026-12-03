@@ -32,7 +32,7 @@ import {
     metaOrden,
     ordenVacia,
     pedidoUnicoDeOrden,
-    ordenDeOtro,
+    ordenNoEsMia,
 } from "../../dominio.ts";
 import { crearCajasOrden, getEtiquetaEnvio, getReportEtiquetasOrden } from "../../infraestructura.ts";
 import { definicionDeLinea, tieneFaseDrop } from "../../pasos/catalogo.ts";
@@ -129,9 +129,9 @@ export const DetalleOrden = ({
         }
     }, [ordenId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    // En una orden de otro no se lee: primero hay que adquirirla (botón sobre las líneas).
-    const deOtro = ordenDeOtro(modelo);
-    const accionPrincipal = sgaActivo && ctx.estado === "ABIERTA" && !deOtro
+    // Solo lee el responsable: primero hay que adquirir la orden (botón sobre las líneas).
+    const noEsMia = ordenNoEsMia(modelo);
+    const accionPrincipal = sgaActivo && ctx.estado === "ABIERTA" && !noEsMia
         ? calcularAccionPrincipal(modelo, {
               emitirPickSolicitado: () => emitir("lectura_pick_solicitada"),
               emitirDropSolicitado: () => { iniciarAudioLectura(); emitir("lectura_drop_solicitada"); },
@@ -273,10 +273,10 @@ export const DetalleOrden = ({
                     <QBoton variante="borde" onClick={() => emitir("lectura_ubicacion_solicitada")}>{t("orden.lecturaBandeja")}</QBoton>
                 )}
                 {sgaActivo && modelo.lineas.some((l) => !!definicionDeLinea(l, modelo, "PICK")) && (
-                    <QBoton variante="borde" deshabilitado={deOtro} onClick={() => emitir("lectura_pick_solicitada")}>{t("orden.leerPick")}</QBoton>
+                    <QBoton variante="borde" deshabilitado={noEsMia} onClick={() => emitir("lectura_pick_solicitada")}>{t("orden.leerPick")}</QBoton>
                 )}
                 {sgaActivo && modelo.lineas.some((l) => tieneFaseDrop(l, modelo)) && (
-                    <QBoton variante="borde" deshabilitado={deOtro} onClick={() => { iniciarAudioLectura(); emitir("lectura_drop_solicitada"); }}>{t("orden.leerDrop")}</QBoton>
+                    <QBoton variante="borde" deshabilitado={noEsMia} onClick={() => { iniciarAudioLectura(); emitir("lectura_drop_solicitada"); }}>{t("orden.leerDrop")}</QBoton>
                 )}
                 {sgaActivo && (
                     <QBoton variante="borde" onClick={() => {
