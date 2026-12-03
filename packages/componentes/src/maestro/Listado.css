@@ -96,6 +96,45 @@
         }
     }
 
+    /* Con el botón de multiselección con texto, los filtros no se estiran: así el botón
+       queda justo a su lado y no al otro extremo de la cabecera. */
+    .listado-cabecera-izquierda:has(> .listado-multiseleccion) > .MaestroFiltrosControlado {
+        flex: 0 1 auto;
+    }
+
+    /* Multiselección con texto (junto a los filtros): tic + texto, marcado cuando está activa */
+    .listado-multiseleccion {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--espaciado-xxs, 4px);
+        height: 2rem;
+        padding: 0 var(--espaciado-xs, 8px);
+        border: var(--tamaño-borde-s) solid var(--color-borde-sutil);
+        border-radius: var(--redondeo-borde-s);
+        background: var(--color-superficie);
+        color: var(--color-texto-secundario);
+        font: inherit;
+        cursor: pointer;
+        fill: currentColor;
+
+        &:hover {
+            color: var(--color-texto-primario);
+            border-color: var(--color-borde-fuerte);
+        }
+
+        &.activo {
+            background: var(--color-primario-claro);
+            border-color: var(--color-primario);
+            color: var(--color-primario);
+            font-weight: 600;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--color-primario);
+            outline-offset: 2px;
+        }
+    }
+
     /* Densidad: botón cuadrado con borde, activo cuando está en compacta */
     .cambio-densidad {
         display: inline-grid;

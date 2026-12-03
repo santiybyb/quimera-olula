@@ -1,4 +1,4 @@
-import { QSelect } from "@olula/componentes/atomos/qselect.tsx";
+import { SelectorOpciones } from "./SelectorOpciones.tsx";
 import { obtenerOpcionesSelector } from "@olula/lib/infraestructura.ts";
 import { useEffect, useState } from "react";
 import { useTComun } from "../i18n/index.ts";
@@ -34,7 +34,7 @@ export const FormaPago = ({
   }, []);
 
   return (
-    <QSelect
+    <SelectorOpciones
       {...props}
       label={t("formaPago")}
       nombre={nombre}

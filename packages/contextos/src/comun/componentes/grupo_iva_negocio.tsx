@@ -1,4 +1,4 @@
-import { QSelect } from "@olula/componentes/atomos/qselect.tsx";
+import { SelectorOpciones } from "./SelectorOpciones.tsx";
 import { useTComun } from "../i18n/index.ts";
 import {
   OpcionGrupoIvaNegocio,
@@ -23,7 +23,7 @@ export const GrupoIvaNegocio = ({
   const opciones = useOpcionesGrupoIvaNegocio();
 
   return (
-    <QSelect
+    <SelectorOpciones
       {...props}
       label={label ?? t("grupoIvaNegocio")}
       nombre={nombre}

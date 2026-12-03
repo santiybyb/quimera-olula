@@ -1,4 +1,4 @@
-import { QSelect } from "@olula/componentes/atomos/qselect.tsx";
+import { SelectorOpciones } from "./SelectorOpciones.tsx";
 import { obtenerDatosSelector } from "@olula/lib/infraestructura.ts";
 import { useEffect, useState } from "react";
 import { useTComun } from "../i18n/index.ts";
@@ -45,7 +45,7 @@ export const Divisa = ({
   }, []);
 
   return (
-    <QSelect
+    <SelectorOpciones
       label={t("divisa")}
       nombre={nombre}
       valor={valor}

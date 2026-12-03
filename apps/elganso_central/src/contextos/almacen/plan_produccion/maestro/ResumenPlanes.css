@@ -1,0 +1,63 @@
+.ResumenPlanes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaciado-xs, 4px);
+    margin-bottom: var(--espaciado-s, 8px);
+
+    .resumen-cabecera {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--espaciado-s, 8px);
+    }
+
+    .resumen-alternar {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 6px;
+        border: none;
+        border-radius: var(--redondeo-borde-s, 4px);
+        background: transparent;
+        color: var(--color-primario);
+        font: inherit;
+        font-size: var(--tamaño-letra-xs, 0.75rem);
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .resumen-alternar:hover {
+        background: var(--color-superficie-sunken, var(--gris-2));
+    }
+
+    .resumen-alternar:focus-visible {
+        outline: 2px solid var(--color-focus, var(--color-primario));
+        outline-offset: 1px;
+    }
+
+    .resumen-ambito {
+        font-size: var(--tamaño-letra-xs, 0.75rem);
+        color: var(--color-texto-secundario);
+    }
+
+    .resumen-error {
+        color: var(--color-error, var(--rojo-7));
+    }
+
+    /* Tarjetas compactas: caben 5 en una fila ancha y bajan de línea en el maestro estrecho */
+    .resumen-tarjetas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: var(--espaciado-s, 8px);
+    }
+
+    quimera-tarjeta-resumen {
+        padding: var(--espaciado-s, 8px) var(--espaciado-m, 12px);
+        gap: 2px;
+
+        .valor {
+            font-size: 1.25rem;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+}

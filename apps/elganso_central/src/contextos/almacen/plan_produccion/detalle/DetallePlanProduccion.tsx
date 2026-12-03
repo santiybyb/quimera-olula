@@ -6,8 +6,9 @@ import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { useModelo } from "@olula/lib/useModelo.ts";
 import { useCallback, useEffect } from "react";
 import { BorrarPlanProduccion } from "../borrar/BorrarPlanProduccion.tsx";
-import { CabeceraPlanProduccion } from "../diseño.ts";
-import { metaCabeceraPlan, rejillaModificada } from "../dominio.ts";
+import { CrearPedidoPlanProduccion } from "../crear_pedido/CrearPedidoPlanProduccion.tsx";
+import { CabeceraPlanProduccion, PlanConDestino } from "../diseño.ts";
+import { destinoLineaNueva, lineasDeReferencias, metaCabeceraPlan, rejillaModificada } from "../dominio.ts";
 import { PegarExcelPlanProduccion } from "../pegar_excel/PegarExcelPlanProduccion.tsx";
 import { contextoDetallePlanInicial, guardarPlan } from "./detalle.ts";
 import "./DetallePlanProduccion.css";
@@ -15,11 +16,17 @@ import { getMaquina } from "./maquina.ts";
 import { RejillaPlanProduccion } from "./rejilla/RejillaPlanProduccion.tsx";
 import { TabGeneral } from "./TabGeneral.tsx";
 
+/**
+ * `destinoInicial`: proveedor y almacén con que nace un plan recién creado o copiado,
+ * para que los hereden sus primeras líneas (el plan no los guarda hasta tener líneas).
+ */
 export const DetallePlanProduccion = ({
     id,
+    destinoInicial,
     publicar = async () => {},
 }: {
     id?: string;
+    destinoInicial?: PlanConDestino;
     publicar?: EmitirEvento;
 }) => {
     const { ctx, emitir } = useMaquina(getMaquina, contextoDetallePlanInicial, publicar);
@@ -28,15 +35,18 @@ export const DetallePlanProduccion = ({
     const autoGuardar = useCallback(
         async (cabecera: CabeceraPlanProduccion) => {
             await guardarPlan(ctx, cabecera);
-            await emitir("plan_guardado");
+            await emitir("plan_guardado", cabecera);
         },
         [ctx, emitir]
     );
 
     const modelo = useModelo(metaCabeceraPlan, ctx.cabecera, autoGuardar);
 
+    // El destino del plan recién creado o copiado viaja con la carga: así lo aplica
+    // aunque la carga se repita (StrictMode) y no se pierde por una carga tardía.
     useEffect(() => {
-        emitir("plan_id_cambiado", id, true);
+        const payload = id && destinoInicial?.id === id ? destinoInicial : id;
+        emitir("plan_id_cambiado", payload, true);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [id]);
 
@@ -80,6 +90,7 @@ export const DetallePlanProduccion = ({
                                 <RejillaPlanProduccion
                                     rejilla={ctx.rejilla}
                                     modificada={rejillaModificada(ctx.lineas, ctx.rejilla)}
+                                    destino={destinoLineaNueva(modelo.modelo)}
                                     publicar={emitir}
                                 />
                             }
@@ -89,7 +100,17 @@ export const DetallePlanProduccion = ({
             </div>
 
             {estado === "BORRANDO" && <BorrarPlanProduccion plan={cabecera} publicar={emitir} />}
-            {estado === "PEGANDO_EXCEL" && <PegarExcelPlanProduccion publicar={emitir} />}
+            {estado === "PEGANDO_EXCEL" && (
+                <PegarExcelPlanProduccion publicar={emitir} proveedorCabecera={modelo.modelo.proveedorId} />
+            )}
+            {estado === "CREANDO_PEDIDO" && (
+                <CrearPedidoPlanProduccion
+                    plan={cabecera}
+                    lineas={lineasDeReferencias(ctx.rejilla, ctx.seleccionPedido)}
+                    rejillaSinGuardar={rejillaModificada(ctx.lineas, ctx.rejilla)}
+                    publicar={emitir}
+                />
+            )}
         </Detalle>
     );
 };

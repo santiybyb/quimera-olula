@@ -89,6 +89,9 @@ type ListadoProps<T extends Entidad> = {
   onModoMultiseleccionChanged?: (modo: boolean) => void;
   seleccionadas?: string[];
   onMultiSeleccion?: (seleccionadas: string[]) => void;
+  /** Con texto, el conmutador de multiselección es un botón con el tic y ese texto
+   *  a la izquierda, junto a los filtros; sin él, solo el icono a la derecha. */
+  textoMultiseleccion?: string;
   urlDescarga?: string;
   formatosDescarga?: FormatoDescarga[];
   /** Totales encima del listado, calculados en el servidor con el filtro activo. */
@@ -128,6 +131,7 @@ export const Listado = <T extends Entidad>({
   onModoMultiseleccionChanged,
   seleccionadas,
   onMultiSeleccion,
+  textoMultiseleccion,
   urlDescarga,
   formatosDescarga,
   widgets,
@@ -625,6 +629,18 @@ export const Listado = <T extends Entidad>({
             />
           )}
 
+          {onMultiSeleccion && textoMultiseleccion && (
+            <button
+              type="button"
+              className={`listado-multiseleccion${multiseleccionInterna ? " activo" : ""}`}
+              onClick={toggleModoMultiseleccion}
+              aria-pressed={multiseleccionInterna}
+            >
+              <QIcono nombre="check" tamaño="sm" />
+              {textoMultiseleccion}
+            </button>
+          )}
+
           {urlDescarga && formatosDescarga && formatosDescarga.length > 0 && (
             <div className="listado-descarga">
               {formatosDescarga.length > 1 && (
@@ -652,7 +668,7 @@ export const Listado = <T extends Entidad>({
 
         <div className="listado-cabecera-derecha">
           {acciones}
-          {onMultiSeleccion && (
+          {onMultiSeleccion && !textoMultiseleccion && (
             <div className="cambio-modo">
               <span
                 className={`cambio-modo-icono${multiseleccionInterna ? " activo" : ""}`}

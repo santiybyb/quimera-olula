@@ -1,0 +1,10 @@
+.AlmacenPlan {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+
+    > :first-child {
+        flex: 1;
+        min-width: 0;
+    }
+}

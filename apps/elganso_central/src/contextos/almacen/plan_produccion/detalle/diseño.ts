@@ -4,7 +4,8 @@ export type EstadoDetallePlanProduccion =
     | 'INICIAL'
     | 'ABIERTO'
     | 'BORRANDO'
-    | 'PEGANDO_EXCEL';
+    | 'PEGANDO_EXCEL'
+    | 'CREANDO_PEDIDO';
 
 /**
  * `lineas` son las del servidor; `rejilla` es la copia en memoria que edita el
@@ -15,4 +16,6 @@ export type ContextoDetallePlanProduccion = {
     cabecera: CabeceraPlanProduccion;
     lineas: LineaPlanProduccion[];
     rejilla: LineaPlanProduccion[];
+    /** Referencias seleccionadas en la rejilla para crear un pedido de proveedor. */
+    seleccionPedido: string[];
 };

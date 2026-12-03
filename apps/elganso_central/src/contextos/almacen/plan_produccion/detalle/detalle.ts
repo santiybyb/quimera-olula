@@ -1,11 +1,12 @@
 import { ProcesarContexto } from "@olula/lib/diseño.ts";
-import { CabeceraPlanProduccion } from "../diseño.ts";
+import { CabeceraPlanProduccion, DestinoLineas, PlanConDestino } from "../diseño.ts";
 import {
-    anadirLinea, aplicarDestino, cabeceraPlanVacia, cambiarCantidad, cambiosCabecera,
-    destinoDeCabecera, FilaResuelta, fusionarPegado, quitarLinea, rejillaModificada,
+    ALMACEN_DEFECTO, anadirLinea, aplicarDestino, cabeceraAlCargar, cabeceraPlanVacia, cambiarCantidad, cambiosCabecera,
+    conservarDestinoSinLineas, destinoDeCabecera, destinoLineaNueva, repartirCantidad, FilaResuelta, fusionarPegado, quitarLinea, quitarLineas,
+    rejillaModificada,
 } from "../dominio.ts";
 import {
-    getPlanProduccion, getTallasArticulo, patchLineasPlanProduccion, patchPlanProduccion,
+    getNombreAlmacen, getPlanProduccion, getTallasArticulo, patchLineasPlanProduccion, patchPlanProduccion,
 } from "../infraestructura.ts";
 import { ContextoDetallePlanProduccion, EstadoDetallePlanProduccion } from "./diseño.ts";
 
@@ -16,14 +17,26 @@ export const contextoDetallePlanInicial: ContextoDetallePlanProduccion = {
     cabecera: cabeceraPlanVacia,
     lineas: [],
     rejilla: [],
+    seleccionPedido: [],
 };
 
+/**
+ * Carga el plan. El payload es su id o, si acaba de crearse o copiarse, el id con el
+ * destino que heredarán sus primeras líneas. Un plan sin líneas toma AWEB si no tiene almacén.
+ */
 export const cargarContexto: ProcesarDetalle = async (contexto, payload) => {
-    const id = payload as string | undefined;
+    const { id, destino } = typeof payload === 'object' && payload !== null
+        ? payload as PlanConDestino
+        : { id: payload as string | undefined, destino: undefined };
     if (!id) return { ...contextoDetallePlanInicial, estado: 'INICIAL' };
 
-    const { cabecera, lineas } = await getPlanProduccion(id);
-    return { ...contexto, estado: 'ABIERTO', cabecera, lineas, rejilla: lineas };
+    const leido = await getPlanProduccion(id);
+    const { lineas } = leido;
+    const cabecera = cabeceraAlCargar(leido.cabecera, lineas, destino);
+    const nombreAlmacen = cabecera.almacenId === ALMACEN_DEFECTO && !cabecera.nombreAlmacen
+        ? await getNombreAlmacen(ALMACEN_DEFECTO)
+        : cabecera.nombreAlmacen;
+    return { ...contexto, estado: 'ABIERTO', cabecera: { ...cabecera, nombreAlmacen }, lineas, rejilla: lineas };
 };
 
 /**
@@ -32,8 +45,11 @@ export const cargarContexto: ProcesarDetalle = async (contexto, payload) => {
  * sin guardar se les aplica también el destino (si no, al guardar la rejilla se
  * revertiría) y se conservan; si no los tiene, se toma la rejilla del servidor.
  */
-export const refrescarCabecera: ProcesarDetalle = async (contexto) => {
-    const { cabecera, lineas } = await getPlanProduccion(contexto.cabecera.id);
+export const refrescarCabecera: ProcesarDetalle = async (contexto, payload) => {
+    const guardada = (payload as CabeceraPlanProduccion | undefined) ?? contexto.cabecera;
+    const leido = await getPlanProduccion(contexto.cabecera.id);
+    const { lineas } = leido;
+    const cabecera = conservarDestinoSinLineas(leido.cabecera, lineas, guardada);
     const rejilla = rejillaModificada(contexto.lineas, contexto.rejilla)
         ? aplicarDestino(contexto.rejilla, destinoDeCabecera(cabecera))
         : lineas;
@@ -64,10 +80,23 @@ export const quitarLineaRejilla: ProcesarDetalle = async (contexto, payload) => 
     rejilla: quitarLinea(contexto.rejilla, payload as number),
 });
 
+export const quitarLineasRejilla: ProcesarDetalle = async (contexto, payload) => ({
+    ...contexto,
+    rejilla: quitarLineas(contexto.rejilla, payload as string[]),
+});
+
 /** Consulta las tallas de la referencia (error si no existe) y añade la línea. */
+/**
+ * El payload trae la referencia, la cantidad total a repartir entre sus tallas (según
+ * su escandallo o a partes iguales) y el destino (proveedor, almacén, fecha de entrega)
+ * que muestra la cabecera en pantalla, aunque su auto-guardado aún no haya terminado.
+ */
 export const anadirLineaRejilla: ProcesarDetalle = async (contexto, payload) => {
-    const referencia = String(payload ?? "").trim();
+    const { referencia: texto, cantidad, destino } =
+        payload as { referencia: string; cantidad?: number; destino?: DestinoLineas };
+    const referencia = String(texto ?? "").trim();
     if (!referencia) return contexto;
+    const destinoLinea = destino ?? destinoLineaNueva(contexto.cabecera);
 
     const [articulo] = await getTallasArticulo([referencia]);
     if (!articulo) {
@@ -75,7 +104,7 @@ export const anadirLineaRejilla: ProcesarDetalle = async (contexto, payload) => 
     }
     return {
         ...contexto,
-        rejilla: anadirLinea(contexto.rejilla, articulo, destinoDeCabecera(contexto.cabecera)),
+        rejilla: anadirLinea(contexto.rejilla, articulo, destinoLinea, repartirCantidad(articulo, cantidad ?? 0)),
     };
 };
 
@@ -86,7 +115,9 @@ export const descartarRejilla: ProcesarDetalle = async (contexto) => ({
 
 export const guardarRejilla: ProcesarDetalle = async (contexto) => {
     await patchLineasPlanProduccion(contexto.cabecera.id, contexto.rejilla);
-    const { cabecera, lineas } = await getPlanProduccion(contexto.cabecera.id);
+    const leido = await getPlanProduccion(contexto.cabecera.id);
+    const { lineas } = leido;
+    const cabecera = conservarDestinoSinLineas(leido.cabecera, lineas, contexto.cabecera);
     return [
         { ...contexto, cabecera, lineas, rejilla: lineas },
         [["plan_cambiado", cabecera]],
@@ -96,5 +127,27 @@ export const guardarRejilla: ProcesarDetalle = async (contexto) => {
 /** Fusiona en la rejilla en memoria las filas válidas del modal de pegado. */
 export const importarPegado: ProcesarDetalle = async (contexto, payload) => ({
     ...contexto,
-    rejilla: fusionarPegado(contexto.rejilla, payload as FilaResuelta[], destinoDeCabecera(contexto.cabecera)),
+    rejilla: fusionarPegado(contexto.rejilla, payload as FilaResuelta[], destinoLineaNueva(contexto.cabecera)),
+});
+
+export const solicitarPedido: ProcesarDetalle = async (contexto, payload) => ({
+    ...contexto,
+    estado: 'CREANDO_PEDIDO',
+    seleccionPedido: payload as string[],
+});
+
+/** El modal ya creó el pedido: se recarga el plan para ver sus códigos en la rejilla. */
+export const recargarTrasPedido: ProcesarDetalle = async (contexto) => {
+    const { cabecera, lineas } = await getPlanProduccion(contexto.cabecera.id);
+    // plan_cambiado: el maestro muestra el pedido nuevo en la columna Pedidos
+    return [
+        { ...contexto, estado: 'ABIERTO', cabecera, lineas, rejilla: lineas, seleccionPedido: [] },
+        [["plan_cambiado", cabecera]],
+    ];
+};
+
+export const cancelarPedido: ProcesarDetalle = async (contexto) => ({
+    ...contexto,
+    estado: 'ABIERTO',
+    seleccionPedido: [],
 });

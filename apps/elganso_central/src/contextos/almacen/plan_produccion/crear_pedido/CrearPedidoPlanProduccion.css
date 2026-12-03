@@ -1,0 +1,18 @@
+.CrearPedidoPlanProduccion {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 640px;
+
+    p {
+        margin: 0;
+    }
+
+    .crear-pedido-referencias {
+        margin: 0;
+        padding-left: 1.2em;
+        max-height: 240px;
+        overflow-y: auto;
+        font-size: 0.9em;
+    }
+}

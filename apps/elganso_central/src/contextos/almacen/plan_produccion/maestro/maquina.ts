@@ -12,9 +12,16 @@ export const getMaquina: () => Maquina<EstadoMaestroPlanProduccion, ContextoMaes
         criteria_cambiado: [maestro.Planes.filtrar, maestro.recargarPlanes],
         siguiente_pagina: [maestro.Planes.filtrar, maestro.ampliarPlanes],
         crear_plan_solicitado: "CREANDO",
+        copia_de_plan_solicitada: "COPIANDO",
+        seleccionados_cambiados: maestro.cambiarSeleccionados,
+        exportacion_solicitada: maestro.exportarSeleccionados,
     },
     CREANDO: {
         alta_de_plan_cancelada: "INICIAL",
-        plan_creado: maestro.incluirPlanCreadoPorId,
+        plan_creado: maestro.incluirPlanCreado,
+    },
+    COPIANDO: {
+        copia_de_plan_cancelada: "INICIAL",
+        plan_copiado: maestro.incluirPlanCreado,
     },
 });

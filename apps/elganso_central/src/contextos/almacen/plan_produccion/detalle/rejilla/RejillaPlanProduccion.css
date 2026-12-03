@@ -19,6 +19,22 @@
         gap: 8px;
     }
 
+    /* Referencia y, a su derecha, la cantidad: siempre en la misma fila */
+    .rejilla-alta {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: flex-end;
+        gap: 8px;
+    }
+
+    .rejilla-referencia {
+        width: 200px;
+    }
+
+    .rejilla-cantidad {
+        width: 90px;
+    }
+
     .rejilla-guardado {
         margin-left: auto;
         align-items: center;
@@ -108,6 +124,17 @@
         text-overflow: ellipsis;
     }
 
+    /* Pedido de proveedor y fecha de entrega de la línea: solo lectura */
+    .rejilla-pedido, .rejilla-fecha {
+        color: var(--color-texto-secundario);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .rejilla-pedido a {
+        color: var(--color-primario);
+        font-weight: 600;
+    }
+
     td.rejilla-numero {
         text-align: right;
         padding: 0;
@@ -151,7 +178,38 @@
         z-index: 3;
     }
 
-    td.rejilla-accion, th.rejilla-accion {
+    /* Multiselección: casilla fija a la izquierda, delante de la referencia */
+    .rejilla-check {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        width: 32px;
+        min-width: 32px;
+        max-width: 32px;
+        box-sizing: border-box;
+        padding: 0;
+        text-align: center;
+    }
+
+    thead th.rejilla-check, tfoot td.rejilla-check {
+        z-index: 3;
+    }
+
+    .rejilla-check input {
+        margin: 0;
+        cursor: pointer;
+        accent-color: var(--color-primario);
+    }
+
+    table.rejilla-con-seleccion .rejilla-ref {
+        left: 32px;
+    }
+
+    tr.rejilla-seleccionada td:not(.rejilla-sin-talla) {
+        background: var(--color-primario-claro, var(--color-superficie-sunken));
+    }
+
+        td.rejilla-accion, th.rejilla-accion {
         padding: 0 4px;
         border-right: none;
     }

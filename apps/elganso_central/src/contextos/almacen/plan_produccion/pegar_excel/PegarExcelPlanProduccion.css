@@ -83,6 +83,50 @@
         font-variant-numeric: tabular-nums;
     }
 
+    .pegado-proveedor {
+        border: 1px solid var(--color-borde-sutil);
+        border-radius: 6px;
+        padding: 8px 12px;
+        background: var(--color-superficie-sunken);
+    }
+
+    fieldset.pegado-proveedor-aviso {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 0;
+        border-color: var(--color-advertencia);
+        background: var(--color-advertencia-claro);
+
+        legend {
+            font-weight: 600;
+            color: var(--color-advertencia-oscuro);
+            padding: 0 4px;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .pegado-incluir {
+            margin-top: 4px;
+            padding-top: 6px;
+            border-top: 1px solid var(--color-borde-sutil);
+        }
+    }
+
+    .pegado-contador.pegado-excluidas {
+        background: var(--color-advertencia-claro);
+        color: var(--color-advertencia-oscuro);
+    }
+
+    tr.pegado-excluida td {
+        color: var(--color-texto-secundario);
+    }
+
     tr.pegado-erronea td {
         background: var(--color-error-suave);
         color: var(--color-error-texto);

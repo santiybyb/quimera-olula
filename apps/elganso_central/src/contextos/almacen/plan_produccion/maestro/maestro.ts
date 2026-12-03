@@ -1,7 +1,9 @@
+import { descargarDocumento } from "@olula/lib/api/documentos.ts";
 import { Criteria, ProcesarContexto } from "@olula/lib/diseño.ts";
 import { accionesListaActivaEntidades, ProcesarListaActivaEntidades } from "@olula/lib/ListaActivaEntidades.ts";
-import { ItemPlanProduccion } from "../diseño.ts";
-import { getPlanesProduccion, getPlanProduccion } from "../infraestructura.ts";
+import { FormatoExportacion, ItemPlanProduccion, PlanConDestino } from "../diseño.ts";
+import { nombreExportacion, planesAExportar } from "../dominio.ts";
+import { exportarPlanesProduccion, getPlanesProduccion, getPlanProduccion } from "../infraestructura.ts";
 import { ContextoMaestroPlanProduccion, EstadoMaestroPlanProduccion } from "./diseño.ts";
 
 type ProcesarMaestro = ProcesarContexto<EstadoMaestroPlanProduccion, ContextoMaestroPlanProduccion>;
@@ -21,12 +23,17 @@ export const ampliarPlanes: ProcesarMaestro = async (contexto, payload) => {
     return Planes.ampliar(contexto, resultado);
 };
 
-/** El modal ya hizo el POST; se obtiene la cabecera y se incluye en la lista. */
-export const incluirPlanCreadoPorId: ProcesarMaestro = async (contexto, payload) => {
-    const { cabecera } = await getPlanProduccion(payload as string);
+/**
+ * El modal ya hizo el POST (alta o copia); se obtiene la cabecera, se incluye en la
+ * lista y se guarda el destino que heredarán sus primeras líneas.
+ */
+export const incluirPlanCreado: ProcesarMaestro = async (contexto, payload) => {
+    const nuevo = payload as PlanConDestino;
+    const { cabecera } = await getPlanProduccion(nuevo.id);
     return {
         ...contexto,
         estado: "INICIAL",
+        destinoNuevo: nuevo,
         planes: {
             ...contexto.planes,
             lista: [cabecera, ...contexto.planes.lista],
@@ -34,4 +41,22 @@ export const incluirPlanCreadoPorId: ProcesarMaestro = async (contexto, payload)
             activo: cabecera.id,
         },
     };
+};
+
+export const cambiarSeleccionados: ProcesarMaestro = async (contexto, payload) => ({
+    ...contexto,
+    seleccionados: payload as string[],
+});
+
+/**
+ * Descarga la propuesta de pedido (Excel o, con payload "pdf", informe PDF) de los planes
+ * marcados con la multiselección o, si no hay ninguno marcado, del plan activo.
+ */
+export const exportarSeleccionados: ProcesarMaestro = async (contexto, payload) => {
+    const ids = planesAExportar(contexto.seleccionados, contexto.planes.activo);
+    if (ids.length === 0) return contexto;
+    const formato: FormatoExportacion = payload === "pdf" ? "pdf" : "xlsx";
+    const fichero = await exportarPlanesProduccion(ids, formato);
+    await descargarDocumento(fichero, nombreExportacion(new Date(), formato));
+    return contexto;
 };

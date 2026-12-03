@@ -7,18 +7,44 @@ import { criteriaDefecto } from "@olula/lib/dominio.ts";
 import { listaActivaEntidadesInicial } from "@olula/lib/ListaActivaEntidades.ts";
 import { getUrlParams, useUrlParams } from "@olula/lib/url-params.ts";
 import { useEffect, useMemo } from "react";
+import { CopiarPlanProduccion } from "../copiar/CopiarPlanProduccion.tsx";
 import { CrearPlanProduccion } from "../crear/CrearPlanProduccion.tsx";
 import { DetallePlanProduccion } from "../detalle/DetallePlanProduccion.tsx";
-import { ItemPlanProduccion } from "../diseño.ts";
+import { ItemPlanProduccion, PedidoPlan } from "../diseño.ts";
+import {
+    MAXIMO_PLANES_EXPORTAR, ordenSoloPorColumnasDelServidor, textoExportar, urlPedidoProveedor,
+} from "../dominio.ts";
+import "./MaestroConDetallePlanProduccion.css";
+import { ResumenPlanes } from "./ResumenPlanes.tsx";
 import { getMaquina } from "./maquina.ts";
 
 const metaTablaPlan: MetaTabla<ItemPlanProduccion> = [
     { id: "id", cabecera: "Código" },
     { id: "descripcion", cabecera: "Descripción" },
     { id: "fecha", cabecera: "Fecha", tipo: "fecha" },
-    { id: "estado", cabecera: "Estado" },
+    // data-estado: el CSS colorea la fila entera (Abierto en verde, Cerrado en rojo)
+    { id: "estado", cabecera: "Estado", render: (plan) => <span data-estado={plan.estado}>{plan.estado}</span> },
     { id: "cantidad", cabecera: "Cantidad", tipo: "numero" },
+    { id: "pedidos", cabecera: "Pedidos", render: (plan) => <PedidosPlan pedidos={plan.pedidos} /> },
 ];
+
+/** Códigos de los pedidos de compra del plan; cada uno abre el pedido en otra pestaña. */
+const PedidosPlan = ({ pedidos }: { pedidos: PedidoPlan[] }) => (
+    <span className="plan-pedidos">
+        {pedidos.map((pedido) => (
+            <a
+                key={pedido.id}
+                href={urlPedidoProveedor(pedido.id)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={`Ver el pedido ${pedido.codigo}`}
+                onClick={(e) => e.stopPropagation()}
+            >
+                {pedido.codigo}
+            </a>
+        ))}
+    </span>
+);
 
 export const MaestroConDetallePlanProduccion = () => {
     const criteriaBase = useMemo(() => criteriaDefecto, []);
@@ -29,9 +55,11 @@ export const MaestroConDetallePlanProduccion = () => {
     const { ctx, emitir } = useMaquina(getMaquina, {
         estado: "INICIAL",
         planes: listaActivaEntidadesInicial<ItemPlanProduccion>(id, criteriaInicial),
+        seleccionados: [],
     });
 
-    const { estado, planes } = ctx;
+    const { estado, planes, seleccionados } = ctx;
+    const activo = planes.lista.find((p) => p.id === planes.activo);
 
     useUrlParams(planes.activo, planes.criteria);
 
@@ -46,6 +74,11 @@ export const MaestroConDetallePlanProduccion = () => {
                 Maestro={
                     <>
                         <h2>Planes de producción</h2>
+                        <ResumenPlanes
+                            filtro={planes.criteria.filtro}
+                            seleccionados={seleccionados}
+                            version={planes.lista}
+                        />
                         <Listado<ItemPlanProduccion>
                             metaTabla={metaTablaPlan}
                             criteria={planes.criteria}
@@ -54,32 +87,61 @@ export const MaestroConDetallePlanProduccion = () => {
                             entidades={planes.lista}
                             totalEntidades={planes.total}
                             seleccionada={planes.activo}
+                            seleccionadas={seleccionados}
+                            textoMultiseleccion="Seleccionar"
+                            onMultiSeleccion={(ids) => emitir("seleccionados_cambiados", ids)}
                             renderAcciones={() => (
                                 <div className="maestro-botones">
                                     <QBoton onClick={() => emitir("crear_plan_solicitado")}>
                                         Nuevo plan
                                     </QBoton>
+                                    <QBoton
+                                        variante="borde"
+                                        onClick={() => emitir("copia_de_plan_solicitada")}
+                                        deshabilitado={!activo}
+                                    >
+                                        Copiar
+                                    </QBoton>
+                                    {(["xlsx", "pdf"] as const).map((formato) => (
+                                        <QBoton
+                                            key={formato}
+                                            variante="borde"
+                                            onClick={() => emitir("exportacion_solicitada", formato)}
+                                            deshabilitado={
+                                                (seleccionados.length === 0 && !activo)
+                                                || seleccionados.length > MAXIMO_PLANES_EXPORTAR
+                                            }
+                                        >
+                                            {textoExportar(seleccionados.length, formato)}
+                                        </QBoton>
+                                    ))}
                                 </div>
                             )}
                             onSeleccion={(payload) => emitir("plan_seleccionado", payload)}
-                            onCriteriaChanged={(payload) => emitir("criteria_cambiado", payload)}
+                            onCriteriaChanged={(payload) => emitir(
+                                "criteria_cambiado", ordenSoloPorColumnasDelServidor(payload, planes.criteria)
+                            )}
                             onSiguientePagina={(payload) => emitir("siguiente_pagina", payload)}
                         />
                     </>
                 }
-                Detalle={<DetallePlanProduccion id={planes.activo} publicar={emitir} />}
+                Detalle={
+                    <DetallePlanProduccion id={planes.activo} destinoInicial={ctx.destinoNuevo} publicar={emitir} />
+                }
                 seleccionada={planes.activo}
                 modoDisposicion="maestro-dinamico"
             />
 
             {estado === "CREANDO" && <CrearPlanProduccion publicar={emitir} />}
+            {estado === "COPIANDO" && activo && <CopiarPlanProduccion plan={activo} publicar={emitir} />}
         </div>
     );
 };
 
 const TarjetaPlan = (plan: ItemPlanProduccion) => (
-    <div className="tarjeta-plan-produccion" key={plan.id}>
+    <div className="tarjeta-plan-produccion" key={plan.id} data-estado={plan.estado}>
         <div>{plan.id} - {plan.descripcion}</div>
         <div>{plan.estado} · {plan.cantidad} uds.</div>
+        {plan.pedidos.length > 0 && <PedidosPlan pedidos={plan.pedidos} />}
     </div>
 );

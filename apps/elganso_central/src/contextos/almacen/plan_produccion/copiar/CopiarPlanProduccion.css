@@ -1,0 +1,18 @@
+.CopiarPlanProduccion {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    p {
+        margin: 0;
+        color: var(--color-texto-secundario);
+    }
+
+    quimera-input[nombre="id"] {
+        grid-column: span 4;
+    }
+
+    quimera-input[nombre="descripcion"] {
+        grid-column: span 8;
+    }
+}

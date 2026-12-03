@@ -1,0 +1,36 @@
+.PlanProduccion {
+    /* Pastel claro (en oscuro, el tono mezclado con transparencia, como --color-error-suave) */
+    --fondo-plan-abierto: light-dark(var(--verde-1), color-mix(in srgb, var(--verde-9) 25%, transparent));
+    --fondo-plan-cerrado: light-dark(var(--rojo-1), color-mix(in srgb, var(--rojo-9) 25%, transparent));
+
+    /* Pedidos de compra del plan: enlaces que abren el pedido */
+    .plan-pedidos {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 2px 8px;
+        font-variant-numeric: tabular-nums;
+
+        a {
+            color: var(--color-primario);
+            font-weight: 600;
+        }
+    }
+
+    /* Fila según el estado del plan: Abierto en verde pastel claro, Cerrado en rojo pastel
+       claro. La fila seleccionada conserva su resaltado. */
+    tbody tr:not([data-seleccionada="true"]):has(td.estado [data-estado="Abierto"]) > td {
+        background: var(--fondo-plan-abierto);
+    }
+
+    tbody tr:not([data-seleccionada="true"]):has(td.estado [data-estado="Cerrado"]) > td {
+        background: var(--fondo-plan-cerrado);
+    }
+
+    .tarjeta-plan-produccion[data-estado="Abierto"] {
+        background: var(--fondo-plan-abierto);
+    }
+
+    .tarjeta-plan-produccion[data-estado="Cerrado"] {
+        background: var(--fondo-plan-cerrado);
+    }
+}
