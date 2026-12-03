@@ -109,6 +109,8 @@ export const QModal = ({
     enfocarCampo(modal);
   }, [abierto]);
 
+  // Pulsar fuera del diálogo no lo cierra (se perdía lo escrito o leído a medias): solo su botón
+  // de cerrar, Escape o el cierre por voz.
   useEffect(() => {
     const modal = refModal.current;
     if (!modal) return;
@@ -126,24 +128,12 @@ export const QModal = ({
       onCerrar?.();
     };
 
-    const manejarClick = (e: MouseEvent, modal: HTMLDialogElement) => {
-      if (!modal) return;
-
-      if (e.target === modal) {
-        if (bloquearCierre) return;
-        return modal.close();
-      }
-    };
-
     modal.addEventListener("cancel", manejarCancel);
     modal.addEventListener("close", manejarClose);
-    const clickHandler = (e: MouseEvent) => manejarClick(e, modal);
-    modal.addEventListener("click", clickHandler);
 
     return () => {
       modal.removeEventListener("cancel", manejarCancel);
       modal.removeEventListener("close", manejarClose);
-      modal.removeEventListener("click", clickHandler);
     };
   }, [bloquearCierre, onCerrar]);
 

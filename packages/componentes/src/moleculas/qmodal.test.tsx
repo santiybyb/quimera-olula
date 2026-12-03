@@ -54,3 +54,17 @@ describe("[qmodal-foco] el cursor en el campo al abrirse", () => {
     expect(screen.getByLabelText("dos")).not.toHaveFocus();
   });
 });
+
+describe("[qmodal-sin-clickaway] pulsar fuera no cierra", () => {
+  test("un clic en el fondo del diálogo no lo cierra", () => {
+    conShowModalQueEnfocaLaX();
+    const close = vi.spyOn(HTMLDialogElement.prototype, "close");
+    const onCerrar = vi.fn();
+    const { container } = render(
+      <QModal nombre="m" abierto onCerrar={onCerrar}><p>contenido</p></QModal>,
+    );
+    container.querySelector("dialog")!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(close).not.toHaveBeenCalled();
+    expect(onCerrar).not.toHaveBeenCalled();
+  });
+});
