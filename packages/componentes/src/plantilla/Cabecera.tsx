@@ -18,6 +18,7 @@ import { estaAutentificado } from "./autenticacion";
 import { useEsMovil } from "../maestro/useEsMovil.ts";
 import { useMenuControl } from "./useMenuControl";
 import { BotonPersonalizar } from "../vistas/PanelPersonalizar.tsx";
+import { usePantallasMenu } from "../menu/usePantallasMenu.ts";
 
 export type CabeceraProps = {
   logoSrc?: string;
@@ -62,6 +63,9 @@ export const CabeceraBase = ({
   } = useMenuControl();
   const esMovil = useEsMovil();
   const autenticado = estaAutentificado();
+  // Sin sesión solo hay menú si la app tiene entradas públicas.
+  const { conSesion, pantallas } = usePantallasMenu();
+  const hayMenu = conSesion || pantallas.length > 0;
   const [modoVoz, setModoVoz] = useModoVozActivo();
 
   useEffect(() => {
@@ -80,15 +84,18 @@ export const CabeceraBase = ({
   return (
     <>
       <header className="cabecera-principal">
-        <button
-          id="boton-menu-lateral"
-          aria-label={esMovil ? t("cabecera.abrirMenuLateral") : t("cabecera.expandirMenuLateral")}
-          onClick={() =>
-            esMovil ? toggleMenu("lateral") : alternarLateralExpandido()
-          }
-        ></button>
-
-        <label htmlFor="boton-menu-lateral" id="etiqueta-menu-abierto" />
+        {hayMenu && (
+          <>
+            <button
+              id="boton-menu-lateral"
+              aria-label={esMovil ? t("cabecera.abrirMenuLateral") : t("cabecera.expandirMenuLateral")}
+              onClick={() =>
+                esMovil ? toggleMenu("lateral") : alternarLateralExpandido()
+              }
+            ></button>
+            <label htmlFor="boton-menu-lateral" id="etiqueta-menu-abierto" />
+          </>
+        )}
         <Link to="/">
           {Logo ? (
             <Logo />

@@ -6,7 +6,11 @@ export const authMiddleware: MiddlewareFunction = async ({ request }, next) => {
     const url = new URL(request.url);
 
     const rutasPublicas = ["/login", "/auth/passkey/enlace-magico", "/auth/reset-password"];
-    if (rutasPublicas.includes(url.pathname)) return;
+    if (rutasPublicas.includes(url.pathname)) {
+        // Sin redirigir: solo para olvidar una sesión caducada que siga guardada.
+        await comprobarToken().catch(() => undefined);
+        return;
+    }
 
     await comprobarToken().catch((_e) => {
         throw redirect("/login")

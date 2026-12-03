@@ -4,7 +4,7 @@ import { RestAPI } from "@olula/lib/api/rest_api.ts";
 import { puedeAlguna } from "@olula/lib/dominio.ts";
 import { FactoryCtx } from "@olula/lib/factory_ctx.tsx";
 import { ElementoMenu, ElementoMenuPadre } from "@olula/lib/menu.ts";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { QAvatar } from "../atomos/qavatar.tsx";
 import { QIcono } from "../atomos/qicono.tsx";
@@ -24,12 +24,15 @@ export type ProcesoElementosFn = (
 // Elementos por defecto si la app no proporciona los suyos: debajo del usuario
 // (avatar y nombre), «Mi cuenta» y «Cerrar sesión», sin secciones.
 const elementosDelMenuDefault: MenuUsuarioElementos = [
-  elementoMiCuenta,
+  { ...elementoMiCuenta, icono: "usuario" },
   {
     nombre: "Cerrar sesión",
     url: "/logout",
+    icono: "cerrar_sesion",
   },
 ];
+
+const URL_SALIR = "/logout";
 
 /** Id del usuario conectado (el `usuario_id` del whoami guardado al entrar). */
 const usuarioConectado = (): string => {
@@ -89,6 +92,26 @@ export const MenuUsuarioBase = (props: {
   useTComponentes();
   const usuarioId = usuarioConectado();
   const usuario = useNombreUsuario(usuarioId);
+  const refPanel = useRef<HTMLElement>(null);
+  const abierto = menuAbierto.usuario;
+
+  // Se cierra al pulsar fuera o con Esc. El botón de la cabecera ya lo alterna.
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e: MouseEvent) => {
+      const destino = e.target as Element;
+      if (refPanel.current?.contains(destino)) return;
+      if (destino.closest?.("#etiqueta-menu-usuario-abierto, #boton-menu-usuario")) return;
+      cerrarMenu("usuario");
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && cerrarMenu("usuario");
+    document.addEventListener("mousedown", fuera);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", fuera);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [abierto, cerrarMenu]);
 
   // No mostrar menú si no está autenticado
   if (!estaAutentificado()) {
@@ -103,19 +126,23 @@ export const MenuUsuarioBase = (props: {
   }
 
   const renderizaElemento = (elemento: ElementoMenu) => {
-    const icono = elemento.icono ? (
-      <QIcono nombre={elemento.icono} tamaño="sm" />
-    ) : null;
-
     if ("regla" in elemento && elemento.regla && !puedeAlguna(elemento.regla)) {
       return null;
     }
 
     if ("url" in elemento && elemento.url) {
+      const salir = elemento.url === URL_SALIR;
       return (
-        <li key={elemento.nombre}>
-          <Link to={elemento.url} onClick={() => cerrarMenu("usuario")}>
-            {icono} {nombreMenu(elemento.nombre)}
+        <li key={elemento.nombre} data-salir={salir || undefined}>
+          <Link
+            to={elemento.url}
+            className="menu-usuario-fila"
+            onClick={() => cerrarMenu("usuario")}
+          >
+            <span className="menu-usuario-icono" aria-hidden="true">
+              {elemento.icono && <QIcono nombre={elemento.icono} tamaño="sm" />}
+            </span>
+            {nombreMenu(elemento.nombre)}
           </Link>
         </li>
       );
@@ -126,14 +153,12 @@ export const MenuUsuarioBase = (props: {
       .filter(Boolean);
     if (!subelementos.length) return null;
 
+    // Las secciones de las apps (Usuario, Sesión…) son un título, no un desplegable.
     return (
-      <details key={elemento.nombre} open>
-        <summary>
-          {icono} {nombreMenu(elemento.nombre)}
-        </summary>
-        <hr />
+      <li key={elemento.nombre} className="menu-usuario-seccion">
+        <h2>{nombreMenu(elemento.nombre)}</h2>
         <ul>{subelementos}</ul>
-      </details>
+      </li>
     );
   };
 
@@ -142,12 +167,17 @@ export const MenuUsuarioBase = (props: {
   );
 
   return (
-    <menu-usuario className={menuAbierto.usuario ? "activo" : ""}>
-      <aside id="menu-usuario">
+    <menu-usuario className={abierto ? "activo" : ""}>
+      <aside id="menu-usuario" ref={refPanel} aria-label={usuario || undefined}>
         {usuario && (
           <div className="menu-usuario-cabecera">
-            <QAvatar nombre={usuario} tamaño="sm" />
-            <span>{usuario}</span>
+            <QAvatar nombre={usuario} tamaño="md" />
+            <div className="menu-usuario-identidad">
+              <span className="menu-usuario-nombre">{usuario}</span>
+              {usuarioId && usuarioId !== usuario && (
+                <span className="menu-usuario-id">{usuarioId}</span>
+              )}
+            </div>
           </div>
         )}
         <nav>

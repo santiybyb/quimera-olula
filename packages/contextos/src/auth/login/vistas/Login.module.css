@@ -49,3 +49,12 @@
     text-decoration: underline;
     color: var(--color-texto-primario);
 }
+.error {
+    grid-column: span 12;
+    margin: 0;
+    padding: var(--espaciado-s) var(--espaciado-m);
+    border-left: 3px solid var(--color-error);
+    background: var(--color-error-suave);
+    color: var(--color-error-texto);
+    font-size: var(--tamaño-letra-s);
+}

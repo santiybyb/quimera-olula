@@ -25,5 +25,11 @@ export const getMaquina: () => Maquina<EstadoMaestroPedido, ContextoMaestroPedid
         ALBARANES_CREADOS: {
             resultado_albaranado_cerrado: "INICIAL",
         },
+        FACTURANDO_PEDIDOS: {
+            facturado_multiple_cancelado: "INICIAL",
+        },
+        FACTURAS_CREADAS: {
+            resultado_facturado_cerrado: "INICIAL",
+        },
     };
 };

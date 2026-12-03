@@ -26,16 +26,19 @@ import { CrearPedido } from "../crear/CrearPedido.tsx";
 import { DetallePedido } from "../detalle/DetallePedido.tsx";
 import { Pedido } from "../diseño.ts";
 import { AlbaranarPedidos } from "./AlbaranarPedidos.tsx";
+import { FacturarPedidos } from "./FacturarPedidos.tsx";
 import {
   agruparPorCliente,
   estadoServidoPedido,
   etiquetaEstadoPedido,
   todosPuedenAlbaranarse,
+  todosPuedenFacturarse,
 } from "./maestro.ts";
 import "./MaestroConDetallePedido.css";
 import { getMaquina } from "./maquina.ts";
 import { getMetaTablaPedido } from "./metatabla_pedido.tsx";
 import { ResultadoAlbaranado } from "./ResultadoAlbaranado.tsx";
+import { ResultadoFacturado } from "./ResultadoFacturado.tsx";
 
 const SERVIDO_NO = "No";
 const SERVIDO_PARCIAL = "Parcial";
@@ -79,6 +82,7 @@ export const MaestroConDetallePedido = () => {
     pedidos: listaActivaEntidadesInicial<Pedido>(id, criteriaInicial),
     seleccionados: [],
     albaranesCreados: [],
+    facturasCreadas: [],
     fallidos: [],
   });
 
@@ -114,7 +118,7 @@ export const MaestroConDetallePedido = () => {
             <Listado<Pedido>
               metaTabla={metaTablaPedido}
               metaFiltro={metaFiltroPedido}
-              widgets={widgets}            
+              widgets={widgets}
               pantalla="ventas.pedido"
               tarjeta={(pedido) => (
                 <TarjetaDocumentoVenta
@@ -140,9 +144,24 @@ export const MaestroConDetallePedido = () => {
                   <QBoton onClick={() => emitir("crear_pedido_solicitado")}>
                     {t("pedido.maestro.nuevo")}
                   </QBoton>
-                  {todosPuedenAlbaranarse(ctx.seleccionados, ctx.pedidos.lista) && (
-                    <QBoton onClick={() => emitir("albaranado_multiple_solicitado")}>
+                  {todosPuedenAlbaranarse(
+                    ctx.seleccionados,
+                    ctx.pedidos.lista
+                  ) && (
+                    <QBoton
+                      onClick={() => emitir("albaranado_multiple_solicitado")}
+                    >
                       Albaranar ({ctx.seleccionados.length})
+                    </QBoton>
+                  )}
+                  {todosPuedenFacturarse(
+                    ctx.seleccionados,
+                    ctx.pedidos.lista
+                  ) && (
+                    <QBoton
+                      onClick={() => emitir("facturado_multiple_solicitado")}
+                    >
+                      Facturar ({ctx.seleccionados.length})
                     </QBoton>
                   )}
                 </div>
@@ -175,6 +194,18 @@ export const MaestroConDetallePedido = () => {
           publicar={emitir}
           pedidos={ctx.seleccionados.length}
           grupos={agruparPorCliente(ctx.seleccionados, ctx.pedidos.lista)}
+        />
+      )}
+
+      {ctx.estado === "FACTURANDO_PEDIDOS" && (
+        <FacturarPedidos publicar={emitir} pedidos={ctx.seleccionados.length} />
+      )}
+
+      {ctx.estado === "FACTURAS_CREADAS" && (
+        <ResultadoFacturado
+          publicar={emitir}
+          creadas={ctx.facturasCreadas}
+          fallidos={ctx.fallidos}
         />
       )}
 

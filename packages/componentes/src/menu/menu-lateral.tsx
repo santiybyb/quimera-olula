@@ -1,5 +1,5 @@
 import { nombreMenu, useTComponentes } from "../i18n/textos.ts";
-import { disponibleEnSaas, ElementoMenu, ElementoMenuHijo, pluginsActivos } from "@olula/lib/menu.ts";
+import { ElementoMenu, ElementoMenuHijo, visibleEnMenu } from "@olula/lib/menu.ts";
 import { puedeAlguna } from "@olula/lib/dominio.ts";
 import { usePreferencia } from "@olula/lib/usePreferencia.ts";
 import { FactoryCtx } from "@olula/lib/factory_ctx.tsx";
@@ -47,14 +47,16 @@ export const MenuLateral = () => {
   useTComponentes();
   const control = useMenuControl();
   const esMovil = useEsMovil();
-  const { menu, urlActual, favoritos, recientes } = usePantallasMenu();
+  const { menu, conSesion, urlActual, favoritos, recientes } = usePantallasMenu();
   const [filtro, setFiltro] = useState("");
   const [gruposAbiertos, setGruposAbiertos] = usePreferencia<
     Record<string, boolean>
   >("menu.lateral.grupos-abiertos", {});
-  const [flyout, setFlyout] = useState<{ grupo: string; top: number } | null>(
-    null
-  );
+  // Posición del desplegable respecto al carril: bajo el icono, o por encima si el
+  // icono está en la mitad inferior (así no se sale de la pantalla).
+  const [flyout, setFlyout] = useState<
+    { grupo: string; top?: number; bottom?: number } | null
+  >(null);
   const refCarril = useRef<HTMLElement>(null);
 
   const { app } = useContext(FactoryCtx);
@@ -78,8 +80,7 @@ export const MenuLateral = () => {
     };
   }, [flyout]);
 
-  const visible = (e: ElementoMenu) =>
-    (!e.regla || puedeAlguna(e.regla)) && pluginsActivos(e) && disponibleEnSaas(e);
+  const visible = (e: ElementoMenu) => visibleEnMenu(e, puedeAlguna, conSesion);
   const grupos: Grupo[] = menu.filter(visible).flatMap((e): Grupo[] => {
     if (!esPadre(e)) {
       const hoja = e as ElementoMenuHijo;
@@ -272,6 +273,15 @@ export const MenuLateral = () => {
   // El carril sigue el mismo orden que el menú expandido (por áreas).
   const gruposCarril = agruparPorArea(grupos).flatMap((a) => a.grupos);
 
+  const posicionFlyout = (grupo: string, boton: HTMLElement) => {
+    const carril = refCarril.current?.getBoundingClientRect();
+    const icono = boton.getBoundingClientRect();
+    if (!carril) return { grupo, top: 0 };
+    return icono.top - carril.top > carril.height / 2
+      ? { grupo, bottom: carril.bottom - icono.bottom }
+      : { grupo, top: icono.top - carril.top };
+  };
+
   const renderCarril = () => (
     <nav className="menu-carril" aria-label={t("ui.menu.menuPrincipal")} ref={refCarril}>
       <button
@@ -284,6 +294,8 @@ export const MenuLateral = () => {
         <QIcono nombre="buscar" tamaño="md" />
       </button>
       <span className="menu-carril-separador" aria-hidden="true" />
+      {/* Solo los grupos hacen scroll: búsqueda y expandir quedan siempre a la vista. */}
+      <div className="menu-carril-grupos" onScroll={() => setFlyout(null)}>
       {gruposCarril.map((g) =>
         g.url ? (
           <Link
@@ -310,7 +322,7 @@ export const MenuLateral = () => {
               setFlyout(
                 flyout?.grupo === g.nombre
                   ? null
-                  : { grupo: g.nombre, top: e.currentTarget.offsetTop }
+                  : posicionFlyout(g.nombre, e.currentTarget)
               )
             }
           >
@@ -318,6 +330,7 @@ export const MenuLateral = () => {
           </button>
         )
       )}
+      </div>
       <button
         type="button"
         className="menu-carril-boton menu-carril-expandir"
@@ -332,7 +345,7 @@ export const MenuLateral = () => {
           className="menu-flyout"
           role="dialog"
           aria-label={nombreMenu(grupoFlyout.nombre)}
-          style={{ top: flyout.top }}
+          style={{ top: flyout.top, bottom: flyout.bottom }}
         >
           <span className="menu-flyout-titulo">{nombreMenu(grupoFlyout.nombre)}</span>
           <ul>
@@ -356,7 +369,8 @@ export const MenuLateral = () => {
     </nav>
   );
 
-  if (!expandido && ocultoAlPlegar) {
+  // Sin sesión y sin entradas públicas (p. ej. en el login) no hay menú que enseñar.
+  if ((!expandido && ocultoAlPlegar) || (!conSesion && grupos.length === 0)) {
     return <menu-lateral data-modo="oculto" />;
   }
 

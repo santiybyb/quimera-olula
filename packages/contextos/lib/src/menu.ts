@@ -4,6 +4,11 @@ export interface ElementoMenuBase {
     nombre: string;
     icono?: string;
     regla?: string | string[];
+    /** Se ve también sin sesión iniciada. Por defecto el menú solo se enseña a
+     *  usuarios autenticados: sin sesión no hay whoami y `puede()` lo permitiría
+     *  todo. En un grupo, hace públicas todas sus pantallas; una pantalla pública
+     *  hace visible su grupo. */
+    publico?: boolean;
     /** Plugins que pide la entrada (todos). Un nombre suelto exige el estado
      *  "activo"; un objeto { nombre: estados } exige que el plugin esté en
      *  alguno de esos estados (p.ej. { estado_expedicion_factura: ["firma", "emision"] }). */
@@ -52,8 +57,27 @@ export const crearMenu = (factory: Record<string, MenuContextFactory>) => {
 
     itemsAgrupados.sort((a, b) => (a.posicion ?? Infinity) - (b.posicion ?? Infinity));
 
-    return (itemsAgrupados as ElementoMenu[]).map(conReglaEnResumen);
+    return (itemsAgrupados as ElementoMenu[]).map(conReglaEnResumen).map(conPublicoHeredado);
 };
+
+/** `publico` en un grupo pasa a sus pantallas; una pantalla pública hace público su grupo. */
+export const conPublicoHeredado = (elemento: ElementoMenu): ElementoMenu => {
+    if (!("subelementos" in elemento) || !elemento.subelementos?.length) return elemento;
+    if (elemento.publico)
+        return { ...elemento, subelementos: elemento.subelementos.map((e) => ({ ...e, publico: e.publico ?? true })) };
+    return elemento.subelementos.some((e) => e.publico) ? { ...elemento, publico: true } : elemento;
+};
+
+/** La entrada se enseña en el menú: sesión (o entrada pública), regla, plugins y SaaS. */
+export const visibleEnMenu = (
+    e: ElementoMenuBase,
+    puede: (regla: string | string[]) => boolean,
+    conSesion: boolean
+): boolean =>
+    (conSesion || !!e.publico) &&
+    (!e.regla || puede(e.regla)) &&
+    pluginsActivos(e) &&
+    disponibleEnSaas(e);
 const esResumen = (e: ElementoMenuBase) => !!(e as Partial<ElementoMenuHijo>).url?.startsWith("/dashboard/");
 
 /**

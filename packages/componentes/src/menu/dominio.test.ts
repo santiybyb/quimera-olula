@@ -64,6 +64,17 @@ describe("menú lateral y búsqueda rápida", () => {
     expect(pantallas[1].icono).toBe("menu_ventas");
   });
 
+  test("sin sesión no aplana las pantallas que no son públicas", () => {
+    expect(aplanarMenu(menu, todo, false)).toEqual([]);
+    const conPublica: ElementoMenu[] = [
+      ...menu,
+      { nombre: "Tienda", icono: "tienda", publico: true, subelementos: [
+        { nombre: "Catálogo", url: "/catalogo", publico: true },
+      ] },
+    ];
+    expect(aplanarMenu(conPublica, todo, false).map((p) => p.url)).toEqual(["/catalogo"]);
+  });
+
   test("la pantalla activa incluye las rutas de detalle", () => {
     const urls = ["/", "/ventas/factura", "/ventas/facturacion"];
     expect(urlActiva(urls, "/ventas/factura/123")).toBe("/ventas/factura");
