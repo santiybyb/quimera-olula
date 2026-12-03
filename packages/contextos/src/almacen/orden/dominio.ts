@@ -211,11 +211,29 @@ export const textoDiferenciaPedido = (d: DiferenciaPedidoOrden): string => {
 export const lineasConSobrante = (orden: Pick<OrdenAlmacen, "lineas">): LineaOrdenAlmacen[] =>
     orden.lineas.filter((l) => sobranteLinea(l) > 0);
 
-/** Una salida preparada se albarana; si tiene sobrante, antes hay que devolverlo. */
+/**
+ * Una salida preparada se albarana; si tiene sobrante, antes hay que devolverlo. Una entrada de
+ * pedido de compra se albarana sola al terminarla: a mano, la que volvió a PREPARADA al borrar su
+ * albarán o la terminada que se quedó sin él.
+ */
 export const ordenAlbaranable = (
-    orden: Pick<OrdenAlmacen, "tipo" | "estado"> & Partial<Pick<OrdenAlmacen, "lineas">>,
+    orden: Pick<OrdenAlmacen, "tipo" | "estado">
+        & Partial<Pick<OrdenAlmacen, "lineas" | "albaranes" | "idPedidoCompra">>,
 ): boolean =>
-    orden.tipo === "SALIDA" && orden.estado === "PREPARADA" && lineasConSobrante({ lineas: orden.lineas ?? [] }).length === 0;
+    orden.tipo === "SALIDA"
+        ? orden.estado === "PREPARADA" && lineasConSobrante({ lineas: orden.lineas ?? [] }).length === 0
+        : entradaAlbaranable(orden);
+
+export const entradaAlbaranable = (
+    orden: Pick<OrdenAlmacen, "tipo" | "estado"> & Partial<Pick<OrdenAlmacen, "albaranes" | "idPedidoCompra">>,
+): boolean =>
+    orden.tipo === "ENTRADA" && !!orden.idPedidoCompra && (
+        orden.estado === "PREPARADA"
+        || (orden.estado === "TERMINADA" && (orden.albaranes ?? []).length === 0));
+
+/** La ficha de un albarán de la orden: de venta (salida) o de compra (entrada). */
+export const urlAlbaranDeOrden = (orden: Pick<OrdenAlmacen, "tipo">, albaranId: string): string =>
+    orden.tipo === "ENTRADA" ? `/compras/albaran?id=${albaranId}` : `/ventas/albaran?id=${albaranId}`;
 
 const ETIQUETAS_ESTADO_ORDEN: Record<string, EstadoEtiqueta> = {
     PENDIENTE: { get texto() { return tAlmacen("orden.pendiente"); }, tono: "borrador" },

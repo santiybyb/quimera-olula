@@ -81,6 +81,7 @@ interface OrdenAlmacenApi {
     lecturas_caja: LecturaCajaOrdenApi[];
     albaranes?: AlbaranOrdenApi[];
     es_colocacion?: boolean;
+    pedido_compra_id?: string | number | null;
     tiene_cajas?: boolean;
     responsable_id?: string | null;
 }
@@ -210,6 +211,7 @@ export const ordenDesdeApi = (api: OrdenAlmacenApi): OrdenAlmacen => ({
     albaranes: (api.albaranes ?? []).map(albaranOrdenDesdeApi),
     esColocacion: !!api.es_colocacion,
     idResponsable: api.responsable_id ?? null,
+    idPedidoCompra: api.pedido_compra_id != null ? String(api.pedido_compra_id) : null,
     tieneCajas: !!api.tiene_cajas,
 });
 
@@ -519,9 +521,11 @@ export const terminarOrden: TerminarOrden = async (id) => {
     await RestAPI.patch(`${baseUrl}/${id}/terminar`, {}, tAlmacen("orden.errorAlTerminarLaOrden"));
 };
 
-export const albaranarOrden: AlbaranarOrden = async (id) => {
+/** La salida genera sus albaranes de venta; la entrada, el de compra (normalmente al terminarla). */
+export const albaranarOrden: AlbaranarOrden = async ({ id, tipo }) => {
+    const ruta = tipo === "ENTRADA" ? "albaranar_entrada" : "albaranar";
     const respuesta = await RestAPI.patch(
-        `${baseUrl}/${id}/albaranar`, {}, tAlmacen("orden.errorAlAlbaranarLaOrden"),
+        `${baseUrl}/${id}/${ruta}`, {}, tAlmacen("orden.errorAlAlbaranarLaOrden"),
     ) as unknown as { albaranes?: { id: string | number; codigo: string }[] } | undefined;
     return (respuesta?.albaranes ?? []).map((a) => ({ id: String(a.id), codigo: a.codigo }));
 };

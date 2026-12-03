@@ -2,7 +2,7 @@ import { AccionDefinida } from "@olula/componentes/moleculas/acciones.ts";
 import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { tAlmacen } from "../../../i18n/index.ts";
 import { OrdenAlmacen } from "../../diseño.ts";
-import { ordenAlbaranable, ordenPermiteEnvio } from "../../dominio.ts";
+import { entradaAlbaranable, ordenAlbaranable, ordenPermiteEnvio } from "../../dominio.ts";
 import { definicionDeLinea } from "../../pasos/catalogo.ts";
 import { faltanCajas } from "./accion_principal.ts";
 
@@ -20,7 +20,8 @@ export type EntornoAccionesOrden = {
 };
 
 const terminada = (o: OrdenAlmacen) => o.estado === "TERMINADA";
-const albaranada = (o: OrdenAlmacen) => o.tipo === "SALIDA" && terminada(o) && o.albaranes.length > 0;
+const albaranada = (o: OrdenAlmacen) =>
+    (o.tipo === "SALIDA" || o.tipo === "ENTRADA") && terminada(o) && o.albaranes.length > 0;
 
 /** Cajas que la orden espera y aún no existen: palés de la entrada o cajas etiqueta de un traspaso. */
 export const necesitaCajas = (o: OrdenAlmacen): boolean =>
@@ -36,7 +37,7 @@ export const necesitaCajas = (o: OrdenAlmacen): boolean =>
 export const accionesDeOrden = (o: OrdenAlmacen, e: EntornoAccionesOrden): AccionDefinida[] => {
     const t = tAlmacen;
     const acciones: (AccionDefinida | false)[] = [
-        o.tipo === "SALIDA" && o.estado === "PREPARADA" && {
+        ((o.tipo === "SALIDA" && o.estado === "PREPARADA") || entradaAlbaranable(o)) && {
             id: "albaranar", texto: t("orden.albaranar"),
             deshabilitado: !ordenAlbaranable(o), onClick: () => e.emitir("albaranado_solicitado"),
         },

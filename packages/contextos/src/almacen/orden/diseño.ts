@@ -24,8 +24,10 @@ export interface OrdenAlmacen extends Entidad {
     pasosDrop: string | null;
     lineas: LineaOrdenAlmacen[];
     lecturasCaja: LecturaCajaOrden[];
-    /** Albaranes de venta generados al albaranar la orden (solo SALIDA). */
+    /** Albaranes generados: de venta al albaranar una SALIDA, de compra al terminar una ENTRADA. */
     albaranes: AlbaranGenerado[];
+    /** El pedido de compra de una ENTRADA: al terminarla se genera su albarán de compra. */
+    idPedidoCompra?: string | null;
     /** La colocación de una entrada: el lector sugiere dónde dejar cada palé. */
     esColocacion?: boolean;
     /** Si tiene cajas creadas (las que imprime «Imprimir etiquetas»). */
@@ -186,7 +188,7 @@ export type AlbaranGenerado = {
     numeroTracking?: string;
 };
 /** Genera los albaranes de una SALIDA PREPARADA y la termina; devuelve los albaranes generados. */
-export type AlbaranarOrden = (id: string) => Promise<AlbaranGenerado[]>;
+export type AlbaranarOrden = (orden: Pick<OrdenAlmacen, "id" | "tipo">) => Promise<AlbaranGenerado[]>;
 
 /** Línea de pedido que no cuadra con lo recogido en la salida (aviso al albaranar).
  * FALTA: el pedido pide más de lo que sale; SOBRA: la orden saca más de lo pendiente. */

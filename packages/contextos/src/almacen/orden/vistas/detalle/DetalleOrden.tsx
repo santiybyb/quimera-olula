@@ -33,6 +33,7 @@ import {
     ordenVacia,
     pedidoUnicoDeOrden,
     ordenNoEsMia,
+    urlAlbaranDeOrden,
 } from "../../dominio.ts";
 import { crearCajasOrden, getEtiquetaEnvio, getReportEtiquetasOrden } from "../../infraestructura.ts";
 import { definicionDeLinea, tieneFaseDrop } from "../../pasos/catalogo.ts";
@@ -209,7 +210,7 @@ export const DetalleOrden = ({
                             <span>{modelo.albaranes.length === 1 ? t("orden.albaran") : t("orden.albaranes")}</span>
                             {modelo.albaranes.map(({ id, codigo, agenciaEnvio, numeroTracking }) => (
                                 <span key={id} className="DetalleOrden__albaran">
-                                    <ValorConEnlace href={`/ventas/albaran?id=${id}`} etiqueta={`Abrir albarán ${codigo}`}>
+                                    <ValorConEnlace href={urlAlbaranDeOrden(modelo, id)} etiqueta={`Abrir albarán ${codigo}`}>
                                         {codigo}
                                     </ValorConEnlace>
                                     {numeroTracking && (

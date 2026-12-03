@@ -2,7 +2,7 @@ import { LineaOrdenAlmacen, OrdenAlmacen } from "../../diseño.ts";
 import { definicionDeLinea } from "../../pasos/catalogo.ts";
 import { FaseLectura } from "../../pasos/diseño.ts";
 import { cantidadPendiente } from "../../pasos/lector.ts";
-import { lineasConSobrante, ordenAlbaranable, sobranteLinea } from "../../dominio.ts";
+import { entradaAlbaranable, lineasConSobrante, ordenAlbaranable, sobranteLinea } from "../../dominio.ts";
 import { tAlmacen } from "../../../i18n/index.ts";
 
 export type AccionPrincipalData = {
@@ -118,6 +118,14 @@ export function calcularAccionPrincipal(
     handlers: Handlers,
 ): AccionPrincipalData | null {
     if (orden.lineas.length === 0) return null;
+
+    if (orden.estado === "PREPARADA" && entradaAlbaranable(orden)) {
+        return {
+            label: tAlmacen("orden.albaranar"),
+            instruccion: tAlmacen("orden.entradaSinAlbaranUsaElBotonAlbaranar"),
+            onClick: handlers.emitirAlbaranadoSolicitado,
+        };
+    }
 
     if (orden.estado === "TERMINADA" && orden.tipo === "ENTRADA") {
         return {
