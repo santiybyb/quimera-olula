@@ -1,4 +1,5 @@
 import { urlListado } from "#/almacen/comun/fichas.ts";
+import { OrdenesDePedido } from "../../comun/componentes/OrdenesDePedido.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { Detalle } from "@olula/componentes/detalle/Detalle.tsx";
 import { Tab, Tabs } from "@olula/componentes/detalle/tabs/Tabs.tsx";
@@ -70,6 +71,8 @@ export const DetallePedidoCompra = ({
                     </QBoton>
                     <QBoton variante="borde" enlace={urlListado.ordenesDePedidoCompra(ctx.pedido.id)}>{t("pedido_compra.verOrdenes")}</QBoton>
                 </div>
+
+                <OrdenesDePedido campo="pedido_compra_id" pedidoId={ctx.pedido.id} />
 
                 <Tabs children={[
                     <Tab
