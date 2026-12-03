@@ -30,6 +30,7 @@ import { editable, metaPedido, pedidoVacio } from "./detalle.ts";
 import "./DetallePedido.css";
 import { Lineas } from "./lineas/Lineas.tsx";
 import { getMaquina } from "./maquina.ts";
+import { albaranadoDirecto } from "../dominio.ts";
 import { TabCliente } from "./TabCliente/TabCliente.tsx";
 import { TabDatosBase as TabDatos } from "./TabDatos.tsx";
 import { TabObservaciones } from "./TabObservaciones.tsx";
@@ -105,13 +106,13 @@ export const DetallePedidoBase = ({
   };
 
   const acciones = [
-    {      
+    ...(albaranadoDirecto() ? [{
       id: "albaranar",
       icono: "camion",
       texto: t("pedido.detalle.albaranParcial"),
       onClick: handleAlbaranar,
       deshabilitado: !esEditable,
-    },
+    }] : []),
     { 
       id: "imprimir",
       icono: "imprimir",

@@ -1,5 +1,5 @@
 import { TarjetaDocumentoVenta } from "#/ventas/comun/componentes/TarjetaDocumentoVenta.tsx";
-import { widgetsPedido } from "#/ventas/pedido/dominio.ts";
+import { albaranadoDirecto, widgetsPedido } from "#/ventas/pedido/dominio.ts";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
 import { Listado } from "@olula/componentes/maestro/Listado.js";
@@ -140,7 +140,7 @@ export const MaestroConDetallePedido = () => {
                   <QBoton onClick={() => emitir("crear_pedido_solicitado")}>
                     {t("pedido.maestro.nuevo")}
                   </QBoton>
-                  {todosPuedenAlbaranarse(ctx.seleccionados, ctx.pedidos.lista) && (
+                  {albaranadoDirecto() && todosPuedenAlbaranarse(ctx.seleccionados, ctx.pedidos.lista) && (
                     <QBoton onClick={() => emitir("albaranado_multiple_solicitado")}>
                       Albaranar ({ctx.seleccionados.length})
                     </QBoton>
