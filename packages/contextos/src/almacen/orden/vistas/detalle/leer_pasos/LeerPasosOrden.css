@@ -1,23 +1,144 @@
 .LeerPasosOrden {
-    .resumen-leer-linea {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaciado-l);
+
+    /* Las etiquetas de estado llevan fondo claro fijo en ambos temas: texto oscuro siempre. */
+    .q-etiqueta.exito { color: var(--color-exito-oscuro); }
+    .q-etiqueta.advertencia { color: var(--color-advertencia-oscuro); }
+    .q-etiqueta.error { color: var(--color-error-oscuro); }
+    .q-etiqueta { font-weight: var(--grosor-letra-7); }
+
+    /* --- 1. Cabecera --- */
+    .LeerPasosOrden__cabecera {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--espaciado-s) var(--espaciado-m);
+    }
+
+    .LeerPasosOrden__avance {
+        font-size: var(--tamaño-letra-m);
+    }
+
+    .LeerPasosOrden__pasos {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--espaciado-s);
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        font-size: var(--tamaño-letra-s);
+    }
+
+    .LeerPasosOrden__paso {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--espaciado-s);
+        min-height: 2.25rem;
+        padding: var(--espaciado-xxs) var(--espaciado-m) var(--espaciado-xxs) var(--espaciado-xs);
+        border: 1px dashed var(--color-borde-fuerte);
+        border-radius: 999px;
+        color: var(--color-texto-secundario);
+    }
+
+    .LeerPasosOrden__paso-marca {
+        display: inline-grid;
+        place-items: center;
+        width: 1.75rem;
+        height: 1.75rem;
+        border-radius: 50%;
+        border: 1px solid var(--color-borde-fuerte);
+        font-size: var(--tamaño-letra-xs);
+        font-weight: var(--grosor-letra-7);
+    }
+
+    .LeerPasosOrden__paso--hecho {
+        border: 1px solid var(--color-exito);
+        background: var(--color-superficie-sunken);
+        color: var(--color-texto-primario);
+
+        .LeerPasosOrden__paso-marca {
+            background: var(--color-exito);
+            border-color: var(--color-exito);
+            color: var(--color-fondo);
+            font-size: var(--tamaño-letra-s);
+        }
+    }
+
+    .LeerPasosOrden__paso--actual {
+        border: 2px solid var(--color-primario);
+        background: var(--color-superficie-elevada);
+        color: var(--color-texto-primario);
+        font-weight: var(--grosor-letra-7);
+
+        .LeerPasosOrden__paso-marca {
+            background: var(--color-primario);
+            border-color: var(--color-primario);
+            color: var(--color-fondo);
+        }
+    }
+
+    /* --- Bloques informativos (En esta lectura / Líneas afectadas / Último registro) --- */
+    .LeerPasosOrden__bloque {
+        display: flex;
+        flex-direction: column;
+        gap: var(--espaciado-s);
+    }
+
+    .LeerPasosOrden__titulo-bloque {
+        margin: 0;
+        font-size: var(--tamaño-letra-xs);
+        font-weight: var(--grosor-letra-7);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--color-texto-secundario);
+    }
+
+    /* --- 2. En esta lectura --- */
+    .LeerPasosOrden__lecturas {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        border: 1px solid var(--color-borde-sutil);
+        border-left: 4px solid var(--color-primario);
+        border-radius: var(--redondeo-borde-s);
+        background: var(--color-superficie-sunken);
+        overflow: hidden;
+
+        li {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--espaciado-xs) var(--espaciado-m);
+            min-height: 2.75rem;
+            padding: var(--espaciado-s) var(--espaciado-m);
+            border-bottom: 1px solid var(--color-borde-sutil);
+            font-size: var(--tamaño-letra-m);
+            font-variant-numeric: tabular-nums;
+        }
+
+        li:last-child {
+            border-bottom: none;
+        }
+    }
+
+    .LeerPasosOrden__discrepancia {
+        padding: 0 var(--espaciado-xs);
+        border-radius: var(--redondeo-borde-xs);
+        background: var(--color-advertencia-claro);
+        color: var(--color-advertencia-oscuro);
+        font-weight: var(--grosor-letra-7);
+    }
+
+    /* --- 3. Líneas afectadas --- */
+    .LeerPasosOrden__lineas {
         width: 100%;
         border-collapse: collapse;
-        margin-bottom: var(--espaciado-m);
-        font-size: var(--tamaño-letra-s);
+        font-size: var(--tamaño-letra-m);
         border: 1px solid var(--color-borde-sutil);
-
-        thead tr {
-            background: var(--color-head-tabla);
-        }
-
-        th {
-            text-align: left;
-            font-weight: var(--grosor-letra-5);
-            font-size: var(--tamaño-letra-s);
-            color: var(--color-texto-secundario);
-            padding: var(--espaciado-s) var(--espaciado-m);
-            border-bottom: 2px solid var(--color-borde-fuerte);
-        }
+        border-radius: var(--redondeo-borde-s);
 
         td {
             padding: var(--espaciado-s) var(--espaciado-m);
@@ -25,30 +146,116 @@
             border-bottom: 1px solid var(--color-borde-sutil);
         }
 
-        tbody tr:nth-child(even) {
-            background: var(--color-superficie-elevada);
+        tr:last-child td {
+            border-bottom: none;
+        }
+    }
+
+    .LeerPasosOrden__linea-numero {
+        width: 2.5em;
+        text-align: right;
+        font-weight: var(--grosor-letra-7);
+        color: var(--color-texto-secundario);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .LeerPasosOrden__linea-avance {
+        min-width: 8.5rem;
+        text-align: right;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .LeerPasosOrden__progreso {
+        font-size: var(--tamaño-letra-l);
+        font-weight: var(--grosor-letra-8);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .LeerPasosOrden__barra {
+        position: relative;
+        display: block;
+        height: 0.5rem;
+        margin-top: var(--espaciado-xs);
+        border-radius: 999px;
+        background: var(--color-borde-sutil);
+        overflow: hidden;
+    }
+
+    .LeerPasosOrden__barra-suma,
+    .LeerPasosOrden__barra-hecho {
+        position: absolute;
+        inset: 0 auto 0 0;
+    }
+
+    .LeerPasosOrden__barra-suma {
+        opacity: 0.45;
+    }
+
+    .LeerPasosOrden__barra--exito span { background: var(--color-exito); }
+    .LeerPasosOrden__barra--advertencia span { background: var(--color-advertencia); }
+    .LeerPasosOrden__barra--error span { background: var(--color-error); }
+
+    /* --- 4. Instrucción y campo --- */
+    .paso-guion {
+        display: flex;
+        flex-direction: column;
+        gap: var(--espaciado-s);
+        padding: var(--espaciado-m);
+        border: 1px solid var(--color-borde-sutil);
+        border-left: 4px solid var(--color-primario);
+        border-radius: var(--redondeo-borde-s);
+        background: var(--color-superficie-elevada);
+
+        p {
+            margin: 0;
         }
 
-        .resumen-leer-linea__progreso {
+        quimera-formulario {
+            align-items: end;
+        }
+
+        input {
+            min-height: 3rem;
             font-size: var(--tamaño-letra-l);
-            font-weight: var(--grosor-letra-7);
-            font-variant-numeric: tabular-nums;
         }
 
-        .resumen-leer-linea__campo {
-            font-weight: var(--grosor-letra-5);
-            color: var(--color-texto-secundario);
-            white-space: nowrap;
+        button {
+            min-height: 3rem;
         }
     }
 
     .paso-guion__instruccion {
-        font-weight: var(--grosor-letra-5);
-        margin-bottom: var(--espaciado-s);
+        font-size: var(--tamaño-letra-l);
+        font-weight: var(--grosor-letra-7);
+        line-height: 1.3;
+        color: var(--color-texto-primario);
     }
 
-    .LeerPasosOrden__serie {
-        margin: var(--espaciado-s) 0;
-        padding-left: var(--espaciado-l);
+    .paso-guion__sugerencia {
+        font-size: var(--tamaño-letra-s);
+    }
+
+    /* --- 5. Último registro --- */
+    .LeerPasosOrden__ultimo {
+        padding: var(--espaciado-m);
+        border: 1px solid var(--color-borde-sutil);
+        border-radius: var(--redondeo-borde-s);
+        background: var(--color-superficie-sunken);
+
+        .q-etiqueta {
+            align-self: flex-start;
+            font-size: var(--tamaño-letra-m);
+            white-space: normal;
+        }
+
+        .q-texto-error {
+            font-size: var(--tamaño-letra-m);
+            font-weight: var(--grosor-letra-7);
+        }
+    }
+
+    .botones button {
+        min-height: 2.75rem;
     }
 }
