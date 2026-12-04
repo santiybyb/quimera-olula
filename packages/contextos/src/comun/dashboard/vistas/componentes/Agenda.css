@@ -1,0 +1,116 @@
+.Agenda {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaciado-xs);
+    height: 100%;
+    min-height: 0;
+
+    .agenda-barra {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--espaciado-xs);
+    }
+
+    .agenda-titulo {
+        flex: 1;
+        text-transform: capitalize;
+        font-weight: 600;
+        font-size: var(--tamaño-letra-s);
+    }
+
+    .agenda-vistas {
+        display: flex;
+        gap: var(--espaciado-xxs);
+    }
+
+    .agenda-rejilla {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        grid-auto-rows: minmax(3.5rem, auto);
+        gap: 1px;
+        background: var(--color-borde-sutil);
+        border: 1px solid var(--color-borde-sutil);
+        font-size: var(--tamaño-letra-xs, var(--tamaño-letra-s));
+
+        &[data-cargando] {
+            opacity: 0.6;
+        }
+
+        &[data-vista="semana"] .agenda-dia {
+            min-height: 8rem;
+        }
+    }
+
+    .agenda-cabecera {
+        padding: 2px var(--espaciado-xs);
+        background: var(--color-head-tabla);
+        text-transform: capitalize;
+        text-align: center;
+        font-weight: 600;
+    }
+
+    .agenda-dia {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        padding: 2px;
+        background: var(--color-superficie);
+
+        &[data-fuera] {
+            background: var(--color-superficie-sunken);
+            color: var(--color-texto-deshabilitado);
+        }
+
+        &[data-festivo] {
+            background: var(--color-advertencia-claro);
+            color: var(--color-advertencia-oscuro);
+        }
+
+        &[data-hoy] .agenda-numero {
+            background: var(--color-primario);
+            color: var(--color-fondo);
+            border-radius: 50%;
+        }
+    }
+
+    .agenda-numero {
+        align-self: flex-start;
+        min-width: 1.4em;
+        text-align: center;
+        font-weight: 600;
+    }
+
+    .agenda-festivo {
+        font-style: italic;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .agenda-pendiente {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        padding: 0 var(--espaciado-xxs);
+        border-left: 3px solid var(--color-primario);
+        background: var(--color-superficie-elevada);
+
+        a {
+            color: var(--color-texto-primario);
+        }
+
+        &[data-prioridad="alta"] {
+            border-left-color: var(--color-accion);
+        }
+
+        &[data-vencido] {
+            border-left-color: var(--color-error);
+            color: var(--color-error-texto);
+        }
+    }
+}

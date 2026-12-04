@@ -2,6 +2,8 @@ import { ComponenteDashboard } from "../../diseño.ts";
 import { etiquetaPeriodo, problemaComponente, sinDatos } from "../../dominio.ts";
 import { useDatosComponente } from "../../useDatosComponente.ts";
 import { useRecursos } from "../../useRecursos.ts";
+import { Agenda } from "./Agenda.tsx";
+import { Pendientes } from "./Pendientes.tsx";
 import { Barras, Circular, Temporal } from "./Graficos.tsx";
 import { Embudo } from "./Embudo.tsx";
 import { Mapa } from "./Mapa.tsx";
@@ -35,6 +37,9 @@ export const Componente = ({
       </MarcoComponente>
     );
   }
+
+  if (componente.tipo === "pendientes") return <Pendientes componente={componente} />;
+  if (componente.tipo === "agenda") return <Agenda componente={componente} />;
 
   /* Tarjeta y objetivo usan la misma cáscara que los widgets del maestro. */
   if (esTarjeta) {

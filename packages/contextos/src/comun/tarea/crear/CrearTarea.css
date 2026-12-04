@@ -1,0 +1,32 @@
+.CrearTarea {
+    quimera-input[nombre="titulo"] {
+        grid-column: span 9;
+    }
+
+    quimera-select[nombre="prioridad"] {
+        grid-column: span 3;
+    }
+
+    quimera-date[nombre="fecha"],
+    quimera-date[nombre="fechaFin"],
+    quimera-input[nombre="horaInicio"],
+    quimera-input[nombre="horaFin"] {
+        grid-column: span 3;
+    }
+
+    quimera-textarea[nombre="descripcion"] {
+        grid-column: span 12;
+    }
+
+    .vinculo-tarea {
+        margin: 0 0 var(--espaciado-s);
+        font-size: var(--tamaño-letra-s);
+        color: var(--color-texto-secundario);
+    }
+}
+
+@media (min-width: 1025px) {
+    quimera-modal[nombre="crearTarea"] dialog {
+        width: 640px;
+    }
+}

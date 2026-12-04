@@ -1,0 +1,7 @@
+.DetalleTarea {
+    .estado-tarea {
+        margin: 0 0 var(--espaciado-s);
+        font-size: var(--tamaño-letra-s);
+        color: var(--color-texto-secundario);
+    }
+}

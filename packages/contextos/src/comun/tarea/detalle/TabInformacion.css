@@ -1,0 +1,22 @@
+.TabInformacion {
+    dl {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: var(--espaciado-xs) var(--espaciado-s);
+        margin: 0;
+    }
+
+    dt {
+        color: var(--color-texto-secundario);
+        font-size: var(--tamaño-letra-s);
+    }
+
+    dd {
+        margin: 0;
+    }
+
+    [aria-disabled="true"] {
+        color: var(--color-texto-deshabilitado);
+        cursor: not-allowed;
+    }
+}

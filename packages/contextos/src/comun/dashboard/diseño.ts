@@ -14,7 +14,9 @@ export type TipoComponente =
   | "avisos"
   | "pregunta_ia"
   | "accesos"
-  | "texto";
+  | "texto"
+  | "pendientes"
+  | "agenda";
 
 export type Granularidad = "dia" | "semana" | "mes" | "trimestre" | "año";
 
@@ -85,6 +87,10 @@ export type OpcionesComponente = {
   circuito?: string;
   /** Creado preguntando a la IA: la pregunta (la consulta guardada es lo que cuenta). */
   pregunta?: string;
+  /** Pendientes: agrupar la lista por origen. */
+  agrupar?: boolean;
+  /** Agenda: calendario laboral cuyos festivos se superponen. */
+  calendario_id?: string;
 };
 
 /** Lo que propone el servidor (POST /comun/dashboard/proponer). */

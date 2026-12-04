@@ -1,5 +1,8 @@
 import { ProcesarContexto } from "@olula/lib/diseño.ts";
+import { getTareasVinculadas } from "#/comun/tarea/infraestructura.ts";
 import { ejecutarListaProcesos, MetaModelo } from "@olula/lib/dominio.ts";
+import { Tarea } from "#/comun/tarea/diseño.ts";
+import { puede } from "@olula/lib/dominio.ts";
 import { Proyecto } from "../diseño.js";
 import { getProyecto, patchProyecto } from "../infraestructura.js";
 import { ContextoDetalleProyecto, EstadoDetalleProyecto } from "./diseño.js";
@@ -30,7 +33,30 @@ export const proyectoInicial = (): Proyecto => ({
 export const contextoDetalleProyectoInicial: ContextoDetalleProyecto = {
     estado: 'INICIAL',
     proyecto: proyectoInicial(),
+    tareas: [],
 };
+
+/** Recurso con el que las tareas genéricas se vinculan a un proyecto. */
+export const RECURSO_PROYECTO = "proyectos.proyecto";
+
+/**
+ * Tareas vinculadas al proyecto. Son un complemento de la ficha: si el usuario no puede leer
+ * tareas (o la consulta falla) el proyecto se abre igual, sin ellas.
+ */
+const leerTareas = async (idProyecto: string): Promise<Tarea[]> => {
+    if (!puede("comun.tarea")) return [];
+    try {
+        const { datos } = await getTareasVinculadas(RECURSO_PROYECTO, idProyecto);
+        return datos;
+    } catch {
+        return [];
+    }
+};
+
+export const refrescarTareas: ProcesarDetalle = async (contexto) => ({
+    ...contexto,
+    tareas: await leerTareas(contexto.proyecto.id),
+});
 
 export const refrescarProyecto: ProcesarDetalle = async (contexto) => {
     const proyecto = await getProyecto(contexto.proyecto.id);
@@ -52,9 +78,9 @@ export const guardarProyecto = async (
 
 export const cargarProyecto: (_: string) => ProcesarDetalle =
     (idProyecto) => async (contexto) => {
-        const proyecto = await getProyecto(idProyecto);
+        const [proyecto, tareas] = await Promise.all([getProyecto(idProyecto), leerTareas(idProyecto)]);
         return pipeProyecto(contexto, [
-            async (ctx) => ({ ...ctx, proyecto }),
+            async (ctx) => ({ ...ctx, proyecto, tareas }),
             'ABIERTO',
         ]);
     };
@@ -64,5 +90,5 @@ export const cargarContexto: ProcesarDetalle = async (contexto, payload) => {
     if (idProyecto) {
         return cargarProyecto(idProyecto)(contexto);
     }
-    return { ...contexto, estado: 'INICIAL', proyecto: proyectoInicial() };
+    return { ...contexto, estado: 'INICIAL', proyecto: proyectoInicial(), tareas: [] };
 };

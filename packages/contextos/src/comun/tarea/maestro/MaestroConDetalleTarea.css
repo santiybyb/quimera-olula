@@ -1,0 +1,17 @@
+.Tarea {
+    .ambitos-tarea {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--espaciado-xs);
+        margin-bottom: var(--espaciado-s);
+    }
+
+    .tarjeta-tarea-titulo {
+        font-weight: 500;
+    }
+
+    .tarjeta-tarea-estado {
+        font-size: var(--tamaño-letra-s);
+        color: var(--color-texto-secundario);
+    }
+}
