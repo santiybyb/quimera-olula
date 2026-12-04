@@ -1,7 +1,6 @@
 import { filtroAlmacen } from "#/almacen/comun/componentes/FiltroAlmacen.tsx";
 import { criteriaInicialSga } from "#/almacen/comun/preferencias.ts";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
-import { QEtiqueta } from "@olula/componentes/atomos/qetiqueta.tsx";
 import { QSelect } from "@olula/componentes/atomos/qselect.tsx";
 import { MetaTabla } from "@olula/componentes/atomos/qtabla.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
@@ -12,13 +11,19 @@ import { ClausulaFiltro, Criteria } from "@olula/lib/diseño.ts";
 import { criteriaDefecto } from "@olula/lib/dominio.js";
 import { listaActivaEntidadesInicial } from "@olula/lib/ListaActivaEntidades.js";
 import { getUrlParams, useUrlParams } from "@olula/lib/url-params.js";
+import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEstado.tsx";
+import { QTarjetaGenerica } from "@olula/componentes/moleculas/qtarjeta_generica.tsx";
+import { QIcono } from "@olula/componentes/atomos/qicono.tsx";
 import { ContextoError } from "@olula/lib/contexto.ts";
+import { formatearFechaString } from "@olula/lib/dominio.ts";
 import { useContext, useEffect, useMemo, useState } from "react";
+import "./MaestroOrden.css";
 import { AgenciaEnvio, FuncionAgencia, ItemOrdenAlmacen } from "../../diseño.ts";
 import {
     agenciasConFunciones,
     ESTADOS_ORDEN_DEFECTO,
     estadosOrdenDesdeFiltro,
+    etiquetaEstadoOrden,
     filtroEstadoOrden,
     hayAgenciasEnvio,
     opcionesEstadoOrden,
@@ -115,14 +120,8 @@ const metaTablaOrden: MetaTabla<ItemOrdenAlmacen> = [
     { id: "id", cabecera: "ID" },
     { id: "descripcion", get cabecera() { return tAlmacen("orden.orden"); } },
     { id: "fecha", get cabecera() { return tAlmacen("orden.fecha"); }, tipo:"fecha" },
-    { id: "estado", get cabecera() { return tAlmacen("orden.estado"); }, render: (orden: ItemOrdenAlmacen) => {
-        const variante =
-            orden.estado === "PENDIENTE" ? "error"
-            : orden.estado === "EN_CURSO" ? "advertencia"
-            : orden.estado === "PREPARADA" ? "primario"
-            : "exito";
-        return <QEtiqueta variante={variante}>{orden.estado}</QEtiqueta>;
-    }},
+    { id: "estado", get cabecera() { return tAlmacen("orden.estado"); }, render: (orden: ItemOrdenAlmacen) =>
+        <EtiquetaEstado {...etiquetaEstadoOrden(orden)} /> },
     { id: "idResponsable", get cabecera() { return tAlmacen("orden.responsable"); }},
 ];
 
@@ -242,11 +241,37 @@ export const MaestroOrden = () => {
     );
 };
 
-const TarjetaOrdenAlmacen = (orden: ItemOrdenAlmacen) => {
-    return (
-        <div className="tarjeta-orden" key={orden.id}>
-            <div>{`${orden.tipo} - ${orden.fecha}`}</div>
-            <div>{orden.estado}</div>
-        </div>
-    );
+const TEXTO_TIPO: Record<string, string> = {
+    get ENTRADA() { return tAlmacen("comun.entrada"); },
+    get SALIDA() { return tAlmacen("comun.salida"); },
+    get TRASPASO() { return tAlmacen("comun.traspaso"); },
 };
+
+/** Tarjeta compacta: código y descripción con el estado en color; debajo, tipo y fecha y, a la
+ *  derecha, el responsable (con el candado). */
+const TarjetaOrdenAlmacen = (orden: ItemOrdenAlmacen) => (
+    <QTarjetaGenerica
+        key={orden.id}
+        arribaIzquierda={
+            <span className="TarjetaOrden__titulo">
+                <strong>{orden.id}</strong>
+                {orden.descripcion && orden.descripcion !== orden.id && (
+                    <span className="TarjetaOrden__descripcion">{orden.descripcion}</span>
+                )}
+            </span>
+        }
+        arribaDerecha={<EtiquetaEstado {...etiquetaEstadoOrden(orden)} />}
+        abajoIzquierda={
+            <span className="TarjetaOrden__datos">
+                {[TEXTO_TIPO[orden.tipo] ?? orden.tipo, orden.fecha ? formatearFechaString(orden.fecha) : null]
+                    .filter(Boolean).join(" · ")}
+            </span>
+        }
+        abajoDerecha={orden.idResponsable && (
+            <span className="TarjetaOrden__responsable" title={tAlmacen("orden.responsable")}>
+                <QIcono nombre="candado" tamaño="xs" />
+                {orden.idResponsable}
+            </span>
+        )}
+    />
+);

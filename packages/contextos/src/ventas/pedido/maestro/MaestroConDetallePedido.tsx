@@ -3,7 +3,7 @@ import {
   EnvioEmailMaestro,
 } from "#/comun/correo/documentos/maestro/EnvioEmailMaestro.tsx";
 import { TarjetaDocumentoVenta } from "#/ventas/comun/componentes/TarjetaDocumentoVenta.tsx";
-import { widgetsPedido } from "#/ventas/pedido/dominio.ts";
+import { albaranadoDirecto, widgetsPedido } from "#/ventas/pedido/dominio.ts";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
 import { Listado } from "@olula/componentes/maestro/Listado.js";
@@ -163,7 +163,7 @@ export const MaestroConDetallePedido = () => {
                       publicar={emitir}
                     />
                   )}
-                  {todosPuedenAlbaranarse(
+                  {albaranadoDirecto() && todosPuedenAlbaranarse(
                     ctx.seleccionados,
                     ctx.pedidos.lista
                   ) && (

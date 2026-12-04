@@ -24,10 +24,16 @@ export interface OrdenAlmacen extends Entidad {
     pasosDrop: string | null;
     lineas: LineaOrdenAlmacen[];
     lecturasCaja: LecturaCajaOrden[];
-    /** Albaranes de venta generados al albaranar la orden (solo SALIDA). */
+    /** Albaranes generados: de venta al albaranar una SALIDA, de compra al terminar una ENTRADA. */
     albaranes: AlbaranGenerado[];
+    /** El pedido de compra de una ENTRADA: al terminarla se genera su albarán de compra. */
+    idPedidoCompra?: string | null;
+    /** La colocación de una entrada: el lector sugiere dónde dejar cada palé. */
+    esColocacion?: boolean;
     /** Si tiene cajas creadas (las del report de etiquetas de cajas). */
     tieneCajas: boolean;
+    /** Quien la ha adquirido; en una orden adquirida solo lee (pick o drop) su responsable. */
+    idResponsable?: string | null;
 }
 
 export interface LineaOrdenAlmacen extends Entidad {
@@ -87,6 +93,8 @@ export interface LecturaLineaOrden {
     cajaDestino: string | null;
     fechaHora: Date;
     idLecturaCaja: string | null;
+    /** PICK (recogida), DROP (colocación) o null (lectura directa, sin fases). */
+    fase?: "PICK" | "DROP" | null;
 }
 
 export interface NuevaOrdenAlmacen extends Modelo {
@@ -190,7 +198,7 @@ export type AlbaranGenerado = {
     urlSeguimiento?: string;
 };
 /** Genera los albaranes de una SALIDA PREPARADA y la termina; devuelve los albaranes generados. */
-export type AlbaranarOrden = (id: string) => Promise<AlbaranGenerado[]>;
+export type AlbaranarOrden = (orden: Pick<OrdenAlmacen, "id" | "tipo">) => Promise<AlbaranGenerado[]>;
 
 /** Línea de pedido que no cuadra con lo recogido en la salida (aviso al albaranar).
  * FALTA: el pedido pide más de lo que sale; SOBRA: la orden saca más de lo pendiente. */
@@ -207,7 +215,8 @@ export interface DiferenciaPedidoOrden {
     diferencia: number;
 }
 export type GetDiferenciasPedidoOrden = (id: string) => Promise<DiferenciaPedidoOrden[]>;
-export type AdquirirOrden = (id: string) => Promise<void>;
+/** Con `forzar`, se la quita a otro responsable (antes se pide confirmación). */
+export type AdquirirOrden = (id: string, forzar?: boolean) => Promise<void>;
 export type PostColocacion = (id: string) => Promise<string>;
 export type GetReportEtiquetasOrden = (id: string) => Promise<Blob>;
 

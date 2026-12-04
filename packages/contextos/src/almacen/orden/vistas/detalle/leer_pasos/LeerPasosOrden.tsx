@@ -5,11 +5,9 @@ import { definicionDeLinea } from "#/almacen/orden/pasos/catalogo.ts";
 import {
     CodigoResuelto,
     ContextoLectura,
-    DefinicionPasos,
     DimensionLectura,
     FaseLectura,
     TipoCodigo,
-    ValoresLectura,
 } from "#/almacen/orden/pasos/diseño.ts";
 import {
     aLecturaOrden,
@@ -22,7 +20,10 @@ import {
     dimensionesPendientes,
     elegirLote,
     instruccionDimension,
+    LecturaEnCurso,
+    lineasAfectadas,
     lineasPendientes,
+    lineasRegistradas,
     sinDestino,
     tiposAceptados,
     tiposAceptadosCabecera,
@@ -40,12 +41,15 @@ import { useFocus } from "@olula/lib/useFocus.js";
 import { useFlujoVoz } from "@olula/lib/voz/useFlujoVoz.ts";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import "./LeerPasosOrden.css";
+import { debeSugerir, textoSugerencia, useSugerenciasColocacion } from "./sugerencias.ts";
+import { plugin } from "@olula/lib/dominio.ts";
 import { tAlmacen, useTAlmacen } from "../../../../i18n/index.ts";
+import { AvanceFase, EnEstaLectura, LineasAfectadas, PasosLectura } from "./ResumenLectura.tsx";
 
-type Mensaje = { exito: boolean; texto: string };
+/** Resultado de la última lectura; si se registró, las líneas que avanzaron. */
+type Mensaje = { exito: boolean; texto: string; lineaIds?: string[] };
 
-/** Lectura en curso: la línea (null para un palé leído en cabecera), su definición y lo leído. */
-type Lectura = { lineaId: string | null; def: DefinicionPasos; valores: ValoresLectura };
+type Lectura = LecturaEnCurso;
 
 const describirCodigo = (c: CodigoResuelto): string => {
     if (c.tipo === "caja") return tAlmacen("orden.cajaLpn", { lpn: c.lpn });
@@ -84,71 +88,6 @@ const CampoCantidad = ({
             />
             <QBoton onClick={() => onConfirmar(num)} deshabilitado={!valida}>{tx("orden.siguiente")}</QBoton>
         </>
-    );
-};
-
-type Fila = [string, string | null, string | null];
-
-const Resumen = ({
-    orden,
-    linea,
-    def,
-    valores,
-    fase,
-}: {
-    orden: OrdenAlmacen;
-    linea: LineaOrdenAlmacen;
-    def: DefinicionPasos;
-    valores: ValoresLectura;
-    fase: FaseLectura;
-}) => {
-    const pendientes = dimensionesPendientes(def, linea, valores);
-    const cantidadLeida = pendientes.includes("cantidad") || (pendientes.includes("que") && def.cantidad !== "LEER")
-        ? null
-        : def.cantidad === "CAPACIDAD_SUBCAJA"
-          ? tAlmacen("orden.capacidadDeLaCaja")
-          : String(cantidadALeer(def, linea, orden, valores, fase));
-
-    const filas: Fila[] = [];
-    if (fase === "PICK" && def.origen && def.origen !== "LINEA") {
-        const previsto = linea.cajaOrigen ? tAlmacen("orden.cajaCajaorigen", { cajaOrigen: linea.cajaOrigen }) : linea.ubicacionOrigen;
-        const leido = valores.cajaOrigen
-            ? tAlmacen("orden.cajaCajaorigen", { cajaOrigen: valores.cajaOrigen })
-            : valores.idCajaOrigen === null ? tAlmacen("orden.valorSuelto", { valor: valores.ubicacionOrigen ?? linea.ubicacionOrigen ?? "" }) : null;
-        filas.push([tAlmacen("orden.origen"), previsto, leido]);
-    }
-    filas.push([tAlmacen("orden.articulo"), `${linea.sku} - ${linea.articulo}`, valores.sku ? `${valores.sku} - ${valores.articulo ?? ""}` : (def.que === "LINEA" ? linea.sku : null)]);
-    if (linea.porLotes) filas.push([tAlmacen("orden.lote"), linea.loteId, valores.loteId ?? null]);
-    filas.push([tAlmacen("orden.cantidad"), tAlmacen("orden.lineaPendienteDeCantidadprevista", { linea: cantidadPendiente(linea, orden, fase), cantidadPrevista: linea.cantidadPrevista }), cantidadLeida]);
-    if (def.destino !== "NINGUNO") {
-        const previsto = linea.cajaDestino ? tAlmacen("orden.cajaCajadestino", { cajaDestino: linea.cajaDestino }) : linea.ubicacionDestino;
-        const leido = def.destino === "LINEA"
-            ? previsto
-            : valores.cajaDestino
-              ? tAlmacen("orden.cajaCajadestino", { cajaDestino: valores.cajaDestino })
-              : valores.ubicacionDestino ? tAlmacen("orden.ubicaciondestinoSuelto", { ubicacionDestino: valores.ubicacionDestino }) : null;
-        filas.push([tAlmacen("orden.destino"), def.destino === "CAJA_ETIQUETA" ? tAlmacen("orden.cajaEtiqueta") : previsto, leido]);
-    }
-
-    return (
-        <table className="resumen-leer-linea">
-            <thead>
-                <tr><th>{tAlmacen("orden.campo")}</th><th>{tAlmacen("orden.previsto")}</th><th>{tAlmacen("orden.leido")}</th></tr>
-            </thead>
-            <tbody>
-                {filas.map(([campo, previsto, leido]) => (
-                    <tr key={campo}>
-                        <td className="resumen-leer-linea__campo">{campo}</td>
-                        <td>{previsto ?? <span className="q-texto-secundario">--</span>}</td>
-                        <td>
-                            {leido
-                                ? <QEtiqueta variante="exito">{leido}</QEtiqueta>
-                                : <QEtiqueta variante="advertencia">{tAlmacen("orden.pendiente")}</QEtiqueta>}
-                        </td>
-                    </tr>
-                ))}
-            </tbody>
-        </table>
     );
 };
 
@@ -205,6 +144,14 @@ export const LeerPasosOrden = ({
 
     const hayPendientes = lineasPendientes(orden, fase).length > 0;
 
+    // Lo leído y aún sin registrar (la serie de cajas más la lectura en curso) y sus líneas.
+    const enLectura: Lectura[] = [...serie, ...(enCurso ? [enCurso] : [])];
+    const afectadas = lineasAfectadas(orden, fase, enLectura);
+
+    // Colocación: dónde dejar el palé (propuesta del slotting; solo una sugerencia).
+    const sugeridas = useSugerenciasColocacion(orden, fase, linea, dimension);
+    const sugerencia = textoSugerencia(sugeridas ?? []);
+
     const cancelar = useCallback(() => {
         flujoVoz.cancelar();
         if (lineaFija) return publicar("lectura_guion_cancelada");
@@ -259,7 +206,8 @@ export const LeerPasosOrden = ({
             : ultima.valores.palet
               ? tx("orden.paleLpnRegistradoDestino", { lpn: ultima.valores.palet.lpn, destino })
               : tx("orden.registradoValorDestino", { valor: linea?.sku ?? "", destino });
-        setMensaje({ exito: true, texto });
+        const lineaIds = [...new Set(lecturas.flatMap((x) => (x.lineaId && !x.valores.palet ? [x.lineaId] : [])))];
+        setMensaje({ exito: true, texto, lineaIds });
 
         if (ultima.def.serie === "DESTINO" && ultima.lineaId) {
             // Se mantiene lo leído (palé / lote) para la siguiente caja etiqueta.
@@ -361,7 +309,10 @@ export const LeerPasosOrden = ({
     useEffect(() => {
         if (!modoVoz || !flujoVoz.soportado || vozActiva.current) return;
         if (valores.lotesParaElegir || (!dimension && (def || !hayPendientes))) return;
-        const instruccion = def && dimension ? instruccionDimension(def, dimension, valores) : tx("orden.leeElPrimerCodigo");
+        if (debeSugerir(orden, fase, linea, dimension) && plugin("sga") === "activo" && sugeridas === null) return;
+        const instruccion = def && dimension
+            ? [sugerencia, instruccionDimension(def, dimension, valores)].filter(Boolean).join(". ")
+            : tx("orden.leeElPrimerCodigo");
         vozActiva.current = true;
         const pregunta = dimension === "cantidad"
             ? {
@@ -387,27 +338,20 @@ export const LeerPasosOrden = ({
             flujoVoz.cancelar();
             vozActiva.current = false;
         };
-    }, [modoVoz, clave]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [modoVoz, clave, sugeridas]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const titulo = tx("orden.leerValorValor2", { valor: fase === "DROP" ? "drop" : "pick", valor2: def ? ` · ${def.nombre}` : "" });
 
     return (
         <QModal abierto={true} nombre="leerPasosOrden" titulo={titulo} onCerrar={cancelar}>
             <div className="LeerPasosOrden">
-                {linea && def && <Resumen orden={orden} linea={linea} def={def} valores={valores} fase={fase} />}
-                {!linea && valores.palet && <p><QEtiqueta variante="exito">{tx("orden.paleLpn", { lpn: valores.palet.lpn })}</QEtiqueta></p>}
+                <div className="LeerPasosOrden__cabecera">
+                    <AvanceFase orden={orden} fase={fase} />
+                    {enCurso && <PasosLectura lectura={enCurso} linea={linea} />}
+                </div>
 
-                {serie.length > 0 && (
-                    <ul className="LeerPasosOrden__serie">
-                        {[...serie, ...(enCurso ? [enCurso] : [])].map((x, i) => (
-                            <li key={i}>
-                                {x.valores.palet
-                                    ? tx("orden.paleLpn", { lpn: x.valores.palet.lpn })
-                                    : tx("orden.cajaValorValor2", { valor: x.valores.cajaOrigen ?? "", valor2: lineaDe(x.lineaId)?.sku ?? "" })}
-                            </li>
-                        ))}
-                    </ul>
-                )}
+                <EnEstaLectura orden={orden} fase={fase} lecturas={enLectura} lineaDe={lineaDe} />
+                <LineasAfectadas afectadas={afectadas} titulo={tx("orden.lineasAfectadas")} />
 
                 {modoVoz && (
                     <IndicadorVoz
@@ -433,6 +377,11 @@ export const LeerPasosOrden = ({
                 ) : (
                     (dimension || !def) && (
                         <div className="paso-guion">
+                            {sugerencia && (
+                                <p className="paso-guion__sugerencia">
+                                    <QEtiqueta variante="primario">{sugerencia}</QEtiqueta>
+                                </p>
+                            )}
                             <p className="paso-guion__instruccion">
                                 {def && dimension
                                     ? instruccionDimension(def, dimension, valores)
@@ -455,11 +404,20 @@ export const LeerPasosOrden = ({
                 )}
 
                 {mensaje && (
-                    <p>
+                    <section
+                        className="LeerPasosOrden__bloque LeerPasosOrden__ultimo"
+                        role={mensaje.exito ? "status" : "alert"}
+                    >
                         {mensaje.exito
-                            ? <QEtiqueta variante="exito">{mensaje.texto}</QEtiqueta>
+                            ? <QEtiqueta tamaño="md" variante="exito">✓ {mensaje.texto}</QEtiqueta>
                             : <span className="q-texto-error">{mensaje.texto}</span>}
-                    </p>
+                        {mensaje.lineaIds && afectadas.length === 0 && (
+                            <LineasAfectadas
+                                afectadas={lineasRegistradas(orden, fase, mensaje.lineaIds)}
+                                titulo={tx("orden.ultimoRegistro")}
+                            />
+                        )}
+                    </section>
                 )}
 
                 <div className="botones maestro-botones">

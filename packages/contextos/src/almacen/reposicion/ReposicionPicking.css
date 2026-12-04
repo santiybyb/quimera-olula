@@ -9,6 +9,19 @@
 
     .mensaje {
         margin-block: var(--espaciado-s) var(--espaciado-m);
+
+        p {
+            margin-block: var(--espaciado-s) 0;
+        }
+    }
+
+    .origen {
+        display: block;
+        overflow-wrap: anywhere;
+    }
+
+    .origen-detalle {
+        color: var(--color-texto-secundario);
     }
 }
 

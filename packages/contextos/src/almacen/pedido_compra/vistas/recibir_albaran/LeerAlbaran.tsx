@@ -52,7 +52,9 @@ export const LeerAlbaran = ({
                     <input
                         ref={inputRef}
                         type="file"
-                        accept=".pdf,.jpg,.jpeg,.png"
+                        // Los tipos que admite el servidor; al ser de imagen, el móvil ofrece
+                        // también hacer la foto con la cámara.
+                        accept="image/jpeg,image/png,image/gif,image/webp,application/pdf"
                         onChange={onFicheroSeleccionado}
                     />
                 </div>

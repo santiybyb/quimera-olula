@@ -1,0 +1,10 @@
+/* Stock de un artículo en una ubicación (expansión de la fila). */
+.ExpansionMovimientos {
+    /* Ver movimientos / Ver lotes de cada caja, juntos y sin partir. */
+    .cajas-articulo__acciones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--espaciado-xs);
+        justify-content: flex-end;
+    }
+}

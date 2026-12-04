@@ -1,5 +1,5 @@
+import { ValorConEnlace } from "@olula/componentes/atomos/qenlace_ficha.tsx";
 import { textoIncidencia } from "#/tesoreria/cobro_online/dominio.ts";
-import { QIcono } from "@olula/componentes/atomos/qicono.tsx";
 import { MetaTabla } from "@olula/componentes/atomos/qtablacontrolada.tsx";
 import { ListadoSemiControlado } from "@olula/componentes/maestro/ListadoSemiControlado.tsx";
 import { criteriaDefecto } from "@olula/lib/dominio.js";
@@ -18,15 +18,9 @@ const Pasarela = ({ pago }: { pago: MovimientoRecibo }) => {
   return (
     <span className="pasarela">
       {pago.urlPanel ? (
-        <a
-          href={pago.urlPanel}
-          target="_blank"
-          rel="noopener noreferrer"
-          title={tTesoreria("recibo_venta.abrirElPagoEnElPanel", { nombre })}
-        >
+        <ValorConEnlace href={pago.urlPanel} etiqueta={tTesoreria("recibo_venta.abrirElPagoEnElPanel", { nombre })}>
           {nombre}
-          <QIcono nombre="arriba_derecha" tamaño="sm" />
-        </a>
+        </ValorConEnlace>
       ) : (
         nombre
       )}

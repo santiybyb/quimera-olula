@@ -330,11 +330,6 @@
 
         quimera-tarjetas {
             max-height: none;
-            background: transparent;
-
-            .lista-contenedor-scroll {
-                padding: 0;
-            }
         }
     }
 }

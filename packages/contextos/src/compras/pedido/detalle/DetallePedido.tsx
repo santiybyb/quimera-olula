@@ -16,7 +16,7 @@ import { useCallback, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { BorrarPedido } from "../borrar/BorrarPedido.tsx";
 import { Pedido } from "../diseño.ts";
-import { etiquetaEstadoPedido, pedidoAlbaranable, pedidoPendiente } from "../dominio.ts";
+import { albaranadoDirecto, etiquetaEstadoPedido, pedidoAlbaranable, pedidoPendiente } from "../dominio.ts";
 import { documentoCorreoPedido } from "../enviar_email/correo.ts";
 import { getReportPedido, getTrazaPedido } from "../infraestructura.ts";
 import {
@@ -77,11 +77,11 @@ export const DetallePedido = ({
     const handleAlbaranar = () => navigate(`/compras/albaranar-pedido/${pedido.id}`);
 
     const accionesPedido = [
-        {
+        ...(albaranadoDirecto() ? [{
             texto: t("pedido.detalle.albaranParcial"),
             onClick: handleAlbaranar,
             deshabilitado: !pedidoAlbaranable(pedido),
-        },
+        }] : []),
         { texto: t("comun.botones.imprimir"), onClick: imprimir },
         { texto: tComun("correoDocumentos.enviarEmail"), onClick: () => emitir("envio_email_solicitado") },
         { texto: t("comun.botones.documentosRelacionados"), onClick: () => emitir("traza_solicitada") },

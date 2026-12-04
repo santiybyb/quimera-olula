@@ -2,18 +2,18 @@
     --transicion-basica: 0.12 ease-in-out;
 }
 
+/* Sin recuadro de fondo ni relleno: las tarjetas ya se separan por sí mismas. */
 quimera-tarjetas {
     width: 100%;
     display: block;
     max-height: calc(94vh - var(--alto-header) - 6rem);
     overflow-y: auto;
-    background: var(--color-fondo-maestro);
-    border-radius: var(--redondeo-borde-s);
 
     /* Contenedor de las tarjetas: el propio .lista-contenedor-scroll o, con scroll
-       infinito, el div interno de InfiniteScroll. */
+       infinito, el div interno de InfiniteScroll. Solo el aire del halo de selección,
+       que el scroll recortaría. */
     .lista-contenedor-scroll {
-        padding: var(--espaciado-m);
+        padding: 3px;
     }
 
     .lista-contenedor-scroll:not(:has(> .infinite-scroll-component__outerdiv)),
@@ -39,9 +39,14 @@ quimera-tarjetas {
     }
 }
 
+/* Móvil: las tarjetas de lado a lado de la pantalla, sin margen y con esquinas rectas. */
 @media (max-width: 768px) {
     quimera-tarjetas .lista-contenedor-scroll {
-        padding: var(--espaciado-s);
+        padding: 0;
+    }
+
+    quimera-tarjetas:not(dialog *) quimera-tarjeta {
+        border-radius: 0;
     }
 }
 
@@ -84,8 +89,14 @@ quimera-tarjeta:has(quimera-acciones.abierto) {
     overflow: visible;
 }
 
-/* Maestro: mismo margen lateral que la tabla */
+/* Maestro: mismo margen lateral que la tabla; en móvil, de lado a lado. */
 .Maestro .Listado>quimera-tarjetas {
     margin: 0 var(--padding-horizontal) var(--espaciado-m);
     width: auto;
+}
+
+@media (max-width: 768px) {
+    .Maestro .Listado>quimera-tarjetas {
+        margin-inline: 0;
+    }
 }

@@ -19,6 +19,7 @@ import { DetallePedido } from "../detalle/DetallePedido.tsx";
 import { documentoCorreoPedido } from "../enviar_email/correo.ts";
 import { Pedido } from "../diseño.ts";
 import { AlbaranarPedidos } from "./AlbaranarPedidos.tsx";
+import { albaranadoDirecto } from "../dominio.ts";
 import { agruparPorProveedor, puedenAlbaranarse } from "./maestro.ts";
 import { ResultadoAlbaranado } from "./ResultadoAlbaranado.tsx";
 import "./MaestroConDetallePedido.css";
@@ -103,7 +104,7 @@ export const MaestroConDetallePedido = () => {
                       publicar={emitir}
                     />
                   )}
-                  {puedenAlbaranarse(seleccionados, pedidos.lista) && (
+                  {albaranadoDirecto() && puedenAlbaranarse(seleccionados, pedidos.lista) && (
                     <QBoton onClick={() => emitir("albaranado_solicitado")}>
                       {t("pedido.maestro.albaranar", { cuantos: seleccionados.length })}
                     </QBoton>

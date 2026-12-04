@@ -34,10 +34,9 @@ export const ampliarOrdenes: ProcesarMaestro = async (contexto, payload) => {
     return Ordenes.ampliar(contexto, resultado);
 };
 
-export const incluirOrdenCreadaPorId: ProcesarMaestro = async (contexto, payload) => {
-    const id = payload as string;
+const itemDeOrden = async (id: string): Promise<ItemOrdenAlmacen> => {
     const orden = await getOrden(id);
-    const item: ItemOrdenAlmacen = {
+    return {
         id: orden.id,
         fecha: orden.fecha,
         tipo: orden.tipo,
@@ -50,16 +49,33 @@ export const incluirOrdenCreadaPorId: ProcesarMaestro = async (contexto, payload
         idCajaDestino: orden.idCajaDestino,
         idResponsable: null,
     };
+};
+
+/** Pone en la lista (al principio, si no estaba) una orden recién creada y, con `abrir`, la abre. */
+const incluir = async (
+    contexto: ContextoMaestroOrden, id: string, abrir: boolean,
+): Promise<ContextoMaestroOrden> => {
+    const yaEsta = contexto.ordenes.lista.some((o) => o.id === id);
+    const lista = yaEsta ? contexto.ordenes.lista : [await itemDeOrden(id), ...contexto.ordenes.lista];
     return {
         ...contexto,
         estado: "INICIAL",
         ordenes: {
             ...contexto.ordenes,
-            lista: [item, ...contexto.ordenes.lista],
-            total: contexto.ordenes.total + 1,
-            activo: item.id,
+            lista,
+            total: contexto.ordenes.total + (yaEsta ? 0 : 1),
+            activo: abrir ? id : contexto.ordenes.activo,
         },
     };
+};
+
+export const incluirOrdenCreadaPorId: ProcesarMaestro = async (contexto, payload) =>
+    incluir(contexto, payload as string, true);
+
+/** Una orden creada desde el detalle de otra (la colocación de una entrada). */
+export const incluirOrdenCreada: ProcesarMaestro = async (contexto, payload) => {
+    const { id, abrir } = payload as { id: string; abrir: boolean };
+    return incluir(contexto, id, abrir);
 };
 
 /**

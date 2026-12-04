@@ -8,6 +8,10 @@ interface OrigenReposicionApi {
     ubicacion_id: string;
     ubicacion: string;
     cantidad: number;
+    forma?: "SUELTO" | "CAJA" | "PALET";
+    caja_id?: string | null;
+    lpn?: string | null;
+    lote_id?: string | null;
 }
 
 interface NecesidadReposicionApi {
@@ -43,6 +47,10 @@ const origenDesdeApi = (o: OrigenReposicionApi): OrigenReposicion => ({
     ubicacionId: o.ubicacion_id,
     ubicacion: o.ubicacion,
     cantidad: o.cantidad,
+    forma: o.forma ?? "SUELTO",
+    cajaId: o.caja_id ?? null,
+    lpn: o.lpn ?? null,
+    loteId: o.lote_id ?? null,
 });
 
 const necesidadDesdeApi = (n: NecesidadReposicionApi): NecesidadReposicion => ({

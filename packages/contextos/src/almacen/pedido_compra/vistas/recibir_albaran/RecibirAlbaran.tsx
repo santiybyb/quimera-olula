@@ -31,6 +31,9 @@ import {
 import "./RecibirAlbaran.css";
 import { tAlmacen, useTAlmacen } from "../../../i18n/index.ts";
 
+/** Pocos muelles de recepción: selector; uno solo: fijo. */
+const PRECARGA_MUELLES = { umbral: 10, fijarUnica: true };
+
 // ---------------------------------------------------------------------------
 // Paso 1 — fila de detección (cantidad + lote + caducidad)
 // ---------------------------------------------------------------------------
@@ -72,19 +75,20 @@ const FilaDeteccion = ({
         onCambio({ ...detectada, caducidad: val || null });
     }, [detectada, onCambio]);
 
+    const t = useTAlmacen();
     const pendiente = linea.cantidad - linea.cantidadRecibida;
     const claseDiferencia =
         diferencia < 0 ? "recibir-faltan" : diferencia > 0 ? "recibir-sobran" : "";
 
     return (
-        <tr>
-            <td>{esPrimera ? linea.sku : ""}</td>
-            <td>{esPrimera ? linea.descripcion : ""}</td>
-            <td className="recibir-cantidad">{esPrimera ? pendiente : ""}</td>
-            <td className="recibir-cantidad recibir-input">
+        <tr className={esPrimera ? undefined : "recibir-fila-extra"}>
+            <td className="recibir-titulo recibir-sku">{esPrimera ? linea.sku : ""}</td>
+            <td className="recibir-titulo">{esPrimera ? linea.descripcion : ""}</td>
+            <td className="recibir-cantidad" data-etiqueta={t("pedido_compra.porRecibir")}>{esPrimera ? pendiente : ""}</td>
+            <td className="recibir-cantidad recibir-input" data-etiqueta={t("pedido_compra.detectado")}>
                 <QInput label="" {...uiProps("cantidad")} />
             </td>
-            <td className="recibir-cantidad recibir-input">
+            <td className="recibir-cantidad recibir-input" data-etiqueta={t("pedido_compra.lote")}>
                 {linea.porLotes && (
                     <Lote
                         label=""
@@ -95,7 +99,7 @@ const FilaDeteccion = ({
                     />
                 )}
             </td>
-            <td className="recibir-cantidad recibir-input">
+            <td className="recibir-cantidad recibir-input" data-etiqueta={t("pedido_compra.caducidad")}>
                 {linea.porLotes && detectada.lote_id && (
                     detectada.lote_registrado
                         ? <span className="solo-lectura">{detectada.caducidad ?? "—"}</span>
@@ -108,7 +112,7 @@ const FilaDeteccion = ({
                           />
                 )}
             </td>
-            <td className={`recibir-cantidad ${esPrimera ? claseDiferencia : ""}`}>
+            <td className={`recibir-cantidad ${esPrimera ? claseDiferencia : ""}`} data-etiqueta={t("pedido_compra.diferencia")}>
                 {esPrimera ? (diferencia > 0 ? `+${diferencia}` : diferencia) : ""}
             </td>
             <td className="recibir-acciones">
@@ -157,9 +161,9 @@ const FilaConfigPalet = ({
 
     return (
         <tr className="recibir-fila-sku">
-            <td><strong>{linea.sku}</strong></td>
-            <td><strong>{linea.descripcion}</strong></td>
-            <td colSpan={2}>
+            <td className="recibir-titulo recibir-sku"><strong>{linea.sku}</strong></td>
+            <td className="recibir-titulo"><strong>{linea.descripcion}</strong></td>
+            <td colSpan={2} className="recibir-ancho">
                 <QBoton
                     onClick={togglePalet}
                     variante={config.es_palet ? "solido" : "borde"}
@@ -178,7 +182,7 @@ const FilaConfigPalet = ({
                             onChange={cambiarNumPalets}
                         />
                     </td>
-                    <td className="recibir-input" colSpan={2}>
+                    <td className="recibir-input recibir-ancho" colSpan={2}>
                         <TipoCajaProv
                             label={t("pedido_compra.cajaInterior")}
                             nombre="subcaja_compra_id"
@@ -241,13 +245,14 @@ const FilaCaja = ({
         [caja, lineaEditada.cantidad, set]
     );
 
+    const t = useTAlmacen();
     return (
-        <tr>
-            <td>{esPrimera ? linea.sku : ""}</td>
-            <td>{esPrimera ? linea.descripcion : ""}</td>
-            <td>{lineaEditada.lote_id || "—"}</td>
-            <td className="recibir-cantidad">{lineaEditada.cantidad}</td>
-            <td className="recibir-input">
+        <tr className="recibir-fila-extra">
+            <td className="recibir-titulo recibir-sku">{esPrimera ? linea.sku : ""}</td>
+            <td className="recibir-titulo">{esPrimera ? linea.descripcion : ""}</td>
+            <td data-etiqueta={t("pedido_compra.lote")}>{lineaEditada.lote_id || "—"}</td>
+            <td className="recibir-cantidad" data-etiqueta={t("pedido_compra.cantidad")}>{lineaEditada.cantidad}</td>
+            <td className="recibir-input recibir-ancho" data-etiqueta={t("pedido_compra.tipoCaja")}>
                 <TipoCajaProv
                     label=""
                     nombre="tipo_caja_id"
@@ -258,10 +263,10 @@ const FilaCaja = ({
                     onSeleccionar={handleSeleccionarTipoCaja}
                 />
             </td>
-            <td className="recibir-cantidad recibir-input">
+            <td className="recibir-cantidad recibir-input" data-etiqueta={t("pedido_compra.cantCaja")}>
                 <QInput label="" {...uiProps("cantidad_caja")} />
             </td>
-            <td className="recibir-cantidad recibir-input">
+            <td className="recibir-cantidad recibir-input" data-etiqueta={t("pedido_compra.nCajasPalet")}>
                 <QInput label="" {...uiProps("num_cajas")} />
             </td>
         </tr>
@@ -286,12 +291,12 @@ const FilaLotePalet = ({
     const paletActual = caja.palet_num;
 
     return (
-        <tr>
+        <tr className="recibir-fila-extra">
             <td></td>
             <td></td>
-            <td>{lineaEditada.lote_id || "—"}</td>
-            <td className="recibir-cantidad">{lineaEditada.cantidad}</td>
-            <td colSpan={3} className="recibir-asignar-palet">
+            <td data-etiqueta={tAlmacen("pedido_compra.lote")}>{lineaEditada.lote_id || "—"}</td>
+            <td className="recibir-cantidad" data-etiqueta={tAlmacen("pedido_compra.cantidad")}>{lineaEditada.cantidad}</td>
+            <td colSpan={3} className="recibir-asignar-palet recibir-ancho" data-etiqueta={tAlmacen("pedido_compra.palet")}>
                 {numPalets === 1 ? (
                     <span className="recibir-palet-auto">{tAlmacen("pedido_compra.palet1Auto")}</span>
                 ) : (
@@ -320,12 +325,15 @@ export const RecibirAlbaran = ({
     publicar,
     pedidoCompraId,
     proveedorId,
+    almacenId,
     lineasPedido,
     lineasDetectadas,
 }: {
     publicar: EmitirEvento;
     pedidoCompraId: string;
     proveedorId: string;
+    /** Almacén del pedido: la ubicación de entrada se elige entre sus muelles. */
+    almacenId: string | null;
     lineasPedido: LineaPedidoCompra[];
     lineasDetectadas: LineaNuevaEntradaDesdePedido[];
 }) => {
@@ -586,7 +594,13 @@ export const RecibirAlbaran = ({
                         </table>
 
                         <quimera-formulario>
-                            <Ubicacion label={t("pedido_compra.ubicacionDeEntrada")} {...uiProps("ubicacionId")} />
+                            <Ubicacion
+                                label={t("pedido_compra.ubicacionDeEntrada")}
+                                funcionZona="RECEPCION"
+                                almacenId={almacenId}
+                                precargar={PRECARGA_MUELLES}
+                                {...uiProps("ubicacionId")}
+                            />
                         </quimera-formulario>
                     </>
                 )}

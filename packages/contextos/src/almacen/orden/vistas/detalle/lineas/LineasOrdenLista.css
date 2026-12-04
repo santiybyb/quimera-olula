@@ -17,13 +17,27 @@
     font-weight: normal;
 }
 
-/* Cantidad y botones en fila; solo bajan de línea si no caben. */
+/* El aviso de sobrante arriba; debajo, una columna por fase. */
 .TarjetaLineaOrden__derecha {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 4px;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--espaciado-xs);
+}
+
+.TarjetaLineaOrden__fases {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--espaciado-s);
+}
+
+/* Lo hecho de la fase encima de su botón. */
+.TarjetaLineaOrden__fase {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--espaciado-xxs);
+    text-align: center;
 }
 
 /* La columna derecha de QTarjetaGenerica recorta en una línea; aquí lleva botones. */
@@ -39,4 +53,62 @@
 
 .qtarjeta-generica:has(.TarjetaLineaOrden__articulo) .qtarjeta-generica-footer {
     padding-top: 0;
+}
+
+/* Lecturas de la línea («Ver más»): tabla en escritorio, un bloque por lectura en móvil. */
+.LecturasLinea__lista {
+    display: none;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+@media (max-width: 768px) {
+    .LecturasLinea__tabla {
+        display: none;
+    }
+
+    .LecturasLinea__lista {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .LecturasLinea__lectura {
+        display: flex;
+        flex-direction: column;
+        gap: var(--espaciado-xxs);
+        padding: var(--espaciado-s) 0;
+        border-top: 1px solid var(--color-borde-sutil);
+    }
+
+    .LecturasLinea__cabecera {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--espaciado-s);
+    }
+
+    .LecturasLinea__lugar {
+        font-size: var(--tamaño-letra-s);
+        overflow-wrap: anywhere;
+    }
+
+    .LecturasLinea__pie {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--espaciado-s);
+    }
+
+    .LecturasLinea__fecha {
+        font-size: var(--tamaño-letra-xs);
+        color: var(--color-texto-secundario);
+    }
+}
+
+/* Nueva línea / Editar / Borrar: en móvil, solo con la orden abierta (cerrada no se pueden usar). */
+@media (max-width: 768px) {
+    .LineasOrden__botones[data-abierta="false"] {
+        display: none;
+    }
 }

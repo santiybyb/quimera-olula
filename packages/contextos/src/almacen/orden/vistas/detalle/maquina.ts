@@ -157,7 +157,9 @@ export const getMaquina: () => Maquina<EstadoOrdenAlmacen, ContextoOrdenAlmacen>
         },
 
         COLOCANDO: {
-            colocacion_creada: [refrescarOrden, "ABIERTA"],
+            // El maestro la añade a su lista (y la abre si se pulsó su enlace): el enlace lleva
+            // a esta misma ruta, que no se vuelve a montar.
+            colocacion_creada: [refrescarOrden, publicar('orden_creada', (_, orden) => orden), "ABIERTA"],
             colocacion_cancelada: "ABIERTA",
         },
 

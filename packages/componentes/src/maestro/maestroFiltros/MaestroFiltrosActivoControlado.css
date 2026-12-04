@@ -255,17 +255,15 @@
 
 /* Móvil: chips en fila desplazable y el panel como hoja inferior */
 @media (max-width: 768px) {
+    /* Móvil: solo el icono de filtro y el contador de activos; sin la palabra «Filtros» ni
+       las etiquetas de los filtros activos (se ven y se quitan en el panel). */
     .MaestroFiltrosControlado {
-        flex-basis: 100%;
+        flex: none;
     }
 
+    .filtros-boton-texto,
     .filtros-chips {
-        overflow-x: auto;
-        scrollbar-width: none;
-
-        &::-webkit-scrollbar {
-            display: none;
-        }
+        display: none;
     }
 
     .filtros-fondo {
