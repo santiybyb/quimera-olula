@@ -51,7 +51,7 @@ export const Campanias = () => {
                                     {textoTipoCampania[campania.tipo] ?? campania.tipo} · {fecha(campania.fechaAlta)} · {campania.totales} clientes
                                 </span>
                                 <span className="secundario">
-                                    Trabajados {campania.ganados + campania.perdidos} · Conseguidos {campania.ganados}
+                                    Trabajados {campania.ganados + campania.perdidos} · Conseguidos {campania.conseguidos}
                                 </span>
                                 <IndicadorProgreso
                                     conseguido={porcentajeConseguido(campania.ganados + campania.perdidos, campania.totales)}

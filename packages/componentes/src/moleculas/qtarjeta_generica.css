@@ -87,9 +87,10 @@
     }
 }
 
+/* «Ver más / Ver menos», centrado bajo la tarjeta. */
 .qtarjeta-generica-footer {
     display: flex;
-    justify-content: flex-end;
+    justify-content: center;
     padding-top: var(--espaciado-xxs);
 }
 

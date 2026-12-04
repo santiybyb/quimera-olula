@@ -1,3 +1,4 @@
+import { ContextoEnvioEmailMaestro, DatosEnvioMailDocumento } from "#/comun/correo/documentos/diseño.ts";
 import { CambioAgente } from "#/ventas/comun/componentes/moleculas/CambiarAgente/diseño.ts";
 import { CambioDivisa } from "#/ventas/comun/componentes/moleculas/CambiarDivisa/diseño.ts";
 import { Entidad, Filtro, Orden, Paginacion, RespuestaLista } from "@olula/lib/diseño.ts";
@@ -64,6 +65,8 @@ export type GetLineasFactura = (id: string) => Promise<LineaFactura[]>;
 
 export type GetReportFactura = (id: string) => Promise<Blob>;
 
+export type GetDatosEnvioMailFactura = (id: string) => Promise<DatosEnvioMailDocumento>;
+
 export type PostFactura = (factura: NuevaFactura) => Promise<string>;
 
 export type PostLinea = <T extends NuevaLineaVenta>(id: string, linea: T) => Promise<T>;
@@ -116,10 +119,11 @@ export type EstadoFactura = (
     | 'BORRANDO_LINEA'
     | 'EMITIENDO_FACTURA'
     | 'ENLACE_TARJETA'
+    | 'ENVIANDO_EMAIL'
 );
 
 export type EstadoMaestroFactura = (
-    'INICIAL' | 'CREANDO_FACTURA'
+    'INICIAL' | 'CREANDO_FACTURA' | 'ENVIANDO_EMAIL' | 'RESUMEN_ENVIO_EMAIL'
 );
 
 export type ContextoFactura = {
@@ -132,7 +136,7 @@ export type ContextoFactura = {
 export type ContextoMaestroFactura = {
     estado: EstadoMaestroFactura;
     facturas: ListaActivaEntidades<Factura>;
-};
+} & ContextoEnvioEmailMaestro;
 
 export type ClienteFacturaRegistrado = {
     id: string,

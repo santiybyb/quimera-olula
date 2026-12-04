@@ -1,12 +1,38 @@
 import { urlFicha } from "#/almacen/comun/fichas.ts";
 import { ValorConEnlace } from "@olula/componentes/atomos/qenlace_ficha.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
+import { Tab, Tabs } from "@olula/componentes/detalle/tabs/Tabs.tsx";
+import { formatearFechaString } from "@olula/lib/dominio.ts";
 import { Fragment, useEffect, useState } from "react";
 import { DesgloseCajaStockUbicacion, MoviStockUbicacion } from "#/almacen/ubicacion/diseño.ts";
 import { getDesgloseCajaStockUbicacion, getStockUbicacion } from "#/almacen/ubicacion/infraestructura.ts";
 import { tAlmacen, useTAlmacen } from "../../i18n/index.ts";
+import { LoteConStock, lotesConStock } from "./lotes_con_stock.ts";
+import "./MovimientosStockUbicacion.css";
 
-type ModoVista = "plana" | "cajas";
+/** Lo desplegado bajo una caja: sus movimientos o sus lotes. */
+type Despliegue = "movimientos" | "lotes";
+
+const TablaLotes = ({ lotes }: { lotes: LoteConStock[] }) => (
+    <table className="lotes-articulo">
+        <thead>
+            <tr>
+                <th>{tAlmacen("comun.lote")}</th>
+                <th>{tAlmacen("comun.caducidad")}</th>
+                <th>{tAlmacen("comun.cantidad")}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {lotes.map((l) => (
+                <tr key={l.lote}>
+                    <td>{l.lote}</td>
+                    <td>{l.caducidad ? formatearFechaString(l.caducidad) : ""}</td>
+                    <td>{l.cantidad.toLocaleString("es-ES")}</td>
+                </tr>
+            ))}
+        </tbody>
+    </table>
+);
 
 type GrupoCaja = {
     idCaja: string | null;
@@ -71,19 +97,21 @@ const TablaMovimientosPlana = ({ movimientos }: { movimientos: MoviStockUbicacio
 const CajasArticulo = ({
     desglose,
     movimientos,
+    conLotes,
 }: {
     desglose: DesgloseCajaStockUbicacion[];
     movimientos: MoviStockUbicacion[];
+    conLotes: boolean;
 }) => {
     const t = useTAlmacen();
     const grupos = agruparPorCaja(desglose, movimientos);
-    const [desplegadas, setDesplegadas] = useState<Set<string>>(new Set());
+    const [desplegadas, setDesplegadas] = useState<Map<string, Despliegue>>(new Map());
 
-    const alternar = (clave: string) =>
+    const alternar = (clave: string, que: Despliegue) =>
         setDesplegadas((actuales) => {
-            const nuevas = new Set(actuales);
-            if (nuevas.has(clave)) nuevas.delete(clave);
-            else nuevas.add(clave);
+            const nuevas = new Map(actuales);
+            if (nuevas.get(clave) === que) nuevas.delete(clave);
+            else nuevas.set(clave, que);
             return nuevas;
         });
 
@@ -101,7 +129,7 @@ const CajasArticulo = ({
             <tbody>
                 {grupos.map((grupo) => {
                     const clave = claveCaja(grupo.idCaja);
-                    const desplegada = desplegadas.has(clave);
+                    const desplegado = desplegadas.get(clave);
                     return (
                         <Fragment key={clave}>
                             <tr>
@@ -111,20 +139,23 @@ const CajasArticulo = ({
                                         : t("comun.sinCaja")}
                                 </td>
                                 <td>{grupo.cantidad.toLocaleString("es-ES")}</td>
-                                <td>
-                                    <QBoton
-                                        tamaño="pequeño"
-                                        variante="borde"
-                                        onClick={() => alternar(clave)}
-                                    >
-                                        {desplegada ? t("comun.ocultarMovimientos") : t("comun.verMovimientos")}
+                                <td className="cajas-articulo__acciones">
+                                    <QBoton tamaño="pequeño" variante="borde" onClick={() => alternar(clave, "movimientos")}>
+                                        {desplegado === "movimientos" ? t("comun.ocultarMovimientos") : t("comun.verMovimientos")}
                                     </QBoton>
+                                    {conLotes && (
+                                        <QBoton tamaño="pequeño" variante="borde" onClick={() => alternar(clave, "lotes")}>
+                                            {desplegado === "lotes" ? t("comun.ocultarLotes") : t("comun.verLotes")}
+                                        </QBoton>
+                                    )}
                                 </td>
                             </tr>
-                            {desplegada && (
+                            {desplegado && (
                                 <tr>
                                     <td colSpan={3}>
-                                        <TablaMovimientosPlana movimientos={grupo.movimientos} />
+                                        {desplegado === "movimientos"
+                                            ? <TablaMovimientosPlana movimientos={grupo.movimientos} />
+                                            : <TablaLotes lotes={lotesConStock(desglose.filter((d) => d.idCaja === grupo.idCaja))} />}
                                     </td>
                                 </tr>
                             )}
@@ -137,15 +168,15 @@ const CajasArticulo = ({
 };
 
 /**
- * Movimientos de un artículo en una ubicación (un stock por ubicación), en lista plana o
- * agrupados por caja. Pensado para la expansión de una fila de tabla.
+ * Stock de un artículo en una ubicación (un stock por ubicación), en pestañas: por cajas (con
+ * sus movimientos y, si va por lotes, sus lotes), por lotes (caducidad y total) y sus
+ * movimientos. Pensado para la expansión de una fila de tabla.
  */
 export const MovimientosStockUbicacion = ({ stockUbicacionId }: { stockUbicacionId: string }) => {
     const t = useTAlmacen();
     const [movimientos, setMovimientos] = useState<MoviStockUbicacion[]>([]);
     const [desglose, setDesglose] = useState<DesgloseCajaStockUbicacion[]>([]);
     const [cargando, setCargando] = useState(true);
-    const [modo, setModo] = useState<ModoVista>("plana");
 
     useEffect(() => {
         setCargando(true);
@@ -160,29 +191,25 @@ export const MovimientosStockUbicacion = ({ stockUbicacionId }: { stockUbicacion
     if (cargando) return <p>{t("comun.cargandoMovimientos")}</p>;
     if (!movimientos.length) return <p>{t("comun.sinMovimientos")}</p>;
 
+    // Artículo por lotes: su stock lleva lote (el desglose es por caja y lote).
+    const conLotes = movimientos.some((m) => !!m.lote) || desglose.some((d) => !!d.idLote);
+    const lotes = lotesConStock(desglose);
+
     return (
         <div className="ExpansionMovimientos">
-            <div className="expansion-movimientos-barra">
-                <QBoton
-                    tamaño="pequeño"
-                    variante={modo === "plana" ? "solido" : "borde"}
-                    onClick={() => setModo("plana")}
-                >
-                    {t("comun.listaPlana")}
-                </QBoton>
-                <QBoton
-                    tamaño="pequeño"
-                    variante={modo === "cajas" ? "solido" : "borde"}
-                    onClick={() => setModo("cajas")}
-                >
-                    {t("comun.porCajas")}
-                </QBoton>
-            </div>
-            {modo === "plana" ? (
-                <TablaMovimientosPlana movimientos={movimientos} />
-            ) : (
-                <CajasArticulo desglose={desglose} movimientos={movimientos} />
-            )}
+            <Tabs>
+                <Tab label={t("comun.porCajas")}>
+                    <CajasArticulo desglose={desglose} movimientos={movimientos} conLotes={conLotes} />
+                </Tab>
+                {conLotes && (
+                    <Tab label={t("comun.porLotes")}>
+                        {lotes.length ? <TablaLotes lotes={lotes} /> : <p>{t("comun.sinLotesConStock")}</p>}
+                    </Tab>
+                )}
+                <Tab label={t("comun.movimientosPestana")}>
+                    <TablaMovimientosPlana movimientos={movimientos} />
+                </Tab>
+            </Tabs>
         </div>
     );
 };

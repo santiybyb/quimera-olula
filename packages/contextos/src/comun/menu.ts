@@ -8,6 +8,7 @@ export const menuComun = {
     "Tablas generales/Provincias": { alias: ["provincia"], url: "/comun/provincia", regla: "comun.provincia" },
     "Tablas generales/Zonas geográficas": { alias: ["zona"], url: "/comun/zona_geografica", regla: "comun.zona_geografica" },
     "Tablas generales/Divisas": { alias: ["moneda", "tasa de conversión", "cambio"], url: "/comun/divisa", regla: "comun.divisa" },
+    "Tablas generales/Plantillas de email": { alias: ["plantilla", "email", "correo"], url: "/comun/plantilla_email", regla: "comun.plantilla_email" },
     "Dashboards": { icono: "grafico_barras", url: "/comun/dashboard", area: "Sistema" },
     "Asistente IA": { icono: "asistente", area: "Sistema" },
     "Asistente IA/Chat": { url: "/comun/asistente", regla: "comun.ia" },

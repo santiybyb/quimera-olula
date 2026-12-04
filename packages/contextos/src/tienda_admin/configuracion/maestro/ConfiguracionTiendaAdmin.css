@@ -1,0 +1,49 @@
+.ConfiguracionTiendaAdmin {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaciado-m);
+    padding: var(--espaciado-l);
+
+    h2,
+    h3,
+    p {
+        margin: 0;
+    }
+}
+
+.ConfiguracionTiendaAdmin-cabecera {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaciado-xs);
+}
+
+.ConfiguracionTiendaAdmin-general {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaciado-l);
+    max-width: 48rem;
+    padding-top: var(--espaciado-m);
+}
+
+.ConfiguracionTiendaAdmin-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaciado-s);
+    padding: var(--espaciado-m);
+    border: var(--tamaño-borde-s) solid var(--color-borde-sutil);
+    border-radius: var(--redondeo-borde-xs);
+
+    quimera-formulario > * {
+        grid-column: span 6;
+    }
+}
+
+.ConfiguracionTiendaAdmin-ayuda {
+    font-size: var(--tamaño-letra-s);
+    color: var(--color-texto-secundario);
+}
+
+.ConfiguracionTiendaAdmin-botones {
+    display: flex;
+    justify-content: flex-end;
+}

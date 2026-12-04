@@ -1,3 +1,4 @@
+import { puede } from "@olula/lib/dominio.ts";
 import { TarjetaConfiguracionCrm } from "#/crm/comun/componentes/TarjetaConfiguracionCrm.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
@@ -48,11 +49,13 @@ export const MaestroFuentesLead = () => {
               seleccionada={ctx.fuentes_lead.activo}
               renderAcciones={() => (
                 <div className="maestro-botones">
-                  <QBoton
-                    onClick={() => emitir("creacion_de_fuente_lead_solicitada")}
-                  >
-                    {t("fuenteLead.nuevo")}
-                  </QBoton>
+                  {puede("crm.fuente_lead.crear") && (
+                    <QBoton
+                      onClick={() => emitir("creacion_de_fuente_lead_solicitada")}
+                    >
+                      {t("fuenteLead.nuevo")}
+                    </QBoton>
+                  )}
                 </div>
               )}
               onSeleccion={(payload) =>

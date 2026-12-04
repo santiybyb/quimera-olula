@@ -3,7 +3,7 @@ import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
 import { Detalle, QBoton, Tab, Tabs } from "@olula/componentes/index.js";
 import { QuimeraAcciones } from "@olula/componentes/moleculas/qacciones.tsx";
 import { EmitirEvento, Entidad } from "@olula/lib/diseño.js";
-import { formatearFechaDate, formatearMoneda } from "@olula/lib/dominio.js";
+import { formatearFechaDate, formatearMoneda, puede } from "@olula/lib/dominio.js";
 import { useModelo } from "@olula/lib/useModelo.js";
 import { useEffect } from "react";
 import { useParams } from "react-router";
@@ -66,7 +66,7 @@ export const DetalleOportunidadVenta = ({
           <QuimeraAcciones
             vertical
             acciones={[
-              {
+              puede("crm.oportunidad_venta.borrar") && {
                 texto: t("oportunidadventa.borrar"),
                 onClick: () => emitir("borrado_oportunidad_solicitado"),
                 advertencia: true,

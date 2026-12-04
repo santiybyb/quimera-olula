@@ -1,8 +1,8 @@
 import { Criteria, Filtro } from "@olula/lib/diseño.ts";
-import { MetaModelo } from "@olula/lib/dominio.ts";
+import { MetaModelo, plugin } from "@olula/lib/dominio.ts";
 import { comoBooleano, primerError, sinTexto } from "../comun/dominio.ts";
-import { ComponenteFabricacion, FabricacionArticulo } from "./diseño.ts";
 import { tProduccion } from "../i18n/index.ts";
+import { ComponenteFabricacion, FabricacionArticulo, ModeloComponente } from "./diseño.ts";
 
 /** Un artículo fabricado necesita un tipo de proceso (el servidor exige además que sea de fabricación). */
 export const validarFabricacion = (a: Pick<FabricacionArticulo, "fabricado" | "tipoProcesoId">): string | true =>
@@ -46,4 +46,31 @@ export const criteriaArticulosFabricados = (texto: string, id?: string): Criteri
         : { and: [["fabricado", "=", "true"], { or: [["id", "~", texto], ["descripcion", "~", texto]] }] }) as Filtro,
     orden: ["id", "ASC"],
     paginacion: { pagina: 1, limite: 15 },
+});
+
+/** Los componentes se dan de alta, cambian y borran solo con el plugin `articulos_compuestos` activo. */
+export const edicionComponentes = (): boolean => plugin("articulos_compuestos") === "activo";
+
+/** Un componente es otro artículo, con cantidad por unidad mayor que cero (lo exige también el servidor). */
+export const validarComponente = (articuloId: string) => (c: ModeloComponente): string | true =>
+    primerError(
+        c.componenteArticuloId && c.componenteArticuloId === articuloId
+            ? "Un artículo no puede ser componente de sí mismo" : null,
+        !(Number(c.cantidad) > 0) ? "La cantidad debe ser mayor que cero" : null,
+    );
+
+export const metaComponente = (articuloId: string): MetaModelo<ModeloComponente> => ({
+    campos: {
+        componenteArticuloId: { requerido: true, tipo: "autocompletar" },
+        cantidad: { requerido: true, tipo: "decimal", positivo: true },
+    },
+    validacion: validarComponente(articuloId),
+});
+
+export const nuevoComponenteVacio = (): ModeloComponente => ({
+    id: "", componenteArticuloId: "", descripcionComponente: "", cantidad: 1,
+});
+
+export const modeloComponente = (c: ComponenteFabricacion): ModeloComponente => ({
+    id: c.id, componenteArticuloId: c.articuloId, descripcionComponente: c.descripcion, cantidad: c.cantidad,
 });

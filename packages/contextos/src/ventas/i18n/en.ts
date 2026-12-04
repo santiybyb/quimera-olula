@@ -37,7 +37,7 @@ export const en: Traduccion<typeof es> = {
         seccionDescuento: "Discount",
         seccionImpuestos: "Taxes",
         articuloPorLotes: "Batch-tracked item",
-        sinMovimientosDeLote: "No batch movements.",
+        sinLotesTodavia: "No batches yet.",
         desglose: "Breakdown",
         impuestosYComision: "Taxes and commission",
         codigo: "Code",

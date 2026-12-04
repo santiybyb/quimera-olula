@@ -44,6 +44,8 @@ export const getMaquina: () => Maquina<EstadoAlbaran, ContextoAlbaran> = () => {
 
             traza_solicitada: "VIENDO_TRAZA",
 
+            envio_email_solicitado: "ENVIANDO_EMAIL",
+
             linea_creada: [
                 refrescarAlbaran,
                 refrescarLineas
@@ -88,6 +90,8 @@ export const getMaquina: () => Maquina<EstadoAlbaran, ContextoAlbaran> = () => {
         FACTURADO: {
 
             traza_solicitada: "VIENDO_TRAZA",
+
+            envio_email_solicitado: "ENVIANDO_EMAIL",
 
             albaran_cargado: [abiertoOFacturado],
 
@@ -169,6 +173,11 @@ export const getMaquina: () => Maquina<EstadoAlbaran, ContextoAlbaran> = () => {
             linea_borrada: borrarLinea,
 
             borrar_linea_cancelado: "ABIERTO",
+        },
+
+        ENVIANDO_EMAIL: {
+
+            envio_email_cerrado: [abiertoOFacturado],
         },
 
         VIENDO_TRAZA: {

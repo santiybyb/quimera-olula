@@ -1,0 +1,18 @@
+@layer tienda.componentes {
+    .acciones-cabecera-tienda {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--tienda-espacio-3);
+
+        a:not(.boton-icono) {
+            color: var(--tienda-color-texto);
+            font-size: var(--tienda-texto-sm);
+            font-weight: 500;
+            text-decoration: none;
+
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+    }
+}

@@ -1,3 +1,4 @@
+import { plugin } from "@olula/lib/dominio.js";
 import { MetaTabla } from "@olula/componentes/index.js";
 import { cambioClienteVentaVacio, clienteVentaVacio, ventaVacia, widgetsDocumentoVenta } from "../venta/dominio.ts";
 import { CambioClientePedido, Pedido } from "./diseño.ts";
@@ -58,3 +59,9 @@ export const widgetsPedido = () => widgetsDocumentoVenta("ventas.pedido", {
     total: tVentas("pedido.widgets.total"),
     medio: tVentas("pedido.widgets.medio"),
 });
+
+/**
+ * Con el SGA activo los pedidos se albaranan desde sus órdenes de almacén, no directamente:
+ * no se ofrece albaranar el pedido (el servidor también lo rechaza).
+ */
+export const albaranadoDirecto = (): boolean => plugin("sga") !== "activo";

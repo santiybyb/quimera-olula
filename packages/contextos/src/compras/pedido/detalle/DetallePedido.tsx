@@ -1,6 +1,8 @@
 import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEstado.tsx";
 import { useDatosClaveDocumentoCompra } from "#/compras/comun/vistas/useDatosClaveDocumentoCompra.ts";
 import { ModalTraza } from "#/comun/componentes/traza/ModalTraza.tsx";
+import { EnviarDocumentoPorEmail } from "#/comun/correo/documentos/enviar/EnviarDocumentoPorEmail.tsx";
+import { useTComun } from "#/comun/i18n/index.ts";
 import { CambiarDivisa } from "#/ventas/comun/componentes/moleculas/CambiarDivisa/CambiarDivisa.tsx";
 import { CambioProveedor } from "#/compras/comun/componentes/moleculas/CambioProveedor/CambioProveedor.tsx";
 import { Detalle } from "@olula/componentes/detalle/Detalle.tsx";
@@ -14,7 +16,8 @@ import { useCallback, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { BorrarPedido } from "../borrar/BorrarPedido.tsx";
 import { Pedido } from "../diseño.ts";
-import { etiquetaEstadoPedido, pedidoAlbaranable, pedidoPendiente } from "../dominio.ts";
+import { albaranadoDirecto, etiquetaEstadoPedido, pedidoAlbaranable, pedidoPendiente } from "../dominio.ts";
+import { documentoCorreoPedido } from "../enviar_email/correo.ts";
 import { getReportPedido, getTrazaPedido } from "../infraestructura.ts";
 import {
     contextoDetallePedidoInicial,
@@ -38,6 +41,7 @@ export const DetallePedido = ({
     publicar?: EmitirEvento;
 }) => {
     const t = useTCompras();
+    const tComun = useTComun();
     const { ctx, emitir } = useMaquina(getMaquina, contextoDetallePedidoInicial, publicar);
 
     const autoGuardar = useCallback(
@@ -73,12 +77,13 @@ export const DetallePedido = ({
     const handleAlbaranar = () => navigate(`/compras/albaranar-pedido/${pedido.id}`);
 
     const accionesPedido = [
-        {
+        ...(albaranadoDirecto() ? [{
             texto: t("pedido.detalle.albaranParcial"),
             onClick: handleAlbaranar,
             deshabilitado: !pedidoAlbaranable(pedido),
-        },
+        }] : []),
         { texto: t("comun.botones.imprimir"), onClick: imprimir },
+        { texto: tComun("correoDocumentos.enviarEmail"), onClick: () => emitir("envio_email_solicitado") },
         { texto: t("comun.botones.documentosRelacionados"), onClick: () => emitir("traza_solicitada") },
         {
             icono: "eliminar",
@@ -155,6 +160,14 @@ export const DetallePedido = ({
 
             {estado === "BORRANDO" && (
                 <BorrarPedido pedido={pedido} publicar={emitir} />
+            )}
+
+            {estado === "ENVIANDO_EMAIL" && (
+                <EnviarDocumentoPorEmail
+                    documento={documentoCorreoPedido}
+                    aEnviar={pedido}
+                    publicar={emitir}
+                />
             )}
 
             {estado === "VIENDO_TRAZA" && (

@@ -1,0 +1,17 @@
+.TabStockArticulo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaciado-m);
+
+    h4 {
+        margin: 0 0 var(--espaciado-xs);
+        font-size: var(--tamaño-letra-s);
+        font-weight: var(--grosor-letra-6);
+        color: var(--color-texto-secundario);
+    }
+
+    p {
+        margin: 0;
+        color: var(--color-texto-secundario);
+    }
+}

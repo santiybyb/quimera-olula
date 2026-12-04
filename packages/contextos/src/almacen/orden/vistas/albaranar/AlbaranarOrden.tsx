@@ -1,12 +1,12 @@
+import { ValorConEnlace } from "@olula/componentes/atomos/qenlace_ficha.tsx";
 import { QAviso } from "@olula/componentes/atomos/qaviso.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QModal } from "@olula/componentes/moleculas/qmodal.tsx";
 import { ContextoError } from "@olula/lib/contexto.ts";
 import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { useCallback, useContext, useEffect, useState } from "react";
-import { Link } from "react-router";
 import { AlbaranGenerado, DiferenciaPedidoOrden, OrdenAlmacen } from "../../diseño.ts";
-import { textoDiferenciaPedido } from "../../dominio.ts";
+import { textoDiferenciaPedido, urlAlbaranDeOrden } from "../../dominio.ts";
 import { albaranarOrden, getDiferenciasPedidoOrden } from "../../infraestructura.ts";
 import { useTAlmacen } from "../../../i18n/index.ts";
 
@@ -23,20 +23,24 @@ export const AlbaranarOrden = ({
     // null mientras se comprueba si la orden cuadra con el estado actual de sus pedidos.
     const [diferencias, setDiferencias] = useState<DiferenciaPedidoOrden[] | null>(null);
 
+    const esEntrada = orden.tipo === "ENTRADA";
+
     useEffect(() => {
+        // La entrada se albarana con lo leído: no hay pedidos de venta con los que cuadrarla.
+        if (esEntrada) { setDiferencias([]); return; }
         let vigente = true;
         getDiferenciasPedidoOrden(orden.id)
             .then((d) => vigente && setDiferencias(d))
             // Si la comprobación falla no se impide albaranar: solo se pierde el aviso.
             .catch(() => vigente && setDiferencias([]));
         return () => { vigente = false; };
-    }, [orden.id]);
+    }, [orden.id, esEntrada]);
 
     const albaranar = useCallback(async () => {
         await intentar(async () => {
-            setAlbaranes(await albaranarOrden(orden.id));
+            setAlbaranes(await albaranarOrden(orden));
         });
-    }, [orden.id, intentar]);
+    }, [orden, intentar]);
 
     const cerrar = () => publicar("orden_albaranada");
 
@@ -49,7 +53,7 @@ export const AlbaranarOrden = ({
                 onCerrar={cerrar}
             >
                 {albaranes.length === 0 ? (
-                    <p>{t("orden.laOrdenSeHaTerminadoNo")}</p>
+                    <p>{esEntrada ? t("orden.laEntradaYaTeniaSuAlbaran") : t("orden.laOrdenSeHaTerminadoNo")}</p>
                 ) : (
                     <>
                         <p>
@@ -60,9 +64,9 @@ export const AlbaranarOrden = ({
                         <ul>
                             {albaranes.map(({ id, codigo }) => (
                                 <li key={id}>
-                                    <Link to={`/ventas/albaran?id=${id}`} onClick={cerrar}>
+                                    <ValorConEnlace href={urlAlbaranDeOrden(orden, id)} etiqueta={`Abrir albarán ${codigo}`} onClick={cerrar}>
                                         {t("orden.albaranCodigo", { codigo })}
-                                    </Link>
+                                    </ValorConEnlace>
                                 </li>
                             ))}
                         </ul>
@@ -79,7 +83,7 @@ export const AlbaranarOrden = ({
         <QModal
             abierto={true}
             nombre="confirmarAlbaranar"
-            titulo={t("orden.albaranarOrdenDeSalida")}
+            titulo={esEntrada ? t("orden.albaranarEntrada") : t("orden.albaranarOrdenDeSalida")}
             onCerrar={() => publicar("albaranado_cancelado")}
         >
             {diferencias === null ? (
@@ -100,7 +104,9 @@ export const AlbaranarOrden = ({
                 </QAviso>
             )}
             <p>
-                {t("orden.seGeneraraUnAlbaranPorCada", { descripcion: orden.descripcion })}
+                {esEntrada
+                    ? t("orden.seGeneraraElAlbaranDeCompra", { descripcion: orden.descripcion })
+                    : t("orden.seGeneraraUnAlbaranPorCada", { descripcion: orden.descripcion })}
             </p>
             <div className="maestro-botones">
                 <QBoton variante="borde" onClick={() => publicar("albaranado_cancelado")}>{t("orden.cancelar")}</QBoton>

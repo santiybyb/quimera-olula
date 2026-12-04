@@ -1,0 +1,36 @@
+@layer tienda.componentes {
+    .layout-tienda {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        background-color: var(--tienda-color-fondo);
+        color: var(--tienda-color-texto);
+        font-family: var(--tienda-fuente-texto);
+
+        main {
+            flex: 1;
+        }
+    }
+
+    .layout-tienda-aviso:not(:empty) {
+        padding: var(--tienda-espacio-2) var(--tienda-espacio-4);
+        background-color: var(--tienda-color-aviso-fondo);
+        color: var(--tienda-color-aviso-texto);
+        font-size: var(--tienda-texto-xs);
+        text-align: center;
+    }
+
+    .contenedor-tienda {
+        max-width: var(--tienda-ancho-max);
+        margin-inline: auto;
+        padding-inline: var(--tienda-gutter);
+    }
+
+    .contenedor-tienda-ancho {
+        padding-inline: var(--tienda-gutter);
+
+        @media (min-width: 861px) {
+            padding-inline: 24px;
+        }
+    }
+}

@@ -1,3 +1,4 @@
+import { TagArticulo } from "#/compras/articulo/diseño.ts";
 import { getArticulo, getTagsArticulo } from "#/compras/articulo/infraestructura.ts";
 import { QAutocompletar } from "@olula/componentes/moleculas/qautocompletar.tsx";
 import { Filtro, Orden } from "@olula/lib/diseño.ts";
@@ -14,7 +15,7 @@ interface ArticuloProps {
   opcional?: boolean;
   ref?: React.RefObject<HTMLInputElement | null>;
   soloLectura?: boolean;
-  onChange: (opcion: { valor: string; descripcion: string } | null) => void;
+  onChange: (opcion: { valor: string; descripcion: string; datos?: TagArticulo } | null) => void;
 }
 
 export const Articulo = ({

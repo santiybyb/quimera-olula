@@ -1,15 +1,16 @@
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
+import { QCargando } from "@olula/componentes/atomos/qcargando.tsx";
 import { QDate } from "@olula/componentes/atomos/qdate.tsx";
 import { QEtiqueta } from "@olula/componentes/atomos/qetiqueta.tsx";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
 import { QSelect } from "@olula/componentes/atomos/qselect.tsx";
 import { QTextArea } from "@olula/componentes/atomos/qtextarea.tsx";
 import { QAutocompletar } from "@olula/componentes/moleculas/qautocompletar.tsx";
-import { QModal } from "@olula/componentes/moleculas/qmodal.tsx";
+import { ModalProcesando } from "../../comun/componentes/ModalProcesando.tsx";
 import { ContextoError } from "@olula/lib/contexto.ts";
 import { puede } from "@olula/lib/dominio.js";
 import { ReactNode, useCallback, useContext, useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { Tarea } from "../../comun/diseño.ts";
 import { fechaIso } from "../../comun/dominio.ts";
 import { rutasSmartsales } from "../../comun/rutas.ts";
@@ -19,6 +20,7 @@ import { TarjetaTarea } from "../../comun/componentes/TarjetaTarea.tsx";
 import { buscarProductos } from "../../nueva_tarea/infraestructura.ts";
 import { getTareasTrato } from "../../tareas/infraestructura.ts";
 import { TipoTrato } from "../../tratos/diseño.ts";
+import { tiposTratoElegibles } from "../../tratos/dominio.ts";
 import { getTiposTrato } from "../../tratos/infraestructura.ts";
 import { getContactosCliente } from "../../visita/infraestructura.ts";
 import {
@@ -34,21 +36,23 @@ import {
 } from "../diseño.ts";
 import {
     accionGanar,
+    accionInicialDesdeTexto,
+    errorCreandoDocumento,
     cambioEstado,
-    documentoParaAPI,
+    datosConDireccionUnica,
+    datosDocumentoIniciales,
     edicionParaAPI,
     erroresDocumento,
     erroresEdicion,
     erroresLicencia,
     esTratoFarma,
-    EVENTO_VENTA_REGULAR,
     formularioEdicion,
     licenciaParaAPI,
-    ORIGENES_MERCANCIA,
     puedeAsociarPedido,
     puedeBorrar,
     puedeCrearPresupuesto,
     puedePerder,
+    SIN_DIRECCION,
     textoBotonGanar,
     textoConfirmarBorrado,
 } from "../dominio.ts";
@@ -59,18 +63,16 @@ import {
     asociarPedido,
     borrarLicencia,
     borrarTrato,
-    buscarEventos,
     buscarPedidosCliente,
+    crearDocumentoTrato,
     crearLicencia,
-    crearPedidoTrato,
-    crearPresupuestoTrato,
     esDireccionCanarias,
     getCausasPerdida,
-    getDireccionesEnvio,
     getNotas,
     getTrato,
-    tieneDireccionAutomatica,
+    prepararDocumento,
 } from "../infraestructura.ts";
+import { DialogoDocumentoTrato } from "../componentes/DialogoDocumentoTrato.tsx";
 import "./DetalleTrato.css";
 
 const euros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 2 });
@@ -79,7 +81,6 @@ const fecha = (iso: string | null) => (iso ? new Date(`${iso}T00:00:00`).toLocal
 
 const SIN_DIALOGO: Dialogo = { tipo: "ninguno" };
 
-const datosVacios: DatosDocumento = { codDireccion: null, regimenIva: null, codEvento: null };
 
 const Errores = ({ errores }: { errores: string[] }) =>
     errores.length > 0 ? (
@@ -89,6 +90,15 @@ const Errores = ({ errores }: { errores: string[] }) =>
             ))}
         </ul>
     ) : null;
+
+// Lanza una sola vez, ya cargado el trato, la acción pedida en ?accion=.
+const AccionAlEntrar = ({ lanzar }: { lanzar: () => void }) => {
+    useEffect(() => {
+        lanzar();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+    return null;
+};
 
 const Dato = ({ titulo, children }: { titulo: string; children: ReactNode }) => (
     <div className="dato">
@@ -101,8 +111,11 @@ export const DetalleTrato = () => {
     const { id = "" } = useParams();
     const navigate = useNavigate();
     const { intentar } = useContext(ContextoError);
+    const [parametros, setParametros] = useSearchParams();
     const { usuario, agentePropio } = useAgenteSeguido();
     const tipoTratoFarma = usuario?.tipoTratoFarma ?? null;
+    const tipoTratoTareaUnica = usuario?.tipoTratoTareaUnica ?? null;
+    const accionInicial = accionInicialDesdeTexto(parametros.get("accion"));
 
     const [trato, setTrato] = useState<TratoDetalle | null>(null);
     const [tareas, setTareas] = useState<Tarea[]>([]);
@@ -117,7 +130,7 @@ export const DetalleTrato = () => {
     const [nuevaNota, setNuevaNota] = useState("");
     const [idCausa, setIdCausa] = useState<string | null>(null);
     const [fechasLicencia, setFechasLicencia] = useState<FechasLicencia>({ fin: "", caducidad: "" });
-    const [datosDocumento, setDatosDocumento] = useState<DatosDocumento>(datosVacios);
+    const [datosDocumento, setDatosDocumento] = useState<DatosDocumento>(datosDocumentoIniciales);
     const [dirCanarias, setDirCanarias] = useState(false);
     const [idPedidoAsociar, setIdPedidoAsociar] = useState<string | null>(null);
 
@@ -182,22 +195,32 @@ export const DetalleTrato = () => {
             setErrores([`No se puede crear el ${documento}: el trato no tiene un agente asignado`]);
             return;
         }
-        if (!trato.codCliente) {
-            navigate(rutasSmartsales.tratoLegacy(trato.id));
-            return;
-        }
-        const codCliente = trato.codCliente;
-        const automatica = await intentar(() => tieneDireccionAutomatica(codCliente));
-        const direcciones = automatica ? [] : await intentar(() => getDireccionesEnvio(codCliente));
-        setDatosDocumento(datosVacios);
+        setDatosDocumento(datosDocumentoIniciales);
         setDirCanarias(false);
         setErrores([]);
-        setDialogo({ tipo: "documento", documento, conDireccion: !automatica, direcciones });
+        const codCliente = trato.codCliente;
+        // Trato de contacto sin cliente: el cliente se elige en el propio diálogo.
+        if (!codCliente) {
+            setDialogo({ tipo: "documento", documento, pideCliente: true, conDireccion: false, direcciones: [] });
+            return;
+        }
+        const preparacion = await intentar(() => prepararDocumento(codCliente));
+        setDatosDocumento(datosConDireccionUnica(datosDocumentoIniciales, preparacion));
+        setDirCanarias(preparacion.canarias);
+        setDialogo({ tipo: "documento", documento, pideCliente: false, conDireccion: preparacion.conDireccion, direcciones: preparacion.direcciones });
+    };
+
+    const cambiarClienteDocumento = async (cliente: Opcion | null) => {
+        if (dialogo.tipo !== "documento") return;
+        const preparacion = cliente ? await intentar(() => prepararDocumento(cliente.valor, true)) : SIN_DIRECCION;
+        setDirCanarias(preparacion.canarias);
+        setDatosDocumento((actual) => datosConDireccionUnica({ ...actual, cliente }, preparacion));
+        setDialogo({ ...dialogo, conDireccion: preparacion.conDireccion, direcciones: preparacion.direcciones });
     };
 
     const pulsarGanado = async () => {
         if (trato.estado === "Ganado") return quitarEstado().catch(() => undefined);
-        const accion = accionGanar(trato, tipoTratoFarma);
+        const accion = accionGanar(trato, tipoTratoFarma, tipoTratoTareaUnica);
         if (accion === "ganar") return ejecutar(() => cambiarEstado("Ganado")).catch(() => undefined);
         if (accion === "aprobar_presupuesto") {
             return ejecutar(async () => {
@@ -211,6 +234,13 @@ export const DetalleTrato = () => {
             return;
         }
         return abrirDocumento("pedido");
+    };
+
+    const lanzarAccionInicial = () => {
+        setParametros({}, { replace: true });
+        if (accionInicial === "presupuesto" && puedeCrearPresupuesto(trato)) abrirDocumento("presupuesto").catch(() => undefined);
+        if (accionInicial === "pedido" && !trato.idPedido) abrirDocumento("pedido").catch(() => undefined);
+        if (accionInicial === "ganar" && trato.estado === "-") pulsarGanado().catch(() => undefined);
     };
 
     const confirmarCausa = () => {
@@ -236,20 +266,17 @@ export const DetalleTrato = () => {
 
     const confirmarDocumento = async () => {
         if (dialogo.tipo !== "documento") return;
-        const encontrados = erroresDocumento(datosDocumento, dialogo.conDireccion);
+        const encontrados = erroresDocumento(dialogo.documento, datosDocumento, dialogo.conDireccion, dialogo.pideCliente);
         setErrores(encontrados);
         if (encontrados.length > 0) return;
-        const datos = documentoParaAPI(dialogo.documento, trato, datosDocumento, fechaIso(new Date()));
+        const documento = dialogo.documento;
         setProcesando(true);
         try {
-            if (dialogo.documento === "presupuesto") {
-                const idPresupuesto = await intentar(() => crearPresupuestoTrato(datos));
-                navigate(rutasSmartsales.presupuesto(String(idPresupuesto)));
-            } else {
-                const idPedido = await intentar(() => crearPedidoTrato(datos));
-                await intentar(() => cambiarEstado("Ganado"));
-                navigate(rutasSmartsales.pedido(String(idPedido)));
-            }
+            const idDocumento = await crearDocumentoTrato(documento, trato, datosDocumento, agentePropio);
+            navigate(documento === "presupuesto" ? rutasSmartsales.presupuesto(idDocumento) : rutasSmartsales.pedido(idDocumento));
+        } catch (error) {
+            // El ERP puede rechazarlo (p. ej. la validación VIES de un cliente UE): se avisa en el diálogo.
+            setErrores([errorCreandoDocumento(documento, error)]);
         } finally {
             setProcesando(false);
         }
@@ -310,11 +337,14 @@ export const DetalleTrato = () => {
 
     const rutaNuevaTarea = trato.codCliente
         ? rutasSmartsales.nuevaTareaPara(trato.codCliente, trato.id)
-        : rutasSmartsales.nuevaTareaTratoLegacy(trato.id);
+        : rutasSmartsales.nuevaTareaDeTrato(trato.id);
 
     return (
-        <LayoutSmartsales>
+        // Mientras se editan los datos, el "Volver" de arriba cancela la edición (como "Cancelar").
+        <LayoutSmartsales alVolver={edicion ? () => setEdicion(null) : undefined}>
             <div className="DetalleTrato">
+                <QCargando visible={procesando} mensaje="Procesando…" />
+                {accionInicial && usuario && <AccionAlEntrar lanzar={lanzarAccionInicial} />}
                 <header>
                     <div>
                         <h1>{trato.titulo}</h1>
@@ -367,7 +397,10 @@ export const DetalleTrato = () => {
                             label="Tipo de trato"
                             nombre="tipo_trato"
                             valor={edicion.idTipoTrato ?? ""}
-                            opciones={tipos.map((t) => ({ valor: t.id, descripcion: t.descripcion }))}
+                            opciones={tiposTratoElegibles(tipos, usuario?.tipoTratoCampania ?? null, trato.idTipoTrato).map((t) => ({
+                                valor: t.id,
+                                descripcion: t.descripcion,
+                            }))}
                             onChange={(opcion) => cambiarEdicion({ idTipoTrato: opcion?.valor || null })}
                         />
                         {trato.codCliente && (
@@ -392,6 +425,7 @@ export const DetalleTrato = () => {
                             }
                             onChange={(opcion) =>
                                 opcion &&
+                                !edicion.familias.some((f) => f.codfamilia === opcion.valor) &&
                                 cambiarEdicion({ familias: [...edicion.familias, { codfamilia: opcion.valor, descripcion: opcion.descripcion }] })
                             }
                         />
@@ -444,7 +478,7 @@ export const DetalleTrato = () => {
                         disabled={procesando || bloqueadoFarma}
                         onClick={() => pulsarGanado().catch(() => undefined)}
                     >
-                        {procesando ? "Procesando…" : textoBotonGanar(trato, tipoTratoFarma)}
+                        {procesando ? "Procesando…" : textoBotonGanar(trato, tipoTratoFarma, tipoTratoTareaUnica)}
                     </button>
                 </section>
                 {trato.estado === "Perdido" && trato.causaPerdida && <p className="causa">Causa: {trato.causaPerdida}</p>}
@@ -485,7 +519,7 @@ export const DetalleTrato = () => {
                     <header>
                         <h2>Tareas</h2>
                         {(esMio || usuario?.superusuario) && (
-                            <QBoton tamaño="pequeño" enlace={rutaNuevaTarea}>
+                            <QBoton variante="borde" tamaño="pequeño" enlace={rutaNuevaTarea}>
                                 + Tarea
                             </QBoton>
                         )}
@@ -517,13 +551,13 @@ export const DetalleTrato = () => {
 
                 {puedeBorrar(trato, agentePropio, tipoTratoFarma, puede("Trato:boton-borrar")) && (
                     <div className="borrar">
-                        <QBoton variante="borde" onClick={() => setDialogo({ tipo: "borrar" })}>
+                        <QBoton variante="borde" destructivo onClick={() => setDialogo({ tipo: "borrar" })}>
                             Borrar trato
                         </QBoton>
                     </div>
                 )}
 
-                <QModal nombre="causa_perdida" titulo="Causa de pérdida" abierto={dialogo.tipo === "causa_perdida"} onCerrar={cerrarDialogo}>
+                <ModalProcesando procesando={procesando}nombre="causa_perdida" titulo="Causa de pérdida" abierto={dialogo.tipo === "causa_perdida"} onCerrar={cerrarDialogo}>
                     {dialogo.tipo === "causa_perdida" && (
                         <div className="dialogo">
                             <QSelect
@@ -544,9 +578,9 @@ export const DetalleTrato = () => {
                             </div>
                         </div>
                     )}
-                </QModal>
+                </ModalProcesando>
 
-                <QModal nombre="licencia" titulo="Fechas de la licencia" abierto={dialogo.tipo === "licencia"} onCerrar={cerrarDialogo}>
+                <ModalProcesando procesando={procesando}nombre="licencia" titulo="Fechas de la licencia" abierto={dialogo.tipo === "licencia"} onCerrar={cerrarDialogo}>
                     <div className="dialogo">
                         <QDate
                             label="Fecha de finalización del proceso"
@@ -570,55 +604,26 @@ export const DetalleTrato = () => {
                             </QBoton>
                         </div>
                     </div>
-                </QModal>
+                </ModalProcesando>
 
-                <QModal
-                    nombre="documento_trato"
-                    titulo={dialogo.tipo === "documento" && dialogo.documento === "pedido" ? "Crear pedido" : "Crear presupuesto"}
+                <DialogoDocumentoTrato
                     abierto={dialogo.tipo === "documento"}
-                    onCerrar={cerrarDialogo}
-                >
-                    {dialogo.tipo === "documento" && (
-                        <div className="dialogo">
-                            {dialogo.conDireccion && (
-                                <QSelect
-                                    label="Dirección de envío"
-                                    nombre="direccion"
-                                    valor={datosDocumento.codDireccion ?? ""}
-                                    opciones={dialogo.direcciones}
-                                    onChange={(opcion) => cambiarDireccion(opcion?.valor || null).catch(() => undefined)}
-                                />
-                            )}
-                            {dirCanarias && (
-                                <QSelect
-                                    label="Origen de salida"
-                                    nombre="regimen_iva"
-                                    valor={datosDocumento.regimenIva ?? ""}
-                                    opciones={ORIGENES_MERCANCIA}
-                                    onChange={(opcion) => setDatosDocumento((actual) => ({ ...actual, regimenIva: opcion?.valor || null }))}
-                                />
-                            )}
-                            <QAutocompletar
-                                label="Evento"
-                                nombre="evento"
-                                valor={datosDocumento.codEvento ?? ""}
-                                obtenerOpciones={async (texto) => [EVENTO_VENTA_REGULAR, ...(await buscarEventos(texto))]}
-                                onChange={(opcion) => setDatosDocumento((actual) => ({ ...actual, codEvento: opcion?.valor ?? null }))}
-                            />
-                            <Errores errores={errores} />
-                            <div className="acciones">
-                                <QBoton variante="borde" onClick={cerrarDialogo}>
-                                    Cancelar
-                                </QBoton>
-                                <QBoton deshabilitado={procesando} onClick={() => confirmarDocumento().catch(() => undefined)}>
-                                    Crear
-                                </QBoton>
-                            </div>
-                        </div>
-                    )}
-                </QModal>
+                    documento={dialogo.tipo === "documento" ? dialogo.documento : "presupuesto"}
+                    pideCliente={dialogo.tipo === "documento" && dialogo.pideCliente}
+                    conDireccion={dialogo.tipo === "documento" && dialogo.conDireccion}
+                    direcciones={dialogo.tipo === "documento" ? dialogo.direcciones : []}
+                    datos={datosDocumento}
+                    dirCanarias={dirCanarias}
+                    errores={errores}
+                    procesando={procesando}
+                    onCambiarCliente={(cliente) => cambiarClienteDocumento(cliente).catch(() => undefined)}
+                    onCambiarDireccion={(codDireccion) => cambiarDireccion(codDireccion).catch(() => undefined)}
+                    onCambiar={(cambios) => setDatosDocumento((actual) => ({ ...actual, ...cambios }))}
+                    onCancelar={cerrarDialogo}
+                    onConfirmar={() => confirmarDocumento().catch(() => undefined)}
+                />
 
-                <QModal nombre="asociar_pedido" titulo="Asociar pedido" abierto={dialogo.tipo === "asociar_pedido"} onCerrar={cerrarDialogo}>
+                <ModalProcesando procesando={procesando}nombre="asociar_pedido" titulo="Asociar pedido" abierto={dialogo.tipo === "asociar_pedido"} onCerrar={cerrarDialogo}>
                     <div className="dialogo">
                         <QAutocompletar
                             label="Pedido"
@@ -637,21 +642,21 @@ export const DetalleTrato = () => {
                             </QBoton>
                         </div>
                     </div>
-                </QModal>
+                </ModalProcesando>
 
-                <QModal nombre="borrar_trato" titulo="¿Borrar trato?" abierto={dialogo.tipo === "borrar"} onCerrar={cerrarDialogo}>
+                <ModalProcesando procesando={procesando}nombre="borrar_trato" titulo="¿Borrar trato?" abierto={dialogo.tipo === "borrar"} onCerrar={cerrarDialogo}>
                     <div className="dialogo">
                         <p>{textoConfirmarBorrado(tareas.length > 0, !!trato.idPresupuesto)}</p>
                         <div className="acciones">
                             <QBoton variante="borde" onClick={cerrarDialogo}>
                                 Cancelar
                             </QBoton>
-                            <QBoton deshabilitado={procesando} onClick={() => confirmarBorrado().catch(() => undefined)}>
+                            <QBoton destructivo deshabilitado={procesando} onClick={() => confirmarBorrado().catch(() => undefined)}>
                                 Borrar
                             </QBoton>
                         </div>
                     </div>
-                </QModal>
+                </ModalProcesando>
             </div>
         </LayoutSmartsales>
     );

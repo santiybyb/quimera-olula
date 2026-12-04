@@ -6,13 +6,15 @@ import { useContext, useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { Tarea } from "../../comun/diseño.ts";
 import { rutasSmartsales } from "../../comun/rutas.ts";
-import { EtiquetaAfinidad } from "../../comun/componentes/EtiquetaAfinidad.tsx";
 import { LayoutSmartsales } from "../../comun/componentes/LayoutSmartsales.tsx";
 import { TarjetaTarea } from "../../comun/componentes/TarjetaTarea.tsx";
 import { Sugerencia } from "../../nueva_tarea/diseño.ts";
 import { getSugerencias } from "../../nueva_tarea/infraestructura.ts";
 import { DocumentoCliente, ResumenCliente, TipoDocumento, TratoFicha } from "../diseño.ts";
-import { enlaceComoLlegar, enlaceEmail, enlaceLlamar, enlaceWhatsapp, textoEstadoTrato } from "../dominio.ts";
+import { AccionesContacto } from "../../comun/componentes/AccionesContacto.tsx";
+import { OportunidadesCliente } from "./OportunidadesCliente.tsx";
+import { TarjetaTrato } from "../../comun/componentes/TarjetaTrato.tsx";
+import { enlaceComoLlegar, enlaceEmail, enlaceLlamar, enlaceWhatsapp } from "../dominio.ts";
 import {
     documentoConPdf,
     getDocumentosCliente,
@@ -37,18 +39,13 @@ const euros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR
 
 const fecha = (iso: string | null) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateString("es-ES") : "—");
 
-const AccionContacto = ({ href, icono, texto }: { href: string | null; icono: string; texto: string }) =>
-    href ? (
-        <a className="accion" href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">
-            <QIcono nombre={icono} />
-            <span>{texto}</span>
-        </a>
-    ) : (
-        <span className="accion deshabilitada">
-            <QIcono nombre={icono} />
-            <span>{texto}</span>
-        </span>
-    );
+// Presupuestos y pedidos se abren en su ficha al pulsar el código; las facturas no tienen pantalla.
+const rutaDocumento = (documento: DocumentoCliente): string | null =>
+    documento.tipo === "presupuesto"
+        ? rutasSmartsales.presupuesto(documento.id)
+        : documento.tipo === "pedido"
+          ? rutasSmartsales.pedido(documento.id)
+          : null;
 
 const Casilla = ({ valor, texto }: { valor: string; texto: string }) => (
     <div className="casilla">
@@ -133,12 +130,16 @@ export const FichaCliente = () => {
                     </div>
                 </header>
 
-                <nav className="acciones-contacto" aria-label="Contactar">
-                    <AccionContacto href={enlaceLlamar(resumen.telefono)} icono="telefono" texto="Llamar" />
-                    <AccionContacto href={enlaceEmail(resumen.email)} icono="correo" texto="Email" />
-                    <AccionContacto href={enlaceWhatsapp(resumen.telefono)} icono="whatsapp" texto="WhatsApp" />
-                    <AccionContacto href={enlaceComoLlegar(resumen.direccion)} icono="casa" texto="Cómo llegar" />
-                </nav>
+                {/* "+ Tarea" siempre disponible; el de "Sin próxima acción" solo sale si no hay tareas futuras. */}
+                <AccionesContacto
+                    acciones={[
+                        { icono: "telefono", texto: "Llamar", href: enlaceLlamar(resumen.telefono) },
+                        { icono: "correo", texto: "Email", href: enlaceEmail(resumen.email) },
+                        { icono: "whatsapp", texto: "WhatsApp", href: enlaceWhatsapp(resumen.telefono) },
+                        { icono: "casa", texto: "Cómo llegar", href: enlaceComoLlegar(resumen.direccion) },
+                        { icono: "calendario_evento", texto: "+ Tarea", ruta: rutasSmartsales.nuevaTareaPara(codCliente) },
+                    ]}
+                />
 
                 <div className="pestañas" role="tablist">
                     {pestañas.map(([valor, texto]) => (
@@ -165,29 +166,14 @@ export const FichaCliente = () => {
                                     <span>Este cliente no tiene ninguna tarea futura programada.</span>
                                 </div>
                                 <QBoton enlace={rutasSmartsales.nuevaTareaPara(codCliente)} variante="borde" tamaño="pequeño">
-                                    + Programar visita
+                                    + Tarea
                                 </QBoton>
                             </div>
                         )}
 
                         <section className="tarjeta">
                             <h2>Oportunidades recomendadas</h2>
-                            {oportunidades.length === 0 && <p className="vacio">Sin recomendaciones para este cliente</p>}
-                            <ul className="oportunidades">
-                                {oportunidades.map((o) => (
-                                    <li key={o.codSubfamilia}>
-                                        <span>{o.descripcion}</span>
-                                        <EtiquetaAfinidad score={o.score} conPorcentaje />
-                                        <QBoton
-                                            variante="borde"
-                                            tamaño="pequeño"
-                                            enlace={rutasSmartsales.nuevoTratoDesde(codCliente, { tipo: "subfamilia", codigo: o.codSubfamilia })}
-                                        >
-                                            Crear trato
-                                        </QBoton>
-                                    </li>
-                                ))}
-                            </ul>
+                            <OportunidadesCliente codCliente={codCliente} oportunidades={oportunidades} />
                         </section>
                     </>
                 )}
@@ -203,15 +189,10 @@ export const FichaCliente = () => {
 
                 {pestaña === "tratos" && tratos?.length === 0 && <p className="vacio">Sin tratos con este cliente</p>}
                 {pestaña === "tratos" && !!tratos?.length && (
-                    <ul className="lista tarjeta">
+                    <ul className="tratos tarjeta">
                         {tratos?.map((trato) => (
                             <li key={trato.id}>
-                                <Link to={rutasSmartsales.trato(trato.id)}>
-                                    <strong>{trato.titulo}</strong>
-                                    <span className="secundario">
-                                        {textoEstadoTrato(trato.estado)} · {euros.format(trato.valor)} · {fecha(trato.fecha)}
-                                    </span>
-                                </Link>
+                                <TarjetaTrato trato={trato} />
                             </li>
                         ))}
                     </ul>
@@ -228,7 +209,13 @@ export const FichaCliente = () => {
                                     {lista.map((doc) => (
                                         <li key={doc.id} className="documento">
                                             <div>
-                                                <strong>{doc.codigo}</strong>
+                                                {rutaDocumento(doc) ? (
+                                                    <Link to={rutaDocumento(doc)!} className="codigo-documento">
+                                                        <strong>{doc.codigo}</strong>
+                                                    </Link>
+                                                ) : (
+                                                    <strong>{doc.codigo}</strong>
+                                                )}
                                                 <span className="secundario">
                                                     {fecha(doc.fecha)} · {euros.format(doc.total)}
                                                 </span>

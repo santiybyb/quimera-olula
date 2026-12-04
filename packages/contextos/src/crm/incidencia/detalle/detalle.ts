@@ -1,5 +1,5 @@
 import { ProcesarContexto } from "@olula/lib/diseño.js";
-import { ejecutarListaProcesos, MetaModelo } from "@olula/lib/dominio.js";
+import { ejecutarListaProcesos, MetaModelo, puede } from "@olula/lib/dominio.js";
 import { pipe } from "@olula/lib/funcional.js";
 import { Incidencia } from "../diseño.ts";
 import { getIncidencia, patchIncidencia } from "../infraestructura.ts";
@@ -18,6 +18,7 @@ export const incidenciaVacia: Incidencia = {
 };
 
 export const metaIncidencia: MetaModelo<Incidencia> = {
+    editable: () => puede("crm.incidencia.cambiar"),
     campos: {
         descripcion: { requerido: true },
         responsable_id: { requerido: false },

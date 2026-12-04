@@ -1,6 +1,6 @@
 import { OrdenAlmacen, TipoOrden } from "../diseño.ts";
 import { ordenDesdeApi } from "../infraestructura.ts";
-import { etiquetaEstadoOrden, lineaOrdenVacia, ordenAlbaranable, ordenVacia } from "../dominio.ts";
+import { entradaAlbaranable, etiquetaEstadoOrden, lineaOrdenVacia, ordenAlbaranable, ordenVacia, urlAlbaranDeOrden } from "../dominio.ts";
 import { calcularAccionPrincipal } from "../vistas/detalle/accion_principal.ts";
 
 describe("ordenAlbaranable", () => {
@@ -12,6 +12,29 @@ describe("ordenAlbaranable", () => {
         ["TRASPASO terminada", "TRASPASO", "TERMINADA", false],
     ])("%s", (_, tipo, estado, esperado) => {
         expect(ordenAlbaranable({ tipo: tipo as TipoOrden, estado })).toBe(esperado);
+    });
+});
+
+describe("[orden-albaranar-entrada] la entrada de un pedido de compra", () => {
+    const entrada = (estado: string, albaranes = 0, idPedidoCompra: string | null = "22323") => ({
+        tipo: "ENTRADA" as TipoOrden, estado, idPedidoCompra,
+        albaranes: Array.from({ length: albaranes }, (_, i) => ({ id: String(i), codigo: `A${i}` })),
+    });
+
+    test.each([
+        ["preparada (borrado su albarán)", entrada("PREPARADA"), true],
+        ["terminada sin albarán", entrada("TERMINADA"), true],
+        ["terminada con su albarán", entrada("TERMINADA", 1), false],
+        ["en curso", entrada("EN_CURSO"), false],
+        ["sin pedido de compra", entrada("TERMINADA", 0, null), false],
+    ])("%s", (_, orden, esperado) => {
+        expect(entradaAlbaranable(orden)).toBe(esperado);
+        expect(ordenAlbaranable(orden)).toBe(esperado);
+    });
+
+    test("el enlace del albarán va a compras", () => {
+        expect(urlAlbaranDeOrden({ tipo: "ENTRADA" }, "7")).toBe("/compras/albaran?id=7");
+        expect(urlAlbaranDeOrden({ tipo: "SALIDA" }, "7")).toBe("/ventas/albaran?id=7");
     });
 });
 

@@ -1,0 +1,19 @@
+.TabTextos {
+    small[id^="contador-"] {
+        grid-column: span 12;
+        text-align: right;
+        opacity: 0.7;
+        margin-top: -8px;
+    }
+}
+
+.TabTextos {
+    quimera-select[nombre="idioma"] {
+        grid-column: span 4;
+    }
+
+    #aviso-idioma {
+        grid-column: span 12;
+        opacity: 0.7;
+    }
+}

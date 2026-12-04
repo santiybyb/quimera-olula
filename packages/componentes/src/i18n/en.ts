@@ -205,6 +205,7 @@ export const en: Traduccion<typeof es> = {
         "Provincias": "Provinces",
         "Zonas geográficas": "Geographical zones",
         "Divisas": "Currencies",
+        "Plantillas de email": "Email templates",
         "Asistente IA": "AI assistant",
         "Chat": "Chat",
         "Memoria del asistente": "Assistant memory",

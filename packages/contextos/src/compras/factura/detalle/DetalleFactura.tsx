@@ -1,6 +1,8 @@
 import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEstado.tsx";
 import { useDatosClaveDocumentoCompra } from "#/compras/comun/vistas/useDatosClaveDocumentoCompra.ts";
 import { ModalTraza } from "#/comun/componentes/traza/ModalTraza.tsx";
+import { EnviarDocumentoPorEmail } from "#/comun/correo/documentos/enviar/EnviarDocumentoPorEmail.tsx";
+import { useTComun } from "#/comun/i18n/index.ts";
 import { AsientoDeDocumento } from "#/contabilidad/asiento/vistas/detalle/AsientoDeDocumento.tsx";
 import { CambiarDivisa } from "#/ventas/comun/componentes/moleculas/CambiarDivisa/CambiarDivisa.tsx";
 import { CambioProveedor } from "#/compras/comun/componentes/moleculas/CambioProveedor/CambioProveedor.tsx";
@@ -17,6 +19,7 @@ import { BorrarFactura } from "../borrar/BorrarFactura.tsx";
 import { CambiarRectificativa } from "../cambiar_rectificativa/CambiarRectificativa.tsx";
 import { Factura } from "../diseño.ts";
 import { etiquetaEstadoFactura, facturaEditable, facturaRegistrable } from "../dominio.ts";
+import { documentoCorreoFactura } from "../enviar_email/correo.ts";
 import { getReportFactura, getTrazaFactura } from "../infraestructura.ts";
 import { RegistrarFactura } from "../registrar/RegistrarFactura.tsx";
 import {
@@ -42,6 +45,7 @@ export const DetalleFactura = ({
     publicar?: EmitirEvento;
 }) => {
     const t = useTCompras();
+    const tComun = useTComun();
     const { ctx, emitir } = useMaquina(getMaquina, contextoDetalleFacturaInicial, publicar);
 
     const autoGuardar = useCallback(
@@ -76,6 +80,7 @@ export const DetalleFactura = ({
 
     const accionesFactura = [
         { texto: t("comun.botones.imprimir"), onClick: imprimir },
+        { texto: tComun("correoDocumentos.enviarEmail"), onClick: () => emitir("envio_email_solicitado") },
         { texto: t("comun.botones.documentosRelacionados"), onClick: () => emitir("traza_solicitada") },
         {
             texto: t("factura.detalle.registrar"),
@@ -183,6 +188,14 @@ export const DetalleFactura = ({
 
             {estado === "CAMBIANDO_RECTIFICATIVA" && (
                 <CambiarRectificativa factura={factura} publicar={emitir} />
+            )}
+
+            {estado === "ENVIANDO_EMAIL" && (
+                <EnviarDocumentoPorEmail
+                    documento={documentoCorreoFactura}
+                    aEnviar={factura}
+                    publicar={emitir}
+                />
             )}
 
             {estado === "VIENDO_TRAZA" && (

@@ -4,12 +4,18 @@ import { MetaModelo, plugin } from "@olula/lib/dominio.ts";
 import {
     AgenciaEnvio,
     AlbaranGenerado,
+    DatosEnvioAlbaran,
+    DestinatarioEnvio,
     DiferenciaPedidoOrden,
+    FuncionAgencia,
     ItemOrdenAlmacen,
     LineaOrdenAlmacen,
     MotivoRecorridoFormula,
     NuevoEnvioAgencia,
+    NuevoManifiestoEnvios,
+    LineaEnvio,
     OrdenAlmacen,
+    PasoSeguimientoEnvio,
 } from "./diseño.ts";
 import { tAlmacen } from "../i18n/index.ts";
 
@@ -35,6 +41,7 @@ export const ordenVacia = (): OrdenAlmacen => ({
     lineas: [],
     lecturasCaja: [],
     albaranes: [],
+    tieneCajas: false,
     pasosPick: null,
     pasosDrop: null,
 });
@@ -139,6 +146,15 @@ export const usuarioActualId = (): string | null => {
  * Una orden se puede adquirir si no está terminada y está libre o ya es del usuario.
  * Adquirir la propia sirve para liberar al usuario del resto de órdenes abiertas.
  */
+/**
+ * La orden no es del usuario (libre o de otro): no se lee en ella (pick ni drop) sin adquirirla
+ * antes [orden-lectura-responsable-01].
+ */
+export const ordenNoEsMia = (
+    orden: Pick<OrdenAlmacen, "idResponsable">,
+    usuarioId: string | null = usuarioActualId(),
+): boolean => !usuarioId || orden.idResponsable !== usuarioId;
+
 export const ordenAdquirible = (
     orden: Pick<ItemOrdenAlmacen, "estado" | "idResponsable">,
     usuarioId: string | null,
@@ -202,11 +218,29 @@ export const textoDiferenciaPedido = (d: DiferenciaPedidoOrden): string => {
 export const lineasConSobrante = (orden: Pick<OrdenAlmacen, "lineas">): LineaOrdenAlmacen[] =>
     orden.lineas.filter((l) => sobranteLinea(l) > 0);
 
-/** Una salida preparada se albarana; si tiene sobrante, antes hay que devolverlo. */
+/**
+ * Una salida preparada se albarana; si tiene sobrante, antes hay que devolverlo. Una entrada de
+ * pedido de compra se albarana sola al terminarla: a mano, la que volvió a PREPARADA al borrar su
+ * albarán o la terminada que se quedó sin él.
+ */
 export const ordenAlbaranable = (
-    orden: Pick<OrdenAlmacen, "tipo" | "estado"> & Partial<Pick<OrdenAlmacen, "lineas">>,
+    orden: Pick<OrdenAlmacen, "tipo" | "estado">
+        & Partial<Pick<OrdenAlmacen, "lineas" | "albaranes" | "idPedidoCompra">>,
 ): boolean =>
-    orden.tipo === "SALIDA" && orden.estado === "PREPARADA" && lineasConSobrante({ lineas: orden.lineas ?? [] }).length === 0;
+    orden.tipo === "SALIDA"
+        ? orden.estado === "PREPARADA" && lineasConSobrante({ lineas: orden.lineas ?? [] }).length === 0
+        : entradaAlbaranable(orden);
+
+export const entradaAlbaranable = (
+    orden: Pick<OrdenAlmacen, "tipo" | "estado"> & Partial<Pick<OrdenAlmacen, "albaranes" | "idPedidoCompra">>,
+): boolean =>
+    orden.tipo === "ENTRADA" && !!orden.idPedidoCompra && (
+        orden.estado === "PREPARADA"
+        || (orden.estado === "TERMINADA" && (orden.albaranes ?? []).length === 0));
+
+/** La ficha de un albarán de la orden: de venta (salida) o de compra (entrada). */
+export const urlAlbaranDeOrden = (orden: Pick<OrdenAlmacen, "tipo">, albaranId: string): string =>
+    orden.tipo === "ENTRADA" ? `/compras/albaran?id=${albaranId}` : `/ventas/albaran?id=${albaranId}`;
 
 const ETIQUETAS_ESTADO_ORDEN: Record<string, EstadoEtiqueta> = {
     PENDIENTE: { get texto() { return tAlmacen("orden.pendiente"); }, tono: "borrador" },
@@ -284,11 +318,104 @@ export const metaNuevoEnvioAgencia: MetaModelo<NuevoEnvioAgencia> = {
         },
         fechaRecogida: { tipo: "fecha", requerido: true },
         observaciones: { requerido: false },
+        posicionEtiqueta: { requerido: false },
+        crearRecogida: { tipo: "checkbox", requerido: false },
+        agrupadoEnPales: { tipo: "checkbox", requerido: false },
+        tipoPale: { requerido: false },
+        numPales: {
+            tipo: "entero",
+            requerido: false,
+            validacion: (m) => !m.agrupadoEnPales || (Number.isInteger(Number(m.numPales)) && Number(m.numPales) > 0)
+                || "Debe haber al menos un palé",
+        },
+        // Lo que Eneboo exige del destinatario antes de llamar a la agencia (validateFormCEX).
+        destNombre: { requerido: true },
+        destNif: { requerido: false },
+        destTipoVia: { requerido: false },
+        destVia: { requerido: true },
+        destNumero: { requerido: false },
+        destOtros: { requerido: false },
+        destCodPostal: { requerido: true },
+        destCiudad: { requerido: true },
+        destProvincia: { requerido: false },
+        destCodPaisIso: { requerido: false },
+        destContacto: { requerido: true },
+        destTelefono: { requerido: true },
+        destEmail: { requerido: false },
     },
     onChange: (envio, campo) =>
-        // Los servicios dependen de la agencia: al cambiarla, se elige de nuevo.
-        campo === "agenciaId" ? { ...envio, servicio: "" } : envio,
+        // Los servicios y las posiciones dependen de la agencia: al cambiarla, se eligen de nuevo.
+        campo === "agenciaId"
+            ? { ...envio, servicio: "", posicionEtiqueta: POSICION_ETIQUETA_PRIMERA, crearRecogida: false }
+            : envio,
 };
+
+/** Por defecto la etiqueta empieza en el primer hueco de la hoja. */
+export const POSICION_ETIQUETA_PRIMERA = "1";
+
+export const destinatarioVacio = (): DestinatarioEnvio => ({
+    nombre: "", nif: "", tipoVia: "", via: "", numero: "", otros: "", codPostal: "",
+    ciudad: "", provincia: "", codPaisIso: "", contacto: "", telefono: "", email: "",
+});
+
+type CamposDestinatario = Pick<NuevoEnvioAgencia,
+    "destNombre" | "destNif" | "destTipoVia" | "destVia" | "destNumero" | "destOtros" | "destCodPostal"
+    | "destCiudad" | "destProvincia" | "destCodPaisIso" | "destContacto" | "destTelefono" | "destEmail">;
+
+const camposDestinatario = (d: DestinatarioEnvio): CamposDestinatario => ({
+    destNombre: d.nombre,
+    destNif: d.nif,
+    destTipoVia: d.tipoVia,
+    destVia: d.via,
+    destNumero: d.numero,
+    destOtros: d.otros,
+    destCodPostal: d.codPostal,
+    destCiudad: d.ciudad,
+    destProvincia: d.provincia,
+    destCodPaisIso: d.codPaisIso,
+    destContacto: d.contacto,
+    destTelefono: d.telefono,
+    destEmail: d.email,
+});
+
+/** Pone en el formulario el destinatario (el del albarán al elegirlo). */
+export const conDestinatario = (envio: NuevoEnvioAgencia, d: DestinatarioEnvio): NuevoEnvioAgencia => ({
+    ...envio,
+    ...camposDestinatario(d),
+});
+
+/** Al elegir el albarán: su destinatario y, si los tiene, sus bultos y kilos. */
+export const conDatosAlbaran = (envio: NuevoEnvioAgencia, datos: DatosEnvioAlbaran): NuevoEnvioAgencia => ({
+    ...conDestinatario(envio, datos.destinatario),
+    bultos: datos.bultos ?? envio.bultos,
+    kilos: datos.kilos ?? envio.kilos,
+});
+
+/** Nombre de cada función de agencia en su menú de la lista de órdenes. */
+export const NOMBRES_FUNCION_AGENCIA: Record<FuncionAgencia, string> = {
+    manifiesto: "Manifiesto diario",
+};
+
+/** Las agencias con menú en la lista de órdenes: las que tienen alguna función. */
+export const agenciasConFunciones = (agencias: AgenciaEnvio[]): AgenciaEnvio[] =>
+    agencias.filter((a) => a.funciones.length > 0);
+
+export const metaManifiestoEnvios: MetaModelo<NuevoManifiestoEnvios> = {
+    campos: {
+        agenciaId: { requerido: true },
+        fecha: { tipo: "fecha", requerido: true },
+    },
+};
+
+/** El manifiesto de la agencia elegida en su menú, con la fecha de hoy. */
+export const manifiestoEnviosInicial = (agencia: AgenciaEnvio): NuevoManifiestoEnvios => ({
+    agenciaId: agencia.codigo,
+    fecha: new Date(),
+});
+
+/** El servicio que se propone al elegir la agencia: el suyo por defecto o, si no tiene, el primero. */
+export const servicioPorDefecto = (agencia: AgenciaEnvio | undefined | null): string =>
+    agencia?.servicioPorDefecto ?? agencia?.servicios[0]?.codigo ?? "";
 
 export const nuevoEnvioAgenciaInicial = (
     orden: OrdenAlmacen,
@@ -299,12 +426,144 @@ export const nuevoEnvioAgenciaInicial = (
     return {
         albaranId: pendientes.length === 1 ? pendientes[0].id : "",
         agenciaId: agencia?.codigo ?? "",
-        servicio: agencia?.servicios[0]?.codigo ?? "",
+        servicio: servicioPorDefecto(agencia),
         bultos: 1,
         kilos: 1,
         fechaRecogida: new Date(),
         observaciones: "",
+        posicionEtiqueta: POSICION_ETIQUETA_PRIMERA,
+        crearRecogida: false,
+        // Como Eneboo: "Agrupados en palés" marcado, un palé del primer tipo.
+        agrupadoEnPales: true,
+        tipoPale: agencia?.tiposPale[0] ?? "",
+        numPales: 1,
+        ...camposDestinatario(destinatarioVacio()),
     };
+};
+
+/** "1 SIN RECEPCION" (o solo la descripción si la agencia no da código). */
+export const textoPasoSeguimiento = (paso: PasoSeguimientoEnvio): string =>
+    paso.codigo ? `${paso.codigo} ${paso.descripcion}` : paso.descripcion;
+
+export const fechaPasoSeguimiento = (momento: Date | null): string =>
+    momento
+        ? momento.toLocaleString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric",
+            hour: "2-digit", minute: "2-digit" })
+        : "";
+
+/** El mensaje de un error de la API (el servidor manda el motivo en texto). */
+export const mensajeErrorSeguimiento = (error: unknown): string => {
+    const { descripcion, nombre } = (error ?? {}) as { descripcion?: string; nombre?: string };
+    return descripcion || nombre || "No se ha podido consultar el seguimiento";
+};
+
+// Líneas de mercancía (tabla de líneas del envío Dachser de Eneboo).
+
+/** Si el envío se agrupa en palés: solo si la agencia tiene tipos de palé. */
+export const enviaEnPales = (agencia: AgenciaEnvio | undefined, envio: NuevoEnvioAgencia): boolean =>
+    (agencia?.tiposPale.length ?? 0) > 0 && envio.agrupadoEnPales;
+
+/**
+ * Bultos y kilos de la cabecera a partir de las líneas, como Eneboo
+ * (dameTotalBultosKilosEnvio): los bultos son las etiquetas de todas las líneas,
+ * o 1 (bultos por palé) si va agrupado en palés; los kilos, la suma de las líneas.
+ */
+export const totalesLineas = (lineas: LineaEnvio[], enPales: boolean): { bultos: number; kilos: number } => ({
+    bultos: enPales ? 1 : lineas.reduce((total, l) => total + l.etiquetas, 0),
+    kilos: Math.round(lineas.reduce((total, l) => total + l.kilos, 0) * 100) / 100,
+});
+
+export const conTotalesLineas = (envio: NuevoEnvioAgencia, lineas: LineaEnvio[], enPales: boolean): NuevoEnvioAgencia =>
+    lineas.length === 0 ? envio : { ...envio, ...totalesLineas(lineas, enPales) };
+
+/** Lo que Eneboo enseña como descripción del envío (no se manda a la agencia). */
+export const descripcionEnvio = (lineas: LineaEnvio[]): string =>
+    lineas.some((l) => l.adr?.medioambiente)
+        ? "Productos químicos, pinturas y adhesivos"
+        : "Envío normal sin ADR";
+
+/** Caracteres de `contenido` que llegan a la agencia: Dachser corta a 20
+ * (LONGITUD_CONTENIDO en transporte_dachser/.../lineas.py). */
+export const LONGITUD_CONTENIDO_LINEA_ENVIO = 20;
+
+export type CampoLineaEnvio = "contenido" | "etiquetas" | "bultos" | "embalaje" | "largo" | "ancho"
+    | "alto" | "kilos" | "posicionPale";
+
+const CAMPOS_TEXTO_LINEA: CampoLineaEnvio[] = ["contenido", "embalaje"];
+
+export const cambiarLineaEnvio = (
+    lineas: LineaEnvio[], indice: number, campo: CampoLineaEnvio, valor: string,
+): LineaEnvio[] =>
+    lineas.map((linea, i) => i !== indice
+        ? linea
+        : { ...linea, [campo]: CAMPOS_TEXTO_LINEA.includes(campo) ? valor : Number(valor.replace(",", ".")) || 0 });
+
+/** "ADR UN 3077 · 9", "LQ", ... (vacío si no es mercancía peligrosa). */
+export const textoAdr = (linea: LineaEnvio): string => {
+    const adr = linea.adr;
+    if (!adr) return "";
+    return [adr.tipo, adr.numeroUn ? `UN ${adr.numeroUn}` : "", adr.clase ? `cl. ${adr.clase}` : ""]
+        .filter(Boolean).join(" ");
+};
+
+/** El primer problema de las líneas (como valida el servidor), o null. */
+export const errorLineasEnvio = (lineas: LineaEnvio[], enPales: boolean, numPales: number): string | null => {
+    for (const l of lineas) {
+        const nombre = `Línea "${l.contenido}"`;
+        if (!(l.etiquetas >= 1)) return `${nombre}: debe tener al menos una etiqueta`;
+        if (!(l.bultos >= 1)) return `${nombre}: debe tener al menos un bulto`;
+        if (!(l.kilos > 0)) return `${nombre}: los kilos deben ser mayores que 0`;
+        if (!(Math.min(l.largo, l.ancho, l.alto) > 0)) return `${nombre}: faltan las medidas`;
+        if (enPales && !(l.posicionPale >= 1 && l.posicionPale <= numPales)) {
+            return `${nombre}: va en un palé que no existe (${l.posicionPale})`;
+        }
+    }
+    return null;
+};
+
+// Dirección en la etiqueta (Dachser corta calle y complemento a 30 caracteres).
+// Se reparte igual que en el servidor (transporte_dachser/.../direccion.py).
+
+/** Tipo de vía, calle y número, y detrás los otros datos: "Calle Can Calafat 63, Local 60". */
+export const direccionCompletaEnvio = (envio: NuevoEnvioAgencia): string => {
+    const calle = [envio.destTipoVia, envio.destVia, envio.destNumero]
+        .map((p) => (p ?? "").trim()).filter(Boolean).join(" ");
+    const otros = (envio.destOtros ?? "").trim();
+    return calle && otros ? `${calle}, ${otros}` : calle || otros;
+};
+
+/** Líneas de `ancho` caracteres como mucho, cortando entre palabras. */
+export const repartirDireccion = (texto: string, ancho: number): string[] => {
+    const lineas: string[] = [];
+    let actual = "";
+    for (let palabra of texto.split(/\s+/).filter(Boolean)) {
+        while (palabra.length > ancho) {
+            if (actual) {
+                lineas.push(actual);
+                actual = "";
+            }
+            lineas.push(palabra.slice(0, ancho));
+            palabra = palabra.slice(ancho);
+        }
+        if (!actual) actual = palabra;
+        else if (actual.length + 1 + palabra.length <= ancho) actual = `${actual} ${palabra}`;
+        else {
+            lineas.push(actual);
+            actual = palabra;
+        }
+    }
+    if (actual) lineas.push(actual);
+    return lineas;
+};
+
+/** Cómo saldrá la dirección en la etiqueta de la agencia, y si cabe; null si la agencia no la corta. */
+export const direccionEnEtiqueta = (
+    agencia: AgenciaEnvio | undefined, envio: NuevoEnvioAgencia,
+): { lineas: string[]; cabe: boolean } | null => {
+    const formato = agencia?.direccionEtiqueta;
+    if (!formato) return null;
+    const lineas = repartirDireccion(direccionCompletaEnvio(envio), formato.caracteres);
+    return { lineas, cabe: lineas.length <= formato.lineas };
 };
 
 const plural = (n: number, singular: string, plural: string) => `${n} ${n === 1 ? singular : plural}`;

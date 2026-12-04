@@ -4,6 +4,7 @@ import { Factura, LineaFactura } from "../diseño.ts";
 export type EstadoDetalleFactura =
     | 'INICIAL'
     | 'ABIERTO' | 'VIENDO_TRAZA'
+    | 'ENVIANDO_EMAIL'
     | 'BORRANDO'
     | 'REGISTRANDO'
     | 'CAMBIANDO_PROVEEDOR'

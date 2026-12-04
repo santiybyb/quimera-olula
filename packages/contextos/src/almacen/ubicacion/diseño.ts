@@ -38,6 +38,8 @@ export interface StockUbicacionItem extends Entidad {
     stockId: string;
     ubicacionId: string;
     ubicacion: string;
+    /** Almacén del stock (vacío si la API no lo da). */
+    almacenId: string;
     articulo: string;
     articuloId: string;
     cantidadFisica: number;
@@ -78,6 +80,8 @@ export interface DesgloseCajaStockUbicacion {
     caja: string | null;
     idLote: string | null;
     cantidad: number;
+    /** Caducidad del lote (ISO), si tiene. */
+    caducidad: string | null;
 }
 
 export type GetDesgloseCajaStockUbicacion = (stockUbicacionId: string) => Promise<DesgloseCajaStockUbicacion[]>;

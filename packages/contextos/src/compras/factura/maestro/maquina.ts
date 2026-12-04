@@ -1,10 +1,14 @@
 import { Maquina } from "@olula/lib/diseño.ts";
+import { maquinaEnvioEmailMaestro } from "#/comun/correo/documentos/maestro/maquina.ts";
 import { ContextoMaestroFactura, EstadoMaestroFactura } from "./diseño.ts";
 import * as maestro from "./maestro.ts";
 
 export const getMaquina: () => Maquina<EstadoMaestroFactura, ContextoMaestroFactura> = () => {
+    const envioEmail = maquinaEnvioEmailMaestro(maestro.EnvioEmail);
+
     return {
         INICIAL: {
+            ...envioEmail.INICIAL,
             factura_seleccionada: [maestro.Facturas.activar],
             factura_deseleccionada: [maestro.Facturas.desactivar],
 
@@ -32,5 +36,9 @@ export const getMaquina: () => Maquina<EstadoMaestroFactura, ContextoMaestroFact
 
             factura_importada: maestro.incluirFacturaCreadaPorId,
         },
+
+        ENVIANDO_EMAIL: envioEmail.ENVIANDO_EMAIL,
+
+        RESUMEN_ENVIO_EMAIL: envioEmail.RESUMEN_ENVIO_EMAIL,
     };
 };

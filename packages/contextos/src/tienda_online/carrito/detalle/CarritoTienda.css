@@ -1,0 +1,77 @@
+@layer tienda.paginas {
+    .CarritoTienda {
+        font-family: var(--tienda-fuente-texto);
+        color: var(--tienda-color-texto);
+
+        .carrito-contenedor {
+            display: flex;
+            flex-direction: column;
+            gap: var(--tienda-espacio-4);
+            padding-block: 16px var(--tienda-espacio-8);
+        }
+
+        h1 {
+            margin: 0;
+            font-family: var(--tienda-fuente-titulos);
+            font-weight: var(--tienda-peso-titulos);
+            letter-spacing: var(--tienda-tracking-titulos);
+            font-size: var(--tienda-texto-xl);
+        }
+
+        .carrito-aviso {
+            margin: 0;
+            color: var(--tienda-color-texto-suave);
+        }
+
+        .carrito-error {
+            margin: 0;
+            color: var(--tienda-color-error);
+        }
+
+        .carrito-rejilla {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: var(--tienda-espacio-8);
+            align-items: start;
+
+            @media (max-width: 860px) {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .carrito-principal {
+            display: flex;
+            flex-direction: column;
+            gap: var(--tienda-espacio-4);
+        }
+
+        .carrito-resumen {
+            position: sticky;
+            top: calc(var(--tienda-alto-cabecera, 0px) + var(--tienda-espacio-8));
+            display: flex;
+            flex-direction: column;
+            gap: var(--tienda-espacio-4);
+            padding: var(--tienda-espacio-6);
+            background-color: var(--tienda-color-superficie);
+            border: 1px solid var(--tienda-color-borde);
+            border-radius: var(--tienda-radio-tarjeta);
+
+            @media (max-width: 860px) {
+                position: static;
+            }
+        }
+
+        .carrito-totales {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: var(--tienda-espacio-2) var(--tienda-espacio-4);
+            margin: 0;
+            font-size: var(--tienda-texto-sm);
+
+            dd {
+                margin: 0;
+                text-align: right;
+            }
+        }
+    }
+}

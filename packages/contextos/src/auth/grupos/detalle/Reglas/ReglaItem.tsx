@@ -1,7 +1,11 @@
+import { QIcono } from "@olula/componentes/atomos/qicono.tsx";
 import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { CategoriaReglas, ReglaAnidada } from "../../diseño.ts";
 import { AccionesRegla } from "./Acciones.tsx";
 import { SubReglaItem } from "./SubReglaItem.tsx";
+
+const descripcionRegla = (descripcion: string): string =>
+  descripcion.split(" - ")[1]?.trim().replace(/_/g, " ") || descripcion;
 
 export const ReglaItem = ({
   regla,
@@ -18,19 +22,21 @@ export const ReglaItem = ({
 }) => (
   <div className="categoria-item">
     <div className="reglaItem">
-      {regla.hijos && regla.hijos.length > 0 && (
-        <span
-          className={"reglaToggle" + (abierta ? " abierto" : "")}
+      {regla.hijos && regla.hijos.length > 0 ? (
+        <button
+          type="button"
+          className={"reglaDescripcion reglaToggle" + (abierta ? " abierto" : "")}
+          aria-expanded={abierta}
           onClick={() => emitir("TOGGLE_REGLA", regla.id)}
-          style={{ cursor: "pointer", marginRight: 8 }}
         >
-          {abierta ? "▼" : "►"}
-        </span>
+          <QIcono nombre="derecha" tamaño="sm" />
+          {descripcionRegla(regla.descripcion)}
+        </button>
+      ) : (
+        <div className="reglaDescripcion">
+          {descripcionRegla(regla.descripcion)}
+        </div>
       )}
-      <div className="reglaDescripcion">
-        {regla.descripcion.split(" - ")[1]?.trim().replace(/_/g, " ") ||
-          regla.descripcion}
-      </div>
       <AccionesRegla
         regla={regla}
         grupoId={grupoId}

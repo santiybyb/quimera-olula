@@ -111,8 +111,8 @@ export const getAbc: GetAbc = async (almacenId, dias, origen) => {
     return r.datos.map(articuloAbcDesdeApi);
 };
 
-export const getPropuesta: GetPropuesta = async (almacenId, articuloId, limite, origen) => {
-    const q = construirQuery({ almacen_id: almacenId, articulo_id: articuloId, limite, origen });
+export const getPropuesta: GetPropuesta = async (almacenId, articuloId, limite, origen, dias) => {
+    const q = construirQuery({ almacen_id: almacenId, articulo_id: articuloId, limite, origen, dias });
     const r = await RestAPI.get<{ datos: PropuestaUbicacionApi }>(
         `${baseUrl}/propuesta${q}`, tAlmacen("slotting.errorAlProponerUbicacion")
     );

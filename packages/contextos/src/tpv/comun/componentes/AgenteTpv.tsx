@@ -5,7 +5,7 @@ import { Criteria } from "@olula/lib/diseño.js";
 import { useEffect, useState } from "react";
 import { tTpv } from "#/tpv/i18n/index.ts";
 
-type AgenteProps =  Omit<QSelectProps, 'opciones'>;
+type AgenteProps = Omit<QSelectProps, 'opciones' | 'label'> & { label?: string };
 
 type OpcionAgente = {
     valor: string;

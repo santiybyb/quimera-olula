@@ -1,5 +1,7 @@
 import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEstado.tsx";
 import { PLANTILLA_FICHA } from "#/almacen/comun/fichas.ts";
+import { CampoFecha } from "#/produccion/comun/componentes/CampoFecha.tsx";
+import { BorrarSimple } from "#/produccion/comun/maestro_simple/BorrarSimple.tsx";
 import { getMaquinaDetalleSimple } from "#/produccion/comun/maestro_simple/maquina_detalle.ts";
 import { pestanasTrazabilidad } from "#/produccion/trazabilidad/componentes/pestanas.tsx";
 import { urlTrazabilidadLote } from "#/produccion/trazabilidad/componentes/urls.ts";
@@ -11,10 +13,12 @@ import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
 import { ContextoError } from "@olula/lib/contexto.ts";
 import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { plugin, puede } from "@olula/lib/dominio.ts";
-import { useCallback, useContext, useEffect, useState } from "react";
+import { useModelo } from "@olula/lib/useModelo.ts";
+import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { Lote, ProduccionLote } from "../diseño.ts";
 import {
+    cambiosLote,
     etiquetaEstadoLote,
     fechaDdMmAaaa,
     formatearCantidad,
@@ -25,7 +29,8 @@ import {
     tituloLote,
 } from "../dominio.ts";
 import { ImprimirEtiquetasLote } from "../etiqueta/ImprimirEtiquetasLote.tsx";
-import { getEtiquetaLote, getLote, revisarLote } from "../infraestructura.ts";
+import { extensionLote } from "../extension.ts";
+import { deleteLote, getEtiquetaLote, getLote, patchLote, revisarLote } from "../infraestructura.ts";
 import "../maestro/MaestroLote.css";
 import { tAlmacen, useTAlmacen } from "../../i18n/index.ts";
 
@@ -53,15 +58,34 @@ const DatosProduccion = ({ p }: { p: ProduccionLote }) => (
 );
 
 /**
- * Ficha de solo lectura del lote: artículo, caducidad y lo que tiene en almacén; con el plugin
- * `produccion`, su ficha de producción y (con `produccion.trazabilidad`) sus movimientos y su
- * trazabilidad hacia atrás y hacia delante. «Revisar lote» recalcula sus cantidades.
+ * Ficha del lote: artículo, caducidad y lo que tiene en almacén; con el plugin `produccion`, su
+ * ficha de producción y (con `produccion.trazabilidad`) sus movimientos y su trazabilidad hacia
+ * atrás y hacia delante. «Revisar lote» recalcula sus cantidades.
+ *
+ * Se editan (autoguardado) la caducidad y lo que añada la app (en lascunas, el almacén y la fecha
+ * disponible); el código y el artículo no. «Borrar» solo funciona si el lote no tiene movimientos de stock.
  */
 export const DetalleLote = ({ id, publicar = async () => {} }: { id?: string; publicar?: EmitirEvento }) => {
     const t = useTAlmacen();
     const { ctx, emitir } = useMaquina(getMaquina, contextoInicial, publicar);
     const lote: Lote = ctx.entidad;
     const { intentar } = useContext(ContextoError);
+
+    const { metaLote, CamposExtraLote } = extensionLote();
+    const editable = puede("almacen.lote.cambiar");
+    const meta = useMemo(() => metaLote(editable), [metaLote, editable]);
+
+    const autoGuardar = useCallback(
+        async (editado: Lote) => {
+            const cambios = cambiosLote(lote, editado);
+            if (Object.keys(cambios).length === 0) return;
+            await intentar(() => patchLote(lote.id, cambios));
+            await emitir("entidad_guardada");
+        },
+        [lote, intentar, emitir]
+    );
+
+    const { uiProps } = useModelo(meta, lote, autoGuardar);
     const [revisando, setRevisando] = useState(false);
     const [mensaje, setMensaje] = useState("");
     const [etiquetas, setEtiquetas] = useState(false);
@@ -113,16 +137,20 @@ export const DetalleLote = ({ id, publicar = async () => {} }: { id?: string; pu
                             {revisando ? t("lote.revisando") : t("lote.revisarLote")}
                         </QBoton>
                     )}
+                    {puede("almacen.lote.borrar") && (
+                        <QBoton variante="borde" onClick={() => emitir("borrado_solicitado")}>{t("lote.borrar")}</QBoton>
+                    )}
                 </div>
                 <Tabs key={lote.id}>
                     {[
                         <Tab key="tab-datos-lote" label={t("lote.datos")}>
                             <quimera-formulario>
                                 <QInput label={t("lote.codigo")} nombre="id" valor={lote.id} soloLectura />
-                                <QInput label={t("lote.caducidad")} nombre="caducidad" valor={fechaDdMmAaaa(lote.caducidad)} soloLectura />
+                                <CampoFecha label={t("lote.caducidad")} {...uiProps("caducidad")} soloLectura={!editable} />
                                 <QInput label={t("lote.articulo")} nombre="articulo" valor={textoArticulo(lote)} soloLectura />
                                 <QInput label={t("lote.referencia")} nombre="sku" valor={lote.sku} soloLectura enlace={PLANTILLA_FICHA.articulo} />
                                 <QInput label={t("lote.enAlmacen")} nombre="enAlmacen" valor={formatearCantidad(lote.enAlmacen)} soloLectura />
+                                <CamposExtraLote uiProps={uiProps} editable={editable} />
                                 {p && <DatosProduccion p={p} />}
                             </quimera-formulario>
                         </Tab>,
@@ -139,6 +167,14 @@ export const DetalleLote = ({ id, publicar = async () => {} }: { id?: string; pu
                     nombreFichero={nombreEtiquetaLote(lote.id)}
                     cargar={(opciones) => getEtiquetaLote(lote.id, opciones)}
                     cerrar={() => setEtiquetas(false)}
+                />
+            )}
+            {ctx.estado === "BORRANDO" && (
+                <BorrarSimple
+                    publicar={emitir}
+                    titulo={t("lote.borrarLote")}
+                    mensaje={t("lote.seguroBorrarLote", { id: lote.id })}
+                    borrar={() => deleteLote(lote.id)}
                 />
             )}
         </Detalle>

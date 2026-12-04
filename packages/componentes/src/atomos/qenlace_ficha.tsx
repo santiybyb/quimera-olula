@@ -11,18 +11,35 @@ export type EnlaceFichaProps = {
   /** Clase extra para colocarlo (el estilo es siempre el de `enlace-ficha`). */
   className?: string;
   tabIndex?: number;
+  /** Además de navegar (p. ej. cerrar el modal desde el que se enlaza). */
+  onClick?: () => void;
 };
+
+/** Una URL de fuera de la aplicación (p. ej. el panel de la pasarela): se abre en otra pestaña. */
+const esExterno = (href: string) => /^https?:\/\//.test(href);
 
 /**
  * Enlace a la ficha de otra entidad: el icono ↗. Navega en la misma pestaña (Ctrl o el botón
  * central abren otra, como cualquier enlace) y no propaga el clic: dentro de una fila de tabla no
  * la selecciona.
  */
-export const EnlaceFicha = ({ href, etiqueta, className, tabIndex }: EnlaceFichaProps) => {
+export const EnlaceFicha = ({ href, etiqueta, className, tabIndex, onClick }: EnlaceFichaProps) => {
   const enRouter = useInRouterContext();
   const clase = ["enlace-ficha", className].filter(Boolean).join(" ");
   const contenido = <QIcono nombre="arriba_derecha" tamaño="sm" />;
-  const sinPropagar = (e: MouseEvent) => e.stopPropagation();
+  const sinPropagar = (e: MouseEvent) => {
+    e.stopPropagation();
+    onClick?.();
+  };
+
+  if (esExterno(href)) {
+    return (
+      <a href={href} className={clase} aria-label={etiqueta} title={etiqueta} tabIndex={tabIndex}
+        target="_blank" rel="noopener noreferrer" onClick={sinPropagar}>
+        {contenido}
+      </a>
+    );
+  }
 
   return enRouter ? (
     <Link to={href} className={clase} aria-label={etiqueta} title={etiqueta} tabIndex={tabIndex} onClick={sinPropagar}>
@@ -36,14 +53,15 @@ export const EnlaceFicha = ({ href, etiqueta, className, tabIndex }: EnlaceFicha
 };
 
 /** Un valor y, si hay `href`, su enlace a ficha detrás. Para textos de paneles y listas. */
-export const ValorConEnlace = ({ children, href, etiqueta }: {
+export const ValorConEnlace = ({ children, href, etiqueta, onClick }: {
   children: ReactNode;
   href: string | null | undefined;
   etiqueta: string;
+  onClick?: () => void;
 }) => (
   <span className="valor-con-enlace">
     {children}
-    {href && <EnlaceFicha href={href} etiqueta={etiqueta} />}
+    {href && <EnlaceFicha href={href} etiqueta={etiqueta} onClick={onClick} />}
   </span>
 );
 

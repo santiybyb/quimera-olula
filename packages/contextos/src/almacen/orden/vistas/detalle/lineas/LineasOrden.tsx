@@ -26,7 +26,8 @@ export const LineasOrden = ({
 }) => {
     return (
         <>
-            <div className="botones maestro-botones">
+            {/* En móvil, con la orden cerrada no se muestran (no se puede añadir ni cambiar líneas). */}
+            <div className="botones maestro-botones LineasOrden__botones" data-abierta={orden.abierta}>
                 <QBoton
                     onClick={() => publicar("alta_linea_solicitada")}
                     deshabilitado={!orden.abierta}

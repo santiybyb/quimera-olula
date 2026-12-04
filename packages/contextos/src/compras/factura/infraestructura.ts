@@ -35,6 +35,9 @@ import {
     ReciboFactura,
 } from "./diseño.ts";
 import { estadoExpedicionDesdeApi } from "./dominio.ts";
+import { DatosEnvioMailDocumento } from "#/comun/correo/documentos/diseño.ts";
+import { getDatosEnvioMailDocumento } from "#/comun/correo/documentos/infraestructura.ts";
+import { tComun } from "#/comun/i18n/index.ts";
 import { getTraza } from "#/comun/componentes/traza/infraestructura.ts";
 import {
     AlbaranCandidato,
@@ -422,6 +425,10 @@ export const deleteFactura: DeleteFactura = async (id) => {
 
 export const getReportFactura: GetReportFactura = async (id) =>
     await RestAPI.blob(`${baseUrl}/${id}/report`, tCompras("factura.errores.report"));
+
+/** Datos para enviar el documento por correo (destinatario, plantilla de email…). */
+export const getDatosEnvioMailFactura = async (id: string): Promise<DatosEnvioMailDocumento> =>
+    getDatosEnvioMailDocumento(`${baseUrl}/${id}/envio_mail`, tComun("correoDocumentos.factura.errorDatos"));
 
 export const getLineasFactura: GetLineasFactura = async (id) =>
     await RestAPI.getLista<LineaFactura, LineaFacturaApi>(

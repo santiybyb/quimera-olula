@@ -14,7 +14,8 @@ export const FacturarAlbaran = ({
 }) => {
     const t = useTVentas();
     const facturar_ = useCallback(async () => {
-        publicar("facturacion_lista");
+        // Se espera al proceso: mientras tanto el modal tiene bloqueado «Aceptar» (sin el await, un segundo clic lo repetía)
+        await publicar("facturacion_lista");
     }, [publicar]);
 
     const cancelar_ = useCallback(() => publicar("facturar_cancelado"), [publicar]);

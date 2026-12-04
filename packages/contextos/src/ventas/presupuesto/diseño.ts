@@ -1,3 +1,4 @@
+import { ContextoEnvioEmailMaestro } from "#/comun/correo/documentos/diseño.ts";
 import { CambioDivisa } from "#/ventas/comun/componentes/moleculas/CambiarDivisa/diseño.ts";
 import { Filtro, Orden, Paginacion, RespuestaLista } from "@olula/lib/diseño.ts";
 import { ListaActivaEntidades } from "@olula/lib/ListaActivaEntidades.js";
@@ -71,17 +72,17 @@ export type PatchAprobarPresupuesto = (id: string) => Promise<PedidoCreado>;
 
 
 export type EstadoMaestroPresupuesto = (
-  'INICIAL' | 'CREANDO_PRESUPUESTO'
+  'INICIAL' | 'CREANDO_PRESUPUESTO' | 'ENVIANDO_EMAIL' | 'RESUMEN_ENVIO_EMAIL'
 );
 
 
 export type ContextoMaestroPresupuesto = {
   estado: EstadoMaestroPresupuesto;
   presupuestos: ListaActivaEntidades<Presupuesto>;
-};
+} & ContextoEnvioEmailMaestro;
 
 export type EstadoPresupuesto = (
-  'INICIAL' | 'ABIERTO' | 'VIENDO_TRAZA' | 'APROBADO'
+  'INICIAL' | 'ABIERTO' | 'VIENDO_TRAZA' | 'ENVIANDO_EMAIL' | 'APROBADO'
   | 'BORRANDO_PRESUPUESTO'
   | 'APROBANDO_PRESUPUESTO' | 'PEDIDO_CREADO'
   | 'CAMBIANDO_DIVISA'

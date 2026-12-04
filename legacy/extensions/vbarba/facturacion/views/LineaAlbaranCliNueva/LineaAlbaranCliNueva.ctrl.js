@@ -1,6 +1,7 @@
 import { getSchemas } from "quimera";
 import { applyBunch, shortcutsBunch, shortcutsState } from "quimera/lib";
 
+import { respuestasGuardarLineaBunch } from "../../comps";
 import data from "./LineaAlbaranCliNueva.ctrl.yaml";
 
 export const state = parent => ({
@@ -15,9 +16,14 @@ export const bunch = parent => {
     ...shortcutsBunch(data.shortcuts),
   };
 
-  return {
+  const bunchBase = {
     ...parentConShortCuts,
     ...applyBunch(data.bunch, parentConShortCuts),
+  };
+
+  return {
+    ...bunchBase,
+    ...respuestasGuardarLineaBunch(bunchBase),
     onLineaBufferReferenciaChanged: [
       {
         type: "setStateKey",

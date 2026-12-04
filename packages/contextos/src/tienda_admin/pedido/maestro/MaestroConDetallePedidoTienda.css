@@ -1,0 +1,19 @@
+.PedidoTienda-filtros {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: var(--espaciado-s);
+    margin-bottom: 8px;
+}
+
+.PedidoTienda-tarjeta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaciado-xs);
+}
+
+.PedidoTienda-tarjeta-fila {
+    display: flex;
+    gap: var(--espaciado-s);
+    align-items: center;
+    justify-content: space-between;
+}

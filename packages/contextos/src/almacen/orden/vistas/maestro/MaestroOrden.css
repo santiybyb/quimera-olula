@@ -1,0 +1,33 @@
+/* Tarjeta del listado de órdenes: compacta, dos filas. */
+.TarjetaOrden__titulo {
+    display: flex;
+    align-items: baseline;
+    gap: var(--espaciado-s);
+    min-width: 0;
+}
+
+/* La descripción en una línea, recortada si no cabe. */
+.TarjetaOrden__descripcion {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--color-texto-secundario);
+}
+
+.TarjetaOrden__datos {
+    font-size: var(--tamaño-letra-s);
+    color: var(--color-texto-secundario);
+}
+
+.qtarjeta-generica:has(.TarjetaOrden__titulo) {
+    gap: var(--espaciado-xxs);
+}
+
+.TarjetaOrden__responsable {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espaciado-xxs);
+    font-size: var(--tamaño-letra-s);
+    color: var(--color-texto-secundario);
+}

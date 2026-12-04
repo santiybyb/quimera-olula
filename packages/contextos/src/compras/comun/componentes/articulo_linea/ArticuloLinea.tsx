@@ -6,7 +6,10 @@ import { ArticuloDeLineaConTipo } from "../../diseño.ts";
 import "./ArticuloLinea.css";
 import { useTCompras } from "#/compras/i18n/index.ts";
 
-export type CamposArticuloLinea = ArticuloDeLineaConTipo;
+export type CamposArticuloLinea = ArticuloDeLineaConTipo & {
+    /** Del artículo elegido: si se gestiona por lotes. Solo llega al elegir un artículo. */
+    porLotes?: boolean;
+};
 
 type TipoArticuloAlternable = "registrado" | "libre";
 
@@ -100,6 +103,7 @@ export const ArticuloLinea = ({
                             referencia: opcion?.valor ?? null,
                             descripcionArticulo: opcion?.descripcion ?? null,
                             descripcion: opcion?.descripcion ?? "",
+                            porLotes: opcion?.datos?.porLotes ?? false,
                         })
                     }
                     ref={refArticulo}

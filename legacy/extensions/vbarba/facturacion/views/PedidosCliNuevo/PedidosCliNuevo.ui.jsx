@@ -4,7 +4,7 @@ import { DirCliente } from "@quimera-extension/base-ventas";
 import Quimera, { getSchemas, PropValidation, useStateValue, util } from "quimera";
 import React, { useEffect } from "react";
 
-import { Cliente } from "../../comps";
+import { Cliente, useDirClientePorDefecto } from "../../comps";
 
 function PedidosCliNuevo({ callbackGuardado, useStyles, ...props }) {
   const [{ pedido, savingPedido }, dispatch] = useStateValue();
@@ -25,6 +25,8 @@ function PedidosCliNuevo({ callbackGuardado, useStyles, ...props }) {
     util.publishEvent(pedido.event, callbackGuardado);
   }, [pedido.event.serial]);
 
+  useDirClientePorDefecto(pedido.buffer.codCliente, "onPedidoBufferChanged");
+
   return (
     <Quimera.Template id="PedidosCliNuevo">
       <QSection
@@ -41,12 +43,12 @@ function PedidosCliNuevo({ callbackGuardado, useStyles, ...props }) {
                 autoFocus
               />
             </Grid>
-            <Grid size={12} style={{ visibility: "hidden", height: "0px" }}>
+            <Grid size={12}>
               <DirCliente
                 id="pedido.buffer/codDir"
                 codCliente={pedido.buffer.codCliente}
+                soloDirEnvio={true}
                 label="Dirección"
-                disabled
                 fullWidth
               />
             </Grid>

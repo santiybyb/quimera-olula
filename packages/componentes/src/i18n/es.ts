@@ -204,6 +204,7 @@ export const es = {
         "Provincias": "Provincias",
         "Zonas geográficas": "Zonas geográficas",
         "Divisas": "Divisas",
+        "Plantillas de email": "Plantillas de email",
         "Asistente IA": "Asistente IA",
         "Chat": "Chat",
         "Memoria del asistente": "Memoria del asistente",

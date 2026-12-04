@@ -53,9 +53,9 @@ export const TabDatos = ({
 
         <EstadoOportunidad label={tCrm("oportunidadventa.estado")} {...uiProps("estado_id")} />
 
-        <QInput label={tCrm("oportunidadventa.probabilidad")} {...uiProps("probabilidad")} />
+        <QInput label={tCrm("oportunidadventa.probabilidad")} autoSeleccion {...uiProps("probabilidad")} />
         <QInput label={tCrm("oportunidadventa.fechaCierre")} {...uiProps("fecha_cierre")} />
-        <QInput label={tCrm("oportunidadventa.total")} {...uiProps("importe")} />
+        <QInput label={tCrm("oportunidadventa.total")} autoSeleccion {...uiProps("importe")} />
       </quimera-formulario>
     </div>
   );

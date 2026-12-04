@@ -40,7 +40,7 @@ export const es = {
         seccionDescuento: "Descuento",
         seccionImpuestos: "Impuestos",
         articuloPorLotes: "Artículo por lotes",
-        sinMovimientosDeLote: "Sin movimientos de lote.",
+        sinLotesTodavia: "Sin lotes todavía.",
         desglose: "Desglose",
         impuestosYComision: "Impuestos y comisión",
         codigo: "Código",

@@ -2,7 +2,7 @@ import { LineaOrdenAlmacen, OrdenAlmacen } from "../../diseño.ts";
 import { definicionDeLinea } from "../../pasos/catalogo.ts";
 import { FaseLectura } from "../../pasos/diseño.ts";
 import { cantidadPendiente } from "../../pasos/lector.ts";
-import { lineasConSobrante, ordenAlbaranable, sobranteLinea } from "../../dominio.ts";
+import { entradaAlbaranable, lineasConSobrante, ordenAlbaranable, sobranteLinea } from "../../dominio.ts";
 import { tAlmacen } from "../../../i18n/index.ts";
 
 export type AccionPrincipalData = {
@@ -17,7 +17,16 @@ type Handlers = {
     emitirColocacionSolicitada: () => void;
     emitirAlbaranadoSolicitado: () => void;
     emitirDevolucionSobrante?: (linea: LineaOrdenAlmacen) => void;
+    /** Crea las cajas o palés que esperan las líneas (y saca sus etiquetas). */
+    crearCajas?: () => void;
 };
+
+/** Líneas que se dejan en una caja que todavía no existe: hay que crearla (y etiquetarla) antes. */
+export const faltanCajas = (orden: OrdenAlmacen): boolean =>
+    orden.tipo === "ENTRADA" &&
+    orden.lineas.some((l) =>
+        definicionDeLinea(l, orden, "DROP")?.destino === "CAJA" && !l.idCajaDestino
+        && cantidadPendiente(l, orden, "DROP") > 0);
 
 const tienePasos = (linea: LineaOrdenAlmacen, orden: OrdenAlmacen, fase: FaseLectura): boolean =>
     !!definicionDeLinea(linea, orden, fase);
@@ -110,6 +119,14 @@ export function calcularAccionPrincipal(
 ): AccionPrincipalData | null {
     if (orden.lineas.length === 0) return null;
 
+    if (orden.estado === "PREPARADA" && entradaAlbaranable(orden)) {
+        return {
+            label: tAlmacen("orden.albaranar"),
+            instruccion: tAlmacen("orden.entradaSinAlbaranUsaElBotonAlbaranar"),
+            onClick: handlers.emitirAlbaranadoSolicitado,
+        };
+    }
+
     if (orden.estado === "TERMINADA" && orden.tipo === "ENTRADA") {
         return {
             label: tAlmacen("orden.colocar"),
@@ -139,6 +156,14 @@ export function calcularAccionPrincipal(
     }
 
     if (orden.estado !== "PENDIENTE") return null;
+
+    if (handlers.crearCajas && faltanCajas(orden)) {
+        return {
+            label: tAlmacen("orden.crearCajas"),
+            instruccion: tAlmacen("orden.creaLasCajasYPegaSusEtiquetas"),
+            onClick: handlers.crearCajas,
+        };
+    }
 
     const lineasOrdenadas = [...orden.lineas].sort((a, b) => a.id.localeCompare(b.id));
 

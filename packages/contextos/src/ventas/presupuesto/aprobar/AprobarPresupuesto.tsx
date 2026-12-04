@@ -4,11 +4,13 @@ import { useTVentas } from "../../i18n/index.ts";
 export const AprobarPresupuesto = ({
   publicar,
 }: {
-  publicar: (evento: string, payload?: unknown) => void;
+  publicar: (evento: string, payload?: unknown) => void | Promise<void>;
 }) => {
   const t = useTVentas();
+  // Se espera a que termine la aprobación (crea el pedido): mientras tanto el modal tiene bloqueado
+  // «Aceptar». Sin el await se soltaba enseguida y un segundo clic lanzaba otra aprobación.
   const aprobar = async () => {
-    publicar("aprobacion_lista");
+    await publicar("aprobacion_lista");
   };
 
   return (

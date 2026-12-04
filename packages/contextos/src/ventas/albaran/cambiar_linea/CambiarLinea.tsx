@@ -61,6 +61,9 @@ export const CambiarLinea = ({
   const [mostrandoFormularioLote, setMostrandoFormularioLote] = useState(false);
   const [nuevoLoteId, setNuevoLoteId] = useState("");
   const [nuevaCantidad, setNuevaCantidad] = useState("");
+  // Buscador de los lotes del artículo de la línea (pueden ser cientos): en una venta el lote
+  // tiene que existir, no se ofrece uno nuevo.
+  const referencia = modelo.referencia;
 
   const cambiar_ = useCallback(async () => {
     await patchLinea(albaranId, modelo);
@@ -132,6 +135,7 @@ export const CambiarLinea = ({
                   <Lote
                     label={t("documento.formLinea.lote")}
                     nombre="nuevo_lote_id"
+                    sku={referencia || undefined}
                     valor={nuevoLoteId}
                     onChange={(opcion) => setNuevoLoteId(opcion?.valor ?? "")}
                   />
@@ -143,7 +147,7 @@ export const CambiarLinea = ({
                   />
                   <div className="lotes-formulario-botones">
                     <QBoton tamaño="pequeño" onClick={crearLote} deshabilitado={!nuevoLoteId || !nuevaCantidad}>
-                      {t("documento.formLinea.crearBoton")}
+                      {t("documento.formLinea.anadirBoton")}
                     </QBoton>
                     <QBoton tamaño="pequeño" variante="borde" onClick={() => {
                       setMostrandoFormularioLote(false);
@@ -178,7 +182,7 @@ export const CambiarLinea = ({
               )}
 
               {movimientos.length === 0 && !mostrandoFormularioLote && (
-                <p className="lotes-vacio">{t("comun.sinMovimientosDeLote")}</p>
+                <p className="lotes-vacio">{t("comun.sinLotesTodavia")}</p>
               )}
             </div>
           )}

@@ -495,8 +495,15 @@ export const cantidadALeer = (
     switch (def.cantidad) {
         case "LEER":
             return v.cantidad ?? pendiente;
-        case "PENDIENTE":
-            return v.cantidadMaxima !== undefined ? Math.min(pendiente, v.cantidadMaxima) : pendiente;
+        case "PENDIENTE": {
+            // Tope: el stock suelto si se coge suelto; lo que tiene la caja si se saca de una caja
+            // (lo que falte de la línea se coge de otra).
+            const topes = [
+                v.cantidadMaxima,
+                v.idCajaOrigen && def.manejoCaja === "EXTRAER" ? v.cantidadCaja ?? undefined : undefined,
+            ].filter((t): t is number => t !== undefined);
+            return Math.min(pendiente, ...topes);
+        }
         case "CONTENIDO_CAJA":
             return v.cantidadCaja ?? pendiente;
         case "CAPACIDAD_CAJA_DESTINO":
@@ -541,3 +548,115 @@ export const aLecturaPalet = (v: ValoresLectura): NuevaLecturaCajaOrden => ({
     idUbicacionDestino: v.idUbicacionDestino ?? null,
     idCajaDestino: null,
 });
+
+// ---------------------------------------------------------------------------
+// Resumen de la lectura en curso (diálogo de pick/drop)
+// ---------------------------------------------------------------------------
+
+/** Una lectura en curso: la línea (null para un palé leído en cabecera), su definición y lo leído. */
+export type LecturaEnCurso = { lineaId: string | null; def: DefinicionPasos; valores: ValoresLectura };
+
+export type EstadoPaso = "hecho" | "actual" | "pendiente";
+
+/** Dimensiones que el operario lee con estos pasos (las que se toman de la línea no se leen). */
+export const dimensionesDeLectura = (def: DefinicionPasos, v: ValoresLectura = {}): DimensionLectura[] => {
+    if (v.palet) return def.destino === "NINGUNO" || def.destino === "LINEA" ? [] : ["destino"];
+    const dims: DimensionLectura[] = [];
+    if (def.origen && def.origen !== "LINEA") dims.push("origen");
+    if (def.que !== "LINEA") dims.push("que");
+    if (def.cantidad === "LEER") dims.push("cantidad");
+    if (def.destino !== "NINGUNO" && def.destino !== "LINEA") dims.push("destino");
+    return dims;
+};
+
+/** Cada dimensión que se lee, marcada como hecha, la que toca ahora o pendiente. */
+export const pasosDeLectura = (
+    def: DefinicionPasos,
+    linea: LineaOrdenAlmacen | null,
+    v: ValoresLectura,
+): { dimension: DimensionLectura; estado: EstadoPaso }[] => {
+    const pendientes = dimensionesPendientes(def, linea, v);
+    return dimensionesDeLectura(def, v).map((dimension) => ({
+        dimension,
+        estado: !pendientes.includes(dimension) ? "hecho" : dimension === pendientes[0] ? "actual" : "pendiente",
+    }));
+};
+
+/**
+ * Lo que la lectura sumará a su línea, o null mientras no se sepa (falta el qué o la
+ * cantidad, o la calcula el backend, como la capacidad de la subcaja de un palé).
+ */
+export const cantidadDeLectura = (
+    lectura: LecturaEnCurso,
+    linea: LineaOrdenAlmacen,
+    orden: OrdenAlmacen,
+    fase: FaseLectura,
+): number | null => {
+    const { def, valores } = lectura;
+    if (def.cantidad === "CAPACIDAD_SUBCAJA") return null;
+    const faltan = dimensionesPendientes(def, linea, valores);
+    if (faltan.includes("origen") || faltan.includes("que") || faltan.includes("cantidad")) return null;
+    return cantidadALeer(def, linea, orden, valores, fase);
+};
+
+export interface LineaAfectada {
+    linea: LineaOrdenAlmacen;
+    /** Posición de la línea en la orden, desde 1. */
+    numero: number;
+    hecho: number;
+    /** Lo que suman las lecturas en curso que ya tienen cantidad. */
+    suma: number;
+    /** Alguna lectura en curso de la línea aún no tiene cantidad. */
+    sumaIncompleta: boolean;
+    prevista: number;
+}
+
+/**
+ * Líneas a las que van las lecturas en curso (varias en una serie de cajas), con lo ya
+ * hecho en la fase y lo que sumarán al registrarse. Las lecturas de palé no tienen línea
+ * hasta que el backend reparte su contenido.
+ */
+export const lineasAfectadas = (
+    orden: OrdenAlmacen,
+    fase: FaseLectura,
+    lecturas: LecturaEnCurso[],
+): LineaAfectada[] => {
+    const porLinea = new Map<string, LineaAfectada>();
+    for (const lectura of lecturas) {
+        if (!lectura.lineaId || lectura.valores.palet) continue;
+        const numero = orden.lineas.findIndex((l) => l.id === lectura.lineaId);
+        if (numero < 0) continue;
+        const linea = orden.lineas[numero];
+        const afectada = porLinea.get(linea.id) ?? {
+            linea,
+            numero: numero + 1,
+            hecho: cantidadHecha(linea, orden, fase),
+            suma: 0,
+            sumaIncompleta: false,
+            prevista: linea.cantidadPrevista,
+        };
+        const cantidad = cantidadDeLectura(lectura, linea, orden, fase);
+        if (cantidad === null) afectada.sumaIncompleta = true;
+        else afectada.suma += cantidad;
+        porLinea.set(linea.id, afectada);
+    }
+    return [...porLinea.values()];
+};
+
+/** Líneas con pasos en la fase y cuántas de ellas están completas. */
+export const avanceFase = (orden: OrdenAlmacen, fase: FaseLectura): { completas: number; total: number } => {
+    const conPasos = orden.lineas.filter((l) => !!definicionDeLinea(l, orden, fase));
+    return {
+        completas: conPasos.filter((l) => cantidadPendiente(l, orden, fase) <= 0).length,
+        total: conPasos.length,
+    };
+};
+
+/** Las líneas recién registradas, con su avance ya actualizado en la orden. */
+export const lineasRegistradas = (orden: OrdenAlmacen, fase: FaseLectura, ids: string[]): LineaAfectada[] =>
+    ids.flatMap((id) => {
+        const i = orden.lineas.findIndex((l) => l.id === id);
+        if (i < 0) return [];
+        const linea = orden.lineas[i];
+        return [{ linea, numero: i + 1, hecho: cantidadHecha(linea, orden, fase), suma: 0, sumaIncompleta: false, prevista: linea.cantidadPrevista }];
+    });

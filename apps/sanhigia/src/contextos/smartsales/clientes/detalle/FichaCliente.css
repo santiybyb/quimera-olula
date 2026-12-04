@@ -18,37 +18,6 @@
     gap: 0.25rem 0.5rem;
 }
 
-.FichaCliente .acciones-contacto {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.5rem;
-}
-
-.FichaCliente .accion {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.25rem;
-    font-size: 0.75rem;
-    color: var(--color-texto-primario);
-    text-decoration: none;
-}
-
-.FichaCliente .accion > :first-child {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    color: var(--color-primario);
-    background: var(--color-primario-selected);
-}
-
-.FichaCliente .accion.deshabilitada {
-    opacity: 0.4;
-}
-
 .FichaCliente .casillas {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -116,6 +85,14 @@
     padding-inline: 0;
 }
 
+.FichaCliente .tratos {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding-block: 0;
+    list-style: none;
+}
+
 .FichaCliente .lista.tarjeta {
     padding: 0;
 }
@@ -134,11 +111,72 @@
     list-style: none;
 }
 
-.FichaCliente .oportunidades li {
+.FichaCliente .oportunidades > li {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-borde-sutil);
+}
+
+/* Fila de la subfamilia: nombre (que despliega sus artículos), afinidad y "Crear trato". */
+.FichaCliente .oportunidades .subfamilia {
     display: grid;
     grid-template-columns: 1fr auto auto;
     align-items: center;
     gap: 0.5rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--color-borde-sutil);
+}
+
+/* Artículo: nombre y "Crear trato" (sin nivel de afinidad). */
+.FichaCliente .oportunidades .articulos > li:not(.ver-todos) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.FichaCliente .oportunidades .desplegar {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.FichaCliente .oportunidades .desplegar.sin-articulos {
+    padding-left: 1.25rem;
+    cursor: default;
+}
+
+/* Artículos recomendados de la subfamilia, sangrados bajo ella. */
+.FichaCliente .oportunidades .articulos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0.5rem 0 0;
+    padding: 0 0 0 1.25rem;
+    list-style: none;
+}
+
+.FichaCliente .oportunidades .articulo {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font-size: 0.9rem;
+}
+
+.FichaCliente .oportunidades .ver-todos {
+    display: flex;
+}
+
+/* Código del presupuesto o pedido, enlace a su ficha. Anula el estilo de fila de ".FichaCliente .lista a"
+   (Clientes.css), que es para los enlaces que ocupan toda la fila. */
+.FichaCliente .lista .documento a.codigo-documento {
+    display: inline;
+    padding: 0;
+    border-bottom: none;
+    color: var(--color-primario);
+    text-decoration: underline;
 }

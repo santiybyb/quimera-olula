@@ -1,3 +1,8 @@
+import {
+  filtroResponsableMios,
+  filtrosResponsable,
+  REGLA_TODOS_LOS_AGENTES,
+} from "#/crm/comun/componentes/filtro_responsable.tsx";
 import { opcionesEstadoAccion } from "#/crm/comun/valores/estado_accion.ts";
 import { opcionesTipoAccion } from "#/crm/comun/valores/tipo_accion.ts";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
@@ -6,7 +11,7 @@ import { Listado } from "@olula/componentes/maestro/Listado.js";
 import { MaestroDetalle } from "@olula/componentes/maestro/MaestroDetalle.tsx";
 import { getMetaFiltroDefecto } from "@olula/componentes/maestro/maestroFiltros/MaestroFiltrosActivoControlado.js";
 import type { ClausulaFiltro, Orden } from "@olula/lib/diseño.ts";
-import { criteriaDefecto } from "@olula/lib/dominio.ts";
+import { criteriaDefecto, puede } from "@olula/lib/dominio.ts";
 import { listaActivaEntidadesInicial } from "@olula/lib/ListaActivaEntidades.js";
 import { getUrlParams, useUrlParams } from "@olula/lib/url-params.js";
 import { useEffect } from "react";
@@ -35,7 +40,12 @@ export const MaestroAcciones = () => {
     criteria.filtro.length > 0 ||
     criteria.orden.toString() !== criteriaDefecto.orden.toString()
       ? criteria
-      : criteriaBaseAcciones;
+      : {
+          ...criteriaBaseAcciones,
+          filtro: puede(REGLA_TODOS_LOS_AGENTES)
+            ? [...criteriaBaseAcciones.filtro, filtroResponsableMios]
+            : criteriaBaseAcciones.filtro,
+        };
 
   const { ctx, emitir } = useMaquina(getMaquina, {
     estado: "INICIAL",
@@ -60,6 +70,7 @@ export const MaestroAcciones = () => {
               metaTabla={metaTablaAccion}
               metaFiltro={{
                 ...getMetaFiltroDefecto(metaTablaAccion),
+                ...filtrosResponsable(),
                 tipo: {
                   id: "tipo",
                   label: t("accion.tipo"),
@@ -99,11 +110,13 @@ export const MaestroAcciones = () => {
               seleccionada={ctx.acciones.activo}
               renderAcciones={() => (
                 <div className="maestro-botones">
-                  <QBoton
-                    onClick={() => emitir("creacion_de_accion_solicitada")}
-                  >
-                    {t("accion.nueva")}
-                  </QBoton>
+                  {puede("crm.accion.crear") && (
+                    <QBoton
+                      onClick={() => emitir("creacion_de_accion_solicitada")}
+                    >
+                      {t("accion.nueva")}
+                    </QBoton>
+                  )}
                 </div>
               )}
               onSeleccion={(payload) => emitir("accion_seleccionada", payload)}

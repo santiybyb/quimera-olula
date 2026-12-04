@@ -1,0 +1,25 @@
+/* Envío por email a varios destinatarios: franja de progreso dentro del modal de correo. */
+.progreso-envio-documentos {
+    display: flex;
+    align-items: center;
+    gap: var(--espaciado-s);
+
+    .progreso-envio-documentos-texto {
+        flex: 1;
+        min-width: 0;
+        font-weight: var(--grosor-letra-6);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+.ResumenEnvioDocumentos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaciado-s);
+
+    ul {
+        margin: 0;
+    }
+}

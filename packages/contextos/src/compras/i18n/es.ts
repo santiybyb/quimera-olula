@@ -349,6 +349,24 @@ export const es = {
             actualizarLinea: "Error al actualizar la línea",
             borrarLineas: "Error al borrar las líneas del albarán",
         },
+        // Lotes de una línea por lotes (H4740).
+        lotes: {
+            titulo: "Lotes",
+            anadirLote: "+ Añadir lote",
+            lote: "Lote",
+            loteNuevo: "Lote nuevo: se dará de alta al añadirlo.",
+            cantidad: "Cantidad",
+            caducidad: "Caducidad",
+            anadir: "Añadir",
+            anadiendo: "Añadiendo...",
+            cancelar: "Cancelar",
+            borrar: "Borrar",
+            sinLotes: "Sin lotes todavía.",
+            indiqueElLote: "Indique el lote",
+            cantidadMayorQueCero: "La cantidad debe ser mayor que 0",
+            avisoPorLotes: "Artículo por lotes: los lotes y sus cantidades se añaden después.",
+            anadirCantidades: "Añadir cantidades",
+        },
     },
     factura: {
         maestro: {

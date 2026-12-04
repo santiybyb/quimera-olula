@@ -4,6 +4,7 @@ import { Etiqueta, FormFieldProps } from "../atomos/_forminput.tsx";
 import { EnlaceFicha } from "../atomos/qenlace_ficha.tsx";
 import { urlEnlace } from "../atomos/url_enlace.ts";
 import { QInput } from "../atomos/qinput.tsx";
+import { QSelect } from "../atomos/qselect.tsx";
 import { getIdUnico } from "../helpers.ts";
 import "./../atomos/_forminput.css";
 import "./qautocompletar.css";
@@ -13,6 +14,20 @@ type OpcionBase = {
   descripcion: string;
   descripcionOpcion?: string;
   [dato: string]: unknown;
+};
+
+/**
+ * Precarga de opciones para campos con pocas posibles: al montarse (y al cambiar `clave`) se
+ * piden las opciones sin texto. Si hay más de `umbral`, sigue siendo un autocompletar; si no,
+ * es un selector; si hay una sola y `fijarUnica`, el campo se rellena con
+ * ella (si estaba vacío) y queda en solo lectura. Nunca sobrescribe un valor ya puesto.
+ * `obtenerOpciones("")` debe devolver como mucho `umbral + 1` opciones.
+ */
+export type PrecargaOpciones = {
+  umbral: number;
+  fijarUnica?: boolean;
+  /** Cambia cuando cambian las opciones posibles (p. ej. el filtro): vuelve a precargar. */
+  clave?: string;
 };
 
 export type QAutocompletarProps<T extends OpcionBase = OpcionBase> = Omit<
@@ -26,6 +41,7 @@ export type QAutocompletarProps<T extends OpcionBase = OpcionBase> = Omit<
   soloLectura?: boolean;
   enlace?: string;
   permitirValorLibre?: boolean;
+  precargar?: PrecargaOpciones;
   onChange?: (
     opcion: T | null,
     evento: React.ChangeEvent<HTMLElement>
@@ -54,9 +70,11 @@ export const QAutocompletar = <T extends OpcionBase = OpcionBase>({
   opcional,
   deshabilitado,
   permitirValorLibre = false,
+  precargar,
   ...props
 }: QAutocompletarProps<T>) => {
   const t = useTComponentes();
+  const precargadas = usePrecarga(precargar, obtenerOpciones);
   const attrs = {
     nombre,
   };
@@ -202,6 +220,64 @@ export const QAutocompletar = <T extends OpcionBase = OpcionBase>({
 
   const enlaceHref = urlEnlace(enlace, valor);
 
+  const unica =
+    precargar?.fijarUnica && precargadas?.length === 1 ? precargadas[0] : null;
+  const fija = unica && (!valor || valor === unica.valor) ? unica : null;
+
+  useEffect(() => {
+    if (fija && !valor && !soloLectura && !deshabilitado) {
+      onChangeRef.current?.(fija, {} as React.ChangeEvent<HTMLElement>);
+    }
+  }, [fija, valor, soloLectura, deshabilitado]);
+
+  if (!soloLectura && fija) {
+    return (
+      <quimera-autocompletar {...attrs} solo-lectura="" fijo="">
+        <label>
+          <Etiqueta label={props.label} />
+          <span className="valor-solo-lectura">
+            {fija.descripcionOpcion || fija.descripcion}
+            {enlaceHref && (
+              <EnlaceFicha
+                href={enlaceHref}
+                className="enlace-solo-lectura"
+                etiqueta={t("campos.abrir", { que: props.label ?? t("campos.ficha") })}
+              />
+            )}
+          </span>
+        </label>
+        <input type="hidden" name={nombre} value={valor || ""} />
+      </quimera-autocompletar>
+    );
+  }
+
+  if (!soloLectura && precargadas) {
+    const actual =
+      valor && !precargadas.some((o) => o.valor === valor)
+        ? [{ valor, descripcion: valorDescrito || descripcion || valor }]
+        : [];
+    const opcionesSelector = [...actual, ...precargadas].map((o) => ({
+      ...o,
+      descripcion: (o as T).descripcionOpcion || o.descripcion,
+    }));
+    return (
+      <QSelect
+        {...props}
+        nombre={nombre}
+        valor={valor || ""}
+        opcional={opcional}
+        deshabilitado={deshabilitado}
+        enlace={enlace}
+        opciones={opcionesSelector}
+        onChange={(opcion, e) => {
+          const original = precargadas.find((o) => o.valor === opcion?.valor) ?? opcion;
+          onChange?.(original as T | null, e);
+        }}
+        onBlur={(opcion, e) => onBlur?.(opcion as T | null, e)}
+      />
+    );
+  }
+
   if (soloLectura) {
     return (
       <quimera-autocompletar {...attrs} solo-lectura="">
@@ -270,4 +346,30 @@ export const QAutocompletar = <T extends OpcionBase = OpcionBase>({
       </div>
     </quimera-autocompletar>
   );
+};
+
+/** Las opciones precargadas si caben en el umbral; `null` mientras no hay precarga o si no caben. */
+const usePrecarga = <T extends OpcionBase>(
+  precargar: PrecargaOpciones | undefined,
+  obtenerOpciones: (texto: string, id?: string) => Promise<T[]>
+): T[] | null => {
+  const [precargadas, setPrecargadas] = useState<T[] | null>(null);
+  const obtenerRef = useRef(obtenerOpciones);
+  obtenerRef.current = obtenerOpciones;
+  const umbral = precargar?.umbral;
+  const clave = precargar?.clave;
+
+  useEffect(() => {
+    setPrecargadas(null);
+    if (umbral === undefined) return;
+    let vigente = true;
+    obtenerRef.current("").then((opciones) => {
+      if (vigente) setPrecargadas(opciones.length > 0 && opciones.length <= umbral ? opciones : null);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [umbral, clave]);
+
+  return precargadas;
 };

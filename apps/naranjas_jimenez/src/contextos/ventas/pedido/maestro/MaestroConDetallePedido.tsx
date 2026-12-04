@@ -80,6 +80,7 @@ export const MaestroConDetallePedidoNrj = () => {
     albaranesCreados: [],
     facturasCreadas: [],
     fallidos: [],
+    envio: null,
   });
 
   useUrlParams(ctx.pedidos.activo, ctx.pedidos.criteria);

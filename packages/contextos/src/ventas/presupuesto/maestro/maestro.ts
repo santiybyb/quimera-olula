@@ -1,3 +1,5 @@
+import { accionesEnvioEmailMaestro } from "#/comun/correo/documentos/maestro/dominio.ts";
+import { parteDocumentoVenta } from "#/ventas/comun/correo.ts";
 import { Criteria, ProcesarContexto } from "@olula/lib/diseño.js";
 import { accionesListaActivaEntidades, ProcesarListaActivaEntidades } from "@olula/lib/ListaActivaEntidades.js";
 import { getPresupuestos } from "../infraestructura.ts";
@@ -22,3 +24,9 @@ export const ampliarPresupuestos: ProcesarPresupuestos = async (contexto, payloa
 
     return Presupuestos.ampliar(contexto, resultado);
 }
+
+/** Envío por correo de los presupuestos seleccionados: un correo por cliente. */
+export const EnvioEmail = accionesEnvioEmailMaestro<EstadoMaestroPresupuesto, ContextoMaestroPresupuesto, Presupuesto>(
+    (contexto) => contexto.presupuestos.lista,
+    parteDocumentoVenta,
+);

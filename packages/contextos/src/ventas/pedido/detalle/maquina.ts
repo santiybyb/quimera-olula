@@ -39,6 +39,8 @@ export const getMaquina = (): Maquina<EstadoPedido, ContextoPedido> => {
 
             traza_solicitada: "VIENDO_TRAZA",
 
+            envio_email_solicitado: "ENVIANDO_EMAIL",
+
             alta_linea_solicitada: "CREANDO_LINEA",
 
             baja_linea_solicitada: "BORRANDO_LINEA",
@@ -76,6 +78,8 @@ export const getMaquina = (): Maquina<EstadoPedido, ContextoPedido> => {
         SERVIDO: {
 
             traza_solicitada: "VIENDO_TRAZA",
+
+            envio_email_solicitado: "ENVIANDO_EMAIL",
 
             pedido_cargado: [abiertoOServido],
 
@@ -139,6 +143,11 @@ export const getMaquina = (): Maquina<EstadoPedido, ContextoPedido> => {
             linea_borrada: borrarLinea,
 
             borrar_linea_cancelado: "ABIERTO",
+        },
+
+        ENVIANDO_EMAIL: {
+
+            envio_email_cerrado: [abiertoOServido],
         },
 
         VIENDO_TRAZA: {

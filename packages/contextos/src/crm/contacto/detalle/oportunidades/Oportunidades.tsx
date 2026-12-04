@@ -10,7 +10,7 @@ import { ListadoSemiControlado } from "@olula/componentes/maestro/ListadoSemiCon
 import { QuimeraAcciones } from "@olula/componentes/moleculas/qacciones.tsx";
 import { QModal } from "@olula/componentes/moleculas/qmodal.tsx";
 import type { Criteria, Orden } from "@olula/lib/diseño.ts";
-import { criteriaDefecto } from "@olula/lib/dominio.js";
+import { criteriaDefecto, puede } from "@olula/lib/dominio.js";
 import { listaEntidadesInicial } from "@olula/lib/ListaEntidades.js";
 import { HookModelo } from "@olula/lib/useModelo.ts";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -97,16 +97,16 @@ export const Oportunidades = ({
         renderAcciones={() => (
           <QuimeraAcciones
             acciones={[
-              {
+              puede("crm.oportunidad_venta.crear") && {
                 texto: t("contacto.nueva"),
                 onClick: () => emitir("creacion_de_oportunidad_solicitada"),
               },
-              {
+              puede("crm.oportunidad_venta.cambiar") && {
                 texto: t("contacto.editar"),
                 onClick: () => emitir("edicion_oportunidad_solicitada"),
                 deshabilitado: !ctx.oportunidades.activo,
               },
-              {
+              puede("crm.oportunidad_venta.borrar") && {
                 texto: t("contacto.borrar"),
                 onClick: () => emitir("borrado_oportunidad_solicitado"),
                 deshabilitado: !ctx.oportunidades.activo,

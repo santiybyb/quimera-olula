@@ -65,6 +65,7 @@ export const documento = {
         importeComision: "Importe comisión",
         cantidadMayorQueCero: "Debe tener una cantidad mayor que cero.",
         crearBoton: "Crear",
+        anadirBoton: "Añadir",
         cancelar: "Cancelar",
         anadirCantidades: "Añadir cantidades",
         lotes: "Lotes",

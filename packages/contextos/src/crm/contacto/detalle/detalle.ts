@@ -1,5 +1,5 @@
 import { ProcesarContexto } from "@olula/lib/diseño.js";
-import { ejecutarListaProcesos, MetaModelo } from "@olula/lib/dominio.js";
+import { ejecutarListaProcesos, MetaModelo, puede } from "@olula/lib/dominio.js";
 import { pipe } from "@olula/lib/funcional.js";
 import { Contacto } from "../diseño.ts";
 import { getContacto, patchContacto } from "../infraestructura.ts";
@@ -11,14 +11,17 @@ export const contactoVacio: Contacto = {
     email: '',
     nif: '',
     telefono1: '',
+    activo: true,
 };
 
 export const metaContacto: MetaModelo<Contacto> = {
+    editable: () => puede("crm.contacto.cambiar"),
     campos: {
         nombre: { requerido: true },
         email: { requerido: true, tipo: "email" },
         nif: { requerido: false },
         telefono1: { requerido: false },
+        activo: { tipo: "checkbox" },
     }
 };
 

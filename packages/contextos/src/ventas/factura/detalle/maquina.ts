@@ -43,6 +43,8 @@ export const getMaquina: () => Maquina<EstadoFactura, ContextoFactura> = () => {
 
             enlace_tarjeta_solicitado: "ENLACE_TARJETA",
 
+            envio_email_solicitado: "ENVIANDO_EMAIL",
+
             linea_creada: [refrescarFactura, refrescarLineas],
 
             alta_linea_solicitada: "CREANDO_LINEA",
@@ -152,6 +154,11 @@ export const getMaquina: () => Maquina<EstadoFactura, ContextoFactura> = () => {
         ENLACE_TARJETA: {
 
             enlace_tarjeta_cerrado: "ABIERTO",
+        },
+
+        ENVIANDO_EMAIL: {
+
+            envio_email_cerrado: "ABIERTO",
         },
     }
 }

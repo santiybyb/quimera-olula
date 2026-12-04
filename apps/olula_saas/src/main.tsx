@@ -81,8 +81,7 @@ const rutas = createBrowserRouter([
 
 // eslint-disable-next-line react-refresh/only-export-components
 const App = () => {
-    // La raíz es pública cuando no hay sesión (landing): el refresco no debe mandar de ahí al login.
-    useTimerRefresco({ rutasPublicas: [RUTA_LANDING, ...RUTAS_PUBLICAS_REGISTRO] });
+    useTimerRefresco({ rutas_publicas: [RUTA_LANDING, ...RUTAS_PUBLICAS_REGISTRO] });
     usePersonalizacionTenant();
 
     useEffect(() => {

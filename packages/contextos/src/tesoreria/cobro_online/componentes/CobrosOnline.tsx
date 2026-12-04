@@ -1,6 +1,6 @@
+import { ValorConEnlace } from "@olula/componentes/atomos/qenlace_ficha.tsx";
 import { QAviso } from "@olula/componentes/atomos/qaviso.tsx";
 import { QEtiqueta } from "@olula/componentes/atomos/qetiqueta.tsx";
-import { QIcono } from "@olula/componentes/atomos/qicono.tsx";
 import { formatearFechaHoraString, formatearMoneda } from "@olula/lib/dominio.ts";
 import { useEffect, useState } from "react";
 import { CobroOnline, GetCobrosOnline } from "../diseño.ts";
@@ -48,16 +48,11 @@ export const CobrosOnline = ({ getCobros, recarga = 0 }: { getCobros: GetCobrosO
                             </span>
                             {cobro.modo === "test" && <QEtiqueta variante="gris">test</QEtiqueta>}
                             {cobro.urlPanel && (
-                                <a
-                                    className="panel"
-                                    href={cobro.urlPanel}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    title={t("cobro_online.abrirElPagoEnElPanel")}
-                                >
-                                    {t("cobro_online.verEnStripe")}
-                                    <QIcono nombre="arriba_derecha" tamaño="sm" />
-                                </a>
+                                <span className="panel">
+                                    <ValorConEnlace href={cobro.urlPanel} etiqueta={t("cobro_online.abrirElPagoEnElPanel")}>
+                                        {t("cobro_online.verEnStripe")}
+                                    </ValorConEnlace>
+                                </span>
                             )}
                         </div>
                         {cobro.incidencia && (

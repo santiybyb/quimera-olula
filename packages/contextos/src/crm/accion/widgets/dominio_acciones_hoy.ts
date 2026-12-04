@@ -1,3 +1,4 @@
+import { filtroResponsablePorDefecto } from "#/crm/comun/componentes/filtro_responsable.tsx";
 import { ClausulaFiltro, Filtro, Orden, Paginacion } from "@olula/lib/diseño.ts";
 import {
     construirUrlConFiltro,
@@ -64,18 +65,22 @@ const agruparPorTipo = (acciones: Accion[]): GrupoAccionesHoy[] => {
 
 export const cargarModeloWidgetAccionesHoy = async (): Promise<ModeloWidgetAccionesHoy> => {
     const hoy = fechaLocalStr(new Date());
+    const responsable = filtroResponsablePorDefecto();
     const filtroHoy: ClausulaFiltro[] = [
         ["fecha", "<>", `${hoy}_${hoy}`] as ClausulaFiltro,
         ["estado", "in", ["Pendiente", "Borrador"] as unknown as string] as ClausulaFiltro,
+        ...responsable,
     ];
 
     const filtroRetrasadas: ClausulaFiltro[] = [
         ["fecha", "<", hoy] as ClausulaFiltro,
         ["estado", "in", ["Pendiente", "Borrador"] as unknown as string] as ClausulaFiltro,
+        ...responsable,
     ];
 
     const filtroPendientes: ClausulaFiltro[] = [
         ["estado", "in", ["Pendiente", "Borrador"] as unknown as string] as ClausulaFiltro,
+        ...responsable,
     ];
 
     const [resultadoHoy, resultadoRetrasadas, resultadoPendientes] = await Promise.all([
