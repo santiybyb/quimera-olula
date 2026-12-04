@@ -96,6 +96,7 @@ export const DetallePedidoCompra = ({
                     publicar={emitir}
                     pedidoCompraId={ctx.pedido.id}
                     proveedorId={ctx.pedido.proveedorId}
+                    almacenId={ctx.pedido.almacenId}
                     lineasPedido={ctx.pedido.lineas}
                     lineasDetectadas={ctx.lineasDetectadas}
                 />

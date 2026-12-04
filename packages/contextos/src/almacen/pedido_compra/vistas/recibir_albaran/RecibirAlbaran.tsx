@@ -31,6 +31,9 @@ import {
 import "./RecibirAlbaran.css";
 import { tAlmacen, useTAlmacen } from "../../../i18n/index.ts";
 
+/** Pocos muelles de recepción: selector; uno solo: fijo. */
+const PRECARGA_MUELLES = { umbral: 10, fijarUnica: true };
+
 // ---------------------------------------------------------------------------
 // Paso 1 — fila de detección (cantidad + lote + caducidad)
 // ---------------------------------------------------------------------------
@@ -322,12 +325,15 @@ export const RecibirAlbaran = ({
     publicar,
     pedidoCompraId,
     proveedorId,
+    almacenId,
     lineasPedido,
     lineasDetectadas,
 }: {
     publicar: EmitirEvento;
     pedidoCompraId: string;
     proveedorId: string;
+    /** Almacén del pedido: la ubicación de entrada se elige entre sus muelles. */
+    almacenId: string | null;
     lineasPedido: LineaPedidoCompra[];
     lineasDetectadas: LineaNuevaEntradaDesdePedido[];
 }) => {
@@ -588,7 +594,13 @@ export const RecibirAlbaran = ({
                         </table>
 
                         <quimera-formulario>
-                            <Ubicacion label={t("pedido_compra.ubicacionDeEntrada")} {...uiProps("ubicacionId")} />
+                            <Ubicacion
+                                label={t("pedido_compra.ubicacionDeEntrada")}
+                                funcionZona="RECEPCION"
+                                almacenId={almacenId}
+                                precargar={PRECARGA_MUELLES}
+                                {...uiProps("ubicacionId")}
+                            />
                         </quimera-formulario>
                     </>
                 )}

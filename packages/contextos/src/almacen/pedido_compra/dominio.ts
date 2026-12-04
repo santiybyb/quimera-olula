@@ -17,6 +17,7 @@ export const itemPedidoCompraVacio: ItemPedidoCompra = {
     proveedor: "",
     proveedorId: "",
     codigo: "",
+    almacenId: null,
 };
 
 export const pedidoCompraVacio: PedidoCompra = {

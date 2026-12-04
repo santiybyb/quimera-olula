@@ -1,12 +1,13 @@
 import { PLANTILLA_FICHA } from "#/almacen/comun/fichas.ts";
-import { QAutocompletar } from "@olula/componentes/moleculas/qautocompletar.tsx";
+import { FiltroUbicaciones, filtroUbicaciones } from "#/almacen/comun/dominio.ts";
+import { PrecargaOpciones, QAutocompletar } from "@olula/componentes/moleculas/qautocompletar.tsx";
 import { RestAPI } from "@olula/lib/api/rest_api.js";
 import { Criteria } from "@olula/lib/diseño.ts";
 import { criteriaDefecto } from "@olula/lib/dominio.js";
 import { tAlmacen } from "../../i18n/index.ts";
 
 
-interface UbicacionProps {
+interface UbicacionProps extends FiltroUbicaciones {
   /** Plantilla de la URL de su ficha (↗); "" para no enlazar. */
   enlace?: string;
   descripcion?: string;
@@ -15,6 +16,8 @@ interface UbicacionProps {
   label?: string;
   autoFocus?: boolean;
   ref?: React.RefObject<HTMLInputElement | null>;
+  /** Con pocas ubicaciones posibles, selector en lugar de autocompletar; con una sola, fija. */
+  precargar?: Omit<PrecargaOpciones, "clave">;
   onChange: (opcion: { valor: string; descripcion: string } | null) => void;
 }
 
@@ -24,17 +27,26 @@ export const Ubicacion = ({
   valor,
   nombre = "ubicacion_id2",
   label = tAlmacen("comun.ubicacion"),
+  zonaId,
+  funcionZona,
+  almacenId,
+  precargar,
   onChange,
   ...props
 }: UbicacionProps) => {
+    const filtro = filtroUbicaciones({ zonaId, funcionZona, almacenId });
 
     const obtenerOpciones = async (texto: string, id?: string) => {
         const criteria: Criteria = {
             ...criteriaDefecto,
+            // Por id no se filtra: el valor ya puesto se describe aunque no cumpla el filtro.
             filtro: id
                 ? [["id", "=", id]]
-                : [["codigo", "~", texto]],
+                : [...filtro, ["codigo", "~", texto]],
             orden: ["codigo", "ASC"],
+            ...(precargar && !id && texto === ""
+                ? { paginacion: { pagina: 1, limite: precargar.umbral + 1 } }
+                : {}),
         };
 
         const ubicaciones = await getTagsUbicacion(criteria);
@@ -47,13 +59,14 @@ export const Ubicacion = ({
 
     return (
         <QAutocompletar
-            label={`${label} ${valor}`}
+            label={label}
             nombre={nombre}
-      enlace={enlace}
+            enlace={enlace}
             onChange={onChange}
             valor={valor}
             obtenerOpciones={obtenerOpciones}
             descripcion={descripcion}
+            precargar={precargar && { ...precargar, clave: JSON.stringify(filtro) }}
             {...props}
         />
     );

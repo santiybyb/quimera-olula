@@ -8,6 +8,8 @@ export interface ItemPedidoCompra extends Entidad {
     proveedor: string;
     proveedorId: string;
     codigo: string;
+    /** Almacén donde se recibe: sus muelles de recepción. */
+    almacenId: string | null;
 }
 
 export interface LineaPedidoCompra extends Entidad {
