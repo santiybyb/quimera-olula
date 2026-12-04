@@ -1,0 +1,36 @@
+.SelectorDiasSemana {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaciado-xs);
+    grid-column: span 12;
+
+    /* Como la etiqueta de los campos de formulario */
+    .etiqueta {
+        font-size: var(--tamaño-letra-s);
+        padding-left: var(--espaciado-xxs);
+        color: var(--color-texto-secundario);
+    }
+
+    .dias {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--espaciado-m) var(--espaciado-l);
+    }
+
+    /* Cada casilla con su letra: ancho propio para no estirarse al 100% del formulario */
+    .dias quimera-checkbox {
+        width: auto;
+    }
+
+    .ayuda {
+        font-size: var(--tamaño-letra-s);
+        padding-left: var(--espaciado-xxs);
+        color: var(--color-texto-secundario);
+    }
+
+    /* Heredados: se ven atenuados y en cursiva (sin bajar tanto el contraste del texto) */
+    &.heredado quimera-checkbox {
+        opacity: 0.75;
+        font-style: italic;
+    }
+}

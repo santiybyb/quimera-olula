@@ -1,0 +1,28 @@
+.CambiarDireccionCentroTrabajo {
+
+    quimera-input[nombre="nombreVia"] {
+        grid-column: span 12;
+    }
+
+    quimera-input[nombre="codPostal"] {
+        grid-column: span 3;
+    }
+
+    quimera-input[nombre="ciudad"] {
+        grid-column: span 5;
+    }
+
+    quimera-input[nombre="provincia"] {
+        grid-column: span 4;
+    }
+
+    quimera-autocompletar[nombre="paisId"] {
+        grid-column: span 12;
+    }
+}
+
+@media (min-width: 1025px) {
+    quimera-modal[nombre="cambiarDireccionCentroTrabajo"] dialog {
+        width: 520px;
+    }
+}

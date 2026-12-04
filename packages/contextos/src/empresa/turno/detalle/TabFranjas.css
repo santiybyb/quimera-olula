@@ -1,0 +1,11 @@
+.TabFranjas {
+    display: grid;
+    gap: var(--espaciado-m);
+
+    .TabFranjas-botones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--espaciado-s);
+        justify-content: flex-end;
+    }
+}

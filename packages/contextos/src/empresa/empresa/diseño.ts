@@ -21,6 +21,8 @@ export interface Empresa extends Entidad {
     formaPagoId: string;
     divisaId: string;
     almacenId: string;
+    /** Calendario por defecto de la empresa; vacío = sin calendario. */
+    calendarioId: string;
 
     // Dirección (aplanada)
     tipoVia: string;

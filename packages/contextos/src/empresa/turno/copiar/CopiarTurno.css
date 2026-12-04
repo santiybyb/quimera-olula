@@ -1,0 +1,16 @@
+.CopiarTurno {
+
+    quimera-input[nombre="descripcion"] {
+        grid-column: span 7;
+    }
+
+    quimera-select[nombre="empresaId"] {
+        grid-column: span 5;
+    }
+}
+
+@media (min-width: 1025px) {
+    quimera-modal[nombre="copiarTurno"] dialog {
+        width: 480px;
+    }
+}
