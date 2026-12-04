@@ -1,0 +1,8 @@
+@layer tienda.componentes {
+    .tarjeta-linea-lista-regalada {
+        h3,
+        .precio-tienda {
+            color: var(--tienda-color-texto-suave);
+        }
+    }
+}

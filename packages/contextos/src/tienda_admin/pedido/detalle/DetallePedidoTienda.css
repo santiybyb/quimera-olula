@@ -1,0 +1,68 @@
+.DetallePedidoTienda {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaciado-m);
+    padding: var(--espaciado-s) 0;
+}
+
+.DetallePedidoTienda-grupo {
+    border: 1px solid var(--color-borde, #ddd);
+    border-radius: 8px;
+    padding: var(--espaciado-s) var(--espaciado-m);
+
+    h3 {
+        margin: 0 0 var(--espaciado-xs);
+    }
+
+    h4 {
+        margin: var(--espaciado-xs) 0 0;
+        font-size: 0.85rem;
+        opacity: 0.7;
+    }
+
+    p {
+        margin: 2px 0;
+    }
+}
+
+.DetallePedidoTienda-direcciones {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: var(--espaciado-s);
+}
+
+.DetallePedidoTienda-dedicatoria {
+    margin: 0;
+    font-style: italic;
+    white-space: pre-wrap;
+}
+
+.DetallePedidoTienda-lineas {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+        padding: 4px 6px;
+        text-align: right;
+    }
+
+    th:first-child,
+    td:first-child {
+        text-align: left;
+    }
+
+    tbody tr {
+        border-top: 1px solid var(--color-borde, #eee);
+    }
+
+    tfoot tr:first-child {
+        border-top: 2px solid var(--color-borde, #ddd);
+    }
+}
+
+.DetallePedidoTienda-referencia {
+    display: block;
+    font-size: 0.8rem;
+    opacity: 0.7;
+}

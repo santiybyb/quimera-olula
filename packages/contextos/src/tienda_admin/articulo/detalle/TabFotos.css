@@ -1,0 +1,50 @@
+.TabFotos-rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.TabFotos-foto {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.TabFotos-foto img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.TabFotos-foto[data-principal="true"] img {
+    outline: 3px solid currentColor;
+}
+
+.TabFotos-aviso {
+    opacity: 0.7;
+}
+
+.TabFotos-foto[draggable="true"] {
+    cursor: grab;
+}
+
+.TabFotos-foto.arrastrando {
+    opacity: 0.4;
+}
+
+.TabFotos-foto.objetivo-antes {
+    box-shadow: -4px 0 0 0 currentColor;
+}
+
+.TabFotos-foto.objetivo-despues {
+    box-shadow: 4px 0 0 0 currentColor;
+}
+
+.TabFotos-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}

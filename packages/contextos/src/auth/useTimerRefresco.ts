@@ -1,18 +1,11 @@
 import { useEffect, useRef } from "react";
 // import { redirect } from "react-router";
 import { comprobarToken } from "./login/dominio.ts";
+import { esRutaPublica } from "./middlewares.ts";
 
-/** Páginas sin sesión: si se está en una, no se manda a /login aunque no haya token. */
-const RUTAS_PUBLICAS = ["/login", "/auth/passkey/enlace-magico", "/auth/reset-password"];
+const SIN_RUTAS_PUBLICAS: string[] = [];
 
-const esPublica = (ruta: string, extra: string[]) =>
-    [...RUTAS_PUBLICAS, ...extra].some((p) => ruta === p || ruta.startsWith(`${p}/`));
-
-export const useTimerRefresco = ({ segundos_refresco = 60, rutasPublicas = [] }: {
-    segundos_refresco?: number;
-    /** Páginas públicas propias de la app (p. ej. la landing y el registro del SaaS). */
-    rutasPublicas?: string[];
-} = {}) => {
+export const useTimerRefresco = ({ segundos_refresco = 60, rutas_publicas = SIN_RUTAS_PUBLICAS }: { segundos_refresco?: number, rutas_publicas?: string[] } = {}) => {
     const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
     useEffect(() => {
@@ -22,12 +15,13 @@ export const useTimerRefresco = ({ segundos_refresco = 60, rutasPublicas = [] }:
 
         timerRef.current = setInterval(async () => {
             await comprobarToken().catch((_e) => {
-                if (!esPublica(window.location.pathname, rutasPublicas)) window.location.href = "/login";
+                const ruta = window.location.pathname;
+                if (ruta !== "/login" && !esRutaPublica(ruta, rutas_publicas)) window.location.href = "/login";
             })
         }, segundos_refresco * 1000);
 
         return () => {
             clearInterval(timerRef.current!);
         }
-    }, [segundos_refresco, rutasPublicas])
+    }, [segundos_refresco, rutas_publicas])
 };

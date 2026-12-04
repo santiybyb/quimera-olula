@@ -26,5 +26,8 @@ _tmp/
 *.tmp
 *.env*
 .claude/settings.json
+apps/tienda_online/public/productos/
+apps/tienda_online/public/categorias/
+apps/tienda_online/public/inicio/
 doc/
 docs/*

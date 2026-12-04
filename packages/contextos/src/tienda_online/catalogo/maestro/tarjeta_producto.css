@@ -1,0 +1,155 @@
+@layer tienda.componentes {
+    .tarjeta-producto {
+        position: relative;
+        display: grid;
+        grid-row: span 5;
+        grid-template-rows: subgrid;
+        row-gap: 0;
+        padding-bottom: var(--tienda-espacio-6);
+
+        .tarjeta-producto-enlace {
+            display: grid;
+            grid-row: 1 / 5;
+            grid-template-rows: subgrid;
+            row-gap: var(--tienda-espacio-1);
+            align-content: start;
+
+            > :first-child {
+                grid-row: 1;
+            }
+
+            > h3 {
+                grid-row: 2;
+            }
+
+            > .tarjeta-producto-corta {
+                grid-row: 3;
+            }
+
+            > :last-child {
+                grid-row: 4;
+            }
+            color: var(--tienda-color-texto);
+            text-decoration: none;
+        }
+
+        h3 {
+            margin: var(--tienda-espacio-2) 0 0;
+            font-family: var(--tienda-fuente-texto);
+            display: -webkit-box;
+            overflow: hidden;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            font-size: var(--tienda-texto-md);
+            font-weight: 600;
+        }
+
+        .tarjeta-producto-corta {
+            margin: 0;
+            overflow: hidden;
+            color: var(--tienda-color-texto-suave);
+            font-size: var(--tienda-texto-sm);
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .tarjeta-producto-foto {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--tienda-radio-tarjeta);
+
+            .imagen-producto {
+                transition: transform 0.3s ease, opacity 0.2s;
+            }
+        }
+
+        .tarjeta-producto-enlace:hover .imagen-producto {
+            transform: scale(1.04);
+        }
+
+        .tarjeta-producto-agotada .imagen-producto {
+            opacity: 0.5;
+        }
+
+        .tarjeta-producto-distintivos {
+            position: absolute;
+            top: var(--tienda-espacio-2);
+            left: var(--tienda-espacio-2);
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--tienda-espacio-1);
+        }
+
+        .tarjeta-producto-rapido {
+            position: absolute;
+            grid-row: 1;
+            grid-column: 1;
+            align-self: end;
+            justify-self: end;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            margin: var(--tienda-espacio-2);
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background-color: var(--tienda-color-accion);
+            color: var(--tienda-color-accion-texto);
+            box-shadow: var(--tienda-sombra-elevada);
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s, background-color 0.15s;
+
+            &:hover:not(:disabled) {
+                background-color: var(--tienda-color-accion-hover);
+            }
+
+            &:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--tienda-color-accion);
+                outline-offset: 2px;
+            }
+
+            quimera-icono {
+                display: inline-flex;
+            }
+        }
+
+        &:hover .tarjeta-producto-rapido:not(:disabled),
+        &:focus-within .tarjeta-producto-rapido:not(:disabled) {
+            opacity: 1;
+        }
+
+        @media (hover: none) {
+            .tarjeta-producto-rapido:not(:disabled) {
+                opacity: 1;
+            }
+
+            .tarjeta-producto-rapido {
+                width: 32px;
+                height: 32px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tarjeta-producto-rapido {
+                transition: none;
+            }
+
+            .tarjeta-producto-enlace:hover .imagen-producto {
+                transform: none;
+            }
+
+            .imagen-producto {
+                transition: none;
+            }
+        }
+    }
+}
