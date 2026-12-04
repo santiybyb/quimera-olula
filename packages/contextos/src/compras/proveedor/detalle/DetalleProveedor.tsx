@@ -6,7 +6,7 @@ import { useMaquina } from "@olula/componentes/hook/useMaquina.ts";
 import { QuimeraAcciones } from "@olula/componentes/moleculas/qacciones.tsx";
 import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { useModelo } from "@olula/lib/useModelo.ts";
-import { puedeAlguna } from "@olula/lib/dominio.ts";
+import { puede, puedeAlguna } from "@olula/lib/dominio.ts";
 import { useCallback, useEffect } from "react";
 import { BorrarProveedor } from "../borrar/BorrarProveedor.tsx";
 import { Proveedor } from "../diseño.ts";
@@ -21,9 +21,12 @@ import "./DetalleProveedor.css";
 import { DireccionesProveedor } from "./direcciones/DireccionesProveedor.tsx";
 import { documentosProveedor } from "./documentos/documentos.ts";
 import { TabDocumentos } from "./documentos/TabDocumentos.tsx";
+import { TabCrmContactos } from "#/ventas/cliente/detalle/crm_contactos/TabCrmContactos.tsx";
+import { apiAgendaProveedor } from "../infraestructura.ts";
 import { getMaquina } from "./maquina.ts";
 import { TabComercial } from "./TabComercial.tsx";
 import { TabGeneral } from "./TabGeneral.tsx";
+import { useTCompras } from "#/compras/i18n/index.ts";
 
 export const DetalleProveedor = ({
   id,
@@ -32,6 +35,7 @@ export const DetalleProveedor = ({
   id?: string;
   publicar?: EmitirEvento;
 }) => {
+  const t = useTCompras();
   const { ctx, emitir } = useMaquina(
     getMaquina,
     contextoDetalleProveedorInicial,
@@ -62,13 +66,13 @@ export const DetalleProveedor = ({
   const accionesProveedor = [
     {
       icono: "eliminar",
-      texto: "Borrar",
+      texto: t("comun.botones.borrar"),
       onClick: () => emitir("borrado_solicitado"),
       advertencia: true,
     },
     proveedor.deBaja
-      ? { texto: "Dar de alta", onClick: () => emitir("alta_solicitada") }
-      : { texto: "Dar de baja", onClick: () => emitir("baja_solicitada") },
+      ? { texto: t("proveedor.detalle.darDeAlta"), onClick: () => emitir("alta_solicitada") }
+      : { texto: t("proveedor.detalle.darDeBaja"), onClick: () => emitir("baja_solicitada") },
   ];
 
   return (
@@ -87,17 +91,17 @@ export const DetalleProveedor = ({
           children={[
             <Tab
               key="tab-general"
-              label="General"
+              label={t("proveedor.detalle.pestanas.general")}
               children={<TabGeneral form={formModelo} proveedor={proveedor} />}
             />,
             <Tab
               key="tab-comercial"
-              label="Comercial"
+              label={t("proveedor.detalle.pestanas.comercial")}
               children={<TabComercial form={formModelo} />}
             />,
             <Tab
               key="tab-direcciones"
-              label="Direcciones"
+              label={t("proveedor.detalle.pestanas.direcciones")}
               children={
                 <DireccionesProveedor
                   proveedor={proveedor}
@@ -109,14 +113,14 @@ export const DetalleProveedor = ({
             />,
             <Tab
               key="tab-articulos"
-              label="Artículos"
+              label={t("proveedor.detalle.pestanas.articulos")}
               children={
                 <ArticulosProveedor articulos={articulos} publicar={emitir} />
               }
             />,
             <Tab
               key="tab-cuentas"
-              label="Cuentas bancarias"
+              label={t("proveedor.detalle.pestanas.cuentas")}
               children={
                 <CuentasBancoProveedor
                   proveedor={proveedor}
@@ -126,11 +130,24 @@ export const DetalleProveedor = ({
                 />
               }
             />,
+            ...(puede("compras.contacto")
+              ? [
+                  <Tab
+                    key="tab-agenda"
+                    label={t("proveedor.detalle.pestanas.agenda")}
+                    children={
+                      <div className="detalle-cliente-tab-contenido">
+                        <TabCrmContactos entidadId={proveedor.id} api={apiAgendaProveedor} />
+                      </div>
+                    }
+                  />,
+                ]
+              : []),
             ...(puedeAlguna(documentosProveedor.map((d) => d.regla))
               ? [
                   <Tab
                     key="tab-documentos"
-                    label="Documentos"
+                    label={t("proveedor.detalle.pestanas.documentos")}
                     children={<TabDocumentos proveedorId={proveedor.id} />}
                   />,
                 ]
@@ -139,7 +156,7 @@ export const DetalleProveedor = ({
               ? [
                   <Tab
                     key="tab-contabilidad"
-                    label="Contabilidad"
+                    label={t("proveedor.detalle.pestanas.contabilidad")}
                     children={
                       <TabContabilidad
                         tipo="proveedor"

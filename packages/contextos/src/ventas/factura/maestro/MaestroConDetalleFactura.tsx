@@ -1,3 +1,7 @@
+import {
+  BotonEnviarEmailSeleccionados,
+  EnvioEmailMaestro,
+} from "#/comun/correo/documentos/maestro/EnvioEmailMaestro.tsx";
 import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEstado.tsx";
 import { TarjetaDocumentoVenta } from "#/ventas/comun/componentes/TarjetaDocumentoVenta.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
@@ -8,7 +12,7 @@ import { MaestroDetalle } from "@olula/componentes/maestro/MaestroDetalle.tsx";
 import { MetaFiltro } from "@olula/componentes/maestro/maestroFiltros/MaestroFiltrosActivoControlado.js";
 import { listaActivaEntidadesInicial } from "@olula/lib/ListaActivaEntidades.js";
 import { getUrlParams, useUrlParams } from "@olula/lib/url-params.js";
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   filtroAgente,
   filtroAlmacen,
@@ -16,6 +20,7 @@ import {
   filtroCodigo,
   filtroFechaDocumento,
 } from "../../comun/filtros.tsx";
+import { useTVentas } from "../../i18n/index.ts";
 import { CrearFactura } from "../crear/CrearFactura.tsx";
 import { DetalleFactura } from "../detalle/DetalleFactura.tsx";
 import { Factura } from "../diseño.ts";
@@ -25,16 +30,27 @@ import {
   metaTablaFactura as metaTablaBase,
   widgetsFactura,
 } from "../dominio.ts";
+import { documentoCorreoFactura } from "../enviar_email/correo.ts";
 import "./MaestroConDetalleFactura.css";
 import { getMaquina } from "./maquina.ts";
 
 export const MaestroConDetalleFactura = () => {
+  const t = useTVentas();
+  // Se recalculan al cambiar de idioma (t cambia).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const widgets = useMemo(() => widgetsFactura(), [t]);
   const { id, criteria } = getUrlParams();
 
   const { ctx, emitir } = useMaquina(getMaquina, {
     estado: "INICIAL",
     facturas: listaActivaEntidadesInicial<Factura>(id, criteria),
+    seleccionados: [],
+    envio: null,
   });
+
+  // Como en los recibos: el modo multiselección es estado de la vista y los
+  // ids marcados viven en la máquina.
+  const [multiseleccion, setMultiseleccion] = useState(false);
 
   useUrlParams(ctx.facturas.activo, ctx.facturas.criteria);
 
@@ -46,12 +62,12 @@ export const MaestroConDetalleFactura = () => {
   const metaTablaFactura = [
     {
       id: "estadoExpedicion",
-      cabecera: "Estado",
+      cabecera: t("documento.maestro.estado"),
       render: (factura: Factura) => (
         <EtiquetaEstado {...etiquetaEstadoFactura(factura)} />
       ),
     },
-    ...metaTablaBase,
+    ...metaTablaBase(),
   ] as MetaTabla<Factura>;
 
   const metaFiltroFactura: MetaFiltro = {
@@ -67,11 +83,12 @@ export const MaestroConDetalleFactura = () => {
       <MaestroDetalle<Factura>
         Maestro={
           <>
-            <h2>Facturas</h2>
+            <h2>{t("factura.maestro.titulo")}</h2>
             <Listado<Factura>
               metaTabla={metaTablaFactura}
               metaFiltro={metaFiltroFactura}
-              widgets={widgetsFactura}
+              widgets={widgets}             
+              pantalla="ventas.factura"
               tarjeta={(factura) => (
                 <TarjetaDocumentoVenta
                   codigo={factura.codigo}
@@ -89,11 +106,22 @@ export const MaestroConDetalleFactura = () => {
               entidades={ctx.facturas.lista}
               totalEntidades={ctx.facturas.total}
               seleccionada={ctx.facturas.activo}
+              seleccionadas={ctx.seleccionados}
+              onMultiSeleccion={(ids) => emitir("seleccionados_cambiados", ids)}
+              modoMultiseleccion={multiseleccion}
+              onModoMultiseleccionChanged={setMultiseleccion}
               renderAcciones={() => (
                 <div className="maestro-botones">
                   <QBoton onClick={() => emitir("crear_factura_solicitado")}>
-                    Nueva Factura
+                    {t("factura.maestro.nueva")}
                   </QBoton>
+                  {multiseleccion && (
+                    <BotonEnviarEmailSeleccionados
+                      seleccionados={ctx.seleccionados}
+                      documentos={ctx.facturas.lista}
+                      publicar={emitir}
+                    />
+                  )}
                 </div>
               )}
               onSeleccion={(payload) => emitir("factura_seleccionada", payload)}
@@ -118,6 +146,13 @@ export const MaestroConDetalleFactura = () => {
           onCancelar={() => emitir("creacion_factura_cancelada")}
         />
       )}
+
+      <EnvioEmailMaestro
+        documento={documentoCorreoFactura}
+        estado={ctx.estado}
+        envio={ctx.envio}
+        publicar={emitir}
+      />
     </div>
   );
 };

@@ -1,3 +1,7 @@
+import { filtroAlmacen } from "#/almacen/comun/componentes/FiltroAlmacen.tsx";
+import { criteriaInicialSga } from "#/almacen/comun/preferencias.ts";
+import { getMetaFiltroDefecto, MetaFiltro } from "@olula/componentes/maestro/maestroFiltros/MaestroFiltrosActivoControlado.js";
+import { criteriaDefecto } from "@olula/lib/dominio.js";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
 import { Listado } from "@olula/componentes/maestro/Listado.tsx";
@@ -10,13 +14,20 @@ import { CrearUbicacion } from "../crear/CrearUbicacion.tsx";
 import { DetalleUbicacion } from "../detalle/DetalleUbicacion.tsx";
 import { metaTablaUbicacion } from "./diseño.ts";
 import { getMaquina } from "./maquina.ts";
+import { useTAlmacen } from "../../../i18n/index.ts";
+
+const metaFiltroUbicacion: MetaFiltro = {
+    almacen: filtroAlmacen(),
+    ...getMetaFiltroDefecto(metaTablaUbicacion),
+};
 
 export const MaestroConDetalleUbicacion = () => {
+    const t = useTAlmacen();
     const { id, criteria } = getUrlParams();
 
     const { ctx, emitir } = useMaquina(getMaquina, {
         estado: "INICIAL",
-        ubicaciones: listaActivaEntidadesInicial<Ubicacion>(id, criteria),
+        ubicaciones: listaActivaEntidadesInicial<Ubicacion>(id, criteriaInicialSga(criteria, criteriaDefecto)),
     });
 
     useUrlParams(ctx.ubicaciones.activo, ctx.ubicaciones.criteria);
@@ -31,9 +42,10 @@ export const MaestroConDetalleUbicacion = () => {
             <MaestroDetalle<Ubicacion>
                 Maestro={
                     <>
-                        <h2>Ubicaciones</h2>
+                        <h2>{t("ubicacion.ubicaciones")}</h2>
                         <Listado<Ubicacion>
                             metaTabla={metaTablaUbicacion}
+                            metaFiltro={metaFiltroUbicacion}
                             criteria={ctx.ubicaciones.criteria}
                             modoInicial="tabla"
                             tarjeta={TarjetaUbicacion}
@@ -42,7 +54,7 @@ export const MaestroConDetalleUbicacion = () => {
                             seleccionada={ctx.ubicaciones.activo}
                             renderAcciones={() => (
                                 <div className="maestro-botones">
-                                    <QBoton onClick={() => emitir("crear")}>Nueva</QBoton>
+                                    <QBoton onClick={() => emitir("crear")}>{t("ubicacion.nueva")}</QBoton>
                                 </div>
                             )}
                             onSeleccion={(payload) => emitir("ubicacion_seleccionada", payload)}

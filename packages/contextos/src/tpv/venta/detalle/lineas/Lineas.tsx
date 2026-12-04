@@ -10,6 +10,7 @@ import { EstadoVentaTpv } from "../detalle.ts";
 import "./Lineas.css";
 import { AltaRapida } from "./alta_rapida/AltaRapida.tsx";
 import { LineasLista } from "./LineasLista.tsx";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 export const Lineas = ({
   venta,
   lineas,
@@ -21,8 +22,9 @@ export const Lineas = ({
   estadoVenta: EstadoVentaTpv;
   publicar: EmitirEvento;
 }) => {
+  const t = useTTpv();
   const accionStock = !!lineas.activo?.referencia && {
-    texto: "Stock",
+    texto: t("venta.stock"),
     onClick: () =>
       window.open(
         `/almacen/stock?articulo_id==__${lineas.activo!.referencia}`,
@@ -32,21 +34,21 @@ export const Lineas = ({
 
   const accionesLineas = [
     venta.total >= 0 && {
-      texto: "Devolución",
+      texto: t("venta.devolucion"),
       onClick: () => publicar("devolucion_solicitada"),
       variante: "borde" as const,
     },
     {
-      texto: "Nueva",
+      texto: t("venta.nueva"),
       onClick: () => publicar("alta_linea_solicitada"),
     },
     {
-      texto: "Editar",
+      texto: t("venta.editar"),
       onClick: () => publicar("cambio_linea_solicitado"),
       deshabilitado: !lineas.activo,
     },
     {
-      texto: "Borrar",
+      texto: t("comun.borrar"),
       onClick: () => publicar("baja_linea_solicitada"),
       deshabilitado: !lineas.activo,
       advertencia: true,

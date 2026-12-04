@@ -19,12 +19,14 @@ import {
     transformarDatosMensual,
     transformarDatosSemanal,
 } from "../dominio.ts";
+import { useTPredicciones } from "#/predicciones/i18n/index.ts";
 
 type GraficoMensualProps = {
     datos: PrediccionFacturacion[];
 };
 
 export const GraficoMensual = ({ datos }: GraficoMensualProps) => {
+    const t = useTPredicciones();
     const { datosGrafico, series } = transformarDatosMensual(datos);
     return (
         <ResponsiveContainer width="100%" height={400}>
@@ -64,7 +66,7 @@ export const GraficoMensual = ({ datos }: GraficoMensualProps) => {
                         key={`real_${s.año}`}
                         type="monotone"
                         dataKey={`real_${s.año}`}
-                        name={`Real ${s.año}`}
+                        name={t("dashboard.realAño", { año: s.año })}
                         stroke={s.color}
                         strokeWidth={2}
                         dot={{ r: 3 }}
@@ -76,7 +78,7 @@ export const GraficoMensual = ({ datos }: GraficoMensualProps) => {
                         key={`pred_${s.año}`}
                         type="monotone"
                         dataKey={`pred_${s.año}`}
-                        name={`Predicción ${s.año}`}
+                        name={t("dashboard.prediccionAño", { año: s.año })}
                         stroke={s.color}
                         strokeWidth={2}
                         strokeDasharray="5 5"
@@ -94,6 +96,7 @@ type GraficoSemanalProps = {
 };
 
 export const GraficoSemanal = ({ datos }: GraficoSemanalProps) => {
+    const t = useTPredicciones();
     const { datosGrafico, tieneReal, tienePrediccion } = transformarDatosSemanal(datos);
     return (
         <ResponsiveContainer width="100%" height={400}>
@@ -130,7 +133,7 @@ export const GraficoSemanal = ({ datos }: GraficoSemanalProps) => {
                     <Line
                         type="monotone"
                         dataKey="real"
-                        name="Real"
+                        name={t("dashboard.real")}
                         stroke={COLOR_SEMANAL_REAL}
                         strokeWidth={2}
                         dot={{ r: 2 }}
@@ -141,7 +144,7 @@ export const GraficoSemanal = ({ datos }: GraficoSemanalProps) => {
                     <Line
                         type="monotone"
                         dataKey="prediccion"
-                        name="Predicción"
+                        name={t("dashboard.prediccion")}
                         stroke={COLOR_SEMANAL_PRED}
                         strokeWidth={2}
                         strokeDasharray="5 5"
@@ -159,6 +162,7 @@ type GraficoSubfamiliaProps = {
 };
 
 export const GraficoSubfamilia = ({ datos }: GraficoSubfamiliaProps) => {
+    const t = useTPredicciones();
     const datosOrdenados = [...datos].sort((a, b) => b.ventasPrediccion - a.ventasPrediccion).slice(0, 10);
     return (
         <ResponsiveContainer width="100%" height={400}>
@@ -174,7 +178,7 @@ export const GraficoSubfamilia = ({ datos }: GraficoSubfamiliaProps) => {
                 />
                 <YAxis tickFormatter={(v: number) => v.toLocaleString()} />
                 <Tooltip formatter={(valor) => Math.round(Number(valor)).toLocaleString()} />
-                <Bar dataKey="ventasPrediccion" name="Predicción" fill="#8884d8" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="ventasPrediccion" name={t("dashboard.prediccion")} fill="#8884d8" radius={[4, 4, 0, 0]} />
             </BarChart>
         </ResponsiveContainer>
     );

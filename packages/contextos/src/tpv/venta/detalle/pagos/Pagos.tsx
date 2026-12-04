@@ -3,6 +3,7 @@ import { QBoton } from "@olula/componentes/index.ts";
 import { EmitirEvento } from "@olula/lib/diseño.js";
 import { imprimirVale } from "../detalle.ts";
 import { PagosLista } from "./PagosLista.tsx";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 export const Pagos = ({
   pagos,
   pagoActivo,
@@ -13,17 +14,18 @@ export const Pagos = ({
   publicar?: EmitirEvento;
 
 }) => {
+  const t = useTTpv();
 
   return (
     <>
       <div className="botones maestro-botones ">
         {pagoActivo?.arqueoAbierto && (
-          <QBoton texto='Borrar'
+          <QBoton texto={t("comun.borrar")}
             deshabilitado={!pagoActivo}
             onClick={() => publicar("borrar_pago_solicitado")}
           />
         )}
-        <QBoton texto='Reimprimir vale'
+        <QBoton texto={t("venta.reimprimirVale")}
           deshabilitado={!(pagoActivo?.saldoVale != null && pagoActivo.saldoVale > 0)}
           onClick={() => imprimirVale(pagoActivo!.vale!)}
         />

@@ -5,11 +5,12 @@ import { EstadoBorradorJornada, PausaJornada, RegistroJornada } from "../diseño
 import { BorrarPausaJornada } from "./BorrarPausaJornada.tsx";
 import { CrearPausaJornada } from "./CrearPausaJornada.tsx";
 import { EditarPausaJornada } from "./EditarPausaJornada.tsx";
+import { tRrhh, useTRrhh } from "#/rrhh_comun/i18n/index.ts";
 
 const metaTablaPausas: MetaTabla<PausaJornada> = [
-    { id: "horaInicio", cabecera: "Hora inicio", tipo: "hora" },
-    { id: "horaFin", cabecera: "Hora fin", tipo: "hora" },
-    { id: "causa", cabecera: "Causa", tipo: "texto" },
+    { id: "horaInicio", get cabecera() { return tRrhh("jornada.horaInicio"); }, tipo: "hora" },
+    { id: "horaFin", get cabecera() { return tRrhh("jornada.horaFin"); }, tipo: "hora" },
+    { id: "causa", get cabecera() { return tRrhh("jornada.causa"); }, tipo: "texto" },
 ];
 
 export const PausasJornada = ({
@@ -25,15 +26,16 @@ export const PausasJornada = ({
     pausaActiva: PausaJornada | null;
     publicar: EmitirEvento;
 }) => {
+    const t = useTRrhh();
     const esBorrador = jornada.estado === "BORRADOR";
 
     return (
         <div className="PausasJornada">
-            <h3>Pausas</h3>
+            <h3>{t("jornada.pausas")}</h3>
             <div className="botones maestro-botones">
                 {esBorrador && estadoBorrador === "ACTIVA" && (
                     <QBoton onClick={() => publicar("crear_pausa_solicitado")}>
-                        Añadir pausa
+                        {t("jornada.anadirPausa")}
                     </QBoton>
                 )}
             </div>
@@ -52,7 +54,7 @@ export const PausasJornada = ({
                                         variante="borde"
                                         onClick={() => publicar("editar_pausa_solicitado", pausa)}
                                     >
-                                        Editar
+                                        {t("jornada.editar")}
                                     </QBoton>
                                 )}
                                 {esBorrador && (
@@ -62,7 +64,7 @@ export const PausasJornada = ({
                                         advertencia
                                         onClick={() => publicar("borrar_pausa_solicitado", pausa)}
                                     >
-                                        Borrar
+                                        {t("jornada.borrar")}
                                     </QBoton>
                                 )}
                             </span>

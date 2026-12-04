@@ -10,6 +10,7 @@ import { Usuario } from "../diseño.ts";
 import { metaNuevoUsuario, nuevoUsuarioVacio } from "../dominio.ts";
 import { getUsuario, postUsuario } from "../infraestructura.ts";
 import "./CrearUsuario.css";
+import { useTAuth } from "#/auth/i18n/index.ts";
 
 export const CrearUsuario = ({
   activo = false,
@@ -18,6 +19,7 @@ export const CrearUsuario = ({
   activo: boolean;
   publicar?: EmitirEvento;
 }) => {
+  const t = useTAuth();
   const { intentar } = useContext(ContextoError);
   const usuario = useModelo(metaNuevoUsuario, nuevoUsuarioVacio);
 
@@ -38,20 +40,20 @@ export const CrearUsuario = ({
   return (
     <QModal nombre="crearUsuario" abierto={activo} onCerrar={cancelar}>
       <div className="CrearUsuario">
-        <h2>Nuevo Usuario</h2>
+        <h2>{t("usuario.nuevoUsuario")}</h2>
         <quimera-formulario>
-          <QInput label="Identificador" {...usuario.uiProps("id")} />
-          <QInput label="Nombre" {...usuario.uiProps("nombre")} />
-          <QInput label="Email" {...usuario.uiProps("email")} />
+          <QInput label={t("usuario.identificador")} {...usuario.uiProps("id")} />
+          <QInput label={t("usuario.nombre")} {...usuario.uiProps("nombre")} />
+          <QInput label={t("usuario.email")} {...usuario.uiProps("email")} />
           <Grupo {...usuario.uiProps("grupo_id")} />
           <EmpresasUsuario {...usuario.uiProps("empresas")} />
         </quimera-formulario>
         <div className="botones">
           <QBoton onClick={crear} deshabilitado={!usuario.valido}>
-            Guardar
+            {t("usuario.guardar")}
           </QBoton>
           <QBoton onClick={cancelar} variante="texto">
-            Cancelar
+            {t("usuario.cancelar")}
           </QBoton>
         </div>
       </div>

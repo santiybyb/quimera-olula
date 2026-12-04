@@ -59,6 +59,7 @@ class CONTABILIDAD_Urls {
     readonly PATRIMONIO_NETO_HOJA = (id: string, formato: string) =>
         `/contabilidad/patrimonio_neto/${id}/hoja?formato=${formato}`;
     readonly REGULARIZACION_IVA = `/contabilidad/regularizacion_iva`;
+    readonly MODELO_347 = `/contabilidad/modelo_347`;
     readonly EJERCICIO = `/contabilidad/ejercicio`;
     readonly EJERCICIO_ALTA = `/comun/ejercicio_facturacion`;
 }

@@ -8,6 +8,7 @@ import { useCallback, useContext } from "react";
 import { PausaJornada, RegistroJornada } from "../diseño.ts";
 import { patchJornada } from "../infraestructura.ts";
 import { metaPausaForm, pausaFormInicial } from "./diseño.ts";
+import { useTRrhh } from "#/rrhh_comun/i18n/index.ts";
 
 export const CrearPausaJornada = ({
     publicar,
@@ -16,6 +17,7 @@ export const CrearPausaJornada = ({
     publicar: EmitirEvento;
     jornada: RegistroJornada;
 }) => {
+    const t = useTRrhh();
     const { modelo, uiProps, valido } = useModelo(metaPausaForm(jornada), pausaFormInicial);
     const { intentar } = useContext(ContextoError);
 
@@ -43,18 +45,18 @@ export const CrearPausaJornada = ({
         <QModal
             abierto={true}
             nombre="crearPausaJornada"
-            titulo="Añadir pausa"
+            titulo={t("jornada.anadirPausa")}
             onCerrar={cancelar}
         >
             <quimera-formulario>
-                <QInput label="Hora de inicio" {...uiProps("horaInicio")} />
-                <QInput label="Hora de fin" {...uiProps("horaFin")} />
-                <QInput label="Causa" {...uiProps("causa")} />
+                <QInput label={t("jornada.horaDeInicio")} {...uiProps("horaInicio")} />
+                <QInput label={t("jornada.horaDeFin")} {...uiProps("horaFin")} />
+                <QInput label={t("jornada.causa")} {...uiProps("causa")} />
             </quimera-formulario>
 
             <div className="botones maestro-botones">
                 <QBoton onClick={crear} deshabilitado={!valido}>
-                    Añadir
+                    {t("jornada.anadir")}
                 </QBoton>
             </div>
         </QModal>

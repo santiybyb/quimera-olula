@@ -9,6 +9,10 @@
     --color-menu-favorito: light-dark(#c98a12, #e0a93b);
 }
 
+menu-lateral[data-modo="oculto"] {
+    display: none;
+}
+
 /* Solo el menú principal (data-modo): el calendario usa otro <menu-lateral>. */
 menu-lateral[data-modo] {
     position: sticky;
@@ -318,8 +322,23 @@ menu-lateral[data-modo] {
     background: var(--color-menu-borde);
 }
 
+.menu-carril-grupos {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* Fina pero visible: indica que hay más grupos. */
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-menu-borde) transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--espaciado-xxs);
+}
+
 .menu-carril-expandir {
-    margin-top: auto;
+    margin-top: var(--espaciado-xs);
 }
 
 .menu-flyout {

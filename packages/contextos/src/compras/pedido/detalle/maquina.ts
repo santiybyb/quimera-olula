@@ -29,6 +29,8 @@ export const getMaquina: () => Maquina<EstadoDetallePedido, ContextoDetallePedid
 
             traza_solicitada: "VIENDO_TRAZA",
 
+            envio_email_solicitado: "ENVIANDO_EMAIL",
+
             pedido_id_cambiado: [cargarContexto],
 
             pedido_guardado: [refrescarPedido],
@@ -85,6 +87,10 @@ export const getMaquina: () => Maquina<EstadoDetallePedido, ContextoDetallePedid
         BORRANDO_LINEA: {
             linea_borrada: [onLineaBorrada, "ABIERTO"],
             borrado_de_linea_cancelado: "ABIERTO",
+        },
+
+        ENVIANDO_EMAIL: {
+            envio_email_cerrado: "ABIERTO",
         },
 
         VIENDO_TRAZA: {

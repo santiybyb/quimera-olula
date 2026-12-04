@@ -1,5 +1,6 @@
 import { util } from "quimera";
 import { applyBunch, shortcutsBunch, shortcutsState } from "quimera/lib";
+import { documentoBorradoBunch } from "../../comps";
 import data from "./AlbaranCli.ctrl.yaml";
 
 export const state = parent => ({
@@ -23,6 +24,7 @@ export const bunch = parent => {
   return {
     ...parentConShortCuts,
     ...applyBunch(data.bunch, parentConShortCuts),
+    ...documentoBorradoBunch(parentConShortCuts, "albaran", "Albarán"),
     onGenerarFacturaMensajeError: [
       {
         type: "showMessage",

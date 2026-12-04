@@ -1,6 +1,7 @@
 import { QAutocompletar } from "@olula/componentes/moleculas/qautocompletar.tsx";
 import { Filtro, Orden } from "@olula/lib/diseño.ts";
 import { getClientesTenant } from "../../clientes_tenant/infraestructura.js";
+import { tTenancy } from "#/tenancy/i18n/index.ts";
 
 interface ClienteTenantProps {
     descripcion?: string;
@@ -18,7 +19,7 @@ export const ClienteTenant = ({
     descripcion = "",
     valor,
     nombre = "cliente_id",
-    label = "Cliente",
+    label = tTenancy("cliente.cliente"),
     deshabilitado = false,
     onChange,
     ...props

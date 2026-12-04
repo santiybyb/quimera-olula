@@ -17,6 +17,7 @@ import {
 import { EuroDenominacion } from "#/tpv/comun/componentes/EuroDenominacion.tsx";
 import { publicarEnVisor } from "#/tpv/visor/canal.ts";
 import "./PagarEfectivoVentaTpv.css";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 
 export const PagarEfectivoVentaTpv = ({
   publicar,
@@ -25,6 +26,7 @@ export const PagarEfectivoVentaTpv = ({
   publicar: EmitirEvento;
   venta: VentaTpv;
 }) => {
+  const t = useTTpv();
   const pendiente = redondeaMoneda(venta.total - venta.pagado, venta.divisa_id);
 
   const enviarEfectivoEntregado = (FactoryObj.app.TPV?.venta_enviarEfectivoEntregado as boolean | undefined) ?? false;
@@ -96,22 +98,22 @@ export const PagarEfectivoVentaTpv = ({
     <QModal
       abierto={true}
       nombre="mostrar"
-      titulo="Pagar en efectivo"
+      titulo={t("venta.pagarEnEfectivo")}
       onCerrar={cancelar}
     >
       <div className="PagarEfectivoVentaTpv">
         <quimera-formulario>
           <div id="pendiente">
-            {`A pagar: ${formatearMoneda(pendiente, venta.divisa_id)}. Cambio: ${formatearMoneda(cambio, venta.divisa_id)}`}
+            {t("venta.aPagarCambio", { importe: formatearMoneda(pendiente, venta.divisa_id), cambio: formatearMoneda(cambio, venta.divisa_id) })}
           </div>
 
-          <QInput label="Importe" {...uiProps("importe")} />
+          <QInput label={t("comun.importe")} {...uiProps("importe")} />
         </quimera-formulario>
 
         <div className="botones maestro-botones ">
-          <QBoton onClick={limpiar}>Limpiar</QBoton>
+          <QBoton onClick={limpiar}>{t("comun.limpiar")}</QBoton>
           <QBoton onClick={() => setMostrarDenominaciones(!mostrarDenominaciones)}>
-            {mostrarDenominaciones ? "Ocultar" : "Mostrar billetes"}
+            {mostrarDenominaciones ? t("venta.ocultar") : t("venta.mostrarBilletes")}
           </QBoton>
         </div>
 
@@ -142,7 +144,7 @@ export const PagarEfectivoVentaTpv = ({
 
         <div className="botones maestro-botones ">
           <QBoton onClick={pagar} deshabilitado={!valido}>
-            Pagar
+            {t("comun.pagar")}
           </QBoton>
         </div>
       </div>

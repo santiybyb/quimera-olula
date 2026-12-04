@@ -1,7 +1,9 @@
+import { TagArticulo } from "#/compras/articulo/diseño.ts";
 import { getArticulo, getTagsArticulo } from "#/compras/articulo/infraestructura.ts";
 import { QAutocompletar } from "@olula/componentes/moleculas/qautocompletar.tsx";
 import { Filtro, Orden } from "@olula/lib/diseño.ts";
 import { useEffect, useState } from "react";
+import { useTCompras } from "#/compras/i18n/index.ts";
 
 interface ArticuloProps {
   descripcion?: string;
@@ -13,17 +15,18 @@ interface ArticuloProps {
   opcional?: boolean;
   ref?: React.RefObject<HTMLInputElement | null>;
   soloLectura?: boolean;
-  onChange: (opcion: { valor: string; descripcion: string } | null) => void;
+  onChange: (opcion: { valor: string; descripcion: string; datos?: TagArticulo } | null) => void;
 }
 
 export const Articulo = ({
   descripcion = "",
   valor,
   nombre = "referencia",
-  label = "Artículo",
+  label,
   onChange,
   ...props
 }: ArticuloProps) => {
+  const t = useTCompras();
   const [descripcionResuelta, setDescripcionResuelta] = useState(descripcion);
 
   useEffect(() => {
@@ -66,7 +69,7 @@ export const Articulo = ({
 
   return (
     <QAutocompletar
-      label={`${label} ${valor}`}
+      label={`${label ?? t("comun.campos.articulo")} ${valor}`}
       nombre={nombre}
       onChange={onChange}
       valor={valor}

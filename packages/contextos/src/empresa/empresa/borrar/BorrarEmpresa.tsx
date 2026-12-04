@@ -4,6 +4,7 @@ import { useForm } from "@olula/lib/useForm.js";
 import { useCallback } from "react";
 import { Empresa } from "../diseño.js";
 import { deleteEmpresa } from "../infraestructura.js";
+import { useTEmpresa } from "#/empresa/i18n/index.ts";
 
 export const BorrarEmpresa = ({
     publicar,
@@ -12,6 +13,7 @@ export const BorrarEmpresa = ({
     empresa: Empresa;
     publicar: EmitirEvento;
 }) => {
+    const t = useTEmpresa();
     const borrar_ = useCallback(
         async () => {
             await deleteEmpresa(empresa.id);
@@ -31,8 +33,8 @@ export const BorrarEmpresa = ({
         <QModalConfirmacion
             nombre="borrarEmpresa"
             abierto={true}
-            titulo="Borrar empresa"
-            mensaje={`¿Está seguro de que desea borrar la empresa ${empresa.nombre}?`}
+            titulo={t("empresa.borrarEmpresa")}
+            mensaje={t("empresa.estaSeguroDeQueDeseaBorrar", { nombre: empresa.nombre })}
             onCerrar={cancelar}
             onAceptar={borrar}
         />

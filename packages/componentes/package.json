@@ -21,12 +21,12 @@
         "@zxing/browser": "^0.2.1",
         "@zxing/library": "^0.23.0",
         "maplibre-gl": "6.14.0",
-        "@tiptap/extension-link": "^3.25.0",
-        "@tiptap/extension-placeholder": "^3.25.0",
-        "@tiptap/extension-text-align": "^3.25.0",
-        "@tiptap/extension-underline": "^3.25.0",
-        "@tiptap/react": "^3.25.0",
-        "@tiptap/starter-kit": "^3.25.0",
+        "@tiptap/extension-link": "3.33.1",
+        "@tiptap/extension-placeholder": "3.33.1",
+        "@tiptap/extension-text-align": "3.33.1",
+        "@tiptap/extension-underline": "3.33.1",
+        "@tiptap/react": "3.33.1",
+        "@tiptap/starter-kit": "3.33.1",
         "react-infinite-scroll-component": "^6.1.1"
     }
 }

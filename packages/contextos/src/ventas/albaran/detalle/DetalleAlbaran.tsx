@@ -1,5 +1,7 @@
 import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEstado.tsx";
 import { ModalTraza } from "#/comun/componentes/traza/ModalTraza.tsx";
+import { EnviarDocumentoPorEmail } from "#/comun/correo/documentos/enviar/EnviarDocumentoPorEmail.tsx";
+import { useTComun } from "#/comun/i18n/index.ts";
 import { Detalle } from "@olula/componentes/detalle/Detalle.tsx";
 import { Tab, Tabs } from "@olula/componentes/detalle/tabs/Tabs.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
@@ -28,6 +30,7 @@ import {
 } from "../dominio.ts";
 import { FacturaGenerada } from "../facturar/FacturaGenerada.tsx";
 import { FacturarAlbaran } from "../facturar/FacturarAlbaran.tsx";
+import { documentoCorreoAlbaran } from "../enviar_email/correo.ts";
 import { getReportAlbaran, getTrazaAlbaran } from "../infraestructura.ts";
 import "./DetalleAlbaran.css";
 import { Lineas } from "./lineas/Lineas.tsx";
@@ -35,6 +38,7 @@ import { getMaquina } from "./maquina.ts";
 import { TabCliente } from "./TabCliente/TabCliente.tsx";
 import { TabDatos } from "./TabDatos.tsx";
 import { TabObservaciones } from "./TabObservaciones.tsx";
+import { useTVentas } from "../../i18n/index.ts";
 
 export const DetalleAlbaran = ({
   id,
@@ -43,6 +47,8 @@ export const DetalleAlbaran = ({
   id?: string;
   publicar?: EmitirEvento;
 }) => {
+  const t = useTVentas();
+  const tComun = useTComun();
   const params = useParams();
   const albaranId = id ?? params.id;
 
@@ -88,21 +94,25 @@ export const DetalleAlbaran = ({
 
   const acciones = [
     {
-      texto: "Facturar",
+      texto: t("albaran.detalle.facturar"),
       onClick: () => emitir("facturar_solicitado"),
       deshabilitado: !esEditable,
     },
     {
-      texto: "Imprimir",
+      texto: t("documento.detalle.imprimir"),
       onClick: imprimir,
     },
     {
-      texto: "Documentos relacionados",
+      texto: tComun("correoDocumentos.enviarEmail"),
+      onClick: () => emitir("envio_email_solicitado"),
+    },
+    {
+      texto: t("documento.detalle.documentosRelacionados"),
       onClick: () => emitir("traza_solicitada"),
     },
     {
       icono: "eliminar",
-      texto: "Borrar",
+      texto: t("documento.detalle.borrar"),
       advertencia: true,
       onClick: () => emitir("borrar_solicitado"),
       deshabilitado: !esEditable,
@@ -131,7 +141,7 @@ export const DetalleAlbaran = ({
       </div>
 
       <Tabs>
-        <Tab label="Líneas">
+        <Tab label={t("documento.detalle.pestanas.lineas")}>
           <Lineas
             albaran={ctx.albaran}
             lineaActiva={lineaActiva}
@@ -140,15 +150,15 @@ export const DetalleAlbaran = ({
           />
         </Tab>
 
-        <Tab label="Cliente">
+        <Tab label={t("documento.detalle.pestanas.cliente")}>
           <TabCliente albaran={albaran} estado={estado} publicar={emitir} />
         </Tab>
 
-        <Tab label="Datos">
+        <Tab label={t("documento.detalle.pestanas.datos")}>
           <TabDatos albaran={albaran} estado={estado} publicar={emitir} />
         </Tab>
 
-        <Tab label="Observaciones">
+        <Tab label={t("documento.detalle.pestanas.observaciones")}>
           <TabObservaciones albaran={albaran} />
         </Tab>
       </Tabs>
@@ -186,6 +196,14 @@ export const DetalleAlbaran = ({
 
       {estado === "FACTURA_CREADA" && facturaCreada && (
         <FacturaGenerada factura={facturaCreada} publicar={emitir} />
+      )}
+
+      {estado === "ENVIANDO_EMAIL" && (
+        <EnviarDocumentoPorEmail
+          documento={documentoCorreoAlbaran}
+          aEnviar={ctx.albaran}
+          publicar={emitir}
+        />
       )}
 
       {estado === "VIENDO_TRAZA" && (

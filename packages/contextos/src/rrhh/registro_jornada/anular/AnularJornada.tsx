@@ -10,6 +10,7 @@ import { useCallback, useContext } from "react";
 import { RegistroJornada } from "../diseño.ts";
 import { patchAnularJornada } from "../infraestructura.ts";
 import { anulacionJornadaInicial, metaAnulacionJornada } from "./diseño.ts";
+import { useTRrhh } from "#/rrhh_comun/i18n/index.ts";
 
 export const AnularJornada = ({
     publicar,
@@ -18,6 +19,7 @@ export const AnularJornada = ({
     publicar: EmitirEvento;
     jornada: RegistroJornada;
 }) => {
+    const t = useTRrhh();
     const { modelo, uiProps } = useModelo(metaAnulacionJornada, anulacionJornadaInicial);
     const { intentar } = useContext(ContextoError);
 
@@ -36,17 +38,17 @@ export const AnularJornada = ({
         <QModal
             abierto={true}
             nombre="anularJornada"
-            titulo="Anular jornada"
+            titulo={t("jornada.anularJornada")}
             onCerrar={cancelar}
         >
             <quimera-formulario>
-                <p>{`¿Seguro que desea anular la jornada del ${formatearFechaDate(jornada.fecha)}?`}</p>
-                <QInput label="Motivo (opcional)" {...uiProps("motivo")} />
+                <p>{t("jornada.seguroAnular", { fecha: formatearFechaDate(jornada.fecha) })}</p>
+                <QInput label={t("jornada.motivoOpcional")} {...uiProps("motivo")} />
             </quimera-formulario>
 
             <div className="botones maestro-botones">
                 <QBoton onClick={anular}>
-                    Anular
+                    {t("jornada.anular")}
                 </QBoton>
             </div>
         </QModal>

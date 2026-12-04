@@ -1,6 +1,7 @@
 import { divisaTpv } from "#/tpv/comun/dominio.ts";
 import { MetaModelo } from "@olula/lib/dominio.js";
 import { NuevoPagoTarjeta } from "./diseño.ts";
+import { tTpv } from "#/tpv/i18n/index.ts";
 
 export const nuevoPagoTarjetaInicial: NuevoPagoTarjeta = {
     importe: 0,
@@ -9,7 +10,7 @@ export const nuevoPagoTarjetaInicial: NuevoPagoTarjeta = {
 
 const importeValido = (pago: NuevoPagoTarjeta): boolean | string => {
     if (pago.importe > pago.pendiente) {
-        return "El importe no puede ser mayor que el pendiente";
+        return tTpv("venta.importeMayorQuePendiente");
     }
     if (pago.importe == 0) {
         return false;

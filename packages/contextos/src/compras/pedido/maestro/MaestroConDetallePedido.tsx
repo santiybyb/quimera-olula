@@ -1,3 +1,7 @@
+import {
+  BotonEnviarEmailSeleccionados,
+  EnvioEmailMaestro,
+} from "#/comun/correo/documentos/maestro/EnvioEmailMaestro.tsx";
 import { widgetsDocumentoCompra } from "#/compras/comun/dominio.ts";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.ts";
@@ -8,9 +12,11 @@ import { camelASnake } from "@olula/componentes/maestro/maestroFiltros/dominio.t
 import { criteriaDefecto } from "@olula/lib/dominio.ts";
 import { listaActivaEntidadesInicial } from "@olula/lib/ListaActivaEntidades.ts";
 import { getUrlParams, useUrlParams } from "@olula/lib/url-params.ts";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useTCompras } from "#/compras/i18n/index.ts";
 import { CrearPedido } from "../crear/CrearPedido.tsx";
 import { DetallePedido } from "../detalle/DetallePedido.tsx";
+import { documentoCorreoPedido } from "../enviar_email/correo.ts";
 import { Pedido } from "../diseño.ts";
 import { AlbaranarPedidos } from "./AlbaranarPedidos.tsx";
 import { agruparPorProveedor, puedenAlbaranarse } from "./maestro.ts";
@@ -20,14 +26,6 @@ import { getMaquina } from "./maquina.ts";
 import { metaTablaPedido } from "./metatabla_pedido.tsx";
 import { TarjetaPedido } from "./TarjetaPedido.tsx";
 
-const widgetsPedidoCompra = widgetsDocumentoCompra("compras.pedido", {
-  plural: "Pedidos de compra",
-  total: "Importe total",
-  medio: "Pedido medio",
-});
-
-// Filtros con el nombre de campo de la API (snake_case): el modelo va en camelCase.
-const metaFiltroPedido = getMetaFiltroDefecto(metaTablaPedido, { campoApi: camelASnake });
 
 const criteriaPedidos = {
   ...criteriaDefecto,
@@ -35,6 +33,19 @@ const criteriaPedidos = {
 };
 
 export const MaestroConDetallePedido = () => {
+  const t = useTCompras();
+  // Columnas, filtros y widgets en el idioma activo: se rehacen al cambiarlo.
+  const metaTabla = useMemo(() => metaTablaPedido(t), [t]);
+  // Filtros con el nombre de campo de la API (snake_case): el modelo va en camelCase.
+  const metaFiltro = useMemo(() => getMetaFiltroDefecto(metaTabla, { campoApi: camelASnake }), [metaTabla]);
+  const widgets = useMemo(
+    () => widgetsDocumentoCompra("compras.pedido", {
+      plural: t("pedido.maestro.titulo"),
+      total: t("pedido.maestro.importeTotal"),
+      medio: t("pedido.maestro.medio"),
+    }, t),
+    [t]
+  );
   const criteriaBase = useMemo(() => criteriaPedidos, []);
 
   const { id, criteria } = getUrlParams();
@@ -45,9 +56,14 @@ export const MaestroConDetallePedido = () => {
     pedidos: listaActivaEntidadesInicial<Pedido>(id, criteriaInicial),
     seleccionados: [],
     resultado: null,
+    envio: null,
   });
 
-  const { estado, pedidos, seleccionados, resultado } = ctx;
+  // Como en los recibos: el modo multiselección es estado de la vista y los
+  // ids marcados viven en la máquina.
+  const [multiseleccion, setMultiseleccion] = useState(false);
+
+  const { estado, pedidos, seleccionados, resultado, envio } = ctx;
 
   useUrlParams(pedidos.activo, pedidos.criteria);
 
@@ -61,11 +77,11 @@ export const MaestroConDetallePedido = () => {
       <MaestroDetalle<Pedido>
         Maestro={
           <>
-            <h2>Pedidos de compra</h2>
+            <h2>{t("pedido.maestro.titulo")}</h2>
             <Listado<Pedido>
-              metaTabla={metaTablaPedido}
-              metaFiltro={metaFiltroPedido}
-              widgets={widgetsPedidoCompra}
+              metaTabla={metaTabla}
+              metaFiltro={metaFiltro}
+              widgets={widgets}
               criteria={pedidos.criteria}
               tarjeta={TarjetaPedido}
               entidades={pedidos.lista}
@@ -73,14 +89,23 @@ export const MaestroConDetallePedido = () => {
               seleccionada={pedidos.activo}
               seleccionadas={seleccionados}
               onMultiSeleccion={(ids) => emitir("seleccionados_cambiados", ids)}
+              modoMultiseleccion={multiseleccion}
+              onModoMultiseleccionChanged={setMultiseleccion}
               renderAcciones={() => (
                 <div className="maestro-botones">
                   <QBoton onClick={() => emitir("crear_pedido_solicitado")}>
-                    Nuevo Pedido
+                    {t("pedido.maestro.nuevo")}
                   </QBoton>
+                  {multiseleccion && (
+                    <BotonEnviarEmailSeleccionados
+                      seleccionados={seleccionados}
+                      documentos={pedidos.lista}
+                      publicar={emitir}
+                    />
+                  )}
                   {puedenAlbaranarse(seleccionados, pedidos.lista) && (
                     <QBoton onClick={() => emitir("albaranado_solicitado")}>
-                      {`Albaranar (${seleccionados.length})`}
+                      {t("pedido.maestro.albaranar", { cuantos: seleccionados.length })}
                     </QBoton>
                   )}
                 </div>
@@ -113,6 +138,13 @@ export const MaestroConDetallePedido = () => {
       {estado === "ALBARAN_CREADO" && resultado && (
         <ResultadoAlbaranado resultado={resultado} publicar={emitir} />
       )}
+
+      <EnvioEmailMaestro
+        documento={documentoCorreoPedido}
+        estado={estado}
+        envio={envio}
+        publicar={emitir}
+      />
     </div>
   );
 };

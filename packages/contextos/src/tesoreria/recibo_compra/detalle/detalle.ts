@@ -6,6 +6,7 @@ import { PagoRecibo } from "../../recibo_venta/detalle/pagar/diseño.js";
 import { enDivisaExtranjeraCompra } from "../dominio.js";
 import { CambiosRecibo, fechaApi } from "../../comun/recibo.ts";
 import {
+    desagruparReciboCompra,
     getReciboCompra,
     patchAnularPagoReciboCompra,
     patchCambiarReciboCompra,
@@ -47,6 +48,8 @@ export const reciboCompraInicial = (): ReciboCompra => ({
     divisaId: '',
     divisaEmpresaId: null,
     pagos: [],
+    grupoId: '',
+    recibosAgrupados: [],
     cuentaDomiciliacionId: null,
     nombreCuentaDomiciliacion: '',
 });
@@ -104,6 +107,17 @@ export const devolverRecibo: ProcesarDetalle = async (contexto, payload) => {
         }),
     });
     return recargarYPublicar(contexto);
+};
+
+/** Borra el grupo; el maestro recarga la lista para ver sueltos los que agrupaba. */
+export const desagruparRecibo: ProcesarDetalle = async (contexto) => {
+    const idGrupo = contexto.recibo.id;
+    await desagruparReciboCompra(idGrupo);
+
+    return [
+        { ...contexto, estado: 'INICIAL', recibo: reciboCompraInicial() },
+        [["recibo_desagrupado", idGrupo]],
+    ];
 };
 
 export const anularUltimoPago: ProcesarDetalle = async (contexto) => {

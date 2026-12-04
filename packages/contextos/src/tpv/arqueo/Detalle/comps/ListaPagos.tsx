@@ -7,6 +7,8 @@ import { criteriaDefecto } from "@olula/lib/dominio.js";
 import { useCallback, useContext, useEffect, useState } from "react";
 import { PagoArqueoTpv } from "../../diseño.ts";
 import { getPagosArqueo } from "../../infraestructura.ts";
+import { useTTpv } from "#/tpv/i18n/index.ts";
+import { tTpv } from "#/tpv/i18n/index.ts";
 
 
 
@@ -16,6 +18,7 @@ export const ListaPagos = ({
     arqueoId?: string;
 }) => {
     
+    const t = useTTpv();
     const { intentar } = useContext(ContextoError);
 
     const [arqueoIdAnterior, setArqueoIdAnterior] = useState<string | null>(null);
@@ -42,7 +45,7 @@ export const ListaPagos = ({
 
     return (
         <>
-            <h3>Pagos</h3>
+            <h3>{t("arqueo.pagos")}</h3>
             <ListadoSemiControlado
                 metaTabla={metaTablaPagos}
                 metaFiltro={metaFiltroPagos}
@@ -63,19 +66,19 @@ export const ListaPagos = ({
 const metaTablaPagos: MetaTabla<PagoArqueoTpv> = [
     {
         id: "fecha",
-        cabecera: "Fecha",
+        get cabecera() { return tTpv("comun.fecha"); },
         tipo: "fecha",
     },
     {
         id: "codigoVenta",
-        cabecera: "Venta",
+        get cabecera() { return tTpv("comun.venta"); },
     },
-    { id: "formaPago", cabecera: "Forma de pago",
+    { id: "formaPago", get cabecera() { return tTpv("comun.formaDePago"); },
         render: (pago: PagoArqueoTpv) => pago.vale
             ? `${pago.formaPago} ${pago.vale}`
             : `${pago.formaPago}`,
     },
-    { id: "importe", cabecera: "Importe", tipo: "moneda" },
+    { id: "importe", get cabecera() { return tTpv("comun.importe"); }, tipo: "moneda" },
 ];
 
 const metaFiltroPagos = getMetaFiltroDefecto(metaTablaPagos);

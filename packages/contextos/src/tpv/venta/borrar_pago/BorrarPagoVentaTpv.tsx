@@ -3,6 +3,7 @@ import { EmitirEvento } from "@olula/lib/diseño.js";
 import { useCallback } from "react";
 import { VentaTpv } from "../diseño.ts";
 import { deletePago } from "../infraestructura.ts";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 
 export const BorrarPagoVentaTpv = ({
     venta,
@@ -13,6 +14,7 @@ export const BorrarPagoVentaTpv = ({
     idPago: string;
     publicar: EmitirEvento;
 }) => {
+    const t = useTTpv();
 
     const borrar = useCallback(
         async () => {
@@ -33,8 +35,8 @@ export const BorrarPagoVentaTpv = ({
         <QModalConfirmacion
             nombre="confirmarBorrarPago"
             abierto={true}
-            titulo="Borrar pago"
-            mensaje="¿Está seguro de que desea borrar este pago?"
+            titulo={t("venta.borrarPago")}
+            mensaje={t("venta.confirmarBorrarPago")}
             onCerrar={cancelar}
             onAceptar={borrar}
         />

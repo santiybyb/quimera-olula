@@ -19,6 +19,7 @@ import {
     PostCajaProveedor,
     SkuLote
 } from "./diseño.ts";
+import { tAlmacen } from "../i18n/index.ts";
 
 const baseUrlArticulo = "/almacen/articulo";
 
@@ -55,6 +56,7 @@ interface ArticuloItemApi {
     tipo_barcode: string | null;
     familia_id: string | null;
     descripcion_familia: string | null;
+    unidad_id?: string | null;
     sin_stock: boolean;
     se_compra: boolean;
     se_vende: boolean;
@@ -77,6 +79,7 @@ const articuloItemDesdeApi = (api: ArticuloItemApi): ArticuloItem => ({
     tipoCodBarras: tipoCodBarrasDesdeApi(api.tipo_barcode),
     familiaId: api.familia_id ?? "",
     descripcionFamilia: api.descripcion_familia ?? "",
+    unidadId: api.unidad_id ?? "",
     noStock: api.sin_stock,
     seCompra: api.se_compra,
     seVende: api.se_vende,
@@ -113,6 +116,7 @@ const cambiosArticuloAApi = (cambios: CambiosArticulo): Record<string, unknown> 
     if (cambios.codbarras !== undefined) api.barcode = oNulo(cambios.codbarras);
     if (cambios.tipoCodBarras !== undefined) api.tipo_barcode = oNulo(cambios.tipoCodBarras);
     if (cambios.familiaId !== undefined) api.familia_id = oNulo(cambios.familiaId);
+    if (cambios.unidadId !== undefined) api.unidad_id = oNulo(cambios.unidadId);
     if (cambios.noStock !== undefined) api.sin_stock = cambios.noStock;
     if (cambios.seCompra !== undefined) api.se_compra = cambios.seCompra;
     if (cambios.seVende !== undefined) api.se_vende = cambios.seVende;
@@ -147,7 +151,7 @@ export const postArticulo: PostArticulo = async (Articulo) => {
             descripcion: Articulo.descripcion ?? "",
             ...(Articulo.grupoIvaProductoId ? { grupo_iva_producto_id: Articulo.grupoIvaProductoId } : {}),
         },
-        "Error al guardar Articulo"
+        tAlmacen("articulo.errorAlGuardarArticulo")
     ).then((respuesta) => respuesta.id);
 };
 
@@ -155,12 +159,12 @@ export const patchArticulo: PatchArticulo = async (id, cambios) => {
     await RestAPI.patch(
         `${baseUrlArticulo}/${id}`,
         cambiosArticuloAApi(cambios),
-        "Error al guardar el artículo"
+        tAlmacen("articulo.errorAlGuardarElArticulo")
     );
 };
 
 export const deleteArticulo: DeleteArticulo = async (id) => {
-    await RestAPI.delete(`${baseUrlArticulo}/${id}`, "Error al borrar Articulo");
+    await RestAPI.delete(`${baseUrlArticulo}/${id}`, tAlmacen("articulo.errorAlBorrarArticulo"));
 };
 
 const baseUrlCajaProveedor = (articuloId: string, proveedorId: string) =>
@@ -170,14 +174,14 @@ export const postCajaProveedor: PostCajaProveedor = async (articuloId, proveedor
     await RestAPI.post(
         `${baseUrlCajaProveedor(articuloId, proveedorId)}/crear_caja`,
         { descripcion: nueva.descripcion, cantidad: nueva.cantidad },
-        "Error al crear la caja"
+        tAlmacen("articulo.errorAlCrearLaCaja")
     );
 };
 
 export const deleteCajaProveedor: DeleteCajaProveedor = async (articuloId, proveedorId, cajaId) => {
     await RestAPI.delete(
         `${baseUrlCajaProveedor(articuloId, proveedorId)}/borrar_caja/${cajaId}`,
-        "Error al borrar la caja",
+        tAlmacen("articulo.errorAlBorrarLaCaja"),
     );
 };
 
@@ -188,7 +192,7 @@ export const patchCajaProveedor: PatchCajaProveedor = async (articuloId, proveed
     await RestAPI.patch(
         `${baseUrlCajaProveedor(articuloId, proveedorId)}/cambiar_caja/${cajaId}`,
         body,
-        "Error al cambiar la caja"
+        tAlmacen("articulo.errorAlCambiarLaCaja")
     );
 };
 
@@ -196,7 +200,7 @@ export const patchCajaProveedorDefecto: PatchCajaProveedorDefecto = async (artic
     await RestAPI.patch(
         `${baseUrlCajaProveedor(articuloId, proveedorId)}/cambiar_caja_defecto/`,
         { caja_id: cajaId },
-        "Error al marcar la caja como defecto"
+        tAlmacen("articulo.errorAlMarcarLaCajaComo")
     );
 };
 

@@ -1,15 +1,17 @@
 import { Divisa } from "#/comun/componentes/divisa.tsx";
+import { conDecimalesCoste } from "#/compras/comun/dominio.ts";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
 import { QModal } from "@olula/componentes/index.js";
 import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { useForm } from "@olula/lib/useForm.ts";
 import { useModelo } from "@olula/lib/useModelo.ts";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { ArticuloProveedor } from "../diseño.ts";
 import { metaArticuloProveedor } from "../dominio.ts";
 import { patchArticuloProveedor } from "../infraestructura.ts";
 import "./CambiarArticuloProveedor.css";
+import { useTCompras } from "#/compras/i18n/index.ts";
 
 export const CambiarArticuloProveedor = ({
   precio,
@@ -18,7 +20,9 @@ export const CambiarArticuloProveedor = ({
   precio: ArticuloProveedor;
   publicar: EmitirEvento;
 }) => {
-  const { modelo, uiProps, valido } = useModelo(metaArticuloProveedor, precio);
+  const t = useTCompras();
+  const meta = useMemo(() => conDecimalesCoste(metaArticuloProveedor, "coste"), []);
+  const { modelo, uiProps, valido } = useModelo(meta, precio);
 
   const cambiar_ = useCallback(async () => {
     await patchArticuloProveedor(precio.id, {
@@ -41,25 +45,25 @@ export const CambiarArticuloProveedor = ({
     <QModal
       abierto={true}
       nombre="cambiar_articulo_proveedor"
-      titulo={`Precio de ${precio.proveedor}`}
+      titulo={t("articulo.precios.cambiarTitulo", { proveedor: precio.proveedor })}
       onCerrar={cancelar}
     >
       <div className="CambiarArticuloProveedor">
         <quimera-formulario>
           <QInput
-            label="Proveedor"
+            label={t("comun.campos.proveedor")}
             nombre="proveedor"
             valor={precio.proveedor}
             soloLectura
           />
           <Divisa {...uiProps("divisaId")} />
-          <QInput label="Coste" {...uiProps("coste")} />
-          <QInput label="% Dto." {...uiProps("dto")} />
-          <QInput label="Ref. proveedor" {...uiProps("refProveedor")} />
+          <QInput label={t("proveedor.articulos.coste")} {...uiProps("coste")} />
+          <QInput label={t("proveedor.articulos.dto")} {...uiProps("dto")} />
+          <QInput label={t("proveedor.articulos.refProveedor")} {...uiProps("refProveedor")} />
         </quimera-formulario>
         <div className="botones maestro-botones">
           <QBoton onClick={cambiar} deshabilitado={!valido}>
-            Guardar
+            {t("comun.botones.guardar")}
           </QBoton>
         </div>
       </div>

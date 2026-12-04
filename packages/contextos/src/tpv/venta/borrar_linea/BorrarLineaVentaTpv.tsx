@@ -4,6 +4,7 @@ import { useForm } from "@olula/lib/useForm.js";
 import { useCallback } from "react";
 import { VentaTpv } from "../diseño.ts";
 import { deleteLinea } from "../infraestructura.ts";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 
 export const BorrarLineaVentaTpv = ({
     venta,
@@ -14,6 +15,7 @@ export const BorrarLineaVentaTpv = ({
     publicar: EmitirEvento;
     idLinea: string;
 }) => {
+    const t = useTTpv();
     
     const borrar_ = useCallback(
         async () => {
@@ -34,8 +36,8 @@ export const BorrarLineaVentaTpv = ({
         <QModalConfirmacion
             nombre="confirmarBorrarLinea"
             abierto={true}
-            titulo="Borrar línea"
-            mensaje="¿Está seguro de que desea borrar esta línea?"
+            titulo={t("venta.borrarLinea")}
+            mensaje={t("venta.confirmarBorrarLinea")}
             onCerrar={cancelar}
             onAceptar={borrar}
         />

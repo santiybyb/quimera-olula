@@ -1,0 +1,13 @@
+.ayuda-plantilla-email {
+    font-size: 0.85em;
+    color: var(--color-texto-secundario);
+
+    p,
+    ul {
+        margin: 0.25rem 0;
+    }
+
+    ul {
+        padding-left: 1.25rem;
+    }
+}

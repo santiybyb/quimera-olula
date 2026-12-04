@@ -1,10 +1,14 @@
+import { PLANTILLA_FICHA } from "#/almacen/comun/fichas.ts";
 import { QAutocompletar } from "@olula/componentes/moleculas/qautocompletar.tsx";
 import { RestAPI } from "@olula/lib/api/rest_api.js";
 import { Criteria } from "@olula/lib/diseño.ts";
 import { criteriaDefecto } from "@olula/lib/dominio.js";
+import { tAlmacen } from "../../i18n/index.ts";
 
 
 interface UbicacionProps {
+  /** Plantilla de la URL de su ficha (↗); "" para no enlazar. */
+  enlace?: string;
   descripcion?: string;
   valor: string;
   nombre?: string;
@@ -15,10 +19,11 @@ interface UbicacionProps {
 }
 
 export const Ubicacion = ({
+  enlace = PLANTILLA_FICHA.ubicacion,
   descripcion = "",
   valor,
   nombre = "ubicacion_id2",
-  label = "Ubicación",
+  label = tAlmacen("comun.ubicacion"),
   onChange,
   ...props
 }: UbicacionProps) => {
@@ -44,6 +49,7 @@ export const Ubicacion = ({
         <QAutocompletar
             label={`${label} ${valor}`}
             nombre={nombre}
+      enlace={enlace}
             onChange={onChange}
             valor={valor}
             obtenerOpciones={obtenerOpciones}

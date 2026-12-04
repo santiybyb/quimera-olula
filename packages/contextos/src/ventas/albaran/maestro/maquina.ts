@@ -1,13 +1,18 @@
 import { Maquina } from "@olula/lib/diseño.js";
+import { maquinaEnvioEmailMaestro } from "#/comun/correo/documentos/maestro/maquina.ts";
 import { ContextoMaestroAlbaran, EstadoMaestroAlbaran } from "./diseño.ts";
-import { Albaranes, ampliarAlbaranes, recargarAlbaranes } from "./maestro.ts";
+import { Albaranes, ampliarAlbaranes, EnvioEmail, recargarAlbaranes } from "./maestro.ts";
 
 
 export const getMaquina: () => Maquina<EstadoMaestroAlbaran, ContextoMaestroAlbaran> = () => {
 
+    const envioEmail = maquinaEnvioEmailMaestro(EnvioEmail);
+
     return {
 
         INICIAL: {
+
+            ...envioEmail.INICIAL,
 
             albaran_cambiado: Albaranes.cambiar,
 
@@ -34,5 +39,9 @@ export const getMaquina: () => Maquina<EstadoMaestroAlbaran, ContextoMaestroAlba
 
             creacion_cancelada: "INICIAL",
         },
+
+        ENVIANDO_EMAIL: envioEmail.ENVIANDO_EMAIL,
+
+        RESUMEN_ENVIO_EMAIL: envioEmail.RESUMEN_ENVIO_EMAIL,
     }
 }

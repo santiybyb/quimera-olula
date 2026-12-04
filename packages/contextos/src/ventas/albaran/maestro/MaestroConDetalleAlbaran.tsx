@@ -1,3 +1,7 @@
+import {
+  BotonEnviarEmailSeleccionados,
+  EnvioEmailMaestro,
+} from "#/comun/correo/documentos/maestro/EnvioEmailMaestro.tsx";
 import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEstado.tsx";
 import { TarjetaDocumentoVenta } from "#/ventas/comun/componentes/TarjetaDocumentoVenta.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
@@ -14,7 +18,7 @@ import { ClausulaFiltro } from "@olula/lib/diseño.ts";
 import { criteriaDefecto } from "@olula/lib/dominio.js";
 import { listaActivaEntidadesInicial } from "@olula/lib/ListaActivaEntidades.js";
 import { getUrlParams, useUrlParams } from "@olula/lib/url-params.js";
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   filtroAgente,
   filtroAlmacen,
@@ -24,6 +28,7 @@ import {
 } from "../../comun/filtros.tsx";
 import { CrearAlbaran } from "../crear/CrearAlbaran.tsx";
 import { DetalleAlbaran } from "../detalle/DetalleAlbaran.tsx";
+import { documentoCorreoAlbaran } from "../enviar_email/correo.ts";
 import { Albaran } from "../diseño.ts";
 import {
   etiquetaEstadoAlbaran,
@@ -32,20 +37,21 @@ import {
 } from "../dominio.ts";
 import "./MaestroConDetalleAlbaran.css";
 import { getMaquina } from "./maquina.ts";
+import { tVentas, useTVentas } from "../../i18n/index.ts";
 
 const PENDIENTE = "false";
 const FACTURADO = "true";
 
 const filtroPendientes: ClausulaFiltro[] = [["facturado", "=", PENDIENTE]];
 
-const campoFiltroFacturado: MetaFiltro = {
+const campoFiltroFacturado = (): MetaFiltro => ({
   facturado: {
     id: "facturado",
-    label: "Estado",
+    label: tVentas("documento.maestro.estado"),
     tipo: "multiseleccion",
     opciones: [
-      { valor: PENDIENTE, descripcion: "Pendiente" },
-      { valor: FACTURADO, descripcion: "Facturado" },
+      { valor: PENDIENTE, descripcion: tVentas("albaran.estado.pendiente") },
+      { valor: FACTURADO, descripcion: tVentas("albaran.estado.facturado") },
     ],
     filtro: (valor) => {
       const elegidos = (valor as string[]) ?? [];
@@ -53,9 +59,13 @@ const campoFiltroFacturado: MetaFiltro = {
       return ["facturado", "=", elegidos[0]];
     },
   },
-};
+});
 
 export const MaestroConDetalleAlbaran = () => {
+  const t = useTVentas();
+  // Se recalculan al cambiar de idioma (t cambia).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const widgets = useMemo(() => widgetsAlbaran(), [t]);
   const { id, criteria } = getUrlParams();
   const criteriaInicial =
     criteria.filtro.length === 0
@@ -65,7 +75,13 @@ export const MaestroConDetalleAlbaran = () => {
   const { ctx, emitir } = useMaquina(getMaquina, {
     estado: "INICIAL",
     albaranes: listaActivaEntidadesInicial<Albaran>(id, criteriaInicial),
+    seleccionados: [],
+    envio: null,
   });
+
+  // Como en los recibos: el modo multiselección es estado de la vista y los
+  // ids marcados viven en la máquina.
+  const [multiseleccion, setMultiseleccion] = useState(false);
 
   useUrlParams(ctx.albaranes.activo, ctx.albaranes.criteria);
 
@@ -77,12 +93,12 @@ export const MaestroConDetalleAlbaran = () => {
   const metaTablaAlbaran = [
     {
       id: "estado",
-      cabecera: "Estado",
+      cabecera: t("documento.maestro.estado"),
       render: (albaran: Albaran) => (
         <EtiquetaEstado {...etiquetaEstadoAlbaran(albaran)} />
       ),
     },
-    ...metaTablaBase,
+    ...metaTablaBase(),
   ] as MetaTabla<Albaran>;
 
   const metaFiltroAlbaran: MetaFiltro = {
@@ -93,11 +109,11 @@ export const MaestroConDetalleAlbaran = () => {
     almacen_id: filtroAlmacen,
     de_abono: {
       id: "de_abono",
-      label: "Abono",
+      label: t("albaran.maestro.abono"),
       tipo: "checkbox",
       filtro: (v) => (v ? filtroBooleanos("de_abono", v) : null),
     },
-    ...campoFiltroFacturado,
+    ...campoFiltroFacturado(),
   };
 
   return (
@@ -105,11 +121,11 @@ export const MaestroConDetalleAlbaran = () => {
       <MaestroDetalle<Albaran>
         Maestro={
           <>
-            <h2>Albaranes</h2>
+            <h2>{t("albaran.maestro.titulo")}</h2>
             <Listado<Albaran>
               metaTabla={metaTablaAlbaran}
               metaFiltro={metaFiltroAlbaran}
-              widgets={widgetsAlbaran}
+              widgets={widgets}
               tarjeta={(albaran) => (
                 <TarjetaDocumentoVenta
                   codigo={albaran.codigo}
@@ -123,7 +139,9 @@ export const MaestroConDetalleAlbaran = () => {
                   etiquetaEstado={etiquetaEstadoAlbaran(albaran)}
                   etiqueta={
                     albaran.de_abono ? (
-                      <QEtiqueta variante="advertencia">Abono</QEtiqueta>
+                      <QEtiqueta variante="advertencia">
+                        {t("albaran.maestro.abono")}
+                      </QEtiqueta>
                     ) : undefined
                   }
                 />
@@ -132,13 +150,24 @@ export const MaestroConDetalleAlbaran = () => {
               renderAcciones={() => (
                 <div className="maestro-botones">
                   <QBoton onClick={() => emitir("crear_albaran_solicitado")}>
-                    Nuevo Albarán
+                    {t("albaran.maestro.nuevo")}
                   </QBoton>
+                  {multiseleccion && (
+                    <BotonEnviarEmailSeleccionados
+                      seleccionados={ctx.seleccionados}
+                      documentos={ctx.albaranes.lista}
+                      publicar={emitir}
+                    />
+                  )}
                 </div>
               )}
               entidades={ctx.albaranes.lista}
               totalEntidades={ctx.albaranes.total}
               seleccionada={ctx.albaranes.activo}
+              seleccionadas={ctx.seleccionados}
+              onMultiSeleccion={(ids) => emitir("seleccionados_cambiados", ids)}
+              modoMultiseleccion={multiseleccion}
+              onModoMultiseleccionChanged={setMultiseleccion}
               onSeleccion={(payload) => emitir("albaran_seleccionado", payload)}
               onCriteriaChanged={(payload) =>
                 emitir("criteria_cambiado", payload)
@@ -158,10 +187,17 @@ export const MaestroConDetalleAlbaran = () => {
         nombre="modal"
         abierto={ctx.estado === "CREANDO_ALBARAN"}
         onCerrar={() => emitir("creacion_cancelada")}
-        titulo="Nuevo Albarán"
+        titulo={t("albaran.maestro.nuevo")}
       >
         {ctx.estado === "CREANDO_ALBARAN" && <CrearAlbaran publicar={emitir} />}
       </QModal>
+
+      <EnvioEmailMaestro
+        documento={documentoCorreoAlbaran}
+        estado={ctx.estado}
+        envio={ctx.envio}
+        publicar={emitir}
+      />
     </div>
   );
 };

@@ -6,26 +6,27 @@ import { createElement } from "react";
 import { ContextoMaestroVentasTpv, EstadoMaestroVentasTpv, VentaTpv } from "../diseño.ts";
 import { getVenta, getVentas } from "../infraestructura.ts";
 import { TotalPendienteVentaTpv } from "./TotalPendienteVentaTpv.tsx";
+import { tTpv } from "#/tpv/i18n/index.ts";
 
 
 export const metaTablaFactura: MetaTabla<VentaTpv> = [
     {
         id: "codigo",
-        cabecera: "Código",
+        get cabecera() { return tTpv("comun.codigo"); },
     },
     {
         id: "fecha",
-        cabecera: "Fecha",
+        get cabecera() { return tTpv("comun.fecha"); },
         tipo: "fecha",
     },
     {
         id: "cliente",
-        cabecera: "Cliente",
-        render: (venta) => venta.cliente?.nombre ?? "Factura Simplificada",
+        get cabecera() { return tTpv("comun.cliente"); },
+        render: (venta) => venta.cliente?.nombre ?? tTpv("comun.facturaSimplificada"),
     },
     {
         id: "total",
-        cabecera: "Total",
+        get cabecera() { return tTpv("comun.total"); },
         tipo: "moneda",
         render: (venta) => createElement(TotalPendienteVentaTpv, { venta }),
     },

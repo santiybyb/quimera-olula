@@ -13,10 +13,11 @@ import {
     postCopiarSeries,
     postSerieEjercicio,
 } from "#/contabilidad/ejercicio/infraestructura.ts";
+import { tFiscal, useTFiscal } from "#/fiscal/i18n/index.ts";
 
 const metaTablaSeries: MetaTabla<SerieEjercicio> = [
-    { id: "serieId", cabecera: "Serie" },
-    { id: "descripcion", cabecera: "Descripción" },
+    { id: "serieId", get cabecera() { return tFiscal("ejercicio.serie"); } },
+    { id: "descripcion", get cabecera() { return tFiscal("ejercicio.descripcion"); } },
 ];
 
 type Opcion = { valor: string; descripcion: string };
@@ -60,6 +61,7 @@ export const SeriesEjercicio = ({
     editable: boolean;
     accionesSerie?: (serie: SerieEjercicio | null) => ReactNode;
 }) => {
+    const t = useTFiscal();
     const { intentar } = useContext(ContextoError);
     const [series, setSeries] = useState<SerieEjercicio[]>([]);
     const [cargando, setCargando] = useState(true);
@@ -113,9 +115,9 @@ export const SeriesEjercicio = ({
             <div className="botones maestro-botones">
                 {editable && (
                     <>
-                        <QBoton onClick={() => setDialogo("anadir")}>Añadir serie</QBoton>
-                        <QBoton onClick={quitar} deshabilitado={!activa}>Quitar serie</QBoton>
-                        <QBoton onClick={() => setDialogo("copiar")}>Copiar series</QBoton>
+                        <QBoton onClick={() => setDialogo("anadir")}>{t("ejercicio.anadirSerie")}</QBoton>
+                        <QBoton onClick={quitar} deshabilitado={!activa}>{t("ejercicio.quitarSerie")}</QBoton>
+                        <QBoton onClick={() => setDialogo("copiar")}>{t("ejercicio.copiarSeries")}</QBoton>
                     </>
                 )}
                 {accionesSerie?.(activa)}
@@ -125,12 +127,12 @@ export const SeriesEjercicio = ({
                 orden={["serieId", "ASC"]} totalEntidades={series.length} />
 
             {dialogo === "anadir" && (
-                <ElegirEnModal nombre="anadirSerieEjercicio" titulo="Añadir serie" label="Serie"
-                    opciones={libres} boton="Añadir" onAceptar={anadir} onCerrar={() => setDialogo("")} />
+                <ElegirEnModal nombre="anadirSerieEjercicio" titulo={t("ejercicio.anadirSerie")} label={t("ejercicio.serie")}
+                    opciones={libres} boton={t("ejercicio.anadir")} onAceptar={anadir} onCerrar={() => setDialogo("")} />
             )}
             {dialogo === "copiar" && (
-                <ElegirEnModal nombre="copiarSeriesEjercicio" titulo="Copiar series"
-                    label="Copiar las series del ejercicio" opciones={otrosEjercicios} boton="Copiar"
+                <ElegirEnModal nombre="copiarSeriesEjercicio" titulo={t("ejercicio.copiarSeries")}
+                    label={t("ejercicio.copiarLasSeriesDelEjercicio")} opciones={otrosEjercicios} boton={t("ejercicio.copiar")}
                     onAceptar={copiar} onCerrar={() => setDialogo("")} />
             )}
         </div>

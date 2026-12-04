@@ -11,6 +11,7 @@ import { MaestroConDetalleLibroMayor } from "./libro_mayor/maestro/MaestroConDet
 import { MaestroConDetallePatrimonioNeto } from "./patrimonio_neto/maestro/MaestroConDetallePatrimonioNeto.tsx";
 import { PantallaPgc, PantallaPgcCodigosBalance } from "./pgc/Pgc.tsx";
 import { MaestroConDetalleRegularizacionIva } from "./regularizacion_iva/maestro/MaestroConDetalleRegularizacionIva.tsx";
+import { MaestroConDetalleModelo347 } from "./modelo_347/maestro/MaestroConDetalleModelo347.tsx";
 import { MaestroConDetallePlantillaAsiento } from "./plantilla_asiento/maestro/MaestroConDetallePlantillaAsiento.tsx";
 
 export class RouterFactoryContabilidadOlula {
@@ -32,5 +33,6 @@ export class RouterFactoryContabilidadOlula {
         "contabilidad/libro_facturas_recibidas": MaestroConDetalleLibroFacturasRecibidas,
         "contabilidad/patrimonio_neto": MaestroConDetallePatrimonioNeto,
         "contabilidad/regularizacion_iva": MaestroConDetalleRegularizacionIva,
+        "contabilidad/modelo_347": MaestroConDetalleModelo347,
     };
 }

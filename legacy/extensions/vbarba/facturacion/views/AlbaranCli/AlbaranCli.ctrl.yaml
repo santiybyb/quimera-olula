@@ -63,6 +63,11 @@ bunch:
       path: generandoFactura
       value:
         const: false
+    # Ya facturado: la ficha deja de ser editable y el botón se desactiva
+    - _type: set
+      path: albaran.data.pteFactura
+      value:
+        const: false
     - _type: alert
       text: Factura Generada
       severity: success

@@ -1,4 +1,11 @@
-import { enlaceComoLlegar, enlaceLlamar, enlaceWhatsapp, textoEstadoTrato } from "./dominio.ts";
+import {
+    enlaceComoLlegar,
+    enlaceLlamar,
+    enlaceWhatsapp,
+    filtroClientes,
+    filtroContactos,
+    textoEstadoTrato,
+} from "./dominio.ts";
 
 const direccion = {
     direccion: "C/ Dolores Ibárruri 2",
@@ -30,5 +37,24 @@ describe("enlaces de la ficha", () => {
     test("el estado '-' es un trato abierto", () => {
         expect(textoEstadoTrato("-")).toBe("Abierto");
         expect(textoEstadoTrato("Ganado")).toBe("Ganado");
+    });
+});
+
+describe("lista de clientes", () => {
+    test("busca en el nombre, el código o el CIF/NIF y filtra por activo o inactivo; todos no filtra por estado", () => {
+        expect(filtroClientes("", "todos")).toBeUndefined();
+        expect(filtroClientes("clínica", "activos")).toEqual({
+            and: [{ or: [["nombre", "like_ua", "clínica"], ["codcliente", "like", "clínica"], ["cifnif", "like", "clínica"]] }, ["activo", "eq", true]],
+        });
+        expect(filtroClientes("", "inactivos")).toEqual({ and: [["activo", "eq", false]] });
+    });
+});
+
+describe("búsqueda de contactos", () => {
+    test("busca el texto en el nombre, el e-mail o el teléfono, como legacy", () => {
+        expect(filtroContactos("")).toBeUndefined();
+        expect(filtroContactos("600")).toEqual({
+            and: [{ or: [["nombre", "like_ua", "600"], ["email", "like", "600"], ["telefono1", "like", "600"]] }],
+        });
     });
 });

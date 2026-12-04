@@ -1,11 +1,14 @@
 import { QEtiqueta } from "@olula/componentes/atomos/qetiqueta.tsx";
 import { Provision } from "../diseño.js";
 import "./TabHistorial.css";
+import { useTSaas } from "../../i18n/index.ts";
 
 const variante = (p: Provision) =>
     p.estado === "correcta" ? "exito" : p.estado === "error" ? "error" : "primario";
 
-export const TabHistorial = ({ provisiones }: { provisiones: Provision[] }) => (
+export const TabHistorial = ({ provisiones }: { provisiones: Provision[] }) => {
+    const t = useTSaas();
+    return (
     <div className="TabHistorial">
         {provisiones.map((p) => (
             <details key={p.id} open={p.estado === "error"}>
@@ -18,6 +21,7 @@ export const TabHistorial = ({ provisiones }: { provisiones: Provision[] }) => (
                 {p.log && <pre className="provision-log">{p.log}</pre>}
             </details>
         ))}
-        {provisiones.length === 0 && <p>Sin provisiones registradas.</p>}
+        {provisiones.length === 0 && <p>{t("tenant.sinProvisiones")}</p>}
     </div>
-);
+    );
+};

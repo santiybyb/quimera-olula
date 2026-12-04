@@ -1,18 +1,21 @@
 import { Box, Collapse, Field, Grid, Icon, IconButton, QSection, Typography } from "@quimera/comps";
 import Quimera, { getSchemas, useStateValue, util } from "quimera";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { QProveedor } from "@quimera-extension/base-almacen";
 import {
   FieldConNavegacionEnter,
   QArticuloVbarbaMarcado,
-  useArticuloFocus
+  useArticuloFocus,
+  useGuardandoLinea
 } from "../../comps";
 
 function LineaFacturaCliNueva({ callbackGuardada, idFactura, useStyles }) {
-  const [{ inline, linea }, dispatch] = useStateValue();
+  const [{ inline, linea, respuestasGuardarLinea }, dispatch] = useStateValue();
   const classes = useStyles();
   const schema = getSchemas().lineasFacturasCli;
+  // Guardando la línea: el botón no se puede volver a pulsar hasta que responde la API (comps/guardarLinea)
+  const [guardando, marcarGuardando] = useGuardandoLinea(respuestasGuardarLinea, linea.event.serial);
   useEffect(() => {
     // console.log("INIT NUEVA", idFactura, dispatch, callbackGuardada);
     dispatch({
@@ -52,7 +55,12 @@ function LineaFacturaCliNueva({ callbackGuardada, idFactura, useStyles }) {
               />
             </FieldConNavegacionEnter>
             <Box>
-              <IconButton id="saveLinea" size="small" disabled={!schema.isValid(linea.buffer)}>
+              <IconButton
+                id="saveLinea"
+                size="small"
+                disabled={!schema.isValid(linea.buffer) || guardando}
+                onClickCapture={marcarGuardando}
+              >
                 <Icon fontSize="large">save_alt</Icon>
               </IconButton>
             </Box>

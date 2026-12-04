@@ -5,8 +5,10 @@ import { EmitirEvento } from "@olula/lib/diseño.js";
 import { useCallback, useState } from "react";
 import { ResultadoVerificacionJornada } from "../diseño.ts";
 import { getVerificarFirma } from "../infraestructura.ts";
+import { useTRrhh } from "#/rrhh_comun/i18n/index.ts";
 
 export const RevisarFirmaJornadas = ({ publicar }: { publicar: EmitirEvento }) => {
+    const t = useTRrhh();
     const [desde, setDesde] = useState('');
     const [cargando, setCargando] = useState(false);
     const [resultado, setResultado] = useState<ResultadoVerificacionJornada | null>(null);
@@ -25,12 +27,12 @@ export const RevisarFirmaJornadas = ({ publicar }: { publicar: EmitirEvento }) =
     const cancelar = useCallback(() => publicar("revision_de_firma_cancelada"), [publicar]);
 
     return (
-        <QModal nombre="revisarFirmaJornadas" titulo="Verificar firma de jornadas" abierto={true} onCerrar={cancelar}>
+        <QModal nombre="revisarFirmaJornadas" titulo={t("jornada.verificarFirmaDeJornadas")} abierto={true} onCerrar={cancelar}>
             {!resultado ? (
                 <div>
                     <quimera-formulario>
                         <QFechaHora
-                            label="Desde"
+                            label={t("jornada.desde")}
                             nombre="desde"
                             valor={desde}
                             onChange={(v) => setDesde(v)}
@@ -40,23 +42,23 @@ export const RevisarFirmaJornadas = ({ publicar }: { publicar: EmitirEvento }) =
                     </quimera-formulario>
                     <div className="botones maestro-botones">
                         <QBoton onClick={verificar} deshabilitado={cargando}>
-                            {cargando ? 'Verificando...' : 'Verificar'}
+                            {cargando ? t("jornada.verificando") : t("jornada.verificar")}
                         </QBoton>
                         <QBoton onClick={cancelar} variante="texto" deshabilitado={cargando}>
-                            Cancelar
+                            {t("jornada.cancelar")}
                         </QBoton>
                     </div>
                 </div>
             ) : (
                 <div>
-                    <p><strong>Resultado:</strong> {resultado.verificada ? '✓ Firma válida' : '✗ Firma inválida'}</p>
-                    <p>Total eventos: {resultado.totalEventos}</p>
-                    <p>Eventos pre-firma: {resultado.eventosPrefirma}</p>
+                    <p><strong>{t("jornada.resultado")}</strong> {resultado.verificada ? t("jornada.firmaValida") : t("jornada.firmaInvalida")}</p>
+                    <p>{t("jornada.totalEventos", { total: resultado.totalEventos })}</p>
+                    <p>{t("jornada.eventosPrefirma", { total: resultado.eventosPrefirma })}</p>
                     {resultado.primerIdInvalido !== null && (
-                        <p>Primer evento inválido ID: {resultado.primerIdInvalido}</p>
+                        <p>{t("jornada.primerEventoInvalido", { id: resultado.primerIdInvalido })}</p>
                     )}
                     <div className="botones maestro-botones">
-                        <QBoton onClick={cerrar}>Cerrar</QBoton>
+                        <QBoton onClick={cerrar}>{t("jornada.cerrar")}</QBoton>
                     </div>
                 </div>
             )}

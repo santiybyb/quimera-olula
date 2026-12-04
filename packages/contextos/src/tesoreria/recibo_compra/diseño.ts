@@ -20,6 +20,10 @@ export interface ReciboCompra extends Entidad {
     divisaEmpresaId: string | null;
     /** Pagos y devoluciones (`pagosdevolprov`); solo los trae la ficha. */
     pagos: MovimientoRecibo[];
+    /** Recibo de grupo al que pertenece; vacío si no está agrupado. */
+    grupoId: string;
+    /** Los recibos que agrupa, si es un recibo de grupo; solo los trae la ficha. */
+    recibosAgrupados: ReciboCompra[];
 }
 
 export type GetReciboCompra = (id: string) => Promise<ReciboCompra>;
@@ -37,3 +41,9 @@ export type PatchPagarReciboCompra = (id: string, pago: MovimientoReciboCompra) 
 export type PatchDevolverReciboCompra = (id: string, devolucion: MovimientoReciboCompra) => Promise<void>;
 
 export type PatchAnularPagoReciboCompra = (id: string) => Promise<void>;
+
+/** Agrupa los recibos en un recibo de grupo nuevo y devuelve su id. */
+export type AgruparRecibosCompra = (id: string, reciboIds: string[]) => Promise<string>;
+
+/** Deshace el grupo: borra el recibo de grupo y libera los que agrupaba. */
+export type DesagruparReciboCompra = (id: string) => Promise<string>;

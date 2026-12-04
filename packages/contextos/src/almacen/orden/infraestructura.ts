@@ -1,5 +1,6 @@
 import { RestAPI } from "@olula/lib/api/rest_api.ts";
 import { criteriaQuery } from "@olula/lib/infraestructura.ts";
+import { NOMBRES_FUNCION_AGENCIA } from "./dominio.ts";
 import {
     AdquirirOrden,
     AlbaranarOrden,
@@ -12,7 +13,9 @@ import {
     GetDiferenciasPedidoOrden,
     GetOrden,
     GetOrdenes,
+    AccionParada,
     GetRecorridoOrden,
+    MotivoRecorridoFormula,
     RecorridoOrden,
     ItemOrdenAlmacen,
     LecturaCajaOrden,
@@ -32,13 +35,28 @@ import {
     PostOrden,
     TerminarOrden,
     PostColocacion,
+    GetImpresorasEtiquetas,
     GetReportEtiquetasOrden,
+    PostImprimirEtiquetasOrden,
     AgenciaEnvio,
+    DatosEnvioAlbaran,
+    DestinatarioEnvio,
     GetAgenciasEnvio,
+    GetDatosEnvio,
+    FuncionAgencia,
+    GetLineasEnvio,
+    GetSeguimientoEnvio,
     GetEtiquetaEnvio,
+    GetManifiestoEnvios,
+    LineaEnvio,
     NuevoEnvioAgencia,
+    PasoSeguimientoEnvio,
+    PostAnularEnvio,
+    PostConfirmarEnvio,
     PostEnvioAgencia,
+    SeguimientoEnvio,
 } from "./diseño.ts";
+import { tAlmacen } from "../i18n/index.ts";
 
 
 // Tipos API (snake_case)
@@ -75,6 +93,7 @@ interface OrdenAlmacenApi {
     lineas: LineaOrdenAlmacenApi[];
     lecturas_caja: LecturaCajaOrdenApi[];
     albaranes?: AlbaranOrdenApi[];
+    tiene_cajas?: boolean;
 }
 
 interface AlbaranOrdenApi {
@@ -82,6 +101,11 @@ interface AlbaranOrdenApi {
     codigo: string;
     agencia_envio?: string | null;
     numero_tracking?: string | null;
+    estado_envio?: string | null;
+    recogida?: { numero: string; estado: string | null } | null;
+    permite_confirmar_envio?: boolean;
+    permite_anular_envio?: boolean;
+    url_seguimiento?: string | null;
 }
 
 interface LecturaLineaOrdenApi {
@@ -177,6 +201,15 @@ const albaranOrdenDesdeApi = (api: AlbaranOrdenApi) => ({
     ...(api.numero_tracking
         ? { agenciaEnvio: api.agencia_envio ?? "", numeroTracking: api.numero_tracking }
         : {}),
+    ...(api.numero_tracking && api.estado_envio ? { estadoEnvio: api.estado_envio } : {}),
+    ...(api.numero_tracking && api.recogida ? { recogida: api.recogida } : {}),
+    ...(api.numero_tracking
+        ? {
+            permiteConfirmarEnvio: api.permite_confirmar_envio ?? false,
+            permiteAnularEnvio: api.permite_anular_envio ?? false,
+        }
+        : {}),
+    ...(api.numero_tracking && api.url_seguimiento ? { urlSeguimiento: api.url_seguimiento } : {}),
 });
 
 export const ordenDesdeApi = (api: OrdenAlmacenApi): OrdenAlmacen => ({
@@ -199,6 +232,7 @@ export const ordenDesdeApi = (api: OrdenAlmacenApi): OrdenAlmacen => ({
     lineas: api.lineas.map(lineaOrdenDesdeApi),
     lecturasCaja: (api.lecturas_caja ?? []).map(lecturaCajaOrdenDesdeApi),
     albaranes: (api.albaranes ?? []).map(albaranOrdenDesdeApi),
+    tieneCajas: api.tiene_cajas ?? false,
 });
 
 export const lecturaLineaOrdenDesdeApi = (api: LecturaLineaOrdenApi): LecturaLineaOrden => ({
@@ -355,28 +389,28 @@ export const getOrden: GetOrden = async (id) => {
 };
 
 export const postOrden: PostOrden = async (nuevaOrden) => {
-    const respuesta = await RestAPI.post(baseUrl, nuevaOrdenAApi(nuevaOrden), "Error al crear la orden");
+    const respuesta = await RestAPI.post(baseUrl, nuevaOrdenAApi(nuevaOrden), tAlmacen("orden.errorAlCrearLaOrden"));
     return respuesta.id as string;
 };
 
 export const patchOrden: PatchOrden = async (id, cambios) => {
-    await RestAPI.patch(`${baseUrl}/${id}`, cambiosOrdenAApi(cambios), "Error al actualizar la orden");
+    await RestAPI.patch(`${baseUrl}/${id}`, cambiosOrdenAApi(cambios), tAlmacen("orden.errorAlActualizarLaOrden"));
 };
 
 export const deleteOrden: DeleteOrden = async (id) => {
-    await RestAPI.delete(`${baseUrl}/${id}`, "Error al borrar la orden");
+    await RestAPI.delete(`${baseUrl}/${id}`, tAlmacen("orden.errorAlBorrarLaOrden"));
 };
 
 export const postLineasOrden: PostLineasOrden = async (id, lineas) => {
     const payload = lineas.map(nuevaLineaOrdenAApi);
-    await RestAPI.post(`${baseUrl}/${id}/linea`, payload, "Error al crear líneas de la orden");
+    await RestAPI.post(`${baseUrl}/${id}/linea`, payload, tAlmacen("orden.errorAlCrearLineasDeLa"));
 };
 
 export const patchLineaOrden: PatchLineaOrden = async (id, lineaId, cambios) => {
     await RestAPI.patch(
         `${baseUrl}/${id}/linea/${lineaId}`,
         cambiosLineaOrdenAApi(cambios),
-        "Error al actualizar la línea"
+        tAlmacen("orden.errorAlActualizarLaLinea")
     );
 };
 
@@ -384,7 +418,7 @@ export const deleteLineasOrden: DeleteLineasOrden = async (id, lineaIds) => {
     await RestAPI.patch(
         `${baseUrl}/${id}/linea/borrar`,
         { linea_ids: lineaIds },
-        "Error al borrar líneas de la orden"
+        tAlmacen("orden.errorAlBorrarLineasDeLa")
     );
 };
 
@@ -425,7 +459,7 @@ export const registrarLecturasOrden = async (
                 fase: lectura.fase ?? null,
             })),
         },
-        "Error al registrar lecturas de la orden"
+        tAlmacen("orden.errorAlRegistrarLecturasDeLa")
     );
 };
 
@@ -441,13 +475,13 @@ export const registrarLecturaCajaOrden = async (
             ubicacion_destino_id: lectura.idUbicacionDestino,
             caja_destino_id: lectura.idCajaDestino,
         },
-        "Error al registrar lectura de caja de la orden"
+        tAlmacen("orden.errorAlRegistrarLecturaDeCaja")
     );
 };
 
 
 export const deleteLecturaOrden = async (id: string, lecturaId: string): Promise<void> => {
-    await RestAPI.delete(`${baseUrl}/${id}/lectura/${lecturaId}`, "Error al borrar la lectura");
+    await RestAPI.delete(`${baseUrl}/${id}/lectura/${lecturaId}`, tAlmacen("orden.errorAlBorrarLaLectura"));
 };
 
 export const registrarLecturaUbicacionOrden = async (
@@ -461,7 +495,7 @@ export const registrarLecturaUbicacionOrden = async (
             ubicacion_destino_id: lectura.idUbicacionDestino,
             caja_destino_id: lectura.idCajaDestino,
         },
-        "Error al registrar lectura de ubicación de la orden"
+        tAlmacen("orden.errorAlRegistrarLecturaDeUbicacion")
     );
 };
 
@@ -469,13 +503,13 @@ export const postEntradaDesdePedido: PostEntradaDesdePedido = async (nueva: Nuev
     const respuesta = await RestAPI.post(
         `${baseUrl}/desde_pedido_compra`,
         { ubicacion_id: nueva.ubicacionId, pedido_id: nueva.pedidoCompraId },
-        "Error al crear entrada desde pedido de compra"
+        tAlmacen("orden.errorAlCrearEntradaDesdePedido")
     );
     return respuesta.id as string;
 };
 
 export const adquirirOrden: AdquirirOrden = async (id) => {
-    await RestAPI.patch(`${baseUrl}/${id}/adquirir`, {}, "Error al adquirir la orden");
+    await RestAPI.patch(`${baseUrl}/${id}/adquirir`, {}, tAlmacen("orden.errorAlAdquirirLaOrden"));
 };
 
 export interface DevolucionSobrante {
@@ -497,17 +531,17 @@ export const devolverSobrante = async (id: string, devolucion: DevolucionSobrant
             ubicacion_destino_id: devolucion.idUbicacionDestino,
             caja_destino_id: devolucion.idCajaDestino,
         },
-        "Error al devolver el sobrante"
+        tAlmacen("orden.errorAlDevolverElSobrante")
     );
 };
 
 export const terminarOrden: TerminarOrden = async (id) => {
-    await RestAPI.patch(`${baseUrl}/${id}/terminar`, {}, "Error al terminar la orden");
+    await RestAPI.patch(`${baseUrl}/${id}/terminar`, {}, tAlmacen("orden.errorAlTerminarLaOrden"));
 };
 
 export const albaranarOrden: AlbaranarOrden = async (id) => {
     const respuesta = await RestAPI.patch(
-        `${baseUrl}/${id}/albaranar`, {}, "Error al albaranar la orden",
+        `${baseUrl}/${id}/albaranar`, {}, tAlmacen("orden.errorAlAlbaranarLaOrden"),
     ) as unknown as { albaranes?: { id: string | number; codigo: string }[] } | undefined;
     return (respuesta?.albaranes ?? []).map((a) => ({ id: String(a.id), codigo: a.codigo }));
 };
@@ -546,10 +580,37 @@ export const getDiferenciasPedidoOrden: GetDiferenciasPedidoOrden = async (id) =
 };
 
 export const getReportEtiquetasOrden: GetReportEtiquetasOrden = async (id) =>
-    RestAPI.blob(`/almacen/caja/report-por-orden-origen/${id}`, "Error al obtener el report de etiquetas");
+    RestAPI.blob(`/almacen/caja/report-por-orden-origen/${id}`, tAlmacen("orden.errorAlObtenerElReportDe"));
+
+type ImpresoraEtiquetasApi = {
+    codigo: string;
+    descripcion: string;
+    ancho_mm: number;
+    alto_mm: number;
+    modo_salida: string;
+};
+
+export const getImpresorasEtiquetas: GetImpresorasEtiquetas = async () => {
+    const respuesta = await RestAPI.get<{ datos: ImpresoraEtiquetasApi[] }>("/almacen/impresora");
+    return respuesta.datos.map((api) => ({
+        codigo: api.codigo,
+        descripcion: api.descripcion,
+        anchoMm: api.ancho_mm,
+        altoMm: api.alto_mm,
+        modoSalida: api.modo_salida,
+    }));
+};
+
+export const postImprimirEtiquetasOrden: PostImprimirEtiquetasOrden = async (ordenId, impresora) => {
+    await RestAPI.post(
+        `/almacen/caja/imprimir-etiquetas-por-orden-origen/${ordenId}`,
+        { impresora },
+        tAlmacen("orden.errorAlImprimirLasEtiquetas"),
+    );
+};
 
 export const postColocacion: PostColocacion = async (id) => {
-    const respuesta = await RestAPI.post(`${baseUrl}/${id}/colocacion`, {}, "Error al crear la orden de colocación");
+    const respuesta = await RestAPI.post(`${baseUrl}/${id}/colocacion`, {}, tAlmacen("orden.errorAlCrearLaOrdenDe"));
     return respuesta.id as string;
 };
 
@@ -565,13 +626,13 @@ export const crearLineaSubcajaPalet = async (
             caja_origen_id: datos.idCajaOrigen,
             ubicacion_destino_id: datos.idUbicacionDestino,
         },
-        "Error al crear línea de subcaja de palé"
+        tAlmacen("orden.errorAlCrearLineaDeSubcaja")
     );
 };
 
 
 export const crearCajasOrden = async (ordenId: string): Promise<void> => {
-    await RestAPI.post(`${baseUrl}/${ordenId}/cajas`, {}, "Error al crear cajas de la orden");
+    await RestAPI.post(`${baseUrl}/${ordenId}/cajas`, {}, tAlmacen("orden.errorAlCrearCajasDeLa"));
 };
 
 
@@ -655,7 +716,166 @@ const fechaLocalIso = (fecha: Date): string => {
     return `${fecha.getFullYear()}-${mes}-${dia}`;
 };
 
-export const envioAgenciaAApi = (envio: NuevoEnvioAgencia) => ({
+interface AgenciaEnvioApi {
+    codigo: string;
+    nombre: string;
+    servicios: { codigo: string; descripcion: string }[];
+    servicio_por_defecto?: string | null;
+    posiciones_etiqueta?: { codigo: number; descripcion: string }[];
+    permite_crear_recogida?: boolean;
+    permite_manifiesto?: boolean;
+    permite_lineas?: boolean;
+    tipos_pale?: string[];
+    direccion_etiqueta?: { lineas: number; caracteres: number } | null;
+    funciones?: string[];
+}
+
+interface DestinatarioEnvioApi {
+    nombre: string;
+    nif: string | null;
+    tipo_via: string | null;
+    via: string;
+    numero: string | null;
+    otros: string | null;
+    cod_postal: string | null;
+    ciudad: string;
+    provincia: string | null;
+    cod_pais_iso: string | null;
+    contacto: string | null;
+    telefono: string | null;
+    email: string | null;
+}
+
+export const agenciaEnvioDesdeApi = (a: AgenciaEnvioApi): AgenciaEnvio => ({
+    codigo: a.codigo,
+    nombre: a.nombre,
+    servicios: a.servicios,
+    servicioPorDefecto: a.servicio_por_defecto ?? null,
+    posicionesEtiqueta: a.posiciones_etiqueta ?? [],
+    permiteCrearRecogida: a.permite_crear_recogida ?? false,
+    permiteManifiesto: a.permite_manifiesto ?? false,
+    permiteLineas: a.permite_lineas ?? false,
+    tiposPale: a.tipos_pale ?? [],
+    direccionEtiqueta: a.direccion_etiqueta ?? null,
+    // Solo las que este frontend sabe hacer.
+    funciones: (a.funciones ?? []).filter((f): f is FuncionAgencia => f in NOMBRES_FUNCION_AGENCIA),
+});
+
+interface MercanciaPeligrosaEnvioApi {
+    tipo: string | null;
+    numero_un: string | null;
+    clase: string | null;
+    sustancia: string | null;
+    embalaje: string | null;
+    medioambiente: boolean;
+    categoria_transporte: string | null;
+    punto_inflamacion: string | null;
+    grupo_embalaje: string | null;
+    capacidad: number | null;
+}
+
+interface LineaEnvioApi {
+    contenido: string;
+    etiquetas: number;
+    bultos: number;
+    embalaje: string;
+    largo: number;
+    ancho: number;
+    alto: number;
+    kilos: number;
+    posicion_pale: number;
+    adr: MercanciaPeligrosaEnvioApi | null;
+}
+
+export const lineaEnvioDesdeApi = (l: LineaEnvioApi): LineaEnvio => ({
+    contenido: l.contenido ?? "",
+    etiquetas: Number(l.etiquetas),
+    bultos: Number(l.bultos),
+    embalaje: l.embalaje ?? "",
+    largo: Number(l.largo),
+    ancho: Number(l.ancho),
+    alto: Number(l.alto),
+    kilos: Number(l.kilos),
+    posicionPale: Number(l.posicion_pale ?? 1),
+    adr: l.adr
+        ? {
+            tipo: l.adr.tipo, numeroUn: l.adr.numero_un, clase: l.adr.clase,
+            sustancia: l.adr.sustancia, embalaje: l.adr.embalaje,
+            medioambiente: !!l.adr.medioambiente,
+            categoriaTransporte: l.adr.categoria_transporte,
+            puntoInflamacion: l.adr.punto_inflamacion,
+            grupoEmbalaje: l.adr.grupo_embalaje, capacidad: l.adr.capacidad,
+        }
+        : null,
+});
+
+export const lineaEnvioAApi = (l: LineaEnvio): LineaEnvioApi => ({
+    contenido: l.contenido,
+    etiquetas: l.etiquetas,
+    bultos: l.bultos,
+    embalaje: l.embalaje,
+    largo: l.largo,
+    ancho: l.ancho,
+    alto: l.alto,
+    kilos: l.kilos,
+    posicion_pale: l.posicionPale,
+    adr: l.adr
+        ? {
+            tipo: l.adr.tipo, numero_un: l.adr.numeroUn, clase: l.adr.clase,
+            sustancia: l.adr.sustancia, embalaje: l.adr.embalaje,
+            medioambiente: l.adr.medioambiente,
+            categoria_transporte: l.adr.categoriaTransporte,
+            punto_inflamacion: l.adr.puntoInflamacion,
+            grupo_embalaje: l.adr.grupoEmbalaje, capacidad: l.adr.capacidad,
+        }
+        : null,
+});
+
+export const getLineasEnvio: GetLineasEnvio = async (albaranId, agenciaId) => {
+    const respuesta = await RestAPI.get<{ datos: LineaEnvioApi[] }>(
+        `${urlEnvioAgencia}/${albaranId}/lineas/${agenciaId}`);
+    return respuesta.datos.map(lineaEnvioDesdeApi);
+};
+
+export const destinatarioEnvioDesdeApi = (d: DestinatarioEnvioApi): DestinatarioEnvio => ({
+    nombre: d.nombre ?? "",
+    nif: d.nif ?? "",
+    tipoVia: d.tipo_via ?? "",
+    via: d.via ?? "",
+    numero: d.numero ?? "",
+    otros: d.otros ?? "",
+    codPostal: d.cod_postal ?? "",
+    ciudad: d.ciudad ?? "",
+    provincia: d.provincia ?? "",
+    codPaisIso: d.cod_pais_iso ?? "",
+    contacto: d.contacto ?? "",
+    telefono: d.telefono ?? "",
+    email: d.email ?? "",
+});
+
+const textoONulo = (texto: string): string | null => texto.trim() || null;
+
+const destinatarioEnvioAApi = (envio: NuevoEnvioAgencia): DestinatarioEnvioApi => ({
+    nombre: envio.destNombre.trim(),
+    nif: textoONulo(envio.destNif),
+    tipo_via: textoONulo(envio.destTipoVia),
+    via: envio.destVia.trim(),
+    numero: textoONulo(envio.destNumero),
+    otros: textoONulo(envio.destOtros),
+    cod_postal: textoONulo(envio.destCodPostal),
+    ciudad: envio.destCiudad.trim(),
+    provincia: textoONulo(envio.destProvincia),
+    cod_pais_iso: textoONulo(envio.destCodPaisIso.toUpperCase()),
+    contacto: textoONulo(envio.destContacto),
+    telefono: textoONulo(envio.destTelefono),
+    email: textoONulo(envio.destEmail),
+});
+
+/** `lineas`: las de la tabla (agencias con líneas); `conPales`: si la agencia agrupa en palés. */
+export const envioAgenciaAApi = (
+    envio: NuevoEnvioAgencia,
+    { lineas = [], conPales = false }: { lineas?: LineaEnvio[]; conPales?: boolean } = {},
+) => ({
     albaran_id: envio.albaranId,
     agencia_id: envio.agenciaId,
     servicio: envio.servicio,
@@ -663,18 +883,93 @@ export const envioAgenciaAApi = (envio: NuevoEnvioAgencia) => ({
     kilos: Number(envio.kilos),
     fecha_recogida: fechaLocalIso(new Date(envio.fechaRecogida)),
     observaciones: envio.observaciones || null,
+    posicion_etiqueta: envio.posicionEtiqueta ? Number(envio.posicionEtiqueta) : null,
+    crear_recogida: envio.crearRecogida,
+    destinatario: destinatarioEnvioAApi(envio),
+    lineas: lineas.length > 0 ? lineas.map(lineaEnvioAApi) : null,
+    pales: conPales && envio.agrupadoEnPales
+        ? { tipo: envio.tipoPale, numero: Number(envio.numPales) }
+        : null,
 });
 
 export const getAgenciasEnvio: GetAgenciasEnvio = async () => {
-    const respuesta = await RestAPI.get<{ datos: AgenciaEnvio[] }>(`${urlEnvioAgencia}/agencias`);
-    return respuesta.datos;
+    const respuesta = await RestAPI.get<{ datos: AgenciaEnvioApi[] }>(`${urlEnvioAgencia}/agencias`);
+    return respuesta.datos.map(agenciaEnvioDesdeApi);
 };
 
-export const postEnvioAgencia: PostEnvioAgencia = async (ordenId, envio) => {
+interface DatosEnvioApi {
+    destinatario: DestinatarioEnvioApi;
+    bultos: number | null;
+    kilos: number | null;
+}
+
+export const datosEnvioDesdeApi = (d: DatosEnvioApi): DatosEnvioAlbaran => ({
+    destinatario: destinatarioEnvioDesdeApi(d.destinatario),
+    bultos: d.bultos ?? null,
+    kilos: d.kilos ?? null,
+});
+
+interface PasoSeguimientoEnvioApi {
+    momento: string | null;
+    codigo: string | null;
+    descripcion: string;
+    incidencia: string | null;
+}
+
+interface SeguimientoEnvioApi {
+    agencia: string;
+    numero_tracking: string;
+    estados: PasoSeguimientoEnvioApi[];
+    recogida: { numero: string; situaciones: PasoSeguimientoEnvioApi[] } | null;
+    errores: string[];
+    url_seguimiento?: string | null;
+}
+
+const pasoSeguimientoDesdeApi = (p: PasoSeguimientoEnvioApi): PasoSeguimientoEnvio => ({
+    momento: p.momento ? new Date(p.momento) : null,
+    codigo: p.codigo ?? null,
+    descripcion: p.descripcion ?? "",
+    incidencia: p.incidencia ?? null,
+});
+
+export const seguimientoEnvioDesdeApi = (s: SeguimientoEnvioApi): SeguimientoEnvio => ({
+    agencia: s.agencia,
+    numeroTracking: s.numero_tracking,
+    estados: (s.estados ?? []).map(pasoSeguimientoDesdeApi),
+    recogida: s.recogida
+        ? { numero: s.recogida.numero, situaciones: (s.recogida.situaciones ?? []).map(pasoSeguimientoDesdeApi) }
+        : null,
+    errores: s.errores ?? [],
+    urlSeguimiento: s.url_seguimiento ?? null,
+});
+
+export const getSeguimientoEnvio: GetSeguimientoEnvio = async (albaranId) => {
+    const respuesta = await RestAPI.get<{ datos: SeguimientoEnvioApi }>(
+        `${urlEnvioAgencia}/${albaranId}/seguimiento`);
+    return seguimientoEnvioDesdeApi(respuesta.datos);
+};
+
+export const getDatosEnvio: GetDatosEnvio = async (albaranId) => {
+    const respuesta = await RestAPI.get<{ datos: DatosEnvioApi }>(
+        `${urlEnvioAgencia}/${albaranId}/datos_envio`);
+    return datosEnvioDesdeApi(respuesta.datos);
+};
+
+export const postConfirmarEnvio: PostConfirmarEnvio = async (albaranId) => {
+    await RestAPI.post(`${urlEnvioAgencia}/${albaranId}/confirmar`, {},
+        "Error al confirmar el envío a la agencia");
+};
+
+export const postAnularEnvio: PostAnularEnvio = async (albaranId) => {
+    await RestAPI.post(`${urlEnvioAgencia}/${albaranId}/anular`, {},
+        "Error al anular el envío en la agencia");
+};
+
+export const postEnvioAgencia: PostEnvioAgencia = async (ordenId, envio, opciones) => {
     const respuesta = await RestAPI.post(
         `${baseUrl}/${ordenId}/envio_agencia`,
-        envioAgenciaAApi(envio),
-        "Error al generar el envío por agencia",
+        envioAgenciaAApi(envio, opciones),
+        tAlmacen("orden.errorAlGenerarElEnvioPor"),
     ) as unknown as { albaran_id: string; agencia_id: string; numero_tracking: string };
     return {
         albaranId: String(respuesta.albaran_id),
@@ -683,11 +978,23 @@ export const postEnvioAgencia: PostEnvioAgencia = async (ordenId, envio) => {
     };
 };
 
+export const getManifiestoEnvios: GetManifiestoEnvios = async (agenciaId, fecha) =>
+    RestAPI.blob(
+        `${urlEnvioAgencia}/manifiesto/${agenciaId}?fecha=${fechaLocalIso(new Date(fecha))}`,
+        "Error al obtener el manifiesto de envíos",
+    );
+
 export const getEtiquetaEnvio: GetEtiquetaEnvio = async (albaranId) =>
-    RestAPI.blob(`${urlEnvioAgencia}/${albaranId}/etiqueta`, "Error al obtener la etiqueta del envío");
+    RestAPI.blob(`${urlEnvioAgencia}/${albaranId}/etiqueta`, tAlmacen("orden.errorAlObtenerLaEtiquetaDel"));
 
 export interface RecorridoOrdenApi {
     orden_id: string;
+    estado?: string;
+    calculo?: "DISTANCIA" | "FORMULA";
+    motivo?: MotivoRecorridoFormula | null;
+    metros?: number | null;
+    inicio_ubicacion_id?: string | null;
+    fin_ubicacion_id?: string | null;
     modulos_recorridos: number;
     pasillos_cruzados: number;
     paradas: {
@@ -699,12 +1006,19 @@ export interface RecorridoOrdenApi {
         modulo?: number | null;
         nivel?: number | null;
         hueco?: number | null;
+        accion?: AccionParada;
         lineas: { linea_id: string; sku: string; pendiente: number }[];
     }[];
 }
 
 export const recorridoOrdenDesdeApi = (r: RecorridoOrdenApi): RecorridoOrden => ({
     ordenId: r.orden_id,
+    estado: r.estado ?? "",
+    calculo: r.calculo ?? "FORMULA",
+    motivo: r.motivo ?? null,
+    metros: r.metros ?? null,
+    inicioUbicacionId: r.inicio_ubicacion_id ?? null,
+    finUbicacionId: r.fin_ubicacion_id ?? null,
     modulosRecorridos: r.modulos_recorridos,
     pasillosCruzados: r.pasillos_cruzados,
     paradas: r.paradas.map((p) => ({
@@ -716,6 +1030,7 @@ export const recorridoOrdenDesdeApi = (r: RecorridoOrdenApi): RecorridoOrden => 
         modulo: p.modulo ?? null,
         nivel: p.nivel ?? null,
         hueco: p.hueco ?? null,
+        accion: p.accion ?? "RECOGER",
         lineas: p.lineas.map((l) => ({
             lineaId: String(l.linea_id),
             sku: l.sku,

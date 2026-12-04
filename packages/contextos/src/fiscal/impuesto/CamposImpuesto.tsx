@@ -5,9 +5,10 @@ import { ejercicioActual } from "#/contabilidad/asiento/dominio.ts";
 import { CampoSubcuenta } from "#/contabilidad/comun/componentes/CampoCodigoContable.tsx";
 import { FilaFormulario } from "#/contabilidad/comun/componentes/FilaFormulario.tsx";
 import { UiProps } from "../comun/maestro/diseño.ts";
-import { SUBCUENTAS_COMPRAS, SUBCUENTAS_VENTAS, TIPOS_BIENES } from "./subcuentas.ts";
+import { SUBCUENTAS_COMPRAS, SUBCUENTAS_VENTAS, TIPOS_BIENES, textoTipoBienes } from "./subcuentas.ts";
+import { useTFiscal } from "#/fiscal/i18n/index.ts";
 
-const opcionesTipoBienes = TIPOS_BIENES.map((t) => ({ valor: t, descripcion: t }));
+const opcionesTipoBienes = () => TIPOS_BIENES.map((tipo) => ({ valor: tipo, descripcion: textoTipoBienes(tipo) }));
 
 const Subcuentas = ({ uiProps, lista, ejercicioId }: {
     uiProps: UiProps;
@@ -26,21 +27,22 @@ const Subcuentas = ({ uiProps, lista, ejercicioId }: {
  * en las pestañas «Contabilidad Compras» y «Contabilidad Ventas» (tbwContabilidad).
  * Las subcuentas son del ejercicio actual (el mismo con el que se guardan). */
 export const CamposImpuesto = ({ uiProps }: { uiProps: UiProps }) => {
+    const t = useTFiscal();
     const ejercicioId = ejercicioActual();
     return (
         <>
-            <QInput label="Descripción" {...uiProps("descripcion")} />
+            <QInput label={t("impuesto.descripcion")} {...uiProps("descripcion")} />
             <FilaFormulario>
-                <QInput label="% I.V.A." {...uiProps("iva")} />
-                <QInput label="% Rec. equivalencia" {...uiProps("recargo")} />
-                <QSelect label="Tipo de bienes" opciones={opcionesTipoBienes} {...uiProps("tipoBienes")} />
+                <QInput label={t("impuesto.pctIvaLargo")} {...uiProps("iva")} />
+                <QInput label={t("impuesto.pctRecEquivalencia")} {...uiProps("recargo")} />
+                <QSelect label={t("impuesto.tipoDeBienes")} opciones={opcionesTipoBienes()} {...uiProps("tipoBienes")} />
             </FilaFormulario>
             <div className="CamposImpuesto-contabilidad">
                 <Tabs children={[
-                    <Tab key="compras" label="Contabilidad Compras">
+                    <Tab key="compras" label={t("impuesto.contabilidadCompras")}>
                         <Subcuentas uiProps={uiProps} lista={SUBCUENTAS_COMPRAS} ejercicioId={ejercicioId} />
                     </Tab>,
-                    <Tab key="ventas" label="Contabilidad Ventas">
+                    <Tab key="ventas" label={t("impuesto.contabilidadVentas")}>
                         <Subcuentas uiProps={uiProps} lista={SUBCUENTAS_VENTAS} ejercicioId={ejercicioId} />
                     </Tab>,
                 ]} />

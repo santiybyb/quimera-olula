@@ -1,3 +1,4 @@
+import { tCompras } from "#/compras/i18n/index.ts";
 import { empresaActual } from "#/valores/empresaActual.ts";
 import { RestAPI } from "@olula/lib/api/rest_api.ts";
 import ApiUrls from "../comun/urls.ts";
@@ -20,6 +21,7 @@ import {
     GetLineaAlbaran,
     GetLineasAlbaran,
     LineaAlbaran,
+    MovimientoLote,
     NuevaLineaAlbaran,
     NuevoAlbaran,
     NuevoAlbaranProveedorNoRegistrado,
@@ -29,6 +31,9 @@ import {
     PostLineasAlbaran,
     QueryNuevaLineaAlbaran,
 } from "./diseño.ts";
+import { DatosEnvioMailDocumento } from "#/comun/correo/documentos/diseño.ts";
+import { getDatosEnvioMailDocumento } from "#/comun/correo/documentos/infraestructura.ts";
+import { tComun } from "#/comun/i18n/index.ts";
 import { getTraza } from "#/comun/componentes/traza/infraestructura.ts";
 
 const baseUrl = new ApiUrls().ALBARAN;
@@ -82,6 +87,15 @@ export interface LineaAlbaranApi {
     tipo_iva: number;
     tipo_recargo: number;
     tipo_irpf: number;
+    por_lotes?: boolean;
+    movimientos?: MovimientoLoteApi[];
+}
+
+interface MovimientoLoteApi {
+    id: string;
+    cantidad: number;
+    fecha: string;
+    lote_id: string | null;
 }
 
 interface NuevaLineaAlbaranApi {
@@ -201,6 +215,15 @@ export const lineaAlbaranDesdeApi = (api: LineaAlbaranApi): LineaAlbaran => ({
     tipoIva: api.tipo_iva,
     tipoRecargo: api.tipo_recargo,
     tipoIrpf: api.tipo_irpf,
+    porLotes: api.por_lotes ?? false,
+    movimientos: (api.movimientos ?? []).map(movimientoLoteDesdeApi),
+});
+
+const movimientoLoteDesdeApi = (m: MovimientoLoteApi): MovimientoLote => ({
+    id: m.id,
+    cantidad: m.cantidad,
+    fecha: m.fecha,
+    loteId: m.lote_id,
 });
 
 const esProveedorNoRegistrado = (
@@ -314,7 +337,7 @@ export const getAlbaran: GetAlbaran = async (id) =>
     await RestAPI.getItem<Albaran, AlbaranApi>(
         `${baseUrl}/${id}`,
         albaranDesdeApi,
-        "Error al obtener el albarán"
+        tCompras("albaran.errores.obtener")
     );
 
 export const getAlbaranes: GetAlbaranes = async (criteria) =>
@@ -322,14 +345,14 @@ export const getAlbaranes: GetAlbaranes = async (criteria) =>
         baseUrl,
         criteria,
         albaranDesdeApi,
-        "Error al obtener los albaranes"
+        tCompras("albaran.errores.obtenerLista")
     );
 
 export const postAlbaran: PostAlbaran = async (nuevoAlbaran) => {
     const respuesta = await RestAPI.post<NuevoAlbaranApi>(
         baseUrl,
         nuevoAlbaranAApi(nuevoAlbaran),
-        "Error al crear el albarán"
+        tCompras("albaran.errores.crear")
     );
     return respuesta.id;
 };
@@ -348,7 +371,7 @@ export const albaranarPedidos: AlbaranarPedidos = async (pedidoIds, lineas) => {
                 }
                 : {}),
         },
-        "Error al albaranar los pedidos"
+        tCompras("albaran.errores.albaranarPedidos")
     )) as unknown as { albaran_id: string; codigo: string };
     return { id: respuesta.albaran_id, codigo: respuesta.codigo };
 };
@@ -357,36 +380,40 @@ export const patchAlbaran: PatchAlbaran = async (id, cambios) => {
     await RestAPI.patch(
         `${baseUrl}/${id}`,
         { cambios: cambiosAlbaranAApi(cambios) },
-        "Error al guardar el albarán"
+        tCompras("albaran.errores.guardar")
     );
 };
 
 export const deleteAlbaran: DeleteAlbaran = async (id) => {
-    await RestAPI.delete(`${baseUrl}/${id}`, "Error al borrar el albarán");
+    await RestAPI.delete(`${baseUrl}/${id}`, tCompras("albaran.errores.borrar"));
 };
 
 export const getReportAlbaran: GetReportAlbaran = async (id) =>
-    await RestAPI.blob(`${baseUrl}/${id}/report`, "Error al obtener el report del albarán");
+    await RestAPI.blob(`${baseUrl}/${id}/report`, tCompras("albaran.errores.report"));
+
+/** Datos para enviar el documento por correo (destinatario, plantilla de email…). */
+export const getDatosEnvioMailAlbaran = async (id: string): Promise<DatosEnvioMailDocumento> =>
+    getDatosEnvioMailDocumento(`${baseUrl}/${id}/envio_mail`, tComun("correoDocumentos.albaran.errorDatos"));
 
 export const getLineasAlbaran: GetLineasAlbaran = async (id) =>
     await RestAPI.getLista<LineaAlbaran, LineaAlbaranApi>(
         `${baseUrl}/${id}/linea`,
         lineaAlbaranDesdeApi,
-        "Error al obtener las líneas del albarán"
+        tCompras("albaran.errores.obtenerLineas")
     );
 
 export const getLineaAlbaran: GetLineaAlbaran = async (id, lineaId) =>
     await RestAPI.getItem<LineaAlbaran, LineaAlbaranApi>(
         `${baseUrl}/${id}/linea/${lineaId}`,
         lineaAlbaranDesdeApi,
-        "Error al obtener la línea"
+        tCompras("albaran.errores.obtenerLinea")
     );
 
 export const postLineasAlbaran: PostLineasAlbaran = async (id, lineas) => {
     const respuesta = await RestAPI.post<{ lineas: NuevaLineaAlbaranApi[] }>(
         `${baseUrl}/${id}/linea`,
         { lineas: lineas.map(nuevaLineaAApi) },
-        "Error al crear las líneas del albarán"
+        tCompras("albaran.errores.crearLineas")
     );
     const { lineas: ids } = respuesta as unknown as { lineas: string[] };
     return ids;
@@ -407,7 +434,7 @@ export const queryNuevaLineaAlbaran: QueryNuevaLineaAlbaran = async (id, linea) 
     >(
         `${baseUrl}/${id}/nueva_linea`,
         queryNuevaLineaAApi(linea),
-        "Error al calcular la nueva línea del albarán"
+        tCompras("albaran.errores.nuevaLinea")
     );
     return queryNuevaLineaDesdeApi(linea, respuesta);
 };
@@ -416,7 +443,7 @@ export const patchLineaAlbaran: PatchLineaAlbaran = async (id, lineaId, cambios)
     await RestAPI.patch(
         `${baseUrl}/${id}/linea/${lineaId}`,
         { cambios: cambiosLineaAApi(cambios) },
-        "Error al actualizar la línea"
+        tCompras("albaran.errores.actualizarLinea")
     );
 };
 
@@ -424,7 +451,7 @@ export const borrarLineasAlbaran: BorrarLineasAlbaran = async (id, lineas) => {
     await RestAPI.patch(
         `${baseUrl}/${id}/linea/borrar`,
         { lineas },
-        "Error al borrar las líneas del albarán"
+        tCompras("albaran.errores.borrarLineas")
     );
 };
 

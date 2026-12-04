@@ -3,8 +3,7 @@ import {
   ElementoMenu,
   ElementoMenuHijo,
   ElementoMenuPadre,
-  pluginsActivos,
-  disponibleEnSaas,
+  visibleEnMenu,
 } from "@olula/lib/menu.ts";
 
 /** Pantalla del menú ya aplanada (grupo › pantalla) para buscar y listar. */
@@ -47,13 +46,14 @@ export const partesCoincidencia = (
 export const esPadre = (e: ElementoMenu): e is ElementoMenuPadre =>
   "subelementos" in e && e.subelementos.length > 0;
 
-/** Pantallas visibles para el usuario, en el orden del menú. */
+/** Pantallas visibles para el usuario, en el orden del menú. Sin sesión solo
+ *  las marcadas como `publico`. */
 export const aplanarMenu = (
   menu: ElementoMenu[],
-  puede: (regla: string | string[]) => boolean
+  puede: (regla: string | string[]) => boolean,
+  conSesion = true
 ): PantallaMenu[] => {
-  const visible = (e: ElementoMenu) =>
-    (!e.regla || puede(e.regla)) && pluginsActivos(e) && disponibleEnSaas(e);
+  const visible = (e: ElementoMenu) => visibleEnMenu(e, puede, conSesion);
   const pantalla = (hijo: ElementoMenuHijo, grupo: string): PantallaMenu => ({
     nombre: hijo.nombre,
     grupo,
@@ -71,6 +71,20 @@ export const aplanarMenu = (
         ? [pantalla(e as ElementoMenuHijo, "")]
         : []
   );
+};
+
+/** Pantalla con nombre y grupo traducidos; los nombres en español quedan como
+ *  sinónimos, así que la búsqueda encuentra la pantalla en los dos idiomas. */
+export const traducirPantalla = (
+  pantalla: PantallaMenu,
+  traducir: (nombre: string) => string
+): PantallaMenu => {
+  const nombre = traducir(pantalla.nombre);
+  const grupo = pantalla.grupo ? traducir(pantalla.grupo) : pantalla.grupo;
+  const originales = [pantalla.nombre, pantalla.grupo].filter(
+    (texto, i) => texto && texto !== [nombre, grupo][i]
+  );
+  return { ...pantalla, nombre, grupo, alias: [...pantalla.alias, ...originales] };
 };
 
 /** La pantalla del menú que corresponde a la ruta (incluye detalles: /x/123). */

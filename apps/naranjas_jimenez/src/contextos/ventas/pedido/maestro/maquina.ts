@@ -1,8 +1,13 @@
 import { Maquina } from "@olula/lib/diseño.js";
 import { ContextoMaestroPedido, EstadoMaestroPedido } from "#/ventas/pedido/maestro/diseño.ts";
-import { Pedidos, ampliarPedidos, recargarPedidos } from "#/ventas/pedido/maestro/maestro.ts";
+import { maquinaEnvioEmailMaestro } from "#/comun/correo/documentos/maestro/maquina.ts";
+import { EnvioEmail, Pedidos, ampliarPedidos, recargarPedidos } from "#/ventas/pedido/maestro/maestro.ts";
 
 export const getMaquina: () => Maquina<EstadoMaestroPedido, ContextoMaestroPedido> = () => {
+    // Este maestro no ofrece la multiselección: solo los estados del envío por
+    // correo que exige el contexto común de pedidos.
+    const envioEmail = maquinaEnvioEmailMaestro(EnvioEmail);
+
     return {
         INICIAL: {
             pedido_cambiado: Pedidos.cambiar,
@@ -25,5 +30,13 @@ export const getMaquina: () => Maquina<EstadoMaestroPedido, ContextoMaestroPedid
         ALBARANES_CREADOS: {
             resultado_albaranado_cerrado: "INICIAL",
         },
+        FACTURANDO_PEDIDOS: {
+            facturado_multiple_cancelado: "INICIAL",
+        },
+        FACTURAS_CREADAS: {
+            resultado_facturado_cerrado: "INICIAL",
+        },
+        ENVIANDO_EMAIL: envioEmail.ENVIANDO_EMAIL,
+        RESUMEN_ENVIO_EMAIL: envioEmail.RESUMEN_ENVIO_EMAIL,
     };
 };

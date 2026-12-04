@@ -22,6 +22,7 @@ import { ResumenRecuento } from "./comps/ResumenRecuento.tsx";
 import { TotalesArqueo } from "./comps/TotalesArqueo.tsx";
 import { arqueoTpvVacio, ContextoArqueoTpv, metaArqueoTpv } from "./diseño.ts";
 import { getMaquina } from "./maquina.ts";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 
 export const DetalleArqueoTpv = ({
   id,
@@ -30,6 +31,7 @@ export const DetalleArqueoTpv = ({
   id?: string;
   publicar?: EmitirEvento;
 }) => {
+  const t = useTTpv();
   const contextoInicial: ContextoArqueoTpv = {
     estado: "INICIAL",
     arqueo: arqueoTpvVacio,
@@ -61,7 +63,7 @@ export const DetalleArqueoTpv = ({
     imprimir_blob(blob);
   };
 
-  const titulo = (arqueo: Entidad) => `Arqueo ${arqueo.id} estado: ${estado}`;
+  const titulo = (arqueo: Entidad) => t("arqueo.tituloDetalle", { id: arqueo.id, estado: estado === "ABIERTO" ? t("arqueo.estadoABIERTO") : estado === "CERRADO" ? t("arqueo.estadoCERRADO") : estado });
 
   return (
     <Detalle
@@ -74,22 +76,22 @@ export const DetalleArqueoTpv = ({
       <div className="DetalleArqueo">
         <quimera-formulario>
           <CompAgenteTpv
-            label="Agente de apertura"
+            label={t("arqueo.agenteApertura")}
             {...uiProps("idAgenteApertura", "agente")}
             deshabilitado={estado !== "ABIERTO"}
           />
           <QInput
-            label="Efectivo inicial"
+            label={t("comun.efectivoInicial")}
             {...uiProps("efectivoInicial")}
             deshabilitado={estado !== "ABIERTO"}
           />
           <QInput
-            label="Fecha/hora apertura"
+            label={t("arqueo.fechahoraApertura")}
             {...uiProps("fechahoraApertura")}
             deshabilitado={estado !== "ABIERTO"}
           />
           <QInput
-            label="Fecha/hora cierre"
+            label={t("arqueo.fechahoraCierre")}
             {...uiProps("fechahoraCierre")}
             soloLectura
           />
@@ -98,29 +100,29 @@ export const DetalleArqueoTpv = ({
         {estado === "ABIERTO" && (
           <div className="botones maestro-botones ">
             <QBoton onClick={() => emitir("recuento_solicitado")}>
-              Recuento de caja
+              {t("arqueo.recuentoDeCaja")}
             </QBoton>
-            <QBoton onClick={() => emitir("cierre_solicitado")}>Cerrar</QBoton>
-            <QBoton onClick={() => emitir("borrar_solicitado")}>Borrar</QBoton>
+            <QBoton onClick={() => emitir("cierre_solicitado")}>{t("comun.cerrar")}</QBoton>
+            <QBoton onClick={() => emitir("borrar_solicitado")}>{t("comun.borrar")}</QBoton>
           </div>
         )}
 
         {estado === "CERRADO" && (
           <div className="botones maestro-botones ">
             <QBoton onClick={() => emitir("reapertura_solicitada")}>
-              Reabrir
+              {t("arqueo.reabrir")}
             </QBoton>
-            <QBoton onClick={imprimir}>Imprimir</QBoton>
+            <QBoton onClick={imprimir}>{t("comun.imprimir")}</QBoton>
             <QBoton onClick={imprimir_pagina_blanca}>
-              Test Cajón
+              {t("arqueo.testCajon")}
             </QBoton>
           </div>
         )}
 
         <ResumenRecuento arqueo={arqueo} />
-        {`Diferencias Efectivo: ${moneda(arqueo.recuentoEfectivo - arqueo.pagosEfectivo)}  -  `}
-        {`Diferencias Tarjeta: ${moneda(arqueo.recuentoTarjeta - arqueo.pagosTarjeta)}  -  `}
-        {`Diferencias Vale: ${moneda(arqueo.recuentoVales - arqueo.pagosVale)}`}
+        {`${t("arqueo.diferenciasEfectivo", { importe: moneda(arqueo.recuentoEfectivo - arqueo.pagosEfectivo) })}  -  `}
+        {`${t("arqueo.diferenciasTarjeta", { importe: moneda(arqueo.recuentoTarjeta - arqueo.pagosTarjeta) })}  -  `}
+        {t("arqueo.diferenciasVale", { importe: moneda(arqueo.recuentoVales - arqueo.pagosVale) })}
         <TotalesArqueo arqueo={arqueo} />
         <ListaPagos arqueoId={arqueo.id} />
         <MovimientosEfectivo

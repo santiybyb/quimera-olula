@@ -18,6 +18,7 @@ import {
     PostRecarga,
     TipoNivel,
 } from "./diseño.ts";
+import { tAnalisis } from "#/analisis/i18n/index.ts";
 
 const baseUrl = new AnalisisUrls().CUBO;
 
@@ -162,9 +163,9 @@ export const postPivot: PostPivot = async (cuboId, peticion) => {
 };
 
 export const exportarPivot: ExportarPivot = (cuboId, peticion) =>
-    RestAPI.postBlob(`${baseUrl}/${cuboId}/exportar`, peticionApi(peticion), "Error al exportar a Excel");
+    RestAPI.postBlob(`${baseUrl}/${cuboId}/exportar`, peticionApi(peticion), tAnalisis("cubo.errorAlExportar"));
 
 export const postRecarga: PostRecarga = async (cuboId, ejercicios) => {
-    const respuesta = await RestAPI.post(`${baseUrl}/${cuboId}/recarga`, { ejercicios }, "Error al pedir la recarga");
+    const respuesta = await RestAPI.post(`${baseUrl}/${cuboId}/recarga`, { ejercicios }, tAnalisis("cubo.errorAlPedirRecarga"));
     return String(respuesta.id);
 };

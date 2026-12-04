@@ -3,7 +3,7 @@ import {
     CamposArticuloLinea,
 } from "#/compras/comun/componentes/articulo_linea/ArticuloLinea.tsx";
 import { useAplicarImpuestoDefecto } from "#/almacen/config/useImpuestoDefecto.ts";
-import { reinicioAlCambiarArticulo } from "#/compras/comun/dominio.ts";
+import { conDecimalesCoste, reinicioAlCambiarArticulo } from "#/compras/comun/dominio.ts";
 import { GrupoIvaProducto } from "#/ventas/comun/componentes/grupo_iva_producto.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
@@ -20,6 +20,7 @@ import {
 } from "../dominio.ts";
 import { postLineaAlbaran, queryNuevaLineaAlbaran } from "../infraestructura.ts";
 import "./CrearLineaAlbaran.css";
+import { useTCompras } from "#/compras/i18n/index.ts";
 
 export const CrearLineaAlbaran = ({
     albaran,
@@ -28,6 +29,7 @@ export const CrearLineaAlbaran = ({
     albaran: Albaran;
     publicar: EmitirEvento;
 }) => {
+    const t = useTCompras();
     const inicial = useMemo(nuevaLineaAlbaranVacia, []);
 
     const onModeloListo = useCallback(
@@ -38,13 +40,16 @@ export const CrearLineaAlbaran = ({
             ) {
                 return;
             }
-            return await queryNuevaLineaAlbaran(albaran.id, linea);
+            const resultado = await queryNuevaLineaAlbaran(albaran.id, linea);
+            // Un artículo por lotes se crea con cantidad 0: la ponen sus lotes.
+            return linea.porLotes ? { ...resultado, cantidad: 0 } : resultado;
         },
         [albaran.id]
     );
 
+    const meta = useMemo(() => conDecimalesCoste(metaNuevaLineaAlbaran, "pvpUnitario"), []);
     const { modelo, uiProps, valido, set } = useModelo(
-        metaNuevaLineaAlbaran,
+        meta,
         inicial,
         onModeloListo
     );
@@ -56,15 +61,19 @@ export const CrearLineaAlbaran = ({
                 ...modelo,
                 ...cambios,
                 ...reinicioAlCambiarArticulo(cambios),
+                ...(cambios.porLotes ? { cantidad: 0 } : {}),
             });
         },
         [modelo, set]
     );
 
+    const porLotes = !!modelo.porLotes;
+
     const crear_ = useCallback(async () => {
-        const idLinea = await postLineaAlbaran(albaran.id, modelo);
-        publicar("linea_creada", idLinea);
-    }, [modelo, albaran.id, publicar]);
+        const idLinea = await postLineaAlbaran(albaran.id, porLotes ? { ...modelo, cantidad: 0 } : modelo);
+        // Por lotes: se pasa a editar la línea para añadir sus lotes y cantidades.
+        publicar(porLotes ? "linea_por_lotes_creada" : "linea_creada", idLinea);
+    }, [modelo, porLotes, albaran.id, publicar]);
 
     const cancelar_ = useCallback(
         () => publicar("alta_de_linea_cancelada"),
@@ -79,7 +88,7 @@ export const CrearLineaAlbaran = ({
         <QModal
             abierto={true}
             nombre="crearLineaAlbaranCompra"
-            titulo="Crear línea"
+            titulo={t("comun.lineas.crear")}
             onCerrar={cancelar}
         >
             <div className="CrearLineaAlbaran">
@@ -93,9 +102,13 @@ export const CrearLineaAlbaran = ({
                         onChange={onArticuloCambiado}
                         autoFocus
                     />
-                    <QInput label="Cantidad" {...uiProps("cantidad")} />
-                    <QInput label="Coste unitario" {...uiProps("pvpUnitario")} />
-                    <QInput label="Total" {...uiProps("pvpTotal")} soloLectura />
+                    {porLotes ? (
+                        <p className="aviso-por-lotes">{t("albaran.lotes.avisoPorLotes")}</p>
+                    ) : (
+                        <QInput label={t("comun.lineas.cantidad")} {...uiProps("cantidad")} />
+                    )}
+                    <QInput label={t("comun.lineas.costeUnitario")} {...uiProps("pvpUnitario")} />
+                    <QInput label={t("comun.campos.total")} {...uiProps("pvpTotal")} soloLectura />
 
                     <div className="mostrar-mas-fila">
                         <button
@@ -103,31 +116,31 @@ export const CrearLineaAlbaran = ({
                             className="mostrar-mas-btn"
                             onClick={() => setMostrarMas((v) => !v)}
                         >
-                            {mostrarMas ? "▲ Menos opciones" : "▼ Más opciones"}
+                            {mostrarMas ? t("comun.lineas.menosOpciones") : t("comun.lineas.masOpciones")}
                         </button>
                     </div>
 
                     {mostrarMas && (
                         <>
-                            <div className="seccion-separador">Descuento</div>
-                            <QInput label="% Descuento" {...uiProps("dtoPorcentual")} />
-                            <QInput label="Descuento lineal" {...uiProps("dtoLineal")} />
+                            <div className="seccion-separador">{t("comun.lineas.descuento")}</div>
+                            <QInput label={t("comun.lineas.pctDescuento")} {...uiProps("dtoPorcentual")} />
+                            <QInput label={t("comun.lineas.descuentoLineal")} {...uiProps("dtoLineal")} />
 
-                            <div className="seccion-separador">Impuestos</div>
+                            <div className="seccion-separador">{t("comun.lineas.impuestos")}</div>
                             <GrupoIvaProducto {...uiProps("grupoIvaProductoId")} />
-                            <QInput label="% IVA" {...uiProps("tipoIva")} soloLectura />
+                            <QInput label={t("comun.lineas.pctIva")} {...uiProps("tipoIva")} soloLectura />
                             <QInput
-                                label="% R.Equivalencia"
+                                label={t("comun.lineas.pctRecargo")}
                                 {...uiProps("tipoRecargo")}
                                 soloLectura
                             />
-                            <QInput label="% I.R.P.F." {...uiProps("tipoIrpf")} />
+                            <QInput label={t("comun.lineas.pctIrpf")} {...uiProps("tipoIrpf")} />
                         </>
                     )}
                 </quimera-formulario>
                 <div className="botones maestro-botones">
                     <QBoton onClick={crear} deshabilitado={!valido}>
-                        Crear
+                        {porLotes ? t("albaran.lotes.anadirCantidades") : t("comun.botones.crear")}
                     </QBoton>
                 </div>
             </div>

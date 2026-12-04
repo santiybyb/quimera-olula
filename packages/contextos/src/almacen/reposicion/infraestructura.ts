@@ -1,5 +1,6 @@
 import { RestAPI } from "@olula/lib/api/rest_api.ts";
 import { GenerarReposicion, NecesidadReposicion, OrigenReposicion, Reposicion } from "./diseño.ts";
+import { tAlmacen } from "../i18n/index.ts";
 
 const baseUrl = `/almacen/reposicion`;
 
@@ -12,6 +13,7 @@ interface OrigenReposicionApi {
 interface NecesidadReposicionApi {
     picking_fijo_id: string;
     articulo_id: string;
+    descripcion?: string;
     ubicacion_id: string;
     ubicacion: string;
     minimo: number;
@@ -46,6 +48,7 @@ const origenDesdeApi = (o: OrigenReposicionApi): OrigenReposicion => ({
 const necesidadDesdeApi = (n: NecesidadReposicionApi): NecesidadReposicion => ({
     pickingFijoId: n.picking_fijo_id,
     articuloId: n.articulo_id,
+    descripcion: n.descripcion ?? "",
     ubicacionId: n.ubicacion_id,
     ubicacion: n.ubicacion,
     minimo: n.minimo,
@@ -69,7 +72,7 @@ export const generarReposicion: GenerarReposicion = async (almacenId, simular, p
     const respuesta = await RestAPI.query<PeticionReposicionApi, ReposicionApi>(
         baseUrl,
         { almacen_id: almacenId, simular, ...(pickingFijoIds ? { picking_fijo_ids: pickingFijoIds } : {}) },
-        simular ? "Error al calcular la reposición" : "Error al generar el traspaso de reposición"
+        simular ? tAlmacen("reposicion.errorAlCalcularLaReposicion") : tAlmacen("reposicion.errorAlGenerarElTraspasoDe")
     );
     return reposicionDesdeApi(respuesta);
 };

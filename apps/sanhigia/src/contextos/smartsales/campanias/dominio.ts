@@ -1,4 +1,5 @@
 import { ProcesarContexto } from "@olula/lib/diseño.ts";
+import { enlaceEmail, enlaceLlamar, enlaceWhatsapp } from "../clientes/dominio.ts";
 import { fechaIso } from "../comun/dominio.ts";
 import {
     CampaniaAPI,
@@ -7,12 +8,17 @@ import {
     ClienteCampania,
     ClientePrevio,
     ClientePrevioAPI,
+    ConfiguracionCampania,
+    ConfiguracionCampaniaAPI,
     ContextoNuevaCampania,
     EstadoNuevaCampania,
     FormularioCampania,
+    ProductoCampania,
     ResumenCampania,
     ResumenCampaniaAPI,
     TipoCampania,
+    TipoContacto,
+    DatosContacto,
 } from "./diseño.ts";
 import { crearCampania, previsualizarCampania } from "./infraestructura.ts";
 
@@ -53,11 +59,9 @@ export const contextoInicial: ContextoNuevaCampania = {
     errores: [],
 };
 
-export const tipoProductoDe = (formulario: FormularioCampania) => {
-    if (formulario.tipo === "ventaCruzada") return "listadearticulos";
-    if (formulario.tipo === "captacion") return "subfamilia";
-    return formulario.tipoProducto;
-};
+// Venta cruzada siempre es por artículos; inactivos y afinidad, por subfamilia o por artículos.
+export const tipoProductoDe = (formulario: FormularioCampania) =>
+    formulario.tipo === "ventaCruzada" ? "listadearticulos" : formulario.tipoProducto;
 
 export const erroresCampania = (formulario: FormularioCampania): string[] => {
     const tipoProducto = tipoProductoDe(formulario);
@@ -110,7 +114,50 @@ export const campaniaListaDesdeAPI = (campania: CampaniaListaAPI): CampaniaLista
     totales: Number(campania.totales) || 0,
     ganados: Number(campania.ganados) || 0,
     perdidos: Number(campania.perdidos) || 0,
+    conseguidos: Number(campania.conseguidos) || 0,
 });
+
+export const configuracionDesdeAPI = (c: ConfiguracionCampaniaAPI): ConfiguracionCampania => ({
+    tipoProducto: c.tipoproducto,
+    subfamilia: c.subfamilia,
+    articulos: c.articulos ?? [],
+    modoIncluidos: c.modoincluidos,
+    excluidos: c.excluidos ?? [],
+    modoExcluidos: c.modoexcluidos,
+    dias: c.diasdesdeultimacompra === null ? null : Number(c.diasdesdeultimacompra),
+    desde: c.fechainicioultimacompra,
+    hasta: c.fechafinultimacompra,
+    umbral: c.umbralrecomendacion === null ? null : Number(c.umbralrecomendacion),
+});
+
+const fechaCorta = (iso: string | null) => (iso ? iso.slice(0, 10).split("-").reverse().join("/") : "—");
+
+const textoProducto = (producto: ProductoCampania) =>
+    producto.descripcion && producto.descripcion !== producto.codigo ? `${producto.descripcion} (${producto.codigo})` : producto.codigo;
+
+export type CriterioCampania = { etiqueta: string; valor: string | string[] };
+
+// Criterios de la campaña para su detalle, con las mismas etiquetas que el formulario de alta.
+export const criteriosCampania = (tipo: TipoCampania, config: ConfiguracionCampania): CriterioCampania[] => {
+    const criterios: CriterioCampania[] = [{ etiqueta: "Tipo de campaña", valor: textoTipoCampania[tipo] ?? tipo }];
+    if (tipo === "inactivos" && config.dias !== null) criterios.push({ etiqueta: "Días sin comprar", valor: String(config.dias) });
+    if (tipo === "ventaCruzada") criterios.push({ etiqueta: "Compras", valor: `Del ${fechaCorta(config.desde)} al ${fechaCorta(config.hasta)}` });
+    if (tipo === "captacion" && config.umbral !== null) criterios.push({ etiqueta: "Afinidad mínima", valor: `${Math.round(config.umbral * 100)} %` });
+
+    if (config.tipoProducto === "subfamilia") {
+        criterios.push({ etiqueta: "Subfamilia", valor: config.subfamilia ? textoProducto(config.subfamilia) : "—" });
+        return criterios;
+    }
+    criterios.push({ etiqueta: tipo === "ventaCruzada" ? "Compran estos artículos" : "Artículos", valor: config.articulos.map(textoProducto) });
+    if (tipo !== "ventaCruzada") return criterios;
+    criterios.push({ etiqueta: "Deben haber comprado", valor: config.modoIncluidos === "todos" ? "Todos" : "Alguno de ellos" });
+    if (config.excluidos.length > 0) {
+        criterios.push({ etiqueta: "Y no compran estos artículos", valor: config.excluidos.map(textoProducto) });
+        // Mismos valores que en el alta: "ninguno" es "Alguno de ellos" y "alguno" es "Todos".
+        criterios.push({ etiqueta: "Quedan fuera si compraron", valor: config.modoExcluidos === "alguno" ? "Todos" : "Alguno de ellos" });
+    }
+    return criterios;
+};
 
 export const resumenDesdeAPI = (resumen: ResumenCampaniaAPI): ResumenCampania => ({
     id: String(resumen.idcampania),
@@ -118,6 +165,8 @@ export const resumenDesdeAPI = (resumen: ResumenCampaniaAPI): ResumenCampania =>
     descripcion: resumen.descripcion,
     tipo: resumen.tipo,
     fechaAlta: resumen.fechaalta,
+    codAgente: resumen.codagente ?? null,
+    configuracion: resumen.configuracion ? configuracionDesdeAPI(resumen.configuracion) : null,
     clientes: resumen.clientes.map((c) => ({
         codCliente: c.codcliente,
         nombre: c.nombre,
@@ -138,8 +187,30 @@ export const trabajado = (cliente: ClienteCampania) => cliente.estado === "Ganad
 export const totalesCampania = (clientes: ClienteCampania[]) => ({
     total: clientes.length,
     trabajados: clientes.filter(trabajado).length,
-    ganados: clientes.filter((c) => c.estado === "Ganado").length,
+    // Conseguido = tiene pedidos de productos de la campaña desde su alta (el trato se gana al contactarlo).
+    conseguidos: clientes.filter((c) => c.ventasCampania > 0).length,
 });
+
+export const tiposContacto: { tipo: TipoContacto; texto: string; icono: string }[] = [
+    { tipo: "Llamada", texto: "Llamar", icono: "telefono" },
+    { tipo: "Email", texto: "Email", icono: "correo" },
+    { tipo: "Whatsapp", texto: "WhatsApp", icono: "whatsapp" },
+    { tipo: "Cita", texto: "Visita", icono: "calendario_evento" },
+];
+
+// Enlace que se abre al contactar (teléfono, correo o WhatsApp). La visita no abre nada fuera: va a su pantalla.
+export const enlaceContacto = (tipo: TipoContacto, { telefono, email }: DatosContacto): string | null => {
+    if (tipo === "Llamada") return enlaceLlamar(telefono);
+    if (tipo === "Email") return enlaceEmail(email);
+    if (tipo === "Whatsapp") return enlaceWhatsapp(telefono);
+    return null;
+};
+
+// Aviso si al cliente le falta el dato para ese tipo de contacto (la tarea se puede crear igualmente).
+export const avisoFaltaContacto = (tipo: TipoContacto, datos: DatosContacto): string | null => {
+    if (tipo === "Cita" || enlaceContacto(tipo, datos)) return null;
+    return tipo === "Email" ? "El cliente no tiene email." : "El cliente no tiene teléfono.";
+};
 
 export const recomendados = (clientes: ClienteCampania[]) =>
     clientes.filter((c) => !trabajado(c)).sort((a, b) => (b.afinidad ?? -1) - (a.afinidad ?? -1) || a.nombre.localeCompare(b.nombre));
@@ -149,11 +220,21 @@ export const trabajados = (clientes: ClienteCampania[]) => clientes.filter(traba
 export const conVentas = (clientes: ClienteCampania[]) =>
     clientes.filter((c) => c.ventasCampania > 0).sort((a, b) => b.ventasCampania - a.ventasCampania);
 
-export const cambiarProceso: ProcesarNuevaCampania = async (ctx, payload) => ({
+// Cambiar el tipo de campaña deja la configuración como nueva (artículos, subfamilia, fechas,
+// umbral...), que no sirve para otro tipo; se conservan el nombre y la descripción u objetivo.
+export const cambiarFormulario = (formulario: FormularioCampania, cambios: Partial<FormularioCampania>, hoy: Date = new Date()): FormularioCampania =>
+    cambios.tipo && cambios.tipo !== formulario.tipo
+        ? { ...formularioInicial(hoy), tipo: cambios.tipo, nombre: formulario.nombre, descripcion: formulario.descripcion }
+        : { ...formulario, ...cambios };
+
+// Puro: lo usan el evento "cambiar" y la pantalla al escribir (modificar, sin esperar a la máquina).
+export const aplicarCambio = (ctx: ContextoNuevaCampania, cambios: Partial<FormularioCampania>): ContextoNuevaCampania => ({
     ...ctx,
-    formulario: { ...ctx.formulario, ...(payload as Partial<FormularioCampania>) },
+    formulario: cambiarFormulario(ctx.formulario, cambios),
     errores: [],
 });
+
+export const cambiarProceso: ProcesarNuevaCampania = async (ctx, payload) => aplicarCambio(ctx, payload as Partial<FormularioCampania>);
 
 export const fijarAgenteProceso: ProcesarNuevaCampania = async (ctx, payload) => ({ ...ctx, agente: (payload as string | null) ?? null });
 

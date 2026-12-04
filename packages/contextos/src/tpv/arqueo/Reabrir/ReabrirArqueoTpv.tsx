@@ -4,6 +4,7 @@ import { EmitirEvento } from "@olula/lib/diseño.js";
 import { useCallback, useContext } from "react";
 import { ArqueoTpv } from "../diseño.ts";
 import { patchReabrirArqueo } from "../infraestructura.ts";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 
 export const ReabrirArqueoTpv = ({
     arqueo,
@@ -12,6 +13,7 @@ export const ReabrirArqueoTpv = ({
     arqueo: ArqueoTpv,
     publicar: EmitirEvento;
 }) => {
+    const t = useTTpv();
 
     const { intentar } = useContext(ContextoError);
 
@@ -27,8 +29,8 @@ export const ReabrirArqueoTpv = ({
         <QModalConfirmacion
             nombre="confirmarReabrirArqueo"
             abierto={true}
-            titulo="Reabrir arqueo"
-            mensaje="¿Está seguro de que desea reabrir el arqueo?"
+            titulo={t("arqueo.reabrirArqueo")}
+            mensaje={t("arqueo.confirmarReabrirArqueo")}
             onCerrar={() => publicar("reapertura_cancelada")}
             onAceptar={aceptar}
         />

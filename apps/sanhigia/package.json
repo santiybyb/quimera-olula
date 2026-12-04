@@ -25,6 +25,6 @@
         "quimera": "workspace:@quimera/core@*"
     },
     "devDependencies": {
-        "baseline-browser-mapping": "^2.9.19"
+        "baseline-browser-mapping": "^2.11.1"
     }
 }

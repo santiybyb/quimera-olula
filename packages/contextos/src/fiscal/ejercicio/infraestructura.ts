@@ -1,6 +1,7 @@
 import { RestAPI } from "@olula/lib/api/rest_api.ts";
 import ApiUrls from "#/contabilidad/comun/urls.ts";
 import { CambiosSecuencia, SecuenciaContabilidad, SecuenciaSerie } from "./diseño.ts";
+import { tFiscal } from "#/fiscal/i18n/index.ts";
 
 const urls = new ApiUrls();
 
@@ -37,7 +38,7 @@ export const patchSecuenciaSerie = async (
     await RestAPI.patch(
         `${urlSecuencias(ejercicioId, serieId)}/${encodeURIComponent(nombre)}`,
         cambios,
-        "Error al guardar la secuencia",
+        tFiscal("ejercicio.errorAlGuardarLaSecuencia"),
     );
 };
 

@@ -1,9 +1,12 @@
+import { CategoriaModulo } from "../catalogo/diseño.ts";
 import { RestAPI } from "@olula/lib/api/rest_api.ts";
 import ApiUrls from "../comun/urls.js";
 import {
     AccesoSoporte, CambiosTenant, EstadoProvision, EstadoTenant, GetTenant, GetTenants, ModuloTenant,
     NuevoTenant, PatchTenant, PostTenant, Provision, Tenant, UsuarioSoporte, UsuariosSoporte,
 } from "./diseño.js";
+import { OrigenModulo } from "./suscripcion/diseño.js";
+import { tSaas } from "../i18n/index.ts";
 
 interface ModuloTenantApi {
     id: string;
@@ -12,6 +15,8 @@ interface ModuloTenantApi {
     depende_de: string[];
     es_base: boolean;
     activo: boolean;
+    origen?: OrigenModulo | null;
+    categoria?: CategoriaModulo;
 }
 
 interface ProvisionApi {
@@ -64,6 +69,8 @@ export const moduloTenantDesdeApi = (m: ModuloTenantApi): ModuloTenant => ({
     dependeDe: m.depende_de ?? [],
     esBase: !!m.es_base,
     activo: !!m.activo,
+    origen: m.origen ?? null,
+    categoria: m.categoria ?? "contexto",
 });
 
 const provisionDesdeApi = (p: ProvisionApi): Provision => ({
@@ -156,46 +163,49 @@ export const postTenant: PostTenant = async (nuevo: NuevoTenant) => {
                 nombre: nuevo.adminNombre,
                 "contraseña": nuevo.adminContrasena,
             },
+            ...(nuevo.planId
+                ? { plan_id: nuevo.planId, periodicidad: nuevo.periodicidad, con_prueba: nuevo.conPrueba }
+                : {}),
         },
-        "Error al crear la empresa"
+        tSaas("tenant.errCrear")
     );
     return respuesta.id;
 };
 
 export const patchTenant: PatchTenant = async (id, cambios) => {
-    await sinCuerpo(() => RestAPI.patch(`${baseUrl}/${id}`, cambiosAApi(cambios), "Error al guardar la empresa"));
+    await sinCuerpo(() => RestAPI.patch(`${baseUrl}/${id}`, cambiosAApi(cambios), tSaas("tenant.errGuardar")));
 };
 
 const accionTenant = async (id: string, accion: string, msgError: string) =>
     RestAPI.query<unknown, Record<string, unknown>>(`${baseUrl}/${id}/${accion}`, {}, msgError);
 
 export const suspenderTenant = async (id: string): Promise<void> => {
-    await accionTenant(id, "suspender", "Error al suspender la empresa");
+    await accionTenant(id, "suspender", tSaas("tenant.errSuspender"));
 };
 
 export const reactivarTenant = async (id: string): Promise<void> => {
-    await accionTenant(id, "reactivar", "Error al reactivar la empresa");
+    await accionTenant(id, "reactivar", tSaas("tenant.errReactivar"));
 };
 
 export const bajaTenant = async (id: string): Promise<void> => {
-    await accionTenant(id, "baja", "Error al dar de baja la empresa");
+    await accionTenant(id, "baja", tSaas("tenant.errBaja"));
 };
 
 export const migrarTenant = async (id: string): Promise<void> => {
-    await accionTenant(id, "migrar", "Error al migrar la empresa");
+    await accionTenant(id, "migrar", tSaas("tenant.errMigrar"));
 };
 
 export const migrarTodosTenants = async (): Promise<void> => {
-    await RestAPI.query<unknown, Record<string, unknown>>(urls.MIGRACION, {}, "Error al lanzar la migración");
+    await RestAPI.query<unknown, Record<string, unknown>>(urls.MIGRACION, {}, tSaas("tenant.errMigracion"));
 };
 
 export const exportarTenant = async (id: string): Promise<string[]> => {
-    const r = await accionTenant(id, "exportar", "Error al exportar la empresa");
+    const r = await accionTenant(id, "exportar", tSaas("tenant.errExportar"));
     return (r.ficheros as string[]) ?? [];
 };
 
 export const getExportacion = async (id: string, fichero: string): Promise<Blob> =>
-    RestAPI.blob(`${baseUrl}/${id}/exportacion/${encodeURIComponent(fichero)}`, "Error al descargar el fichero");
+    RestAPI.blob(`${baseUrl}/${id}/exportacion/${encodeURIComponent(fichero)}`, tSaas("tenant.errDescargar"));
 
 export const descargarBlob = (blob: Blob, nombre: string): void => {
     const url = URL.createObjectURL(blob);
@@ -209,7 +219,7 @@ export const descargarBlob = (blob: Blob, nombre: string): void => {
 };
 
 export const deleteBdTenant = async (id: string): Promise<void> => {
-    await sinCuerpo(() => RestAPI.delete(`${baseUrl}/${id}/bd`, "Error al eliminar la base de datos"));
+    await sinCuerpo(() => RestAPI.delete(`${baseUrl}/${id}/bd`, tSaas("tenant.errEliminarBd")));
 };
 
 // Módulos
@@ -218,11 +228,11 @@ export const getCatalogoModulos = async (): Promise<ModuloTenant[]> =>
     RestAPI.getLista<ModuloTenant, ModuloTenantApi>(urls.MODULO, moduloTenantDesdeApi);
 
 export const activarModuloTenant = async (id: string, moduloId: string): Promise<void> => {
-    await accionTenant(id, `modulo/${moduloId}`, "Error al activar el módulo");
+    await accionTenant(id, `modulo/${moduloId}`, tSaas("tenant.errActivarModulo"));
 };
 
 export const desactivarModuloTenant = async (id: string, moduloId: string): Promise<void> => {
-    await sinCuerpo(() => RestAPI.delete(`${baseUrl}/${id}/modulo/${moduloId}`, "Error al desactivar el módulo"));
+    await sinCuerpo(() => RestAPI.delete(`${baseUrl}/${id}/modulo/${moduloId}`, tSaas("tenant.errDesactivarModulo")));
 };
 
 // Soporte
@@ -233,18 +243,18 @@ export const getUsuariosSoporte = async (id: string): Promise<UsuariosSoporte> =
 };
 
 export const patchAccesoUsuario = async (id: string, usuario: string, activo: boolean): Promise<void> => {
-    await sinCuerpo(() => RestAPI.patch(`${baseUrl}/${id}/usuario/${usuario}/acceso`, { activo }, "Error al cambiar el acceso"));
+    await sinCuerpo(() => RestAPI.patch(`${baseUrl}/${id}/usuario/${usuario}/acceso`, { activo }, tSaas("tenant.errAcceso")));
 };
 
 export const patchGrupoUsuario = async (id: string, usuario: string, grupo: string): Promise<void> => {
-    await sinCuerpo(() => RestAPI.patch(`${baseUrl}/${id}/usuario/${usuario}/grupo`, { grupo }, "Error al cambiar el grupo"));
+    await sinCuerpo(() => RestAPI.patch(`${baseUrl}/${id}/usuario/${usuario}/grupo`, { grupo }, tSaas("tenant.errGrupo")));
 };
 
 export const patchContrasenaUsuario = async (id: string, usuario: string, contrasena: string): Promise<void> => {
     await sinCuerpo(() => RestAPI.patch(
         `${baseUrl}/${id}/usuario/${usuario}/contrasena`,
         { "contraseña": contrasena },
-        "Error al cambiar la contraseña"
+        tSaas("tenant.errContrasena")
     ));
 };
 

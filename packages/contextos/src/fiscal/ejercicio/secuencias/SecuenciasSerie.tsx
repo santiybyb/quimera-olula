@@ -9,13 +9,14 @@ import { FilaFormulario } from "#/contabilidad/comun/componentes/FilaFormulario.
 import { SecuenciaSerie } from "../diseño.ts";
 import { cambiosSecuencia, datosSecuencia, metaDatosSecuencia } from "../dominio.ts";
 import { getSecuenciasSerie, patchSecuenciaSerie } from "../infraestructura.ts";
+import { tFiscal, useTFiscal } from "#/fiscal/i18n/index.ts";
 
 const metaTablaSecuencias: MetaTabla<SecuenciaSerie> = [
-    { id: "nombre", cabecera: "Nombre" },
-    { id: "descripcion", cabecera: "Descripción" },
-    { id: "valor", cabecera: "Valor", tipo: "numero" },
-    { id: "valorout", cabecera: "Valor sin bloqueo", tipo: "numero" },
-    { id: "valorini", cabecera: "Valor inicial", tipo: "numero" },
+    { id: "nombre", get cabecera() { return tFiscal("ejercicio.nombre"); } },
+    { id: "descripcion", get cabecera() { return tFiscal("ejercicio.descripcion"); } },
+    { id: "valor", get cabecera() { return tFiscal("ejercicio.valor"); }, tipo: "numero" },
+    { id: "valorout", get cabecera() { return tFiscal("ejercicio.valorSinBloqueo"); }, tipo: "numero" },
+    { id: "valorini", get cabecera() { return tFiscal("ejercicio.valorInicial"); }, tipo: "numero" },
 ];
 
 /** Formulario `secuencias` de Eneboo: el nombre no se cambia. */
@@ -23,6 +24,7 @@ const EditarSecuencia = ({ secuencia, onGuardar }: {
     secuencia: SecuenciaSerie;
     onGuardar: (s: SecuenciaSerie, cambios: ReturnType<typeof cambiosSecuencia>) => Promise<void>;
 }) => {
+    const t = useTFiscal();
     const inicial = useMemo(() => datosSecuencia(secuencia), [secuencia]);
     const { modelo, uiProps, valido } = useModelo(metaDatosSecuencia, inicial);
     const cambios = cambiosSecuencia(secuencia, modelo);
@@ -30,19 +32,19 @@ const EditarSecuencia = ({ secuencia, onGuardar }: {
         <div className="EditarSecuencia">
             <quimera-formulario>
                 <FilaFormulario columnas="1fr 2fr">
-                    <QInput label="Nombre" nombre="nombre" valor={secuencia.nombre} soloLectura />
-                    <QInput label="Descripción" {...uiProps("descripcion")} />
+                    <QInput label={t("ejercicio.nombre")} nombre="nombre" valor={secuencia.nombre} soloLectura />
+                    <QInput label={t("ejercicio.descripcion")} {...uiProps("descripcion")} />
                 </FilaFormulario>
                 <FilaFormulario>
-                    <QInput label="Valor" {...uiProps("valor")} />
-                    <QInput label="Valor sin bloqueo" {...uiProps("valorout")} />
-                    <QInput label="Valor inicial" {...uiProps("valorini")} />
+                    <QInput label={t("ejercicio.valor")} {...uiProps("valor")} />
+                    <QInput label={t("ejercicio.valorSinBloqueo")} {...uiProps("valorout")} />
+                    <QInput label={t("ejercicio.valorInicial")} {...uiProps("valorini")} />
                 </FilaFormulario>
             </quimera-formulario>
             <div className="botones maestro-botones">
                 <QBoton onClick={() => onGuardar(secuencia, cambios)}
                     deshabilitado={!valido || Object.keys(cambios).length === 0}>
-                    Guardar
+                    {t("ejercicio.guardar")}
                 </QBoton>
             </div>
         </div>
@@ -57,6 +59,7 @@ export const SecuenciasSerie = ({ ejercicioId, serieId, editable, onCerrar }: {
     editable: boolean;
     onCerrar: () => void;
 }) => {
+    const t = useTFiscal();
     const { intentar } = useContext(ContextoError);
     const [secuencias, setSecuencias] = useState<SecuenciaSerie[]>([]);
     const [cargando, setCargando] = useState(true);
@@ -82,7 +85,7 @@ export const SecuenciasSerie = ({ ejercicioId, serieId, editable, onCerrar }: {
 
     return (
         <QModal abierto={true} nombre="secuenciasSerie"
-            titulo={`Secuencias de la serie ${serieId} en el ejercicio ${ejercicioId}`}
+            titulo={t("ejercicio.secuenciasDeLaSerie", { serie: serieId, ejercicio: ejercicioId })}
             onCerrar={onCerrar}>
             <div className="SecuenciasSerie">
                 <QTabla metaTabla={metaTablaSecuencias} datos={secuencias} cargando={cargando}

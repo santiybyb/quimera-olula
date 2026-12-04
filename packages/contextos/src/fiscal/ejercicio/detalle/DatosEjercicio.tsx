@@ -6,6 +6,7 @@ import { FilaFormulario } from "#/contabilidad/comun/componentes/FilaFormulario.
 import { DatosEjercicio as Datos, Ejercicio } from "#/contabilidad/ejercicio/diseño.ts";
 import { cambiosDatosEjercicio, datosEjercicio, metaDatosEjercicio } from "#/contabilidad/ejercicio/dominio.ts";
 import { patchDatosEjercicio } from "#/contabilidad/ejercicio/infraestructura.ts";
+import { useTFiscal } from "#/fiscal/i18n/index.ts";
 
 /** Cabecera editable de `ejercicios.ui`: Código (no se cambia) y Nombre en
  * una fila; Inicio, Fin y longitud de subcuenta (bloqueada si el ejercicio ya
@@ -19,6 +20,7 @@ export const DatosEjercicio = ({
     editable: boolean;
     onGuardado: () => Promise<void>;
 }) => {
+    const t = useTFiscal();
     const inicial = useMemo(() => datosEjercicio(ejercicio), [ejercicio]);
 
     const guardar = useCallback(async (datos: Datos) => {
@@ -33,13 +35,13 @@ export const DatosEjercicio = ({
     return (
         <>
             <FilaFormulario columnas="1fr 3fr">
-                <QInput label="Código" nombre="id" valor={ejercicio.id} soloLectura />
-                <QInput label="Nombre" {...uiProps("nombre")} deshabilitado={!editable} />
+                <QInput label={t("ejercicio.codigo")} nombre="id" valor={ejercicio.id} soloLectura />
+                <QInput label={t("ejercicio.nombre")} {...uiProps("nombre")} deshabilitado={!editable} />
             </FilaFormulario>
             <FilaFormulario>
-                <QDate label="Inicio" {...uiProps("fechaInicio")} deshabilitado={!editable} />
-                <QDate label="Fin" {...uiProps("fechaFin")} deshabilitado={!editable} />
-                <QInput label="Dígitos de subcuenta" {...uiProps("digitosSubcuenta")}
+                <QDate label={t("ejercicio.inicio")} {...uiProps("fechaInicio")} deshabilitado={!editable} />
+                <QDate label={t("ejercicio.fin")} {...uiProps("fechaFin")} deshabilitado={!editable} />
+                <QInput label={t("ejercicio.digitosDeSubcuenta")} {...uiProps("digitosSubcuenta")}
                     deshabilitado={!editable || ejercicio.tienePgc} />
             </FilaFormulario>
         </>

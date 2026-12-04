@@ -1,6 +1,7 @@
 import { RestAPI } from "@olula/lib/api/rest_api.ts";
 import { ApiKey, DeleteApiKey, GetMisApiKeys, NuevaApiKey, PostApiKey } from "./diseño.ts";
 import { urlMcp } from "./dominio.ts";
+import { tAuth } from "#/auth/i18n/index.ts";
 
 export interface ApiKeyApi {
     id: number;
@@ -23,7 +24,7 @@ export const apiKeyDesdeApi = (api: ApiKeyApi): ApiKey => ({
 export const getMisApiKeys: GetMisApiKeys = async () => {
     const respuesta = await RestAPI.get<{ datos: ApiKeyApi[] }>(
         baseUrl,
-        "Error al leer las claves de API",
+        tAuth("apikey.errorAlLeerLasClaves"),
     );
     return respuesta.datos.map(apiKeyDesdeApi);
 };
@@ -32,13 +33,13 @@ export const postApiKey: PostApiKey = async (nueva: NuevaApiKey) => {
     const respuesta = (await RestAPI.post<{ nombre: string; expiracion: string }>(
         baseUrl,
         { nombre: nueva.nombre.trim(), expiracion: nueva.expiracion },
-        "Error al crear la clave de API",
+        tAuth("apikey.errorAlCrearLaClave"),
     )) as unknown as { token: string };
     return respuesta.token;
 };
 
 export const deleteApiKey: DeleteApiKey = async (id) => {
-    await RestAPI.delete(`${baseUrl}/${id}`, "Error al revocar la clave de API");
+    await RestAPI.delete(`${baseUrl}/${id}`, tAuth("apikey.errorAlRevocarLaClave"));
 };
 
 /** URL del endpoint MCP de este servidor, para el comando que se copia al agente. */

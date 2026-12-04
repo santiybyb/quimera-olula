@@ -2,6 +2,8 @@ import { MetaTabla } from "@olula/componentes/index.js";
 import { ListaActivaEntidades } from "@olula/lib/ListaActivaEntidades.js";
 import { minutosAHorasMinutos } from "../dominio.ts";
 import { RegistroJornada } from "../diseño.ts";
+import { textoEstadoJornada } from "#/rrhh_comun/dominio.ts";
+import { tRrhh } from "#/rrhh_comun/i18n/index.ts";
 
 export type EstadoMaestroJornadas = 'INICIAL' | 'CREANDO_JORNADA';
 
@@ -14,28 +16,29 @@ export type ContextoMaestroJornadas = {
 export const metaTablaJornada: MetaTabla<RegistroJornada> = [
     {
         id: "empleadoId",
-        cabecera: "Empleado",
+        get cabecera() { return tRrhh("jornada.empleado"); },
     },
     {
         id: "fecha",
-        cabecera: "Fecha",
+        get cabecera() { return tRrhh("jornada.fecha"); },
         tipo: "fecha",
     },
     {
         id: "horaEntrada",
-        cabecera: "Entrada",
+        get cabecera() { return tRrhh("jornada.entrada"); },
     },
     {
         id: "horaSalida",
-        cabecera: "Salida",
+        get cabecera() { return tRrhh("jornada.salida"); },
     },
     {
         id: "estado",
-        cabecera: "Estado",
+        get cabecera() { return tRrhh("jornada.estado"); },
+        render: (j: RegistroJornada) => textoEstadoJornada(j.estado),
     },
     {
         id: "minutosJornada",
-        cabecera: "Jornada",
+        get cabecera() { return tRrhh("jornada.jornada"); },
         render: (j: RegistroJornada) => minutosAHorasMinutos(j.minutosJornada),
     },
 ];

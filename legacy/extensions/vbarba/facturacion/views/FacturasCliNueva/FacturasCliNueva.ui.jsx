@@ -2,6 +2,7 @@ import { Grid, Icon, QSection } from "@quimera/comps";
 import { CircularProgress } from "@quimera/thirdparty";
 import { Cliente, DirCliente } from "@quimera-extension/base-ventas";
 import Quimera, { getSchemas, PropValidation, useStateValue, util } from "quimera";
+import { useDirClientePorDefecto } from "../../comps";
 import React, { useEffect } from "react";
 // import { Cliente, DirCliente } from "../../comps";
 
@@ -26,6 +27,9 @@ function FacturasCliNueva({ callbackGuardado, useStyles, ...props }) {
 
   console.log("mimensaje_fac", savingFactura);
 
+  // Facturas: por defecto la dirección de facturación, como en Eneboo
+  useDirClientePorDefecto(factura.buffer.codCliente, "onFacturaBufferChanged", "domfacturacion");
+
   return (
     <Quimera.Template id="FacturasCliNueva">
       <QSection
@@ -42,12 +46,11 @@ function FacturasCliNueva({ callbackGuardado, useStyles, ...props }) {
                 autoFocus
               />
             </Grid>
-            <Grid size={12} style={{ visibility: "hidden", height: "0px" }}>
+            <Grid size={12}>
               <DirCliente
                 id="factura.buffer/codDir"
                 codCliente={factura.buffer.codCliente}
                 label="Dirección"
-                disabled
                 fullWidth
               />
             </Grid>

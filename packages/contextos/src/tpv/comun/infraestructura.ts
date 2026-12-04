@@ -1,5 +1,6 @@
 import { AgenteTpv } from "../agente/diseño.ts";
 import { PuntoVentaTpv } from "../punto_de_venta/diseño.ts";
+import { tTpv } from "#/tpv/i18n/index.ts";
 
 const CLAVE_PUNTO_VENTA = "punto-venta-tpv-local";
 
@@ -15,7 +16,7 @@ export const puntoVentaLocal = {
             const puntoVenta = JSON.parse(puntoVentaStorage);
             return puntoVenta
         }
-        throw new Error("No hay punto de venta activo");
+        throw new Error(tTpv("comun.sinPuntoDeVenta"));
     },
 
     obtenerSeguro: (): PuntoVentaTpv | null => {
@@ -50,7 +51,7 @@ export const agenteActivo = {
             const agente = JSON.parse(agenteStorage);
             return agente
         }
-        throw new Error("No hay agente activo");
+        throw new Error(tTpv("comun.sinAgente"));
     },
 
     obtenerSeguro: (): AgenteTpv | null => {

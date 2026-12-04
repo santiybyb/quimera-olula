@@ -9,7 +9,7 @@
     },
     "scripts": {
         "dev": "vite",
-        "build": "tsc -b && vite build",
+        "build": "tsc -b && NODE_OPTIONS=--max-old-space-size=4096 vite build",
         "lint": "eslint src",
         "type-check": "tsc -p ./tsconfig.json --noEmit",
         "ci": "pnpm lint && pnpm type-check && pnpm test run",
@@ -30,6 +30,6 @@
     },
     "devDependencies": {
         "@aldabil/react-scheduler": "3.0.4",
-        "baseline-browser-mapping": "^2.9.19"
+        "baseline-browser-mapping": "^2.11.1"
     }
 }

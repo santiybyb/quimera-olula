@@ -23,12 +23,14 @@ import {
     type ChangeEvent, type KeyboardEvent, type ReactNode, type RefObject,
 } from "react";
 import "./Chat.css";
+import { tAsistente, useTAsistente } from "#/asistente/i18n/index.ts";
 
 interface Props {
     onCerrar?: () => void;
 }
 
 export function Chat({ onCerrar }: Props) {
+    const t = useTAsistente();
     const [texto, setTexto] = useState("");
     const [mostrarHistorial, setMostrarHistorial] = useState(false);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -72,7 +74,7 @@ export function Chat({ onCerrar }: Props) {
                     <div className="asistente-chat__avatar">
                         <IconRobot size={16} />
                     </div>
-                    <p className="asistente-chat__nombre">{mostrarHistorial ? "Conversaciones" : "Asistente IA"}</p>
+                    <p className="asistente-chat__nombre">{mostrarHistorial ? t("chat.conversaciones") : t("chat.asistenteIa")}</p>
                 </div>
 
                 <div className="asistente-chat__header-acciones">
@@ -80,18 +82,18 @@ export function Chat({ onCerrar }: Props) {
                         <button
                             type="button"
                             disabled={isRunning}
-                            title={streamingEnabled ? "Cambiar a modo estándar" : "Cambiar a modo streaming"}
+                            title={streamingEnabled ? t("chat.cambiarAModoEstandar") : t("chat.cambiarAModoStreaming")}
                             className="asistente-chat__toggle"
                             onClick={() => setStreamingEnabled(!streamingEnabled)}
                         >
                             {streamingEnabled ? <IconBolt size={12} /> : <IconBoltOff size={12} />}
-                            {streamingEnabled ? "Streaming" : "Estándar"}
+                            {streamingEnabled ? t("chat.streaming") : t("chat.estandar")}
                         </button>
                     )}
                     <button
                         type="button"
-                        aria-label="Nueva conversación"
-                        title="Nueva conversación"
+                        aria-label={t("chat.nuevaConversacion")}
+                        title={t("chat.nuevaConversacion")}
                         className="asistente-chat__cerrar"
                         onClick={empezarNuevaConversacion}
                     >
@@ -99,8 +101,8 @@ export function Chat({ onCerrar }: Props) {
                     </button>
                     <button
                         type="button"
-                        aria-label={mostrarHistorial ? "Volver al chat" : "Ver conversaciones anteriores"}
-                        title={mostrarHistorial ? "Volver al chat" : "Ver conversaciones anteriores"}
+                        aria-label={mostrarHistorial ? t("chat.volverAlChat") : t("chat.verConversacionesAnteriores")}
+                        title={mostrarHistorial ? t("chat.volverAlChat") : t("chat.verConversacionesAnteriores")}
                         className={
                             "asistente-chat__cerrar" +
                             (mostrarHistorial ? " asistente-chat__cerrar--activo" : "")
@@ -110,7 +112,7 @@ export function Chat({ onCerrar }: Props) {
                         <IconHistory size={16} />
                     </button>
                     {onCerrar && (
-                        <button type="button" aria-label="Cerrar asistente" className="asistente-chat__cerrar" onClick={onCerrar}>
+                        <button type="button" aria-label={t("chat.cerrarAsistente")} className="asistente-chat__cerrar" onClick={onCerrar}>
                             <IconX size={16} />
                         </button>
                     )}
@@ -146,14 +148,15 @@ interface EmptyStateProps {
 }
 
 function EmptyState({ onSeleccionarSugerencia }: EmptyStateProps) {
+    const t = useTAsistente();
     return (
         <div className="asistente-chat__vacio">
             <div className="asistente-chat__vacio-icono">
                 <IconRobot size={28} />
             </div>
-            <p className="asistente-chat__vacio-titulo">¿En qué puedo ayudarte?</p>
+            <p className="asistente-chat__vacio-titulo">{t("chat.enQuePuedoAyudarte")}</p>
             <p className="asistente-chat__vacio-subtitulo">
-                Puedo buscar información y realizar acciones en la aplicación por ti.
+                {t("chat.puedoBuscar")}
             </p>
             <div className="asistente-chat__sugerencias">
                 {SUGERENCIAS.map(s => (
@@ -172,9 +175,18 @@ function EmptyState({ onSeleccionarSugerencia }: EmptyStateProps) {
 }
 
 const SUGERENCIAS = [
-    { etiqueta: "Busca un cliente", plantilla: "Busca el cliente [nombre o NIF]" },
-    { etiqueta: "Busca un artículo", plantilla: "Busca el artículo [nombre o referencia]" },
-    { etiqueta: "Crea un pedido", plantilla: "Crea un pedido para el cliente [nombre]" },
+    {
+        get etiqueta() { return tAsistente("chat.buscaUnCliente"); },
+        get plantilla() { return tAsistente("chat.buscaElCliente"); },
+    },
+    {
+        get etiqueta() { return tAsistente("chat.buscaUnArticulo"); },
+        get plantilla() { return tAsistente("chat.buscaElArticulo"); },
+    },
+    {
+        get etiqueta() { return tAsistente("chat.creaUnPedido"); },
+        get plantilla() { return tAsistente("chat.creaUnPedidoPara"); },
+    },
 ];
 
 interface CompositorProps {
@@ -205,6 +217,7 @@ const leerArchivoComoBase64 = (archivo: File): Promise<string> =>
     });
 
 function Compositor({ texto, setTexto, textareaRef }: CompositorProps) {
+    const t = useTAsistente();
     const { isRunning, enviarMensaje, cancelarMensaje } = useAsistenteContext();
     const { soportado: microSoportado, grabando, iniciar: iniciarGrabacion, detener: detenerGrabacion } = useGrabacionAudio();
     const {
@@ -256,7 +269,7 @@ function Compositor({ texto, setTexto, textareaRef }: CompositorProps) {
     const adjuntarDocumento = useCallback(async (archivo: File) => {
         setErrorAdjunto(null);
         if (archivo.size > LIMITE_BYTES_DOCUMENTO) {
-            setErrorAdjunto("El archivo supera el tamaño máximo admitido (15 MB).");
+            setErrorAdjunto(t("chat.archivoDemasiadoGrande"));
             return;
         }
         setAdjuntoPendiente({
@@ -334,7 +347,7 @@ function Compositor({ texto, setTexto, textareaRef }: CompositorProps) {
                                     className="asistente-chat__menu-adjuntar-opcion"
                                 >
                                     <IconPaperclip size={16} />
-                                    Adjuntar documento
+                                    {t("chat.adjuntarDocumento")}
                                 </button>
                                 {fotoSoportada && (
                                     <button
@@ -348,7 +361,7 @@ function Compositor({ texto, setTexto, textareaRef }: CompositorProps) {
                                         className="asistente-chat__menu-adjuntar-opcion"
                                     >
                                         <IconCamera size={16} />
-                                        Hacer foto
+                                        {t("chat.hacerFoto")}
                                     </button>
                                 )}
                             </div>
@@ -357,10 +370,10 @@ function Compositor({ texto, setTexto, textareaRef }: CompositorProps) {
                             type="button"
                             onClick={() => setMenuAdjuntarAbierto(v => !v)}
                             disabled={isRunning || grabando}
-                            aria-label="Adjuntar"
+                            aria-label={t("chat.adjuntar")}
                             aria-haspopup="menu"
                             aria-expanded={menuAdjuntarAbierto}
-                            title="Adjuntar documento o hacer una foto"
+                            title={t("chat.adjuntarDocumentoOFoto")}
                             className="asistente-chat__boton asistente-chat__boton--adjuntar"
                         >
                             <IconPaperclip size={17} />
@@ -375,7 +388,7 @@ function Compositor({ texto, setTexto, textareaRef }: CompositorProps) {
                     onKeyDown={handleKeyDown}
                     rows={1}
                     autoFocus
-                    placeholder="Escribe un mensaje…"
+                    placeholder={t("chat.escribeUnMensaje")}
                     disabled={isRunning}
                     className="asistente-chat__textarea"
                 />
@@ -385,8 +398,8 @@ function Compositor({ texto, setTexto, textareaRef }: CompositorProps) {
                         type="button"
                         onClick={alternarGrabacion}
                         disabled={isRunning}
-                        aria-label={grabando ? "Detener grabación" : "Grabar nota de voz"}
-                        title={grabando ? "Detener grabación" : "Grabar nota de voz"}
+                        aria-label={grabando ? t("chat.detenerGrabacion") : t("chat.grabarNotaDeVoz")}
+                        title={grabando ? t("chat.detenerGrabacion") : t("chat.grabarNotaDeVoz")}
                         className={
                             "asistente-chat__boton asistente-chat__boton--microfono" +
                             (grabando ? " asistente-chat__boton--grabando" : "")
@@ -400,7 +413,7 @@ function Compositor({ texto, setTexto, textareaRef }: CompositorProps) {
                     <button
                         type="button"
                         onClick={cancelarMensaje}
-                        aria-label="Cancelar"
+                        aria-label={t("chat.cancelar")}
                         className="asistente-chat__boton asistente-chat__boton--cancelar"
                     >
                         <IconPlayerStop size={17} />
@@ -409,7 +422,7 @@ function Compositor({ texto, setTexto, textareaRef }: CompositorProps) {
                     <button
                         type="submit"
                         disabled={!texto.trim() && !adjuntoPendiente}
-                        aria-label="Enviar"
+                        aria-label={t("chat.enviar")}
                         className="asistente-chat__boton asistente-chat__boton--enviar"
                     >
                         <IconSend size={17} />
@@ -418,15 +431,15 @@ function Compositor({ texto, setTexto, textareaRef }: CompositorProps) {
             </form>
 
             {camaraAbierta && (
-                <div className="asistente-chat__camara-overlay" role="dialog" aria-label="Hacer una foto">
+                <div className="asistente-chat__camara-overlay" role="dialog" aria-label={t("chat.hacerUnaFoto")}>
                     <div className="asistente-chat__camara-ventana">
                         <video ref={videoRef} autoPlay playsInline muted className="asistente-chat__camara-video" />
                         <div className="asistente-chat__camara-acciones">
                             <button
                                 type="button"
                                 onClick={cerrarCamara}
-                                aria-label="Cancelar"
-                                title="Cancelar"
+                                aria-label={t("chat.cancelar")}
+                                title={t("chat.cancelar")}
                                 className="asistente-chat__camara-cancelar"
                             >
                                 <IconX size={18} />
@@ -434,8 +447,8 @@ function Compositor({ texto, setTexto, textareaRef }: CompositorProps) {
                             <button
                                 type="button"
                                 onClick={hacerFoto}
-                                aria-label="Hacer la foto"
-                                title="Hacer la foto"
+                                aria-label={t("chat.hacerLaFoto")}
+                                title={t("chat.hacerLaFoto")}
                                 className="asistente-chat__camara-disparador"
                             />
                         </div>
@@ -452,6 +465,7 @@ interface AdjuntoPendientePreviewProps {
 }
 
 function AdjuntoPendientePreview({ adjunto, onQuitar }: AdjuntoPendientePreviewProps) {
+    const t = useTAsistente();
     const esAudio = adjunto.tipoMime.startsWith("audio/");
     const esImagen = adjunto.tipoMime.startsWith("image/");
     const dataUrl = `data:${adjunto.tipoMime};base64,${adjunto.datosBase64}`;
@@ -471,8 +485,8 @@ function AdjuntoPendientePreview({ adjunto, onQuitar }: AdjuntoPendientePreviewP
             <button
                 type="button"
                 onClick={onQuitar}
-                aria-label="Quitar adjunto"
-                title="Quitar adjunto"
+                aria-label={t("chat.quitarAdjunto")}
+                title={t("chat.quitarAdjunto")}
                 className="asistente-chat__adjunto-quitar"
             >
                 <IconTrash size={15} />
@@ -520,6 +534,7 @@ interface AdjuntoMensajeVistaProps {
 }
 
 function AdjuntoMensajeVista({ adjunto }: AdjuntoMensajeVistaProps) {
+    const t = useTAsistente();
     const { threadIdActivo } = useAsistenteContext();
     const [urlMedia, setUrlMedia] = useState<string | null>(
         adjunto.datosBase64 ? `data:${adjunto.tipoMime};base64,${adjunto.datosBase64}` : null
@@ -573,7 +588,7 @@ function AdjuntoMensajeVista({ adjunto }: AdjuntoMensajeVistaProps) {
                 disabled={cargando}
             >
                 <IconMicrophone size={14} />
-                {cargando ? "Cargando…" : "Reproducir nota de voz"}
+                {cargando ? t("chat.cargando") : t("chat.reproducirNotaDeVoz")}
             </button>
         );
     }
@@ -589,7 +604,7 @@ function AdjuntoMensajeVista({ adjunto }: AdjuntoMensajeVistaProps) {
                 disabled={cargando}
             >
                 <IconCamera size={14} />
-                {cargando ? "Cargando…" : "Ver foto"}
+                {cargando ? t("chat.cargando") : t("chat.verFoto")}
             </button>
         );
     }
@@ -655,6 +670,7 @@ function AssistantMessageBurbujaFila() {
 
 function AssistantMessageAccionNavegacion() {
     const messageId = useMessage(m => m.id);
+    const t = useTAsistente();
     const { accionNavegacionPorMensaje, enviarAccion } = useAsistenteContext();
     const accion = accionNavegacionPorMensaje[messageId];
 
@@ -673,7 +689,7 @@ function AssistantMessageAccionNavegacion() {
     return (
         <div className="asistente-chat__navegacion">
             <QBoton variante="borde" onClick={navegar}>
-                {accion.descripcion ? `Ir a ${accion.descripcion}` : "Ir a la pantalla solicitada"}
+                {accion.descripcion ? t("chat.irA", { destino: accion.descripcion }) : t("chat.irALaPantallaSolicitada")}
             </QBoton>
         </div>
     );
@@ -681,6 +697,7 @@ function AssistantMessageAccionNavegacion() {
 
 function AssistantMessageDescarga() {
     const messageId = useMessage(m => m.id);
+    const t = useTAsistente();
     const { descargaPorMensaje } = useAsistenteContext();
     const descarga = descargaPorMensaje[messageId];
 
@@ -693,7 +710,7 @@ function AssistantMessageDescarga() {
                 onClick={() => window.open(descarga.url, "_blank", "noopener,noreferrer")}
             >
                 <IconDownload size={16} />
-                Descargar
+                {t("chat.descargar")}
             </QBoton>
         </div>
     );

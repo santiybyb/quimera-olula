@@ -5,6 +5,7 @@ import { borrarHilo, listarHilos } from "#/asistente/infraestructura.ts";
 import type { HiloIa } from "#/asistente/diseño.ts";
 import { hiloDeVoz } from "#/asistente/dominio.ts";
 import "./HistorialHilos.css";
+import { useTAsistente } from "#/asistente/i18n/index.ts";
 
 interface Props {
     threadIdActivo: string | null;
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export function HistorialHilos({ threadIdActivo, onSeleccionar, onHiloActivoBorrado }: Props) {
+    const t = useTAsistente();
     const [hilos, setHilos] = useState<HiloIa[] | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [hiloABorrar, setHiloABorrar] = useState<HiloIa | null>(null);
@@ -24,7 +26,7 @@ export function HistorialHilos({ threadIdActivo, onSeleccionar, onHiloActivoBorr
         let cancelado = false;
         listarHilos()
             .then(resultado => { if (!cancelado) setHilos(resultado); })
-            .catch(() => { if (!cancelado) setError("No se pudo cargar el historial de conversaciones."); });
+            .catch(() => { if (!cancelado) setError("cargar"); });
         return () => { cancelado = true; };
     }, []);
 
@@ -36,9 +38,9 @@ export function HistorialHilos({ threadIdActivo, onSeleccionar, onHiloActivoBorr
         setHiloABorrar(null);
     };
 
-    if (error) return <p className="asistente-historial__estado">{error}</p>;
-    if (hilos === null) return <p className="asistente-historial__estado">Cargando conversaciones…</p>;
-    if (hilos.length === 0) return <p className="asistente-historial__estado">Todavía no tienes conversaciones guardadas.</p>;
+    if (error) return <p className="asistente-historial__estado">{t("historial.noSePudoCargar")}</p>;
+    if (hilos === null) return <p className="asistente-historial__estado">{t("historial.cargandoConversaciones")}</p>;
+    if (hilos.length === 0) return <p className="asistente-historial__estado">{t("historial.sinConversaciones")}</p>;
 
     // El hilo de voz (modo manos libres) va siempre el primero: es uno fijo por usuario.
     const hiloVoz = hiloDeVoz(hilos);
@@ -59,13 +61,13 @@ export function HistorialHilos({ threadIdActivo, onSeleccionar, onHiloActivoBorr
                         >
                             {hilo === hiloVoz ? <IconMicrophone size={15} /> : <IconMessageCircle size={15} />}
                             <span className="asistente-historial__titulo">
-                                {hilo === hiloVoz ? "Conversación por voz" : hilo.titulo}
+                                {hilo === hiloVoz ? t("historial.conversacionPorVoz") : hilo.titulo}
                             </span>
                         </button>
                         <button
                             type="button"
-                            aria-label="Borrar conversación"
-                            title="Borrar conversación"
+                            aria-label={t("historial.borrarConversacion")}
+                            title={t("historial.borrarConversacion")}
                             className="asistente-historial__borrar"
                             onClick={() => setHiloABorrar(hilo)}
                         >
@@ -77,15 +79,15 @@ export function HistorialHilos({ threadIdActivo, onSeleccionar, onHiloActivoBorr
             <QModalConfirmacion
                 nombre="confirmarBorrarHiloIa"
                 abierto={hiloABorrar !== null}
-                titulo="Borrar conversación"
+                titulo={t("historial.borrarConversacion")}
                 mensaje={
                     hiloABorrar
-                        ? `¿Seguro que quieres borrar "${hiloABorrar.titulo}"? Esta acción no se puede deshacer.`
+                        ? t("historial.seguroBorrar", { titulo: hiloABorrar.titulo })
                         : undefined
                 }
                 onCerrar={() => setHiloABorrar(null)}
                 onAceptar={confirmarBorrado}
-                labelAceptar="Borrar"
+                labelAceptar={t("historial.borrar")}
             />
         </>
     );

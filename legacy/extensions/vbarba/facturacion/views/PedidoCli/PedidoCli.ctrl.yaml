@@ -14,6 +14,8 @@ shortcuts:
 state:
   generandoPedidoProv: false
   generandoAlbaran: false
+  pedidoProvGenerado: false
+  albaranGenerado: false
   modalVistaEnviarDocumento:  false
   vistaDetalle: principal
 bunch:
@@ -72,6 +74,11 @@ bunch:
       success: onGenerarPedidoProvSuccess
       error: onGenerarPedidoProvError
   onGenerarPedidoProvSuccess:
+    # Ya generado: el botón queda desactivado (no se genera dos veces)
+    - _type: set
+      path: pedidoProvGenerado
+      value:
+        const: true
     - _type: set
       path: generandoPedidoProv
       value:
@@ -115,6 +122,11 @@ bunch:
       success: onGenerarAlbaranSuccess
       error: onGenerarAlbaranError
   onGenerarAlbaranSuccess:
+    # Ya generado: el botón queda desactivado (no se genera dos veces)
+    - _type: set
+      path: albaranGenerado
+      value:
+        const: true
     - _type: set
       path: generandoAlbaran
       value:

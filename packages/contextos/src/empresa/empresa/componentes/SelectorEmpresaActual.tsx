@@ -3,6 +3,7 @@ import { AUTH_STORAGE_CHANGED_EVENT } from "@olula/lib/api/auth_storage_events.t
 import { empresaActual, setEmpresaActual } from "../../../valores/empresaActual.ts";
 import { whoAmI, whoAmIStorage } from "../../../auth/login/infraestructura.ts";
 import "./SelectorEmpresaActual.css";
+import { useTEmpresa } from "#/empresa/i18n/index.ts";
 
 type ItemEmpresa = { id: string; nombre: string };
 
@@ -18,6 +19,7 @@ const empresasDeStorage = (): ItemEmpresa[] => {
 };
 
 export const SelectorEmpresaActual = () => {
+    const t = useTEmpresa();
     const [empresas, setEmpresas] = useState<ItemEmpresa[]>(empresasDeStorage);
     const [actual, setActual] = useState(empresaActual());
 
@@ -43,7 +45,7 @@ export const SelectorEmpresaActual = () => {
     };
 
     return (
-        <select className="selector-empresa-actual" value={actual} onChange={onChange} aria-label="Empresa activa">
+        <select className="selector-empresa-actual" value={actual} onChange={onChange} aria-label={t("empresa.empresaActiva")}>
             {empresas.map((emp) => (
                 <option key={emp.id} value={emp.id}>
                     {emp.nombre}

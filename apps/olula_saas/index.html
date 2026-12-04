@@ -3,14 +3,73 @@
 
 <head>
     <meta charset="UTF-8" />
-    <title>Olula</title>
-    <link rel="icon" type="image/svg+xml" href="/olula-stacked.svg" />
-    <link rel="stylesheet" href="/index.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- SEO: van en el HTML estático para que los lean también los rastreadores que no ejecutan JS.
+         La landing se sirve en la raíz (prerenderizada en el build); las pantallas del ERP se marcan
+         noindex desde la app. -->
+    <title>Olula · El ERP en la nube que crece con tu empresa</title>
+    <meta name="description"
+        content="Olula, el software de gestión de Yeboyebo: almacén, TPV, contabilidad, CRM y asistente con IA. Empieza con lo justo y activa capacidades a medida que creces, sin migrar datos." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://olula.app/" />
+    <meta name="theme-color" content="#2b4a4f" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Olula" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:url" content="https://olula.app/" />
+    <meta property="og:title" content="Olula · El ERP en la nube que crece con tu empresa" />
+    <meta property="og:description"
+        content="Empieza con lo justo y activa nuevas capacidades cuando las necesites, sin cambiar de programa ni migrar datos. Casi 25 años de software a medida de Yeboyebo." />
+    <meta property="og:image" content="https://olula.app/landing/ERPOnline.png" />
+    <meta property="og:image:width" content="1138" />
+    <meta property="og:image:height" content="603" />
+    <meta property="og:image:alt" content="Listado de facturas de Olula con el resumen de lo facturado, filtros y estados" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Olula · El ERP en la nube que crece con tu empresa" />
+    <meta name="twitter:description"
+        content="Empieza con lo justo y activa nuevas capacidades cuando las necesites, sin cambiar de programa ni migrar datos." />
+    <meta name="twitter:image" content="https://olula.app/landing/ERPOnline.png" />
+
+    <link rel="icon" type="image/svg+xml" href="/olula-stacked.svg" />
+    <link rel="apple-touch-icon" href="/olula_icono.png" />
+    <link rel="preload" as="image" href="/landing/ERPOnline.png" fetchpriority="high" />
+    <link rel="stylesheet" href="/index.css" />
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Organization",
+                "@id": "https://yeboyebo.es/#organizacion",
+                "name": "Yeboyebo",
+                "url": "https://yeboyebo.es"
+            },
+            {
+                "@type": "SoftwareApplication",
+                "name": "Olula",
+                "url": "https://olula.app/",
+                "applicationCategory": "BusinessApplication",
+                "applicationSubCategory": "ERP",
+                "operatingSystem": "Web",
+                "inLanguage": "es",
+                "image": "https://olula.app/landing/ERPOnline.png",
+                "description": "ERP en la nube con almacén, TPV, contabilidad, CRM y asistente con IA, pensado para crecer con tu empresa sin cambiar de programa ni migrar datos.",
+                "publisher": { "@id": "https://yeboyebo.es/#organizacion" }
+            }
+        ]
+    }
+    </script>
 </head>
 
 <body>
+    <!-- En el build se rellena con la landing prerenderizada (scripts/prerender.mjs): el contenido
+         llega en el HTML aunque no se ejecute JavaScript. Debe quedar vacío aquí. -->
     <div id="root"></div>
+
+
     <script type="module" src="/src/main.tsx"></script>
 </body>
 

@@ -10,6 +10,7 @@ import { QBoton, QModal } from "@olula/componentes/index.js";
 import { useModelo } from "@olula/lib/useModelo.js";
 import { useEffect, useMemo, useState } from "react";
 import { avisoClienteSinDireccion, clienteTieneDireccionFacturacion } from "./cambiar_cliente.ts";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 
 export const ClienteVentaTpv = ({
   venta,
@@ -20,6 +21,7 @@ export const ClienteVentaTpv = ({
   guardar: (cambioCliente: ModeloClienteFacturaRegistrado | null) => void;
   cancelar: () => void;
 }) => {
+  const t = useTTpv();
   const clienteRegistradoInicial = useMemo(
     () => clienteRegistradoDesdeFactura(venta),
     [venta]
@@ -78,12 +80,12 @@ export const ClienteVentaTpv = ({
     <QModal
       abierto={true}
       nombre="mostrar"
-      titulo="Cambiar cliente"
+      titulo={t("venta.cambiarCliente")}
       onCerrar={cancelar}
     >
       <QBoton
         tamaño="pequeño"
-        texto={esRegistrado ? "Fra. Simplificada" : "Registrado"}
+        texto={esRegistrado ? t("venta.fraSimplificada") : t("venta.registrado")}
         onClick={toggleTipo}
       />
 
@@ -91,18 +93,18 @@ export const ClienteVentaTpv = ({
         {esRegistrado ? (
           <ClienteFacturaRegistrado cliente={registrado} />
         ) : (
-          "Factura simplificada"
+          t("comun.facturaSimplificada")
         )}
       </quimera-formulario>
 
       {sinDireccion && (
-        <QAviso variante="advertencia">{avisoClienteSinDireccion}</QAviso>
+        <QAviso variante="advertencia">{avisoClienteSinDireccion()}</QAviso>
       )}
 
       <div className="botones maestro-botones ">
-        <QBoton texto="Cancelar" onClick={cancelar} />
+        <QBoton texto={t("comun.cancelar")} onClick={cancelar} />
         <QBoton
-          texto="Guardar"
+          texto={t("comun.guardar")}
           onClick={() =>
             guardar(tipoCliente === "registrado" ? registrado.modelo : null)
           }

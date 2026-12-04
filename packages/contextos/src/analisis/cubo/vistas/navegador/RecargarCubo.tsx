@@ -4,6 +4,7 @@ import { QModal } from "@olula/componentes/moleculas/qmodal.tsx";
 import { useState } from "react";
 import { Cubo } from "../../diseño.ts";
 import { ejerciciosDesdeTexto } from "../../dominio.ts";
+import { useTAnalisis } from "#/analisis/i18n/index.ts";
 
 type RecargarCuboProps = {
     cubo: Cubo;
@@ -13,14 +14,15 @@ type RecargarCuboProps = {
 };
 
 export const RecargarCubo = ({ cubo, avisoAutomatico, onAceptar, onCerrar }: RecargarCuboProps) => {
+    const t = useTAnalisis();
     const [texto, setTexto] = useState(String(new Date().getFullYear()));
     const ejercicios = ejerciciosDesdeTexto(texto);
 
     return (
-        <QModal nombre="recargar-cubo" titulo={`Recargar ${cubo.descripcion}`} abierto onCerrar={onCerrar}>
+        <QModal nombre="recargar-cubo" titulo={t("cubo.recargarCubo", { cubo: cubo.descripcion })} abierto onCerrar={onCerrar}>
             <div className="analisis-recarga">
                 <QInput
-                    label="Ejercicios"
+                    label={t("cubo.ejercicios")}
                     nombre="ejercicios"
                     valor={texto}
                     onChange={setTexto}
@@ -29,15 +31,15 @@ export const RecargarCubo = ({ cubo, avisoAutomatico, onAceptar, onCerrar }: Rec
                 />
                 <p className="analisis-carga">
                     {avisoAutomatico
-                        ? "La recarga se hace en segundo plano. Te avisamos al terminar."
-                        : "La recarga se hace en segundo plano. Cuando termine, se verá en la fecha de la última carga."}
+                        ? t("cubo.recargaAvisoAutomatico")
+                        : t("cubo.recargaAvisoManual")}
                 </p>
                 <div className="analisis-filtro-botones">
                     <QBoton variante="texto" onClick={onCerrar}>
-                        Cancelar
+                        {t("cubo.cancelar")}
                     </QBoton>
                     <QBoton deshabilitado={ejercicios.length === 0} onClick={() => onAceptar(ejercicios)}>
-                        Recargar
+                        {t("cubo.recargar")}
                     </QBoton>
                 </div>
             </div>

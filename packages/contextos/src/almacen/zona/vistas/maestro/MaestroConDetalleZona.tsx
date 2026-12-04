@@ -1,3 +1,8 @@
+import { NombreAlmacen } from "#/almacen/comun/componentes/NombreAlmacen.tsx";
+import { urlFicha } from "#/almacen/comun/fichas.ts";
+import { filtroAlmacen } from "#/almacen/comun/componentes/FiltroAlmacen.tsx";
+import { criteriaInicialSga } from "#/almacen/comun/preferencias.ts";
+import { getMetaFiltroDefecto, MetaFiltro } from "@olula/componentes/maestro/maestroFiltros/MaestroFiltrosActivoControlado.js";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.ts";
 import { MetaTabla } from "@olula/componentes/index.js";
@@ -12,19 +17,29 @@ import { descripcionFuncionZona } from "../../dominio.ts";
 import { CrearZona } from "../crear/CrearZona.js";
 import { DetalleZona } from "../detalle/DetalleZona.js";
 import { getMaquina } from "./maquina.js";
+import { tAlmacen, useTAlmacen } from "../../../i18n/index.ts";
 
 const metaTablaZona: MetaTabla<Zona> = [
-    { id: "codigo", cabecera: "Código" },
-    { id: "almacenId", cabecera: "Almacén" },
-    { id: "funcion", cabecera: "Función", render: (z) => descripcionFuncionZona(z.funcion) },
-    { id: "descripcion", cabecera: "Descripción" },
+    { id: "codigo", get cabecera() { return tAlmacen("zona.codigo"); } },
+    {
+        id: "almacenId", get cabecera() { return tAlmacen("zona.almacen"); },
+        render: (z) => <NombreAlmacen id={z.almacenId} />,
+        enlace: (z) => urlFicha.almacen(z.almacenId),
+    },
+    { id: "funcion", get cabecera() { return tAlmacen("zona.funcion"); }, render: (z) => descripcionFuncionZona(z.funcion) },
+    { id: "descripcion", get cabecera() { return tAlmacen("zona.descripcion"); } },
 ];
 
+// El almacén con su selector (el de por defecto filtraría por el texto de la columna).
+const { almacenId: _sinFiltroTexto, ...filtrosZona } = getMetaFiltroDefecto(metaTablaZona);
+const metaFiltroZona: MetaFiltro = { almacen: filtroAlmacen(), ...filtrosZona };
+
 export const MaestroConDetalleZona = () => {
+    const t = useTAlmacen();
     const criteriaBase = useMemo(() => criteriaDefecto, []);
 
     const { id, criteria } = getUrlParams();
-    const criteriaInicial = criteria.filtro.length > 0 ? criteria : criteriaBase;
+    const criteriaInicial = criteriaInicialSga(criteria, criteriaBase);
 
     const { ctx, emitir } = useMaquina(getMaquina, {
         estado: "INICIAL",
@@ -45,9 +60,10 @@ export const MaestroConDetalleZona = () => {
             <MaestroDetalle<Zona>
                 Maestro={
                     <>
-                        <h2>Zonas</h2>
+                        <h2>{t("zona.zonas")}</h2>
                         <Listado<Zona>
                             metaTabla={metaTablaZona}
+                            metaFiltro={metaFiltroZona}
                             criteria={zonas.criteria}
                             modoInicial="tarjetas"
                             tarjeta={TarjetaZona}
@@ -57,7 +73,7 @@ export const MaestroConDetalleZona = () => {
                             renderAcciones={() => (
                                 <div className="maestro-botones">
                                     <QBoton onClick={() => emitir("crear_zona_solicitado")}>
-                                        Nueva Zona
+                                        {t("zona.nuevaZona")}
                                     </QBoton>
                                 </div>
                             )}

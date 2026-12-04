@@ -1,6 +1,6 @@
 import { LegacyAPI, legacyUrl } from "@olula/lib/api/legacy_api.ts";
 import { Posicion } from "../comun/geolocalizacion.ts";
-import { CausaPerdida, Contacto, EstadoTrato, FinalizacionAPI, TareaVisita, TareaVisitaAPI } from "./diseño.ts";
+import { CausaPerdida, Contacto, EdicionTareaAPI, EstadoTrato, FinalizacionAPI, TareaVisita, TareaVisitaAPI } from "./diseño.ts";
 
 const camposTarea = [
     "idtarea",
@@ -20,7 +20,18 @@ const camposTarea = [
     "codclienteincidencia",
     "nombrecliente",
     "interlocutor",
+    "idmotivo",
+    "referencia",
+    "codfamilia",
+    "codsubfamilia",
 ];
+
+const productoDesdeAPI = (tarea: TareaVisitaAPI): TareaVisita["producto"] => {
+    if (tarea.referencia) return { tipo: "articulo", codigo: tarea.referencia };
+    if (tarea.codsubfamilia) return { tipo: "subfamilia", codigo: tarea.codsubfamilia };
+    if (tarea.codfamilia) return { tipo: "familia", codigo: tarea.codfamilia };
+    return null;
+};
 
 const tareaDesdeAPI = (tarea: TareaVisitaAPI): TareaVisita => ({
     id: String(tarea.idtarea),
@@ -41,7 +52,13 @@ const tareaDesdeAPI = (tarea: TareaVisitaAPI): TareaVisita => ({
     codCliente: tarea.codcliente ?? tarea.codclienteincidencia,
     nombreCliente: tarea.nombrecliente,
     interlocutor: tarea.interlocutor,
+    idMotivo: tarea.idmotivo ? String(tarea.idmotivo) : null,
+    producto: productoDesdeAPI(tarea),
 });
+
+// Edición de una tarea pendiente. El backend actualiza también el evento de Google Calendar.
+export const guardarEdicionTarea = async (id: string, edicion: EdicionTareaAPI) =>
+    LegacyAPI.patch<EdicionTareaAPI>(legacyUrl("ss_tareas", { id }), edicion);
 
 export const getTareaVisita = async (id: string): Promise<TareaVisita> => {
     const respuesta = await LegacyAPI.get<{ data: TareaVisitaAPI[] }>(
@@ -71,7 +88,11 @@ export const iniciarVisita = async (id: string, posicion: Posicion | null) =>
         longitud: posicion?.longitud ?? null,
     });
 
-export const finalizarTarea = async (id: string, finalizacion: FinalizacionAPI) =>
+// Vuelve la visita a pendiente borrando el inicio (iniciada por error).
+export const anularInicioVisita = async (id: string) =>
+    LegacyAPI.post(legacyUrl("ss_tareas", { id, action: "anular_inicio_visita" }), {});
+
+export const finalizarTarea =async (id: string, finalizacion: FinalizacionAPI) =>
     LegacyAPI.patch<FinalizacionAPI>(legacyUrl("ss_tareas", { id }), finalizacion);
 
 export const quedanTareasPendientes = async (idTrato: string, idTarea: string): Promise<boolean> => {

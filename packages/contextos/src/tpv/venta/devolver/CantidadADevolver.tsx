@@ -1,12 +1,13 @@
 import { LineaADevolver } from "#/tpv/venta/diseño";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
 import { useEffect, useState } from "react";
+import { tTpv } from "#/tpv/i18n/index.ts";
 
 const validacion = (cantidadRaw: string) => {
   const cantidad = parseInt(cantidadRaw);
 
   return isNaN(cantidad) || cantidad < 0
-    ? "Debe tener una cantidad mayor que cero."
+    ? tTpv("comun.cantidadMayorQueCero")
     : "";
 };
 
@@ -41,7 +42,7 @@ export const CantidadADevolver = (
     return (
         // <quimera-formulario>
         <QInput
-            label="A devolver"
+            label={tTpv("venta.aDevolver")}
             nombre="a_devolver"
             valor={valor}
             erroneo={!!estado && estado.length > 0}

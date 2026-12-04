@@ -1,5 +1,6 @@
 import { MetaModelo } from "@olula/lib/dominio.js";
 import { PausaJornada, RegistroJornada } from "../diseño.ts";
+import { tRrhh } from "#/rrhh_comun/i18n/index.ts";
 
 export type PausaForm = {
     horaInicio: string;
@@ -43,15 +44,15 @@ export const metaPausaForm = (
             requerido: true,
             validacion: (pausa) => {
                 if (jornada.horaEntrada && pausa.horaInicio < jornada.horaEntrada) {
-                    return ERR_PAUSA_INICIO_ANTERIOR_ENTRADA;
+                    return tRrhh("jornada.errPausaInicioAnteriorEntrada");
                 }
                 if (jornada.horaSalida && pausa.horaInicio > jornada.horaSalida) {
-                    return ERR_PAUSA_INICIO_POSTERIOR_SALIDA;
+                    return tRrhh("jornada.errPausaInicioPosteriorSalida");
                 }
                 const otrasPausas = jornada.pausas.filter((p) => p.id !== pausaId);
                 const solapa = otrasPausas.some((other) => solapaConPausa(pausa, other));
                 if (solapa) {
-                    return ERR_PAUSA_SOLAPA;
+                    return tRrhh("jornada.errPausaSolapa");
                 }
                 return true;
             },
@@ -61,15 +62,15 @@ export const metaPausaForm = (
             validacion: (pausa) => {
                 if (pausa.horaFin === null) return true;
                 if (jornada.horaSalida && pausa.horaFin > jornada.horaSalida) {
-                    return ERR_PAUSA_FIN_POSTERIOR_SALIDA;
+                    return tRrhh("jornada.errPausaFinPosteriorSalida");
                 }
                 if (jornada.horaEntrada && pausa.horaFin < jornada.horaEntrada) {
-                    return ERR_PAUSA_FIN_ANTERIOR_ENTRADA;
+                    return tRrhh("jornada.errPausaFinAnteriorEntrada");
                 }
                 const otrasPausas = jornada.pausas.filter((p) => p.id !== pausaId);
                 const solapa = otrasPausas.some((other) => solapaConPausa(pausa, other));
                 if (solapa) {
-                    return ERR_PAUSA_SOLAPA;
+                    return tRrhh("jornada.errPausaSolapa");
                 }
                 return true;
             },

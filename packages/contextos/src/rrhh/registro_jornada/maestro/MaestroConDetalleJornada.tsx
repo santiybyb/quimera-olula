@@ -17,9 +17,11 @@ import { RevisarFirmaJornadas } from "./RevisarFirmaJornadas.tsx";
 import { ContextoMaestroJornadas, metaTablaJornada } from "./diseño.ts";
 import { todasPuedenAprobarse } from "./dominio.ts";
 import { getMaquina } from "./maquina.ts";
+import { tRrhh, useTRrhh } from "#/rrhh_comun/i18n/index.ts";
 
 export const MaestroConDetalleJornada = () => {
 
+    const t = useTRrhh();
     const { id, criteria } = getUrlParams();
 
     const contextoInicial: ContextoMaestroJornadas = {
@@ -48,7 +50,7 @@ export const MaestroConDetalleJornada = () => {
             <MaestroDetalle<RegistroJornada>
                 Maestro={
                     <>
-                        <h2>Registro de jornadas — Media: {minutosAHorasMinutos(ctx.mediaMinutos)}</h2>
+                        <h2>{t("jornada.registroDeJornadas", { media: minutosAHorasMinutos(ctx.mediaMinutos) })}</h2>
                         <Listado<RegistroJornada>
                             metaTabla={metaTablaJornada}
                             metaFiltro={metaFiltro}
@@ -62,15 +64,15 @@ export const MaestroConDetalleJornada = () => {
                             renderAcciones={() => (
                                 <div className="maestro-botones">
                                     <QBoton onClick={() => emitir("creacion_de_jornada_solicitada")}>
-                                        Nueva jornada
+                                        {t("jornada.nuevaJornada")}
                                     </QBoton>
                                     {puedeAprobar && (
                                         <QBoton onClick={() => emitir("aprobacion_multiple_solicitada")}>
-                                            Aprobar ({ctx.seleccionadas.length})
+                                            {t("jornada.aprobarN", { cantidad: ctx.seleccionadas.length })}
                                         </QBoton>
                                     )}
                                     <QBoton onClick={() => emitir("revision_de_firma_solicitada")}>
-                                        Verificar firmas
+                                        {t("jornada.verificarFirmas")}
                                     </QBoton>
                                 </div>
                             )}
@@ -109,7 +111,7 @@ const metaFiltro: MetaFiltro = {
     // ...getMetaFiltroDefecto(metaTablaJornada),
     fecha: {
         id: "fecha",
-        label: "Mes",
+        get label() { return tRrhh("jornada.mes"); },
         tipo: "mes_año" as TipoInput,
         filtro: (v) => filtroMesAnyo("fecha", v),
         fromFiltro: (filtro) => {
@@ -122,7 +124,7 @@ const metaFiltro: MetaFiltro = {
     empleadoId: {
         id: "empleadoId",
         campo: "empleado_id",
-        label: "Empleado",
+        get label() { return tRrhh("jornada.empleado"); },
         filtro: (v) => (v ? ["empleado_id", "=", v as string] : null),
         render: (valor, onChange) => (
             <Empleado

@@ -1,13 +1,17 @@
 import "./menu-usuario.css";
 
+import { RestAPI } from "@olula/lib/api/rest_api.ts";
 import { puedeAlguna } from "@olula/lib/dominio.ts";
 import { FactoryCtx } from "@olula/lib/factory_ctx.tsx";
 import { ElementoMenu, ElementoMenuPadre } from "@olula/lib/menu.ts";
-import { useContext } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
+import { QAvatar } from "../atomos/qavatar.tsx";
 import { QIcono } from "../atomos/qicono.tsx";
 import { estaAutentificado } from "../plantilla/autenticacion";
 import { useMenuControl } from "../plantilla/useMenuControl";
+import { nombreMenu, useTComponentes } from "../i18n/textos.ts";
+import { elementoMiCuenta } from "./mi_cuenta.ts";
 
 // Tipo exportado para que las apps puedan usarlo en sus factories
 export type MenuUsuarioElementos = ElementoMenu[];
@@ -17,34 +21,97 @@ export type ProcesoElementosFn = (
   elementos: MenuUsuarioElementos
 ) => MenuUsuarioElementos;
 
-// Elementos por defecto si la app no proporciona los suyos
+// Elementos por defecto si la app no proporciona los suyos: debajo del usuario
+// (avatar y nombre), «Mi cuenta» y «Cerrar sesión», sin secciones.
 const elementosDelMenuDefault: MenuUsuarioElementos = [
+  { ...elementoMiCuenta, icono: "usuario" },
   {
-    nombre: "Usuarios",
-    subelementos: [
-      {
-        nombre: "Grupos",
-        url: "/auth/grupo",
-        regla: "contexto.recibo_venta",
-      },
-    ],
-  },
-  {
-    nombre: "Sesión",
-    subelementos: [
-      {
-        nombre: "Cerrar sesión",
-        url: "/logout",
-      },
-    ],
+    nombre: "Cerrar sesión",
+    url: "/logout",
+    icono: "cerrar_sesion",
   },
 ];
+
+const URL_SALIR = "/logout";
+
+/** Id del usuario conectado (el `usuario_id` del whoami guardado al entrar). */
+const usuarioConectado = (): string => {
+  try {
+    const whoami = JSON.parse(localStorage.getItem("whoami") ?? "{}");
+    return typeof whoami?.usuario_id === "string" ? whoami.usuario_id : "";
+  } catch {
+    return "";
+  }
+};
+
+const CLAVE_NOMBRE = "nombre-usuario";
+
+/** Nombre del usuario conectado, guardado la última vez que se leyó de «Mi cuenta». */
+const nombreGuardado = (usuarioId: string): string => {
+  try {
+    const guardado = JSON.parse(localStorage.getItem(CLAVE_NOMBRE) ?? "{}");
+    return guardado?.id === usuarioId && typeof guardado?.nombre === "string" ? guardado.nombre : "";
+  } catch {
+    return "";
+  }
+};
+
+/** El nombre del usuario (de `GET /auth/mi_cuenta`); mientras llega, el último conocido o su id. */
+const useNombreUsuario = (usuarioId: string): string => {
+  const [nombre, setNombre] = useState(() => nombreGuardado(usuarioId));
+
+  useEffect(() => {
+    if (!usuarioId) return;
+    let vigente = true;
+    RestAPI.get<{ datos: { nombre?: string | null } }>("/auth/mi_cuenta")
+      .then((respuesta) => {
+        const leido = respuesta?.datos?.nombre?.trim();
+        if (!vigente || !leido) return;
+        setNombre(leido);
+        try {
+          localStorage.setItem(CLAVE_NOMBRE, JSON.stringify({ id: usuarioId, nombre: leido }));
+        } catch {
+          // Sin almacenamiento local: solo se pierde el nombre al recargar.
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      vigente = false;
+    };
+  }, [usuarioId]);
+
+  return nombre || usuarioId;
+};
 
 export const MenuUsuarioBase = (props: {
   elementos?: MenuUsuarioElementos;
   procesarElementos?: ProcesoElementosFn;
 }) => {
   const { menuAbierto, cerrarMenu } = useMenuControl();
+  // «Mi cuenta», «Cerrar sesión»… en el idioma activo (repinta al cambiarlo).
+  useTComponentes();
+  const usuarioId = usuarioConectado();
+  const usuario = useNombreUsuario(usuarioId);
+  const refPanel = useRef<HTMLElement>(null);
+  const abierto = menuAbierto.usuario;
+
+  // Se cierra al pulsar fuera o con Esc. El botón de la cabecera ya lo alterna.
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e: MouseEvent) => {
+      const destino = e.target as Element;
+      if (refPanel.current?.contains(destino)) return;
+      if (destino.closest?.("#etiqueta-menu-usuario-abierto, #boton-menu-usuario")) return;
+      cerrarMenu("usuario");
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && cerrarMenu("usuario");
+    document.addEventListener("mousedown", fuera);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", fuera);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [abierto, cerrarMenu]);
 
   // No mostrar menú si no está autenticado
   if (!estaAutentificado()) {
@@ -59,19 +126,23 @@ export const MenuUsuarioBase = (props: {
   }
 
   const renderizaElemento = (elemento: ElementoMenu) => {
-    const icono = elemento.icono ? (
-      <QIcono nombre={elemento.icono} tamaño="sm" />
-    ) : null;
-
     if ("regla" in elemento && elemento.regla && !puedeAlguna(elemento.regla)) {
       return null;
     }
 
     if ("url" in elemento && elemento.url) {
+      const salir = elemento.url === URL_SALIR;
       return (
-        <li key={elemento.nombre}>
-          <Link to={elemento.url} onClick={() => cerrarMenu("usuario")}>
-            {icono} {elemento.nombre}
+        <li key={elemento.nombre} data-salir={salir || undefined}>
+          <Link
+            to={elemento.url}
+            className="menu-usuario-fila"
+            onClick={() => cerrarMenu("usuario")}
+          >
+            <span className="menu-usuario-icono" aria-hidden="true">
+              {elemento.icono && <QIcono nombre={elemento.icono} tamaño="sm" />}
+            </span>
+            {nombreMenu(elemento.nombre)}
           </Link>
         </li>
       );
@@ -82,14 +153,12 @@ export const MenuUsuarioBase = (props: {
       .filter(Boolean);
     if (!subelementos.length) return null;
 
+    // Las secciones de las apps (Usuario, Sesión…) son un título, no un desplegable.
     return (
-      <details key={elemento.nombre} open>
-        <summary>
-          {icono} {elemento.nombre}
-        </summary>
-        <hr />
+      <li key={elemento.nombre} className="menu-usuario-seccion">
+        <h2>{nombreMenu(elemento.nombre)}</h2>
         <ul>{subelementos}</ul>
-      </details>
+      </li>
     );
   };
 
@@ -98,8 +167,19 @@ export const MenuUsuarioBase = (props: {
   );
 
   return (
-    <menu-usuario className={menuAbierto.usuario ? "activo" : ""}>
-      <aside id="menu-usuario">
+    <menu-usuario className={abierto ? "activo" : ""}>
+      <aside id="menu-usuario" ref={refPanel} aria-label={usuario || undefined}>
+        {usuario && (
+          <div className="menu-usuario-cabecera">
+            <QAvatar nombre={usuario} tamaño="md" />
+            <div className="menu-usuario-identidad">
+              <span className="menu-usuario-nombre">{usuario}</span>
+              {usuarioId && usuarioId !== usuario && (
+                <span className="menu-usuario-id">{usuarioId}</span>
+              )}
+            </div>
+          </div>
+        )}
         <nav>
           <ul>{elementos}</ul>
         </nav>

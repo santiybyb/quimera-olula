@@ -12,16 +12,18 @@ import { DetalleEmpresa } from "../detalle/DetalleEmpresa.js";
 import { Empresa } from "../diseño.js";
 import "./MaestroConDetalleEmpresa.css";
 import { getMaquina } from "./maquina.js";
+import { tEmpresa, useTEmpresa } from "#/empresa/i18n/index.ts";
 
 const metaTablaEmpresa: MetaTabla<Empresa> = [
-    { id: 'nombre', cabecera: 'Nombre' },
-    { id: 'cifNif', cabecera: 'CIF/NIF' },
-    { id: 'administrador', cabecera: 'Administrador' },
-    { id: 'ciudad', cabecera: 'Ciudad' },
+    { id: "nombre", get cabecera() { return tEmpresa("empresa.nombre"); } },
+    { id: "cifNif", get cabecera() { return tEmpresa("empresa.cifNif"); } },
+    { id: "administrador", get cabecera() { return tEmpresa("empresa.administrador"); } },
+    { id: "ciudad", get cabecera() { return tEmpresa("empresa.ciudad"); } },
 ];
 
 export const MaestroConDetalleEmpresa = () => {
 
+    const t = useTEmpresa();
     const criteriaBase = useMemo(() => criteriaDefecto, []);
 
     const { id, criteria } = getUrlParams();
@@ -46,7 +48,7 @@ export const MaestroConDetalleEmpresa = () => {
             <MaestroDetalle<Empresa>
                 Maestro={
                     <>
-                        <h2>Empresas</h2>
+                        <h2>{t("empresa.empresas")}</h2>
                         <Listado<Empresa>
                             metaTabla={metaTablaEmpresa}
                             criteria={empresas.criteria}
@@ -57,7 +59,7 @@ export const MaestroConDetalleEmpresa = () => {
                             renderAcciones={() => (
                                 <div className="maestro-botones">
                                     <QBoton onClick={() => emitir("crear_empresa_solicitada")}>
-                                        Nueva empresa
+                                        {t("empresa.nuevaEmpresa")}
                                     </QBoton>
                                 </div>
                             )}

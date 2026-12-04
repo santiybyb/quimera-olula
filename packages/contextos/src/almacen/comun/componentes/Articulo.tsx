@@ -1,13 +1,17 @@
+import { filtroBusquedaArticulo } from "#/almacen/comun/dominio.ts";
+import { PLANTILLA_FICHA } from "#/almacen/comun/fichas.ts";
 import { TagArticulo } from "#/ventas/articulo/diseño.ts";
 import {
   getArticulo,
   getTagsArticulo,
 } from "#/ventas/articulo/infraestructura.ts";
 import { QAutocompletar } from "@olula/componentes/moleculas/qautocompletar.tsx";
-import { Filtro, Orden } from "@olula/lib/diseño.ts";
+import { Orden } from "@olula/lib/diseño.ts";
 import { useEffect, useState } from "react";
 
 interface ArticuloProps {
+  /** Plantilla de la URL de su ficha (↗); "" para no enlazar. */
+  enlace?: string;
   descripcion?: string;
   valor: string;
   nombre?: string;
@@ -17,14 +21,20 @@ interface ArticuloProps {
   opcional?: boolean;
   ref?: React.RefObject<HTMLInputElement | null>;
   soloLectura?: boolean;
-  onChange: (opcion: { valor: string; descripcion: string; datos: TagArticulo } | null) => void;
+  /** Solo artículos que se gestionan por lotes (p. ej. al dar de alta un lote). */
+  soloPorLotes?: boolean;
+  onChange: (
+    opcion: { valor: string; descripcion: string; datos: TagArticulo } | null
+  ) => void;
 }
 
 export const Articulo = ({
+  enlace = PLANTILLA_FICHA.articulo,
   descripcion = "",
   valor,
   nombre = "referencia",
   label = "Artículo",
+  soloPorLotes = false,
   onChange,
   ...props
 }: ArticuloProps) => {
@@ -45,19 +55,9 @@ export const Articulo = ({
   }, [valor]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const obtenerOpciones = async (texto: string) => {
-    const criteria = {
-      filtro: {
-        or: [
-          ["descripcion", "~", texto],
-          ["id", "~", texto],
-        ],
-      },
-      orden: ["id"],
-    };
-
     const articulos = await getTagsArticulo(
-      criteria.filtro as unknown as Filtro,
-      criteria.orden as Orden
+      filtroBusquedaArticulo(texto, soloPorLotes),
+      ["id"] as Orden
     );
 
     return articulos.map((articulo) => ({
@@ -72,6 +72,7 @@ export const Articulo = ({
     <QAutocompletar
       label={`${label} ${valor}`}
       nombre={nombre}
+      enlace={enlace}
       onChange={onChange}
       valor={valor}
       obtenerOpciones={obtenerOpciones}

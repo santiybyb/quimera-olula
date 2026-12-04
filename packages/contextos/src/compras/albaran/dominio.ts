@@ -1,5 +1,6 @@
 import { EstadoEtiqueta } from "#/comun/diseño.ts";
 import { MetaModelo } from "@olula/lib/dominio.ts";
+import { tCompras } from "#/compras/i18n/index.ts";
 import { articuloDeLineaValido, getTipoArticulo } from "../comun/dominio.ts";
 import {
     Albaran,
@@ -11,7 +12,9 @@ import {
 export const albaranFacturado = (albaran: Albaran): boolean => albaran.facturaId !== null;
 
 export const descripcionEstadoFactura = (albaran: Albaran): string =>
-    albaranFacturado(albaran) ? "Facturado" : "Pendiente de facturar";
+    albaranFacturado(albaran)
+        ? tCompras("comun.documento.estados.facturado")
+        : tCompras("comun.documento.estados.pendienteFacturar");
 
 export const etiquetaLinea = (linea: LineaAlbaran): string =>
     linea.referencia ? `${linea.referencia}: ${linea.descripcion}` : linea.descripcion;
@@ -88,5 +91,57 @@ export const camposConCambiosServidor = [
 
 export const etiquetaEstadoAlbaran = (albaran: Albaran): EstadoEtiqueta =>
     albaranFacturado(albaran)
-        ? { texto: "Facturado", tono: "completado" }
-        : { texto: "Pendiente", tono: "pendiente" };
+        ? { texto: tCompras("comun.documento.estados.facturado"), tono: "completado" }
+        : { texto: tCompras("comun.documento.estados.pendiente"), tono: "pendiente" };
+
+/** Formulario «Añadir lote» de una línea por lotes (como se teclea). */
+export interface FormLoteLinea {
+    loteId: string;
+    /** `true` si el lote ya existe (elegido de la lista); si no, se da de alta al añadirlo. */
+    loteRegistrado: boolean;
+    cantidad: string;
+    /** Solo para un lote nuevo. "AAAA-MM-DD" o vacía. */
+    caducidad: string;
+    /** Solo para un lote nuevo y con almacén y fecha disponible (lascunas). */
+    fechaDisponible: string;
+}
+
+export const formLoteLineaVacio = (): FormLoteLinea => ({
+    loteId: "", loteRegistrado: false, cantidad: "", caducidad: "", fechaDisponible: "",
+});
+
+/** «1.234,5», «12,5» o «12.5» a número (`NaN` si no lo es). */
+const numeroTecleado = (texto: string): number => {
+    const t = texto.trim();
+    if (t === "") return NaN;
+    return Number(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t);
+};
+
+/** El lote que se añade a la línea, o el motivo por el que no vale. */
+export const movimientoLoteDesdeForm = (form: FormLoteLinea): {
+    loteId: string; cantidad: number; caducidad: string; fechaDisponible: string;
+} | string => {
+    if (!form.loteId.trim()) return tCompras("albaran.lotes.indiqueElLote");
+    const cantidad = numeroTecleado(form.cantidad);
+    if (Number.isNaN(cantidad) || cantidad <= 0) return tCompras("albaran.lotes.cantidadMayorQueCero");
+    // De un lote que ya existe no se cambia nada: sus fechas no se mandan.
+    return {
+        loteId: form.loteId.trim(),
+        cantidad,
+        caducidad: form.loteRegistrado ? "" : form.caducidad,
+        fechaDisponible: form.loteRegistrado ? "" : form.fechaDisponible,
+    };
+};
+
+/**
+ * Lo que se elige en el buscador de lotes: un lote que existe del artículo (trae su `sku` y su
+ * caducidad), un código nuevo tecleado (lo normal al recibir: solo `valor`) o nada.
+ */
+export const eleccionLote = (
+    opcion: { valor: string; sku?: string; caducidad?: string | null } | null
+): Pick<FormLoteLinea, "loteId" | "loteRegistrado" | "caducidad" | "fechaDisponible"> => {
+    if (!opcion?.valor) return { loteId: "", loteRegistrado: false, caducidad: "", fechaDisponible: "" };
+    return opcion.sku
+        ? { loteId: opcion.valor, loteRegistrado: true, caducidad: opcion.caducidad ?? "", fechaDisponible: "" }
+        : { loteId: opcion.valor, loteRegistrado: false, caducidad: "", fechaDisponible: "" };
+};

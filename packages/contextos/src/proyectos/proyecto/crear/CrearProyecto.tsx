@@ -10,12 +10,14 @@ import { Cliente } from "#/ventas/comun/componentes/cliente.tsx";
 import { postProyecto } from "../infraestructura.js";
 import "./CrearProyecto.css";
 import { metaNuevoProyecto, nuevoProyectoInicial } from "./crear.js";
+import { useTProyectos } from "#/proyectos/i18n/index.ts";
 
 export const CrearProyecto = ({
     publicar,
 }: {
     publicar: EmitirEvento;
 }) => {
+    const t = useTProyectos();
     const { modelo: proyecto, uiProps, valido } = useModelo(
         metaNuevoProyecto,
         nuevoProyectoInicial
@@ -38,15 +40,15 @@ export const CrearProyecto = ({
     const focus = useFocus();
 
     return (
-        <QModal abierto={true} nombre="crearProyecto" titulo="Crear proyecto" onCerrar={cancelar}>
+        <QModal abierto={true} nombre="crearProyecto" titulo={t("proyecto.crearProyecto")} onCerrar={cancelar}>
             <div className="CrearProyecto">
                 <quimera-formulario>
-                    <QInput label="Nombre" {...uiProps("nombre")} ref={focus} />
+                    <QInput label={t("proyecto.nombre")} {...uiProps("nombre")} ref={focus} />
                     <Cliente {...uiProps("idCliente", "nombreCliente")} />
                 </quimera-formulario>
                 <div className="botones maestro-botones">
                     <QBoton onClick={crear} deshabilitado={!valido}>
-                        Crear
+                        {t("proyecto.crear")}
                     </QBoton>
                 </div>
             </div>

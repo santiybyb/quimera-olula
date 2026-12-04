@@ -1,12 +1,15 @@
 import { CrearCaja } from "#/almacen/caja/crear/CrearCaja.tsx";
-import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEstado.tsx";
+import { iniciarAudioLectura } from "#/almacen/comun/audio.ts";
 import { Almacen } from "#/almacen/comun/componentes/Almacen.tsx";
 import { Caja } from "#/almacen/comun/componentes/Caja.tsx";
 import { Ubicacion } from "#/almacen/comun/componentes/Ubicacion.tsx";
+import { urlFicha, urlMapa } from "#/almacen/comun/fichas.ts";
+import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEstado.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { Detalle } from "@olula/componentes/detalle/Detalle.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
 import { QInput } from "@olula/componentes/index.js";
+import { QModalConfirmacion } from "@olula/componentes/moleculas/qmodalconfirmacion.tsx";
 import { ContextoError } from "@olula/lib/contexto.ts";
 import { EmitirEvento } from "@olula/lib/diseño.js";
 import { plugin } from "@olula/lib/dominio.js";
@@ -15,24 +18,35 @@ import { listaEntidadesInicial } from "@olula/lib/ListaEntidades.js";
 import { useModelo } from "@olula/lib/useModelo.ts";
 import { usePreferencia } from "@olula/lib/usePreferencia.ts";
 import { desbloquearTTS, useSintesisVoz } from "@olula/lib/voz/useSintesisVoz.ts";
-import { useCallback, useContext, useEffect } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { TipoOrden } from "../../../comun/componentes/TipoOrden.tsx";
+import { useTAlmacen } from "../../../i18n/index.ts";
 import { LineaOrdenAlmacen, OrdenAlmacen } from "../../diseño.ts";
 import {
     etiquetaEstadoOrden,
     hayAgenciasEnvio,
+    impresionEtiquetasActiva,
     metaOrden,
     ordenAlbaranable,
     ordenPermiteEnvio,
     ordenVacia,
     pedidoUnicoDeOrden,
 } from "../../dominio.ts";
-import { crearCajasOrden, getEtiquetaEnvio, getReportEtiquetasOrden } from "../../infraestructura.ts";
+import {
+    crearCajasOrden,
+    getEtiquetaEnvio,
+    getReportEtiquetasOrden,
+    postAnularEnvio,
+    postConfirmarEnvio,
+} from "../../infraestructura.ts";
+import { definicionDeLinea, tieneFaseDrop } from "../../pasos/catalogo.ts";
 import { AlbaranarOrden } from "../albaranar/AlbaranarOrden.tsx";
 import { BorrarOrden } from "../borrar/BorrarOrden.tsx";
-import { GenerarEnvioOrden } from "../generar_envio/GenerarEnvioOrden.tsx";
+import { SeguimientoEnvioAlbaran } from "../seguimiento_envio/SeguimientoEnvio.tsx";
 import { ColocacionOrden } from "../colocar/ColocacionOrden.tsx";
+import { GenerarEnvioOrden } from "../generar_envio/GenerarEnvioOrden.tsx";
+import { ImprimirEtiquetasOrden } from "../imprimir_etiquetas/ImprimirEtiquetasOrden.tsx";
 import { RecorridoOrden } from "../recorrido/RecorridoOrden.tsx";
 import { TerminarOrden } from "../terminar/TerminarOrden.tsx";
 import { calcularAccionPrincipal } from "./accion_principal.ts";
@@ -41,8 +55,6 @@ import "./DetalleOrden.css";
 import { LecturaOrden } from "./lectura/LecturaLineaOrden.tsx";
 import { LecturasCajaOrden } from "./lecturas_caja/LecturasCajaOrden.tsx";
 import { LecturaCajaOrden } from "./leer_caja/LecturaCajaOrden.tsx";
-import { iniciarAudioLectura } from "#/almacen/comun/audio.ts";
-import { definicionDeLinea, tieneFaseDrop } from "../../pasos/catalogo.ts";
 import { LeerPasosOrden } from "./leer_pasos/LeerPasosOrden.tsx";
 import { LecturaUbicacionOrden } from "./leer_ubicacion/LecturaUbicacionOrden.tsx";
 import { LineasOrden } from "./lineas/LineasOrden.tsx";
@@ -57,6 +69,7 @@ export const DetalleOrden = ({
     id?: string;
     publicar?: EmitirEvento;
 }) => {
+    const t = useTAlmacen();
     const params = useParams();
     const ordenId = id ?? params.id;
 
@@ -76,6 +89,36 @@ export const DetalleOrden = ({
             imprimir_blob(blob);
         });
     }, [ctx.orden.id, intentar]);
+
+    // Albarán cuyo seguimiento se está viendo (se pregunta a la agencia al abrirlo).
+    const [seguimientoDe, setSeguimientoDe] = useState<{ id: string; codigo: string } | null>(null);
+    // Albarán cuyo envío se va a anular (se pide confirmación antes).
+    const [anulacionDe, setAnulacionDe] = useState<{ id: string; codigo: string } | null>(null);
+    // Mientras se llama a la agencia, para no pedir lo mismo dos veces.
+    const [llamandoAgencia, setLlamandoAgencia] = useState(false);
+
+    const accionEnvio = useCallback(async (accion: () => Promise<void>) => {
+        setLlamandoAgencia(true);
+        try {
+            await intentar(async () => {
+                await accion();
+                await emitir("orden_id_cambiada", ctx.orden.id, true);
+            });
+        } finally {
+            setLlamandoAgencia(false);
+        }
+    }, [ctx.orden.id, emitir, intentar]);
+
+    const confirmarEnvio = useCallback(
+        (albaranId: string) => accionEnvio(() => postConfirmarEnvio(albaranId)),
+        [accionEnvio]);
+
+    const anularEnvio = useCallback(async () => {
+        if (!anulacionDe) return;
+        const albaranId = anulacionDe.id;
+        setAnulacionDe(null);
+        await accionEnvio(() => postAnularEnvio(albaranId));
+    }, [accionEnvio, anulacionDe]);
 
     const reimprimirEtiquetaEnvio = useCallback(async (albaranId: string) => {
         await intentar(async () => {
@@ -138,9 +181,9 @@ export const DetalleOrden = ({
             cerrarDetalle={() => publicar("cancelar_seleccion")}
         >
             <div className="maestro-botones">
-                <QBoton variante="borde" onClick={() => emitir("borrado_solicitado")}>Borrar</QBoton>
+                <QBoton variante="borde" onClick={() => emitir("borrado_solicitado")}>{t("orden.borrar")}</QBoton>
                 {modelo.estado !== "TERMINADA" && modelo.estado !== "PREPARADA" && (
-                    <QBoton variante="borde" onClick={() => emitir("terminado_solicitado")}>Terminar</QBoton>
+                    <QBoton variante="borde" onClick={() => emitir("terminado_solicitado")}>{t("orden.terminar")}</QBoton>
                 )}
                 {modelo.tipo === "SALIDA" && modelo.estado !== "TERMINADA" && (
                     <QBoton
@@ -148,7 +191,7 @@ export const DetalleOrden = ({
                         deshabilitado={!ordenAlbaranable(modelo)}
                         onClick={() => emitir("albaranado_solicitado")}
                     >
-                        Albaranar
+                        {t("orden.albaranar")}
                     </QBoton>
                 )}
                 {modelo.tipo === "ENTRADA" && (
@@ -157,16 +200,26 @@ export const DetalleOrden = ({
                         deshabilitado={modelo.estado !== "TERMINADA"}
                         onClick={() => emitir("colocacion_solicitada")}
                     >
-                        Colocar
+                        {t("orden.colocar")}
                     </QBoton>
                 )}
                 {ordenPermiteEnvio(modelo, hayAgenciasEnvio()) && (
-                    <QBoton variante="borde" onClick={() => emitir("envio_solicitado")}>Generar envío</QBoton>
+                    <QBoton variante="borde" onClick={() => emitir("envio_solicitado")}>{t("orden.generarEnvio")}</QBoton>
                 )}
-                <QBoton variante="borde" onClick={() => emitir("recorrido_solicitado")}>Recorrido</QBoton>
-                <QBoton variante="borde" onClick={imprimirEtiquetas}>Imprimir etiquetas</QBoton>
+                <QBoton variante="borde" onClick={() => emitir("recorrido_solicitado")}>{t("orden.recorrido")}</QBoton>
+                {plugin("sga") === "activo" && (
+                    <QBoton variante="borde" enlace={urlMapa({ almacenId: modelo.almacenId, ordenId: modelo.id })}>
+                        {t("orden.verEnElMapa")}
+                    </QBoton>
+                )}
+                <QBoton variante="borde" onClick={imprimirEtiquetas}>{t("orden.imprimirEtiquetas")}</QBoton>
+                {impresionEtiquetasActiva() && (
+                    <QBoton variante="borde" onClick={() => emitir("impresion_etiquetas_solicitada")}>
+                        {t("orden.etiquetasAImpresora")}
+                    </QBoton>
+                )}
                 {sgaActivo && (
-                    <QBoton variante="borde" onClick={generarCajas}>Crear cajas</QBoton>
+                    <QBoton variante="borde" onClick={generarCajas}>{t("orden.crearCajas")}</QBoton>
                 )}
             </div>
             {accionPrincipal && (
@@ -179,33 +232,83 @@ export const DetalleOrden = ({
             )}
             <div className="DetalleOrden">
                 <quimera-formulario>
-                    <QInput label="Descripción" {...orden.uiProps("descripcion")}/>
+                    <QInput label={t("orden.descripcion")} {...orden.uiProps("descripcion")}/>
                     <TipoOrden {...orden.uiProps("tipo")} soloLectura />
                     <Almacen {...orden.uiProps("almacenId")} soloLectura />
-                    <QInput label="Fecha" {...orden.uiProps("fecha")} soloLectura />
+                    <QInput label={t("orden.fecha")} {...orden.uiProps("fecha")} soloLectura />
                     {pedidoUnico && (
                         <div className="DetalleOrden__albaranes">
-                            <span>Pedido</span>
-                            <Link to={`/ventas/pedido?id=${pedidoUnico.id}`}>{pedidoUnico.codigo}</Link>
+                            <span>{t("orden.pedido")}</span>
+                            <Link to={urlFicha.pedidoVenta(pedidoUnico.id) ?? ""}>{pedidoUnico.codigo}</Link>
                             {pedidoUnico.cliente && <span>{pedidoUnico.cliente}</span>}
                         </div>
                     )}
                     {modelo.albaranes.length > 0 && (
                         <div className="DetalleOrden__albaranes">
-                            <span>{modelo.albaranes.length === 1 ? "Albarán" : "Albaranes"}</span>
-                            {modelo.albaranes.map(({ id, codigo, agenciaEnvio, numeroTracking }) => (
+                            <span>{modelo.albaranes.length === 1 ? t("orden.albaran") : t("orden.albaranes")}</span>
+                            {modelo.albaranes.map(({
+                                id, codigo, agenciaEnvio, numeroTracking, estadoEnvio, recogida,
+                                permiteConfirmarEnvio, permiteAnularEnvio, urlSeguimiento,
+                            }) => (
                                 <span key={id} className="DetalleOrden__albaran">
                                     <Link to={`/ventas/albaran?id=${id}`}>{codigo}</Link>
                                     {numeroTracking && (
                                         <>
-                                            <span>{agenciaEnvio} {numeroTracking}</span>
-                                            <QBoton
-                                                variante="texto"
-                                                tamaño="pequeño"
-                                                onClick={() => reimprimirEtiquetaEnvio(id)}
-                                            >
-                                                Etiqueta
-                                            </QBoton>
+                                            <span>
+                                                {agenciaEnvio}{" "}
+                                                {urlSeguimiento
+                                                    ? (
+                                                        <a href={urlSeguimiento} target="_blank" rel="noreferrer"
+                                                            title="Seguimiento en la web de la agencia">
+                                                            {numeroTracking}
+                                                        </a>
+                                                    )
+                                                    : numeroTracking}
+                                            </span>
+                                            {estadoEnvio && (
+                                                <span className="DetalleOrden__estado-envio">{estadoEnvio}</span>
+                                            )}
+                                            {recogida && (
+                                                <span className="DetalleOrden__estado-envio">
+                                                    Recogida {recogida.numero}
+                                                    {recogida.estado ? ` (${recogida.estado})` : ""}
+                                                </span>
+                                            )}
+                                            <span className="DetalleOrden__acciones-envio">
+                                                <QBoton
+                                                    variante="borde"
+                                                    tamaño="pequeño"
+                                                    onClick={() => reimprimirEtiquetaEnvio(id)}
+                                                >
+                                                    Imprimir etiqueta de envío
+                                                </QBoton>
+                                                <QBoton
+                                                    variante="borde"
+                                                    tamaño="pequeño"
+                                                    onClick={() => setSeguimientoDe({ id, codigo })}
+                                                >
+                                                    Seguimiento
+                                                </QBoton>
+                                                {permiteConfirmarEnvio && (
+                                                    <QBoton
+                                                        tamaño="pequeño"
+                                                        deshabilitado={llamandoAgencia}
+                                                        onClick={() => confirmarEnvio(id)}
+                                                    >
+                                                        Confirmar envío
+                                                    </QBoton>
+                                                )}
+                                                {permiteAnularEnvio && (
+                                                    <QBoton
+                                                        variante="borde"
+                                                        tamaño="pequeño"
+                                                        deshabilitado={llamandoAgencia}
+                                                        onClick={() => setAnulacionDe({ id, codigo })}
+                                                    >
+                                                        Anular envío
+                                                    </QBoton>
+                                                )}
+                                            </span>
                                         </>
                                     )}
                                 </span>
@@ -215,31 +318,31 @@ export const DetalleOrden = ({
                     {usarCajasCabecera && sgaActivo && mostrarOrigen && (
                         <Caja
                             {...orden.uiProps("idCajaOrigen")}
-                            label="Caja origen"
+                            label={t("orden.cajaOrigen2")}
                             nombre="idCajaOrigen"
                         />
                     )}
                     {usarCajasCabecera && sgaActivo && mostrarOrigen && (
                         <Ubicacion
                             {...orden.uiProps("idUbicacionOrigen")}
-                            label="Ubicación origen"
+                            label={t("orden.ubicacionOrigen2")}
                             nombre="idUbicacionOrigen"
                         />
                     )}
                     {usarCajasCabecera && sgaActivo && mostrarDestino && (
                         <Caja
                             {...orden.uiProps("idCajaDestino")}
-                            label="Caja destino"
+                            label={t("orden.cajaDestino2")}
                             nombre="idCajaDestino"
                         />
                     )}
                     {usarCajasCabecera && sgaActivo && mostrarDestino && (
-                        <QBoton variante="borde" texto='Nueva caja' onClick={() => emitir("creacion_de_caja_solicitada")} />
+                        <QBoton variante="borde" texto={t("orden.nuevaCaja")} onClick={() => emitir("creacion_de_caja_solicitada")} />
                     )}
                     {usarCajasCabecera && sgaActivo && mostrarDestino && (
                         <Ubicacion
                             {...orden.uiProps("idUbicacionDestino", "ubicacionDestino")}
-                            label="Ubicación destino"
+                            label={t("orden.ubicacionDestino2")}
                             nombre="idUbicacionDestino"
                         />
                     )}
@@ -247,20 +350,20 @@ export const DetalleOrden = ({
             </div>
             <div className="maestro-botones">
                 {ocultarTemporalDemos && (
-                <QBoton variante="borde" onClick={() => emitir("lectura_solicitada")}>Lectura</
+                <QBoton variante="borde" onClick={() => emitir("lectura_solicitada")}>{t("orden.lectura")}</
                 QBoton>
                 )}
                 {ocultarTemporalDemos && sgaActivo && ["TRASPASO", "SALIDA"].includes(modelo.tipo) && (
-                    <QBoton variante="borde" onClick={() => emitir("lectura_caja_solicitada")}>Lectura caja</QBoton>
+                    <QBoton variante="borde" onClick={() => emitir("lectura_caja_solicitada")}>{t("orden.lecturaCaja")}</QBoton>
                 )}
                 {ocultarTemporalDemos && sgaActivo && ["TRASPASO", "SALIDA"].includes(modelo.tipo) && (
-                    <QBoton variante="borde" onClick={() => emitir("lectura_ubicacion_solicitada")}>Lectura bandeja</QBoton>
+                    <QBoton variante="borde" onClick={() => emitir("lectura_ubicacion_solicitada")}>{t("orden.lecturaBandeja")}</QBoton>
                 )}
                 {sgaActivo && modelo.lineas.some((l) => !!definicionDeLinea(l, modelo, "PICK")) && (
-                    <QBoton variante="borde" onClick={() => emitir("lectura_pick_solicitada")}>Leer pick</QBoton>
+                    <QBoton variante="borde" onClick={() => emitir("lectura_pick_solicitada")}>{t("orden.leerPick")}</QBoton>
                 )}
                 {sgaActivo && modelo.lineas.some((l) => tieneFaseDrop(l, modelo)) && (
-                    <QBoton variante="borde" onClick={() => { iniciarAudioLectura(); emitir("lectura_drop_solicitada"); }}>Leer drop</QBoton>
+                    <QBoton variante="borde" onClick={() => { iniciarAudioLectura(); emitir("lectura_drop_solicitada"); }}>{t("orden.leerDrop")}</QBoton>
                 )}
                 {sgaActivo && (
                     <QBoton variante="borde" onClick={() => {
@@ -268,15 +371,15 @@ export const DetalleOrden = ({
                         if (nuevoValor) desbloquearTTS();
                         setModoVoz(nuevoValor);
                     }}>
-                        {modoVoz ? "Voz ON" : "Voz OFF"}
+                        {modoVoz ? t("orden.vozOn") : t("orden.vozOff")}
                     </QBoton>
                 )}
                 {sgaActivo && modoVoz && !tts.vocesDisponibles && (
-                    <p className="q-texto-error">No hay voces TTS instaladas. Instala espeak-ng en el sistema.</p>
+                    <p className="q-texto-error">{t("orden.noHayVocesTtsInstaladasInstala")}</p>
                 )}
             </div>
             {usarCajasCabecera && sgaActivo && <LecturasCajaOrden orden={ctx.orden} />}
-            <h3>LÍNEAS</h3>
+            <h3>{t("orden.lineas")}</h3>
             <LineasOrden
                 orden={ctx.orden}
                 lineas={ctx.lineas}
@@ -284,6 +387,28 @@ export const DetalleOrden = ({
                 publicar={emitir}
                 modoVoz={modoVoz}
             />
+
+            {anulacionDe && (
+                <QModalConfirmacion
+                    nombre="confirmarAnularEnvio"
+                    abierto={true}
+                    titulo="Anular envío"
+                    mensaje={`Se pedirá a la agencia que anule el envío del albarán ${anulacionDe.codigo}`
+                        + " y el albarán quedará sin envío ni etiquetas."}
+                    onCerrar={() => setAnulacionDe(null)}
+                    onAceptar={anularEnvio}
+                    labelAceptar="Anular envío"
+                    destructivo
+                />
+            )}
+
+            {seguimientoDe && (
+                <SeguimientoEnvioAlbaran
+                    albaranId={seguimientoDe.id}
+                    codigo={seguimientoDe.codigo}
+                    onCerrar={() => setSeguimientoDe(null)}
+                />
+            )}
 
             {ctx.estado === "BORRANDO" && (
                 <BorrarOrden
@@ -326,6 +451,9 @@ export const DetalleOrden = ({
             )}
             {ctx.estado === "GENERANDO_ENVIO" && (
                 <GenerarEnvioOrden publicar={emitir} orden={ctx.orden} />
+            )}
+            {ctx.estado === "IMPRIMIENDO_ETIQUETAS" && (
+                <ImprimirEtiquetasOrden publicar={emitir} orden={ctx.orden} />
             )}
         </Detalle>
     );

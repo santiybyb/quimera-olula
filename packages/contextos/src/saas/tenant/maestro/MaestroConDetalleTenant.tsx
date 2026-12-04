@@ -14,29 +14,34 @@ import { Tenant } from "../diseño.js";
 import { etiquetaEstadoTenant, migracionesPendientes, varianteEstadoTenant } from "../dominio.js";
 import { MigrarTodasTenant } from "../migrar_todas/MigrarTodasTenant.js";
 import { getMaquina } from "./maquina.js";
+import { tSaas, useTSaas } from "../../i18n/index.ts";
 
-const EstadoTenantEtiqueta = ({ tenant }: { tenant: Tenant }) => (
+const EstadoTenantEtiqueta = ({ tenant }: { tenant: Tenant }) => {
+    const t = useTSaas();
+    return (
     <>
         <QEtiqueta variante={varianteEstadoTenant(tenant.estado)}>
             {etiquetaEstadoTenant[tenant.estado] ?? tenant.estado}
         </QEtiqueta>
         {migracionesPendientes(tenant.versionEsquema) && (
-            <QEtiqueta variante="advertencia">Migraciones pendientes</QEtiqueta>
+            <QEtiqueta variante="advertencia">{t("tenant.migracionesPendientes")}</QEtiqueta>
         )}
     </>
-);
+    );
+};
 
-const metaTablaTenant: MetaTabla<Tenant> = [
-    { id: 'id', cabecera: 'ID' },
-    { id: 'nombre', cabecera: 'Nombre' },
-    { id: 'nif', cabecera: 'NIF' },
-    { id: 'emailContacto', cabecera: 'Email de contacto' },
-    { id: 'estado', cabecera: 'Estado', render: (t: Tenant) => <EstadoTenantEtiqueta tenant={t} /> },
-    { id: 'versionEsquema', cabecera: 'Esquema' },
-    { id: 'fechaAlta', cabecera: 'Alta', tipo: 'fecha' },
+const metaTablaTenant = (): MetaTabla<Tenant> => [
+    { id: 'id', cabecera: tSaas("catalogo.id") },
+    { id: 'nombre', cabecera: tSaas("comun.nombre") },
+    { id: 'nif', cabecera: tSaas("tenant.nif") },
+    { id: 'emailContacto', cabecera: tSaas("tenant.emailContacto") },
+    { id: 'estado', cabecera: tSaas("tenant.estado"), render: (x: Tenant) => <EstadoTenantEtiqueta tenant={x} /> },
+    { id: 'versionEsquema', cabecera: tSaas("tenant.esquema") },
+    { id: 'fechaAlta', cabecera: tSaas("tenant.alta"), tipo: 'fecha' },
 ];
 
 export const MaestroConDetalleTenant = () => {
+    const t = useTSaas();
 
     const criteriaBase = useMemo(() => criteriaDefecto, []);
     const { id, criteria } = getUrlParams();
@@ -48,6 +53,8 @@ export const MaestroConDetalleTenant = () => {
     });
 
     const { estado, tenants } = ctx;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const metaTabla = useMemo(() => metaTablaTenant(), [t]);
 
     useUrlParams(tenants.activo, tenants.criteria);
 
@@ -61,9 +68,9 @@ export const MaestroConDetalleTenant = () => {
             <MaestroDetalle<Tenant>
                 Maestro={
                     <>
-                        <h2>Empresas</h2>
+                        <h2>{t("tenant.empresas")}</h2>
                         <Listado<Tenant>
-                            metaTabla={metaTablaTenant}
+                            metaTabla={metaTabla}
                             criteria={tenants.criteria}
                             modoInicial="tarjetas"
                             tarjeta={TarjetaTenant}
@@ -73,10 +80,10 @@ export const MaestroConDetalleTenant = () => {
                             renderAcciones={() => (
                                 <div className="maestro-botones">
                                     <QBoton onClick={() => emitir("crear_tenant_solicitado")}>
-                                        Nueva empresa
+                                        {t("tenant.nuevaEmpresa")}
                                     </QBoton>
                                     <QBoton variante="borde" onClick={() => emitir("migrar_todas_solicitado")}>
-                                        Migrar todas
+                                        {t("tenant.migrarTodas")}
                                     </QBoton>
                                 </div>
                             )}

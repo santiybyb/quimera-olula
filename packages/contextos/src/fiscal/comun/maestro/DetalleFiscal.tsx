@@ -8,6 +8,7 @@ import { useModelo } from "@olula/lib/useModelo.ts";
 import { useCallback, useEffect, useState } from "react";
 import { ConfigMaestroFiscal } from "./diseño.ts";
 import { conConfirmacion, deleteUno, getUno, patchUno } from "./infraestructura.ts";
+import { useTFiscal } from "#/fiscal/i18n/index.ts";
 
 const FormularioFiscal = <T extends Entidad & Modelo, N extends Modelo>({
     config, entidad, onGuardada,
@@ -16,6 +17,7 @@ const FormularioFiscal = <T extends Entidad & Modelo, N extends Modelo>({
     entidad: T;
     onGuardada: () => Promise<void>;
 }) => {
+    const t = useTFiscal();
     const guardar = useCallback(async (actual: T) => {
         const cambios = config.cambiosAApi(entidad, actual);
         if (Object.keys(cambios).length === 0) return;
@@ -28,7 +30,7 @@ const FormularioFiscal = <T extends Entidad & Modelo, N extends Modelo>({
 
     const { uiProps } = useModelo(config.metaEntidad, entidad, guardar);
     const Campos = config.Campos;
-    const codigo = <QInput label="Código" nombre="id" valor={entidad.id} soloLectura />;
+    const codigo = <QInput label={t("comun.codigo")} nombre="id" valor={entidad.id} soloLectura />;
 
     return (
         <quimera-formulario>
@@ -47,6 +49,7 @@ export const DetalleFiscal = <T extends Entidad & Modelo, N extends Modelo>({
     id?: string;
     publicar: EmitirEvento;
 }) => {
+    const t = useTFiscal();
     const [entidad, setEntidad] = useState<T | null>(null);
     const [version, setVersion] = useState(0);
     const [borrando, setBorrando] = useState(false);
@@ -86,7 +89,7 @@ export const DetalleFiscal = <T extends Entidad & Modelo, N extends Modelo>({
             <div className="DetalleFiscal">
                 <div className="maestro-botones">
                     <QuimeraAcciones vertical acciones={[{
-                        texto: "Borrar",
+                        texto: t("comun.borrar"),
                         onClick: () => setBorrando(true),
                         deshabilitado: !puede(config.regla),
                         advertencia: true,
@@ -99,8 +102,8 @@ export const DetalleFiscal = <T extends Entidad & Modelo, N extends Modelo>({
                 <QModalConfirmacion
                     nombre={`borrar_${config.nombre}`}
                     abierto={true}
-                    titulo={`Borrar ${config.nombre}`}
-                    mensaje={`¿Confirma borrar ${config.nombre} ${entidad.id}? ${config.avisoBorrado ?? "No se puede borrar si está en uso."}`}
+                    titulo={t("comun.borrarNombre", { nombre: config.nombre })}
+                    mensaje={t("comun.confirmaBorrar", { nombre: config.nombre, id: entidad.id, aviso: config.avisoBorrado ?? t("comun.noSePuedeBorrarSiEstaEnUso") })}
                     onCerrar={() => setBorrando(false)}
                     onAceptar={borrar}
                 />

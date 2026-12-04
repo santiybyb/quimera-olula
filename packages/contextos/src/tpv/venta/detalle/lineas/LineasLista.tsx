@@ -4,6 +4,7 @@ import { ListadoSemiControlado } from "@olula/componentes/maestro/ListadoSemiCon
 import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { criteriaDefecto, formatearMoneda } from "@olula/lib/dominio.js";
 import { LineaFactura as Linea, LineaFactura } from "../../diseño.ts";
+import { tTpv } from "#/tpv/i18n/index.ts";
 
 export const LineasLista = ({
   lineas,
@@ -76,16 +77,16 @@ const getMetaTablaLineas = () => {
   const meta: MetaTabla<LineaFactura> = [
     {
       id: "linea",
-      cabecera: "Lineas",
+      get cabecera() { return tTpv("venta.lineas"); },
       render: (linea: Linea) => linea.referencia
         ? `${linea.referencia}: ${linea.descripcion}`
         : linea.descripcion,
     },
-    { id: "pvp_unitario", cabecera: "Precio", tipo: "moneda" },
-    { id: "cantidad", cabecera: "Cantidad", tipo: "numero" },
+    { id: "pvp_unitario", get cabecera() { return tTpv("comun.precio"); }, tipo: "moneda" },
+    { id: "cantidad", get cabecera() { return tTpv("comun.cantidad"); }, tipo: "numero" },
     {
       id: "dto_porcentual",
-      cabecera: "Dto.",
+      get cabecera() { return tTpv("venta.dto"); },
       tipo: "numero",
       render: (linea: Linea) =>
         linea.dto_porcentual && linea.dto_lineal
@@ -94,7 +95,7 @@ const getMetaTablaLineas = () => {
           ? `${formatearMoneda(linea.dto_lineal, divisaTpv)}`
           : linea.dto_porcentual ? `${linea.dto_porcentual}%` : "",
     },
-    { id: "pvp_total", cabecera: "Total", tipo: "moneda" },
+    { id: "pvp_total", get cabecera() { return tTpv("comun.total"); }, tipo: "moneda" },
   ];
 
   return meta;

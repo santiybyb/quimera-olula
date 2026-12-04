@@ -4,6 +4,7 @@ import { ClausulaFiltro, Filtro, Orden, Paginacion } from "@olula/lib/diseño.js
 import { criteriaAQueryString, criteriaQuery } from "@olula/lib/infraestructura.js";
 import { agenteActivo, puntoVentaLocal } from "../comun/infraestructura.ts";
 import { ArqueoTpv, CabeceraArqueoTpv, DeleteArqueoTpv, GetArqueosTpv, GetArqueoTpv, GetPagosArqueoTpv, GetReportArqueo, MovimientoArqueoTpv, PagoArqueoTpv, PatchArqueo, PatchBorrarMovimiento, PatchCerrarArqueo, PatchCrearMovimiento, PatchReabrirArqueo, PatchRecuentoArqueo, PostArqueoTpv } from "./diseño.ts";
+import { tTpv } from "#/tpv/i18n/index.ts";
 
 type RecuentoTipoTarjetaApi = {
     tipo_tarjeta_id: string;
@@ -153,7 +154,7 @@ export const patchRecuentoArqueo: PatchRecuentoArqueo = async (arqueo) => {
                 contado: rt.contado
             }))
         },
-        "Error al cambiar el arqueo"
+        tTpv("arqueo.errorCambiar")
     );
 }
 
@@ -182,7 +183,7 @@ export const patchArqueo: PatchArqueo = async (anterior, arqueo) => {
     await RestAPI.patch(
         `${baseUrl}/${arqueo.id}`,
         cambios,
-        "Error al cambiar el arqueo"
+        tTpv("arqueo.errorCambiar")
     );
 }
 
@@ -194,7 +195,7 @@ export const patchCerrarArqueo: PatchCerrarArqueo = async (id, cierre) => {
             agente_id: cierre.idAgenteCierre,
             movimiento_cierre: cierre.movimientoCierre
         },
-        "Error al cerrar arqueo"
+        tTpv("arqueo.errorCerrar")
     );
 }
 
@@ -203,7 +204,7 @@ export const patchReabrirArqueo: PatchReabrirArqueo = async (id) => {
     await RestAPI.patch(
         `${baseUrl}/${id}/reabrir`,
         {},
-        "Error al reabrir arqueo"
+        tTpv("arqueo.errorReabrir")
     );
 }
 
@@ -216,7 +217,7 @@ export const patchCrearMovimiento: PatchCrearMovimiento = async (id, movimiento)
             fecha: movimiento.fecha.toISOString().split("T")[0],
             agente_id: movimiento.idAgente
         },
-        "Error al crear movimiento"
+        tTpv("arqueo.errorCrearMovimiento")
     );
 }
 
@@ -226,7 +227,7 @@ export const patchBorrarMovimiento: PatchBorrarMovimiento = async (id, idMovimie
     await RestAPI.patch(
         `${baseUrl}/${id}/borrar_movimiento/${idMovimiento}`,
         {},
-        "Error al borrar movimiento"
+        tTpv("arqueo.errorBorrarMovimiento")
     );
 }
 
@@ -237,14 +238,14 @@ export const postArqueo: PostArqueoTpv = async () => {
             agente_id: agenteActivo.obtener()?.id,
             punto_venta_id: puntoVentaLocal.obtener()?.id,
         },
-        "Error al crear arqueo"
+        tTpv("arqueo.errorCrear")
     );
     return respuesta.id;
 }
 
 export const deleteArqueoTpv: DeleteArqueoTpv = async (id) => {
-    return await RestAPI.delete(`${baseUrl}/${id}`, "Error al borrar el arqueo");
+    return await RestAPI.delete(`${baseUrl}/${id}`, tTpv("arqueo.errorBorrar"));
 };
 
 export const getReportArqueo: GetReportArqueo = async (id) =>
-    RestAPI.blob(`${baseUrl}/${id}/report`, "Error al obtener el report del arqueo");
+    RestAPI.blob(`${baseUrl}/${id}/report`, tTpv("arqueo.errorInforme"));

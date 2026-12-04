@@ -8,12 +8,14 @@ import { useModelo } from "@olula/lib/useModelo.ts";
 import { useCallback, useContext } from "react";
 import { postJornada } from "../infraestructura.ts";
 import { metaNuevaJornada, nuevaJornadaFormInicial } from "./diseño.ts";
+import { useTRrhh } from "#/rrhh_comun/i18n/index.ts";
 
 export const CrearJornada = ({
     publicar,
 }: {
     publicar: EmitirEvento;
 }) => {
+    const t = useTRrhh();
     const { modelo, uiProps, valido } = useModelo(metaNuevaJornada, nuevaJornadaFormInicial);
     const { intentar } = useContext(ContextoError);
 
@@ -36,20 +38,20 @@ export const CrearJornada = ({
         <QModal
             abierto={true}
             nombre="crearJornada"
-            titulo="Nueva jornada"
+            titulo={t("jornada.nuevaJornada")}
             onCerrar={cancelar}
         >
             <quimera-formulario>
-                <Empleado label="Empleado" {...uiProps("empleadoId", "nombre")} />
-                <QInput label="Fecha" {...uiProps("fecha")} />
-                <QInput label="Hora de entrada" {...uiProps("horaEntrada")} />
-                <QInput label="Hora de salida" {...uiProps("horaSalida")} />
-                <QInput label="Observaciones" {...uiProps("observaciones")} />
+                <Empleado label={t("jornada.empleado")} {...uiProps("empleadoId", "nombre")} />
+                <QInput label={t("jornada.fecha")} {...uiProps("fecha")} />
+                <QInput label={t("jornada.horaDeEntrada")} {...uiProps("horaEntrada")} />
+                <QInput label={t("jornada.horaDeSalida")} {...uiProps("horaSalida")} />
+                <QInput label={t("jornada.observaciones")} {...uiProps("observaciones")} />
             </quimera-formulario>
 
             <div className="botones maestro-botones">
                 <QBoton onClick={crear} deshabilitado={!valido}>
-                    Crear
+                    {t("jornada.crear")}
                 </QBoton>
             </div>
         </QModal>

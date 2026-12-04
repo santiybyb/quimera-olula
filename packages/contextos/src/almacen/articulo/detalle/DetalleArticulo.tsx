@@ -1,4 +1,5 @@
 import { PanelComprasArticulo } from "#/compras/articulo/detalle/PanelComprasArticulo.tsx";
+import { TabFabricacionArticulo } from "#/produccion/articulo/detalle/TabFabricacionArticulo.tsx";
 import { PanelVentasArticulo } from "#/ventas/articulo/detalle/PanelVentasArticulo.tsx";
 import { Detalle } from "@olula/componentes/detalle/Detalle.tsx";
 import { Tab, Tabs } from "@olula/componentes/detalle/tabs/Tabs.tsx";
@@ -8,7 +9,8 @@ import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { plugin, puede } from "@olula/lib/dominio.ts";
 import { useModelo } from "@olula/lib/useModelo.ts";
 import { useCallback, useEffect } from "react";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
+import { urlListado } from "#/almacen/comun/fichas.ts";
 import { BorrarArticulo } from "../borrar/BorrarArticulo.tsx";
 import { BorrarCajaProveedor } from "../borrar_caja_proveedor/BorrarCajaProveedor.tsx";
 import { CambiarCajaProveedor } from "../cambiar_caja_proveedor/CambiarCajaProveedor.tsx";
@@ -23,6 +25,7 @@ import {
 import { getMaquina } from "./maquina.ts";
 import { TabAlmacenaje } from "./TabAlmacenaje.tsx";
 import { TabGeneral } from "./TabGeneral.tsx";
+import { useTAlmacen } from "../../i18n/index.ts";
 
 const titulo = (articulo: Articulo) => articulo.descripcion;
 
@@ -33,6 +36,7 @@ export const DetalleArticulo = ({
   id?: string;
   publicar?: EmitirEvento;
 }) => {
+  const t = useTAlmacen();
   const params = useParams();
   const articuloId = id ?? params.id;
 
@@ -57,22 +61,27 @@ export const DetalleArticulo = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [articuloId]);
 
+  const navigate = useNavigate();
   const { estado, articulo, cajaProveedorActiva } = ctx;
 
   if (!articulo.id) return null;
 
   const acciones = [
     {
-      texto: articulo.seVende ? "Quitar de venta" : "Habilitar para venta",
+      texto: t("articulo.verStock"),
+      onClick: () => navigate(urlListado.stockDeArticulo(articulo.id)),
+    },
+    {
+      texto: articulo.seVende ? t("articulo.quitarDeVenta") : t("articulo.habilitarParaVenta"),
       onClick: () => emitir("venta_alternada_solicitada"),
     },
     {
-      texto: articulo.seCompra ? "Quitar de compra" : "Habilitar para compra",
+      texto: articulo.seCompra ? t("articulo.quitarDeCompra") : t("articulo.habilitarParaCompra"),
       onClick: () => emitir("compra_alternada_solicitada"),
     },
     {
       icono: "eliminar",
-      texto: "Borrar",
+      texto: t("articulo.borrar"),
       onClick: () => emitir("borrado_solicitado"),
       advertencia: true,
     },
@@ -94,28 +103,35 @@ export const DetalleArticulo = ({
           children={[
             <Tab
               key="tab-general"
-              label="General"
+              label={t("articulo.general")}
               children={<TabGeneral form={form} articulo={articulo} publicar={emitir}/>}
             />,
             plugin("sga") === "activo" && (
               <Tab
                 key="tab-almacenaje"
-                label="Almacenaje"
+                label={t("articulo.almacenaje")}
                 children={<TabAlmacenaje form={form} articuloId={articulo.id} />}
               />
             ),
             puede("ventas.articulo") && articulo.seVende && (
               <Tab
                 key="tab-ventas"
-                label="Ventas"
+                label={t("articulo.ventas")}
                 children={<PanelVentasArticulo articuloId={articulo.id} />}
               />
             ),
             puede("compras.articulo") && articulo.seCompra && (
               <Tab
                 key="tab-compras"
-                label="Compras"
+                label={t("articulo.compras")}
                 children={<PanelComprasArticulo articuloId={articulo.id} />}
+              />
+            ),
+            plugin("produccion") === "activo" && puede("produccion.articulo") && (
+              <Tab
+                key="tab-fabricacion"
+                label={t("articulo.fabricacion")}
+                children={<TabFabricacionArticulo articuloId={articulo.id} />}
               />
             ),
           ]}

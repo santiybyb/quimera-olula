@@ -1,5 +1,6 @@
 import { MetaModelo } from "@olula/lib/dominio.js";
 import { NuevoPagoVale } from "./diseño.ts";
+import { tTpv } from "#/tpv/i18n/index.ts";
 
 export const nuevoPagoValeInicial: NuevoPagoVale = {
     importe: 0,
@@ -13,13 +14,13 @@ const validacionNuevoPagoVale = (pago: NuevoPagoVale) => {
         return false;
     }
     if (pago.importe < 0) {
-        return "El importe no puede ser negativo";
+        return tTpv("venta.importeNegativo");
     }
     if (pago.importe > pago.saldoVale) {
-        return "El importe no puede ser mayor que el saldo del vale";
+        return tTpv("venta.importeMayorQueSaldo");
     }
     if (pago.importe > pago.pendiente) {
-        return "El importe no puede ser mayor que el importe a pagar " + pago.importe + " " + pago.pendiente;
+        return tTpv("venta.importeMayorQueAPagar", { importe: pago.importe, pendiente: pago.pendiente });
     }
     return true;
 }

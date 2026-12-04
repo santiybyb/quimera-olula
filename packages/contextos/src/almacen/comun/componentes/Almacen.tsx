@@ -1,8 +1,10 @@
+import { PLANTILLA_FICHA } from "#/almacen/comun/fichas.ts";
 import { QSelect } from "@olula/componentes/index.js";
 import { QAutocompletarProps } from "@olula/componentes/moleculas/qautocompletar.tsx";
 import { Filtro, Orden } from "@olula/lib/diseño.ts";
 import { useEffect, useState } from "react";
 import { obtenerAlmacenes } from "../../almacen/infraestructura.ts";
+import { tAlmacen } from "../../i18n/index.ts";
 
 type AlmacenProps = Omit<QAutocompletarProps, "obtenerOpciones" | "label"> & { label?: string };
 
@@ -12,9 +14,10 @@ type OpcionAlmacen = {
 };
 
 export const Almacen = ({
+  enlace = PLANTILLA_FICHA.almacen,
   valor,
   nombre = "codalmacen",
-  label = "Almacén",
+  label = tAlmacen("comun.almacen"),
   onChange,
   ...props
 }: AlmacenProps) => {
@@ -31,6 +34,7 @@ export const Almacen = ({
     <QSelect
       label={label}
       nombre={nombre}
+      enlace={enlace}
       valor={valor}
       onChange={onChange}
       opciones={opciones}

@@ -4,17 +4,16 @@
   "description": "",
   "main": "index.ts",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "vitest",
+    "ci": "pnpm test run"
   },
   "dependencies": {
     "@quimera/comps": "workspace:*",
     "@quimera/styles": "workspace:*",
     "@quimera/thirdparty": "workspace:*",
-    "@mui/material": "^7.0.0",
-    "jquery": "^3.6.0",
     "prop-types": "^15.7.2",
-    "i18next-browser-languagedetector": "^7.0.1",
+    "i18next-browser-languagedetector": "8.3.0",
     "hookrouter": "^1.2.3",
-    "i18next": "^22.0.4"
+    "i18next": "27.2.9"
   }
 }

@@ -1,0 +1,201 @@
+/*
+ * GenerarEnvioOrden.css — formulario de envío por agencia, como el de Eneboo:
+ * datos del envío a la izquierda y destinatario a la derecha, sin scroll.
+ *
+ * Grid de 12 columnas (quimera-formulario) en cada bloque:
+ *   Envío (común a todas las agencias):
+ *                 albarán (6) + agencia (6)
+ *                 servicio (6) + bultos (3) + kilos (3)
+ *                 fecha recogida (6) + crear recogida (6, si la agencia lo permite: CEX)
+ *                 observaciones (12)
+ *   <Agencia> (solo si la agencia tiene campos propios, debajo de Envío):
+ *                 posición 1ª etiqueta (6)                         — CEX
+ *                 agrupados en palés (4) + tipo (4) + nº palés (4) — Dachser
+ *   Destinatario: nombre (8) + NIF (4)
+ *                 tipo vía (3) + dirección (6) + número (3)
+ *                 otros (4) + CP (3) + ciudad (5)
+ *                 provincia (5) + país (3) + teléfono (4)
+ *                 contacto (6) + email (6)
+ *
+ *   Líneas (solo si la agencia usa líneas: Dachser): tabla a todo el ancho
+ *                 debajo de los dos bloques (LineasEnvio.tsx).
+ *
+ * El orden de los campos en GenerarEnvioOrden.tsx sigue estas filas: si se
+ * cambia uno, hay que cambiar el otro.
+ */
+
+@media (min-width: 1025px) {
+    quimera-modal[nombre="generarEnvio"] dialog {
+        width: min(1200px, calc(100vw - 4rem));
+        max-width: min(1200px, calc(100vw - 4rem));
+    }
+}
+
+.generar-envio-agencia {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: var(--espaciado-xl);
+
+    h4 {
+        margin: 0 0 var(--espaciado-s);
+    }
+
+    .generar-envio-agencia__envio {
+        display: flex;
+        flex-direction: column;
+        gap: var(--espaciado-m);
+    }
+
+    quimera-formulario {
+        padding-bottom: 0;
+    }
+
+    /* Envío */
+    quimera-select[nombre="albaranId"],
+    quimera-select[nombre="agenciaId"],
+    quimera-select[nombre="servicio"],
+    quimera-input[nombre="fechaRecogida"],
+    quimera-checkbox[nombre="crearRecogida"] {
+        grid-column: span 6;
+    }
+
+    quimera-input[nombre="bultos"],
+    quimera-input[nombre="kilos"] {
+        grid-column: span 3;
+    }
+
+    /* Al pie de la fila, a la altura del campo de fecha. */
+    quimera-checkbox[nombre="crearRecogida"] {
+        align-self: end;
+    }
+
+    quimera-input[nombre="observaciones"] {
+        grid-column: span 12;
+    }
+
+    /* Campos de la agencia */
+    quimera-select[nombre="posicionEtiqueta"] {
+        grid-column: span 6;
+    }
+
+    quimera-checkbox[nombre="agrupadoEnPales"],
+    quimera-select[nombre="tipoPale"],
+    quimera-input[nombre="numPales"] {
+        grid-column: span 4;
+    }
+
+    quimera-checkbox[nombre="agrupadoEnPales"] {
+        align-self: end;
+    }
+
+    /* Destinatario */
+    quimera-input[nombre="destNombre"] {
+        grid-column: span 8;
+    }
+
+    quimera-input[nombre="destNif"],
+    quimera-input[nombre="destOtros"],
+    quimera-input[nombre="destTelefono"] {
+        grid-column: span 4;
+    }
+
+    quimera-input[nombre="destTipoVia"],
+    quimera-input[nombre="destNumero"],
+    quimera-input[nombre="destCodPostal"],
+    quimera-input[nombre="destCodPaisIso"] {
+        grid-column: span 3;
+    }
+
+    quimera-input[nombre="destVia"],
+    quimera-input[nombre="destContacto"],
+    quimera-input[nombre="destEmail"] {
+        grid-column: span 6;
+    }
+
+    quimera-input[nombre="destCiudad"],
+    quimera-input[nombre="destProvincia"] {
+        grid-column: span 5;
+    }
+}
+
+/* Cómo queda la dirección en la etiqueta de la agencia (Dachser). */
+.generar-envio-agencia__etiqueta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--espaciado-xs, 4px) var(--espaciado-s);
+    margin-top: var(--espaciado-s);
+    font-size: var(--tamaño-letra-s);
+    color: var(--color-texto-secundario);
+
+    code {
+        padding: 0 var(--espaciado-xs, 4px);
+        border: 1px solid var(--color-borde-sutil);
+        color: var(--color-texto);
+    }
+
+    p {
+        flex-basis: 100%;
+        margin: 0;
+    }
+}
+
+/* Líneas de mercancía: debajo de los dos bloques, a todo el ancho. */
+.generar-envio-agencia__lineas {
+    margin-top: var(--espaciado-m);
+
+    h4 {
+        margin: 0 0 var(--espaciado-s);
+
+        span {
+            font-weight: normal;
+            color: var(--color-texto-secundario);
+        }
+    }
+
+    /* Si hay muchas columnas, la tabla se desplaza sola, no el modal. */
+    overflow-x: auto;
+}
+
+.lineas-envio {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--tamaño-letra-s);
+
+    th,
+    td {
+        text-align: left;
+        padding: 2px var(--espaciado-xs, 4px);
+        border-bottom: 1px solid var(--color-borde-sutil);
+        white-space: nowrap;
+    }
+
+    /* Columnas estrechas: números y códigos cortos. El contenido se lleva el resto. */
+    td[class^="lineas-envio__"] quimera-input {
+        width: 4rem;
+        min-width: 0;
+    }
+
+    /*
+     * Las excepciones llevan `td.` para pesar más que la regla de arriba (un
+     * selector de atributo cuenta como una clase): sin él se quedaban en 4rem.
+     * Contenido: lo justo para los 20 caracteres que admite Dachser
+     * (LONGITUD_CONTENIDO_LINEA_ENVIO) más el relleno del campo.
+     */
+    td.lineas-envio__contenido quimera-input {
+        width: calc(20ch + 1rem);
+    }
+
+    td.lineas-envio__embalaje quimera-input,
+    td.lineas-envio__posicionPale quimera-input,
+    td.lineas-envio__etiquetas quimera-input {
+        width: 3rem;
+    }
+}
+
+/* Tableta y móvil: un bloque debajo del otro (y quimera-formulario ya pone un campo por fila en móvil). */
+@media (max-width: 1024px) {
+    .generar-envio-agencia {
+        grid-template-columns: 1fr;
+    }
+}

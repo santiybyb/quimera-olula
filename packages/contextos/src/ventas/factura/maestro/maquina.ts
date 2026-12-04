@@ -1,9 +1,12 @@
 import { Maquina } from "@olula/lib/diseño.js";
 import { ContextoMaestroFactura, EstadoMaestroFactura } from "./diseño.ts";
-import { ampliarFacturas, Facturas, recargarFacturas } from "./dominio.ts";
+import { maquinaEnvioEmailMaestro } from "#/comun/correo/documentos/maestro/maquina.ts";
+import { ampliarFacturas, EnvioEmail, Facturas, recargarFacturas } from "./dominio.ts";
 
 
 export const getMaquina: () => Maquina<EstadoMaestroFactura, ContextoMaestroFactura> = () => {
+
+    const envioEmail = maquinaEnvioEmailMaestro(EnvioEmail);
 
     return {
 
@@ -26,6 +29,8 @@ export const getMaquina: () => Maquina<EstadoMaestroFactura, ContextoMaestroFact
             siguiente_pagina: [Facturas.filtrar, ampliarFacturas],
 
             crear_factura_solicitado: "CREANDO_FACTURA",
+
+            ...envioEmail.INICIAL,
         },
 
         CREANDO_FACTURA: {
@@ -35,5 +40,8 @@ export const getMaquina: () => Maquina<EstadoMaestroFactura, ContextoMaestroFact
             creacion_factura_cancelada: "INICIAL",
         },
 
+        ENVIANDO_EMAIL: envioEmail.ENVIANDO_EMAIL,
+
+        RESUMEN_ENVIO_EMAIL: envioEmail.RESUMEN_ENVIO_EMAIL,
     }
 }

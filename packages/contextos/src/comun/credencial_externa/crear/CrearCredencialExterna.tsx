@@ -6,8 +6,9 @@ import { EmitirEvento } from "@olula/lib/diseño.js";
 import { useFocus } from "@olula/lib/useFocus.ts";
 import { useForm } from "@olula/lib/useForm.js";
 import { useModelo } from "@olula/lib/useModelo.ts";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Empresa } from "../../componentes/empresa.js";
+import { getConfiguracionCredenciales } from "../configuracion.js";
 import { CamposSecreto } from "../componentes/CamposSecreto.js";
 import { CategoriaCredencialExterna, SecretoCredencialExterna, TipoAuthCredencialExterna } from "../diseño.js";
 import {
@@ -24,6 +25,7 @@ import {
     nuevaCredencialExternaVaciaConector,
     nuevaCredencialExternaVaciaLlm,
 } from "./crear.js";
+import { useTComun } from "../../i18n/index.ts";
 
 /**
  * Modal de alta de credencial de terceros.
@@ -45,10 +47,14 @@ export const CrearCredencialExterna = ({
     categoriaFiltro: CategoriaCredencialExterna;
     publicar: EmitirEvento;
 }) => {
-    const { modelo: credencial, uiProps, valido, set } = useModelo(
-        metaNuevaCredencialExterna,
-        categoriaFiltro === "llm" ? nuevaCredencialExternaVaciaLlm : nuevaCredencialExternaVaciaConector
-    );
+    const t = useTComun();
+    const { empresaFija } = getConfiguracionCredenciales();
+    // Referencia estable (ver useModelo); con empresa fija ya viene rellena.
+    const inicial = useMemo(() => {
+        const base = categoriaFiltro === "llm" ? nuevaCredencialExternaVaciaLlm : nuevaCredencialExternaVaciaConector;
+        return empresaFija ? { ...base, empresaId: empresaFija } : base;
+    }, [categoriaFiltro, empresaFija]);
+    const { modelo: credencial, uiProps, valido, set } = useModelo(metaNuevaCredencialExterna, inicial);
 
     const opcionesProveedor = opcionesProveedorPorCategoria(categoriaFiltro);
 
@@ -82,14 +88,14 @@ export const CrearCredencialExterna = ({
         <QModal
             abierto={true}
             nombre="crearCredencialExterna"
-            titulo={categoriaFiltro === "llm" ? "Nuevo modelo de IA" : "Nuevo conector"}
+            titulo={categoriaFiltro === "llm" ? t("credencialExterna.nuevoModeloDeIa") : t("credencialExterna.nuevoConector")}
             onCerrar={cancelar}
         >
             <div className="CrearCredencialExterna">
                 <quimera-formulario>
-                    <QInput label="Nombre" {...uiProps("nombre")} ref={focus} />
+                    <QInput label={t("credencialExterna.nombre")} {...uiProps("nombre")} ref={focus} />
                     <QSelect
-                        label="Proveedor"
+                        label={t("credencialExterna.proveedor")}
                         nombre="proveedor_conocido"
                         valor={esOtroProveedor ? OTRO_PROVEEDOR : credencial.proveedor}
                         opciones={opcionesProveedor}
@@ -105,27 +111,29 @@ export const CrearCredencialExterna = ({
                         }}
                     />
                     {esOtroProveedor && (
-                        <QInput label="Nombre del proveedor" {...proveedorProps} />
+                        <QInput label={t("credencialExterna.nombreDelProveedor")} {...proveedorProps} />
                     )}
-                    <Empresa
-                        valor={empresaIdProps.valor}
-                        onChange={(opcion) => empresaIdProps.onChange?.(opcion?.valor ?? "")}
-                    />
+                    {!empresaFija && (
+                        <Empresa
+                            valor={empresaIdProps.valor}
+                            onChange={(opcion) => empresaIdProps.onChange?.(opcion?.valor ?? "")}
+                        />
+                    )}
                     {categoriaFiltro === "conector" && (
                         <QSelect
-                            label="Ámbito"
+                            label={t("credencialExterna.ambito")}
                             nombre="ambito"
                             valor={credencial.personal ? "personal" : "empresa"}
                             opciones={[
-                                { valor: "empresa", descripcion: "Toda la empresa" },
-                                { valor: "personal", descripcion: "Solo para mí" },
+                                { valor: "empresa", descripcion: t("credencialExterna.todaLaEmpresa") },
+                                { valor: "personal", descripcion: t("credencialExterna.soloParaMi") },
                             ]}
                             onChange={(opcion) => personalProps.onChange?.(opcion?.valor === "personal")}
                         />
                     )}
                     {esOtroProveedor && (
                         <QSelect
-                            label="Tipo de autenticación"
+                            label={t("credencialExterna.tipoDeAutenticacion")}
                             {...tipoAuthProps}
                             opciones={OPCIONES_TIPO_AUTH}
                             onChange={(opcion) => {
@@ -150,7 +158,7 @@ export const CrearCredencialExterna = ({
                             !secretoCompleto(credencial.proveedor, credencial.tipoAuth as TipoAuthCredencialExterna, secreto)
                         }
                     >
-                        Crear
+                        {t("credencialExterna.crear")}
                     </QBoton>
                 </div>
             </div>

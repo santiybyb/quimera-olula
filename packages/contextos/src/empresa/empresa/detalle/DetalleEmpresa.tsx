@@ -16,6 +16,7 @@ import "./DetalleEmpresa.css";
 import { getMaquina } from "./maquina.js";
 import { TabGeneral } from "./TabGeneral.js";
 import { TabValoresDefecto } from "./TabValoresDefecto.js";
+import { useTEmpresa } from "#/empresa/i18n/index.ts";
 
 export const DetalleEmpresa = ({
     id,
@@ -25,6 +26,7 @@ export const DetalleEmpresa = ({
     publicar?: EmitirEvento;
 }) => {
 
+    const t = useTEmpresa();
     const { ctx, emitir } = useMaquina(
         getMaquina,
         contextoDetalleEmpresaInicial,
@@ -54,7 +56,7 @@ export const DetalleEmpresa = ({
 
     const accionesEmpresa = [
         {
-            texto: "Borrar",
+            texto: t("empresa.borrar"),
             onClick: () => emitir("borrado_solicitado"),
             advertencia: true,
         },
@@ -71,7 +73,7 @@ export const DetalleEmpresa = ({
             <div className="DetalleEmpresa">
                 <QuimeraAcciones acciones={accionesEmpresa} />
                 <Tabs children={[
-                    <Tab label="General"
+                    <Tab label={t("empresa.general")}
                         key="tab-general"
                         children={
                             <TabGeneral
@@ -80,7 +82,7 @@ export const DetalleEmpresa = ({
                             />
                         }
                     />,
-                    <Tab label="Valores por defecto"
+                    <Tab label={t("empresa.valoresPorDefecto")}
                         key="tab-valores-defecto"
                         children={<TabValoresDefecto form={formModelo} />}
                     />,

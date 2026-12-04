@@ -10,12 +10,14 @@ import {
 } from "recharts";
 import { AnalisisStock, ResumenStockSubfamilia } from "../diseño.ts";
 import { COLORES_ESTADO } from "../dominio.ts";
+import { useTPredicciones } from "#/predicciones/i18n/index.ts";
 
 type GraficoRiesgoStockProps = {
     datos: AnalisisStock[];
 };
 
 export const GraficoRiesgoStock = ({ datos }: GraficoRiesgoStockProps) => {
+    const t = useTPredicciones();
     const datosOrdenados = [...datos]
         .filter((d) => d.coberturaSemanas < 999)
         .sort((a, b) => a.coberturaSemanas - b.coberturaSemanas)
@@ -27,7 +29,7 @@ export const GraficoRiesgoStock = ({ datos }: GraficoRiesgoStockProps) => {
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis
                     type="number"
-                    tickFormatter={(v: number) => `${v} sem.`}
+                    tickFormatter={(v: number) => t("stock.semanasCorto", { semanas: v })}
                 />
                 <YAxis
                     type="category"
@@ -37,11 +39,11 @@ export const GraficoRiesgoStock = ({ datos }: GraficoRiesgoStockProps) => {
                 />
                 <Tooltip
                     formatter={(valor) => [
-                        `${Number(valor)} semanas`,
-                        "Cobertura",
+                        t("stock.semanas", { semanas: Number(valor) }),
+                        t("stock.cobertura"),
                     ]}
                 />
-                <Bar dataKey="coberturaSemanas" name="Cobertura" radius={[0, 4, 4, 0]}>
+                <Bar dataKey="coberturaSemanas" name={t("stock.cobertura")} radius={[0, 4, 4, 0]}>
                     {datosOrdenados.map((entry) => (
                         <Cell key={entry.id} fill={COLORES_ESTADO[entry.estado]} />
                     ))}
@@ -56,6 +58,7 @@ type GraficoCoberturaSubfamiliaProps = {
 };
 
 export const GraficoCoberturaSubfamilia = ({ datos }: GraficoCoberturaSubfamiliaProps) => {
+    const t = useTPredicciones();
     const datosOrdenados = [...datos]
         .sort((a, b) => a.coberturaMedia - b.coberturaMedia)
         .slice(0, 10);
@@ -72,11 +75,11 @@ export const GraficoCoberturaSubfamilia = ({ datos }: GraficoCoberturaSubfamilia
                     height={100}
                     tick={{ fontSize: 11 }}
                 />
-                <YAxis tickFormatter={(v: number) => `${v} sem.`} />
+                <YAxis tickFormatter={(v: number) => t("stock.semanasCorto", { semanas: v })} />
                 <Tooltip
-                    formatter={(valor) => [`${Number(valor)} semanas`, "Cobertura media"]}
+                    formatter={(valor) => [t("stock.semanas", { semanas: Number(valor) }), t("stock.coberturaMedia")]}
                 />
-                <Bar dataKey="coberturaMedia" name="Cobertura media" fill="#8884d8" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="coberturaMedia" name={t("stock.coberturaMedia")} fill="#8884d8" radius={[4, 4, 0, 0]} />
             </BarChart>
         </ResponsiveContainer>
     );

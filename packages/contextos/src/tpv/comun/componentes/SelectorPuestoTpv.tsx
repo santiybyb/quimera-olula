@@ -2,6 +2,7 @@ import { QBoton } from "@olula/componentes/index.js";
 import { useFocus } from "@olula/lib/useFocus.js";
 import { ReactNode, RefObject, useState } from "react";
 import "./SelectorPuestoTpv.css";
+import { tTpv } from "#/tpv/i18n/index.ts";
 
 export type PropsSelectorPuesto<T> = {
     valor: string;
@@ -43,7 +44,7 @@ export const SelectorPuestoTpv = <T extends { id: string }>({
                     <Selector valor={actual?.id ?? ""} soloLectura onElegir={() => {}} />
                     <div className="tpv-selector-puesto-botones">
                         <QBoton
-                            texto="Cambiar"
+                            texto={tTpv("comun.cambiar")}
                             variante="borde"
                             tamaño="pequeño"
                             onClick={() => setEditando(true)}
@@ -73,9 +74,9 @@ const EdicionPuesto = <T extends { id: string }>({
         <>
             <Selector valor={elegido?.id ?? ""} ref={focus} onElegir={setElegido} />
             <div className="tpv-selector-puesto-botones">
-                <QBoton texto="Cancelar" variante="texto" tamaño="pequeño" onClick={cancelar} />
+                <QBoton texto={tTpv("comun.cancelar")} variante="texto" tamaño="pequeño" onClick={cancelar} />
                 <QBoton
-                    texto="Cambiar"
+                    texto={tTpv("comun.cambiar")}
                     tamaño="pequeño"
                     deshabilitado={!elegido}
                     onClick={() => elegido && confirmar(elegido)}

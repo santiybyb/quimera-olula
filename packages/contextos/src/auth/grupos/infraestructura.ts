@@ -2,6 +2,7 @@ import { RestAPI } from "@olula/lib/api/rest_api.ts";
 import { Filtro, Orden, Paginacion, RespuestaLista } from "@olula/lib/diseño.ts";
 import { criteriaQuery } from "@olula/lib/infraestructura.ts";
 import { Grupo, Permiso, Regla } from "./diseño.ts";
+import { tAuth } from "#/auth/i18n/index.ts";
 
 const baseUrl = `/auth`;
 
@@ -24,11 +25,11 @@ export const getGrupos = async (
 };
 
 export const postGrupo = async (accion: { id: string; descripcion: string }): Promise<string> => {
-    return await RestAPI.post(baseUrl + '/grupo', accion, "Error al guardar grupo").then((respuesta) => respuesta.id);
+    return await RestAPI.post(baseUrl + '/grupo', accion, tAuth("grupos.errorAlGuardarGrupo")).then((respuesta) => respuesta.id);
 };
 
 export const patchGrupo = async (id: string, datos: Partial<Grupo>): Promise<void> => {
-    await RestAPI.patch(`${baseUrl}/grupo/${id}`, datos, "Error al guardar grupo");
+    await RestAPI.patch(`${baseUrl}/grupo/${id}`, datos, tAuth("grupos.errorAlGuardarGrupo"));
 };
 
 // export const getReglas = async (): RespuestaLista<Regla> => {
@@ -60,7 +61,7 @@ export const getPermisos = async (
 };
 
 export const putPermiso = async (grupo: string, regla: string, valor: boolean | null): Promise<void> => {
-    await RestAPI.put(baseUrl + '/permiso', { grupo, regla, valor }, "Error al guardar persmiso");
+    await RestAPI.put(baseUrl + '/permiso', { grupo, regla, valor }, tAuth("grupos.errorAlGuardarPermiso"));
 };
 
 export const getPermisosGrupo = async (

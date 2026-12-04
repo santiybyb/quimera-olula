@@ -8,6 +8,7 @@ import { grupoVacio, metaGrupo } from "../dominio.ts";
 import { patchGrupo } from "../infraestructura.ts";
 import { ReglasGrupo } from "./ReglasGrupo.tsx";
 import "./DetalleGrupo.css";
+import { useTAuth } from "#/auth/i18n/index.ts";
 
 export const DetalleGrupo = ({
     grupoSeleccionado,
@@ -16,6 +17,7 @@ export const DetalleGrupo = ({
     grupoSeleccionado: Grupo | null;
     publicar?: EmitirEvento;
 }) => {
+    const t = useTAuth();
     const grupoBase = grupoSeleccionado ?? grupoVacio;
     const { modelo, modificado, uiProps, valido, init } = useModelo(metaGrupo, grupoBase);
 
@@ -37,18 +39,18 @@ export const DetalleGrupo = ({
         <div className="DetalleGrupo">
             <div className="DetalleGrupo-cabecera">
                 <quimera-formulario>
-                    <QInput label="Nombre" {...uiProps("nombre")} />
+                    <QInput label={t("grupos.nombre")} {...uiProps("nombre")} />
                 </quimera-formulario>
                 {modificado && (
                     <div className="botones maestro-botones">
                         <QBoton onClick={guardar} deshabilitado={!valido}>
-                            Guardar
+                            {t("grupos.guardar")}
                         </QBoton>
                         <QBoton
                             variante="texto"
                             onClick={() => init(grupoBase)}
                         >
-                            Cancelar
+                            {t("grupos.cancelar")}
                         </QBoton>
                     </div>
                 )}

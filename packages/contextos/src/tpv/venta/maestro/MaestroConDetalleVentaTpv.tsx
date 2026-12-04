@@ -22,8 +22,10 @@ import { metaTablaFactura } from "./maestro.ts";
 import { TotalPendienteVentaTpv } from "./TotalPendienteVentaTpv.tsx";
 import "./MaestroConDetalleVentaTpv.css";
 import { getMaquina } from "./maquina.ts";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 
 export const MaestroConDetalleVentaTpv = () => {
+  const t = useTTpv();
   const criteriaBaseVentas = useMemo(() => {
     return {
       ...criteriaDefecto,
@@ -61,11 +63,11 @@ export const MaestroConDetalleVentaTpv = () => {
       <MaestroDetalle<VentaTpv>
         Maestro={
           <>
-            <h2>Ventas TPV</h2>
+            <h2>{t("venta.titulo")}</h2>
             <div className="maestro-botones">
               <QBoton
                 texto={
-                  layout === "TARJETA" ? "Cambiar a TABLA" : "Cambiar a TARJETA"
+                  layout === "TARJETA" ? t("venta.cambiarATabla") : t("venta.cambiarATarjeta")
                 }
                 onClick={cambiarLayout}
               />
@@ -85,7 +87,7 @@ export const MaestroConDetalleVentaTpv = () => {
               renderAcciones={() => (
                 <div className="maestro-botones">
                   <QBoton onClick={() => emitir("crear_venta_solicitada")}>
-                    Nueva Venta
+                    {t("venta.nuevaVenta")}
                   </QBoton>
                 </div>
               )}

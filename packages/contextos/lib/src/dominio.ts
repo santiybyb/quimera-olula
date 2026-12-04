@@ -2,6 +2,7 @@ import { Permiso, permisosGrupo } from "./api/permisos.js";
 import { QError } from "./contexto.js";
 import { ClausulaFiltro, Contexto, Criteria, Direccion, Entidad, EventoMaquina, Filtro, Maquina, Modelo, Orden, ProcesarContexto, TipoInput, ValorCampoUI } from "./diseño.js";
 import { filtroDefecto, ordenDefecto, paginacionDefecto } from "./url-params.js";
+import { tLib } from "./i18n/textos.ts";
 import { UiProps, ValorControl } from "./useModelo.js";
 
 export const actualizarEntidadEnLista = <T extends Entidad>(entidades: T[], entidad: T): T[] => {
@@ -44,7 +45,7 @@ export const direccionVacia: Direccion = {
     apartado: '',
     telefono: '',
 }
-export const boolAString = (valor: boolean) => valor ? "Sí" : "No";
+export const boolAString = (valor: boolean) => valor ? tLib("si") : tLib("no");
 
 export const stringNoVacio = (valor: string) => {
     return valor.length > 0;
@@ -352,8 +353,10 @@ export const formatoValorCampoValido = <T extends Modelo>(meta: MetaModelo<T>) =
 
     if (tipoCampo === 'moneda') {
 
+        // Un campo de moneda admite más decimales que su divisa si los declara (un coste
+        // unitario con 4 decimales); nunca menos.
         const divisa = metaCampo?.divisa || 'EUR';
-        const decimales = decimalesPorMoneda(divisa);
+        const decimales = Math.max(decimalesPorMoneda(divisa), metaCampo?.decimales ?? 0);
         return valorDecimalEsValido(String(valor), decimales);
 
     } else if (tipoCampo === 'decimal') {
@@ -561,18 +564,18 @@ export const validacionCampoModelo = <T extends Modelo>(meta: MetaModelo<T>) => 
     const requerido = typeof requeridoRaw === 'function' ? requeridoRaw(modelo) : requeridoRaw;
 
     if (requerido && (valor === null || valor === undefined || valor === "")) {
-        return "Campo requerido";
+        return tLib("validacion.requerido");
     }
 
     if (campos[campo]?.tipo === "email" && typeof valor === "string" && valor.length > 0) {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(valor)) {
-            return "Formato Email incorrecto";
+            return tLib("validacion.email");
         }
     }
 
     if (tipoCampo && ["texto", "fecha", "numero", "selector", "autocompletar"].includes(tipoCampo) && requerido && valor === '') {
-        return "Campo requerido";
+        return tLib("validacion.requerido");
     }
     const tipoCampoEsNumero = ['numero', 'decimal', 'entero'].includes(tipoCampo as string);
 
@@ -581,21 +584,21 @@ export const validacionCampoModelo = <T extends Modelo>(meta: MetaModelo<T>) => 
 
         if (campos[campo]?.positivo) {
             if (numero < 0) {
-                return "El número debe ser positivo";
+                return tLib("validacion.positivo");
             }
         }
 
         if (campos[campo]?.maximo) {
             const maximo = Number(campos[campo]?.maximo);
             if (numero > maximo) {
-                return `El número debe ser menor o igual a ${maximo}`;
+                return tLib("validacion.maximo", { maximo });
             }
         }
 
         if (campos[campo]?.minimo) {
             const minimo = Number(campos[campo]?.minimo);
             if (numero < minimo) {
-                return `El número debe ser mayor o igual a ${minimo}`;
+                return tLib("validacion.minimo", { minimo });
             }
         }
     }
@@ -603,23 +606,23 @@ export const validacionCampoModelo = <T extends Modelo>(meta: MetaModelo<T>) => 
     // Sub-objeto: validación recursiva con su propio MetaModelo
     if (campos[campo]?.meta && typeof valor === "object" && valor !== null && !Array.isArray(valor)) {
         const subValido = modeloEsValido(campos[campo].meta!)(valor as Modelo);
-        if (!subValido) return "Sub-objeto inválido";
+        if (!subValido) return tLib("validacion.subobjeto");
     }
 
     // Lista: validación de cardinalidad e ítems
     if (campos[campo]?.itemMeta && Array.isArray(valor)) {
         const min = campos[campo].minItems ?? 0;
         if (valor.length < min) {
-            return `Se requieren al menos ${min} elemento${min !== 1 ? "s" : ""}`;
+            return tLib("validacion.minimoElementos", { count: min });
         }
         const max = campos[campo].maxItems;
         if (max !== undefined && valor.length > max) {
-            return `Se permiten como máximo ${max} elemento${max !== 1 ? "s" : ""}`;
+            return tLib("validacion.maximoElementos", { count: max });
         }
         const itemInvalido = valor.some(
             (item) => !modeloEsValido(campos[campo].itemMeta!)(item as Modelo)
         );
-        if (itemInvalido) return "Algún elemento de la lista es inválido";
+        if (itemInvalido) return tLib("validacion.elementoInvalido");
     }
 
     const validacion = campos[campo]?.validacion
@@ -729,18 +732,27 @@ export const modeloModificado = <T extends Modelo>(valor_inicial: T, valor: T, m
 //     return Number.isFinite(numero) ? numero : null;
 // }
 
-export const formatearMoneda = (cantidad: number | string, divisa: string): string => {
+/**
+ * Importe con el símbolo de su divisa y sus decimales. Con `decimales` mayor que los de la
+ * divisa (un coste unitario con 4), muestra hasta esos decimales, sin ceros de más: 12,50 € y
+ * 12,3456 €.
+ */
+export const formatearMoneda = (cantidad: number | string, divisa: string, decimales?: number): string => {
     // const numero = aNumeroMoneda(cantidad);
     const numero = Number(cantidad);
     if (isNaN(numero)) return "";
 
     const divisaValida = divisa && divisa.trim() ? divisa.trim().toUpperCase() : "EUR";
     const locale = divisaValida === "EUR" ? "es-ES" : "en-US";
-    return new Intl.NumberFormat(locale, {
+    const opciones: Intl.NumberFormatOptions = {
         style: "currency",
         currency: divisaValida,
         useGrouping: "always",
-    }).format(numero);
+    };
+    if (decimales !== undefined && decimales > decimalesPorMoneda(divisaValida)) {
+        opciones.maximumFractionDigits = decimales;
+    }
+    return new Intl.NumberFormat(locale, opciones).format(numero);
 };
 
 export const formatearNumero = (cantidad: number | string, decimales?: number): string => {
@@ -883,6 +895,10 @@ export const moduloBloqueadoEnUrl = (url: string): boolean => {
     }
 };
 
+/** Regla del asistente IA (chat, panel lateral, modo voz y pregunta de la búsqueda
+ *  rápida). El servidor protege con ella las consultas del chat. */
+export const REGLA_ASISTENTE = "comun.ia";
+
 export const puede = (regla: string): boolean => {
     if (regla === "Dashboard:visit" || regla === 'Home:visit') return true;
     if (moduloBloqueado(regla)) return false;
@@ -943,11 +959,31 @@ export const configuracion = (ruta: string): boolean => {
 
     try {
         const whoAmI = JSON.parse(raw) as {
-            config?: Record<string, Record<string, boolean>>;
+            config?: Record<string, Record<string, unknown>>;
         };
         return whoAmI.config?.[contexto]?.[clave] === true;
     } catch {
         return false;
+    }
+};
+
+/**
+ * Fuentes con las que el servidor calcula el precio y el descuento por
+ * defecto de las líneas de venta, en orden (plugin `precio_articulo`). Por
+ * ejemplo `["precios_articulos", "tarifa_grupo", "ficha_articulo"]`.
+ */
+export const fuentesPrecioArticulo = (): string[] => {
+    const raw = localStorage.getItem("whoami");
+    if (!raw) return [];
+
+    try {
+        const whoAmI = JSON.parse(raw) as {
+            config?: { ventas?: { precio_articulo?: unknown } };
+        };
+        const fuentes = whoAmI.config?.ventas?.precio_articulo;
+        return Array.isArray(fuentes) ? fuentes.filter((f): f is string => typeof f === "string") : [];
+    } catch {
+        return [];
     }
 };
 

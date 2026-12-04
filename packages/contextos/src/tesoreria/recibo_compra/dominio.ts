@@ -1,5 +1,6 @@
 import { MovimientoRecibo } from "../recibo_venta/diseño.ts";
 import { ReciboCompra } from "./diseño.ts";
+import { textoEstado } from "../comun/estados.ts";
 
 /**
  * Estados en los que el recibo admite pago. El servidor manda el estado como
@@ -46,3 +47,42 @@ export const cuentaUltimoPagoCompra = (
         ? { id: ultimo.cuentaPagoId, nombre: ultimo.nombreCuentaPago }
         : null;
 };
+
+/**
+ * Se agrupan recibos emitidos o devueltos que no estén ya en un grupo, de un
+ * mismo proveedor y divisa, como en el escritorio (`creaGrupoRecibosProv`).
+ */
+export const puedenAgruparseCompra = (recibos: ReciboCompra[]): boolean =>
+    recibos.length > 0 &&
+    recibos.every((recibo) => !recibo.grupoId && reciboCompraPagable(recibo)) &&
+    recibos.every(
+        (recibo) =>
+            recibo.proveedorId === recibos[0].proveedorId &&
+            recibo.divisaId === recibos[0].divisaId
+    );
+
+const PREFIJO_GRUPO = "GRP";
+
+export const esGrupoDeRecibosCompra = (recibo: ReciboCompra): boolean =>
+    !recibo.facturaId && recibo.codigo.trim().toUpperCase().startsWith(PREFIJO_GRUPO);
+
+/** Solo se deshace un grupo pendiente de pago. */
+export const reciboCompraDesagrupable = (recibo: ReciboCompra): boolean =>
+    esGrupoDeRecibosCompra(recibo) && estadoDe(recibo) === "emitido";
+
+/** Un recibo agrupado no se paga ni se devuelve suelto: se paga su grupo. */
+export const reciboCompraAgrupado = (recibo: { estado: string }): boolean =>
+    estadoDe(recibo) === "agrupado";
+
+/** Estados del recibo de proveedor (`recibosprov.estado`), para el filtro del maestro. */
+export const ESTADOS_RECIBO_COMPRA = ["Emitido", "Pagado", "Devuelto", "Agrupado", "Remesado"] as const;
+
+/** Por defecto se ven los pendientes, como en recibos de cobro: todos menos los pagados y los agrupados. */
+export const ESTADOS_RECIBO_COMPRA_DEFECTO = ESTADOS_RECIBO_COMPRA.filter(
+    (estado) => estado !== "Pagado" && estado !== "Agrupado"
+);
+
+export const opcionesEstadoReciboCompra = ESTADOS_RECIBO_COMPRA.map((estado) => ({
+    valor: estado,
+    get descripcion() { return textoEstado(estado); },
+}));

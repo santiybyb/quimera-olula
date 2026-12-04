@@ -3,6 +3,8 @@ import { fechaDesdeApi } from "../comun/infraestructura.js";
 import ApiUrls from "../comun/urls.js";
 import { MovimientoReciboApi } from "../recibo_venta/infraestructura.js";
 import {
+    AgruparRecibosCompra,
+    DesagruparReciboCompra,
     GetReciboCompra,
     GetRecibosCompra,
     MovimientoReciboCompra,
@@ -12,6 +14,7 @@ import {
     ReciboCompra,
 } from "./diseño.js";
 import { getTraza } from "#/comun/componentes/traza/infraestructura.ts";
+import { tTesoreria } from "../i18n/index.ts";
 
 export interface ReciboCompraApi {
     cuenta_domiciliacion_id?: string | null;
@@ -29,6 +32,8 @@ export interface ReciboCompraApi {
     divisa_id?: string;
     divisa_empresa_id?: string | null;
     pagos?: MovimientoReciboApi[];
+    grupo_id?: string | null;
+    recibos_agrupados?: ReciboCompraApi[];
 }
 
 const baseUrl = new ApiUrls().RECIBO_COMPRA;
@@ -61,13 +66,15 @@ export const reciboCompraDesdeApi = (api: ReciboCompraApi): ReciboCompra => ({
         urlPanel: null,
         incidenciaPasarela: null,
     })),
+    grupoId: api.grupo_id ?? "",
+    recibosAgrupados: (api.recibos_agrupados ?? []).map(reciboCompraDesdeApi),
 });
 
 export const getReciboCompra: GetReciboCompra = async (id) => {
     return await RestAPI.getItem<ReciboCompra, ReciboCompraApi>(
         `${baseUrl}/${id}`,
         reciboCompraDesdeApi,
-        "Error al obtener el recibo de pago"
+        tTesoreria("recibo_compra.errorAlObtenerElReciboDe")
     );
 };
 
@@ -76,7 +83,7 @@ export const getRecibosCompra: GetRecibosCompra = async (criteria) => {
         baseUrl,
         criteria,
         reciboCompraDesdeApi,
-        "Error al obtener los recibos de pago"
+        tTesoreria("recibo_compra.errorAlObtenerLosRecibosDe")
     );
 };
 
@@ -100,7 +107,7 @@ export const postOrdenarPagoReciboCompra = async (
     return await RestAPI.query(
         `${baseUrl}/${id}/ordenar_pago`,
         { cuenta_banco_id: cuentaBancoId },
-        "Error al ordenar el pago al proveedor"
+        tTesoreria("recibo_compra.errorAlOrdenarElPagoAl")
     );
 };
 
@@ -117,7 +124,7 @@ export const patchPagarReciboCompra: PatchPagarReciboCompra = async (id, pago) =
     await RestAPI.patch(
         `${baseUrl}/${id}/pagar`,
         movimientoApi(pago),
-        "Error al pagar el recibo de pago"
+        tTesoreria("recibo_compra.errorAlPagarElReciboDe")
     );
 };
 
@@ -125,7 +132,7 @@ export const patchDevolverReciboCompra: PatchDevolverReciboCompra = async (id, d
     await RestAPI.patch(
         `${baseUrl}/${id}/devolver`,
         movimientoApi(devolucion),
-        "Error al devolver el recibo de pago"
+        tTesoreria("recibo_compra.errorAlDevolverElReciboDe")
     );
 };
 
@@ -134,7 +141,7 @@ export const patchAnularPagoReciboCompra: PatchAnularPagoReciboCompra = async (i
     await RestAPI.patch(
         `${baseUrl}/${id}/anular_pago`,
         {},
-        "Error al anular el último pago del recibo"
+        tTesoreria("recibo_compra.errorAlAnularElUltimoPago")
     );
 };
 
@@ -150,6 +157,27 @@ export const patchCambiarReciboCompra = async (
             cuenta_domiciliacion_id: cambios.cuentaDomiciliacionId,
             ...(cambios.importe !== undefined && { importe: String(cambios.importe) }),
         },
-        "Error al guardar el recibo"
+        tTesoreria("recibo_compra.errorAlGuardarElRecibo")
     );
+};
+
+/** Agrupa los recibos en un recibo de grupo nuevo (`GRP...`) y devuelve su id. */
+export const agruparRecibosCompra: AgruparRecibosCompra = async (id, reciboIds) => {
+    const respuesta = (await RestAPI.patch(
+        `${baseUrl}/${id}/agrupar`,
+        { recibo_ids: reciboIds },
+        tTesoreria("recibo_compra.errorAlAgruparLosRecibos")
+    )) as unknown as { grupo_id: string };
+
+    return respuesta.grupo_id;
+};
+
+export const desagruparReciboCompra: DesagruparReciboCompra = async (id) => {
+    const respuesta = (await RestAPI.patch(
+        `${baseUrl}/${id}/desagrupar`,
+        {},
+        tTesoreria("recibo_compra.errorAlDeshacerLaAgrupacion")
+    )) as unknown as { grupo_id: string };
+
+    return respuesta.grupo_id;
 };

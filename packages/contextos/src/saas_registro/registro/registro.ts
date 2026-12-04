@@ -1,5 +1,6 @@
 import { MetaModelo } from "@olula/lib/dominio.ts";
 import { NuevoRegistro } from "../diseño.ts";
+import { tRegistro } from "#/saas_registro/i18n/index.ts";
 
 export const LONGITUD_MINIMA_CONTRASEÑA = 8;
 
@@ -11,18 +12,18 @@ export const metaNuevoRegistro: MetaModelo<NuevoRegistro> = {
         email: {
             requerido: true,
             validacion: (r: NuevoRegistro) =>
-                /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email.trim()) || "El email no es válido",
+                /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email.trim()) || tRegistro("registro.emailNoValido"),
         },
         contraseña: {
             requerido: true,
             validacion: (r: NuevoRegistro) =>
                 r.contraseña.length >= LONGITUD_MINIMA_CONTRASEÑA
-                || `Al menos ${LONGITUD_MINIMA_CONTRASEÑA} caracteres`,
+                || tRegistro("registro.alMenosCaracteres", { n: LONGITUD_MINIMA_CONTRASEÑA }),
         },
         repetirContraseña: {
             requerido: true,
             validacion: (r: NuevoRegistro) =>
-                r.repetirContraseña === r.contraseña || "Las contraseñas no coinciden",
+                r.repetirContraseña === r.contraseña || tRegistro("registro.contrasenasNoCoinciden"),
         },
     },
 };

@@ -23,15 +23,23 @@ export const fechaIso = (fecha: Date): string =>
         String(fecha.getDate()).padStart(2, "0"),
     ].join("-");
 
+export const sumarDias = (iso: string, dias: number): string => {
+    const fecha = fechaLocal(iso);
+    fecha.setDate(fecha.getDate() + dias);
+    return fechaIso(fecha);
+};
+
 const inicioDia = (fecha: Date): Date => new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
 
 const diasEntre = (desde: Date, hasta: Date): number =>
     Math.round((inicioDia(hasta).getTime() - inicioDia(desde).getTime()) / MS_DIA);
 
+// COM-05 más el nivel Baja (por debajo del 50 %), que también es un dato válido (decidido el 22-11-2026).
 export const nivelAfinidad = (score: number): NivelAfinidad | null => {
     if (score >= 0.85) return "muy_alta";
     if (score >= 0.7) return "alta";
     if (score >= 0.5) return "media";
+    if (score > 0) return "baja";
     return null;
 };
 
@@ -39,9 +47,11 @@ export const textoNivelAfinidad: Record<NivelAfinidad, string> = {
     muy_alta: "Muy alta",
     alta: "Alta",
     media: "Media",
+    baja: "Baja",
 };
 
-export const porcentajeAfinidad = (score: number): number => Math.round(score * 100);
+// El modelo de recomendación da a veces puntuaciones mayores que 1 (hasta 1,54): se muestran como 100 %.
+export const porcentajeAfinidad = (score: number): number => Math.min(100, Math.round(score * 100));
 
 export const porcentajeTiempoTranscurrido = (rango: RangoFechas, hoy: Date = new Date()): number => {
     const desde = fechaLocal(rango.desde);
@@ -75,6 +85,7 @@ export const tareaAtrasada = (tarea: Tarea, ahora: Date = new Date()): boolean =
 };
 
 export const estadoTarea = (tarea: Tarea, ahora: Date = new Date()): EstadoTarea | null => {
+    if (tarea.completada) return "completada";
     if (tarea.enCurso) return "en_curso";
     return tareaAtrasada(tarea, ahora) ? "atrasada" : null;
 };

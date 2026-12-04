@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { tAsistente } from "#/asistente/i18n/index.ts";
 
 export interface FotoCapturada {
     datosBase64: string;
@@ -54,7 +55,7 @@ export function useCapturaFoto(): UseCapturaFoto {
             streamRef.current = stream;
             setAbierta(true);
         } catch {
-            setError("No se pudo acceder a la cámara.");
+            setError(tAsistente("chat.noSePudoAccederALaCamara"));
             liberarCamara();
         }
     }, [soportado, liberarCamara]);

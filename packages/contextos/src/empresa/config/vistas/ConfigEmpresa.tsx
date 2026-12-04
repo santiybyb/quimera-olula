@@ -8,6 +8,7 @@ import { QCheckbox } from "@olula/componentes/atomos/qcheckbox.tsx";
 import { plugin, puede } from "@olula/lib/dominio.ts";
 import { configEmpresaValida, grupoIvaNegocioVisible } from "../dominio.ts";
 import { getConfigEmpresa, patchConfigEmpresa } from "../infraestructura.ts";
+import { useTEmpresa } from "#/empresa/i18n/index.ts";
 
 const REGLA_CONFIG_ALMACEN = "almacen.config";
 
@@ -18,6 +19,7 @@ const REGLA_CONFIG_ALMACEN = "almacen.config";
  * estaba en Almacén > Configuración.
  */
 export const ConfigEmpresa = () => {
+    const t = useTEmpresa();
     const empresa = useConfig(getConfigEmpresa, patchConfigEmpresa);
     // Sin permiso de configuración de almacén no se lee ni se muestra el I.V.A. por defecto.
     const verIva = puede(REGLA_CONFIG_ALMACEN);
@@ -41,17 +43,17 @@ export const ConfigEmpresa = () => {
 
     return (
         <PantallaConfig
-            titulo="Configuración de empresa"
-            descripcion="Datos generales de facturación de la empresa."
+            titulo={t("config.configuracionDeEmpresa")}
+            descripcion={t("config.datosGeneralesDeFacturacion")}
             onGuardar={guardar}
             cambiada={empresaCambiada || ivaCambiado}
             guardando={empresa.guardando || iva.guardando}
         >
             {verGrupoIva && (
                 <section className="grupo-config">
-                    <h3>Impuestos</h3>
+                    <h3>{t("config.impuestos")}</h3>
                     <GrupoIvaNegocio
-                        label="G.IVA Negocio"
+                        label={t("config.gIvaNegocio")}
                         nombre="grupo_iva_negocio_id"
                         valor={empresa.config.grupoIvaNegocioId}
                         onChange={(opcion) => empresa.cambiar("grupoIvaNegocioId", opcion?.valor ?? "")}
@@ -59,30 +61,25 @@ export const ConfigEmpresa = () => {
                 </section>
             )}
             {!verGrupoIva && !verIva && (
-                <p className="descripcion-config">No hay datos de empresa que configurar en esta instalación.</p>
+                <p className="descripcion-config">{t("config.noHayDatosQueConfigurar")}</p>
             )}
             {verIva && (
                 <section className="grupo-config">
-                    <h3>Valores por defecto</h3>
+                    <h3>{t("config.valoresPorDefecto")}</h3>
                     <Impuesto
-                        label="I.V.A. por defecto"
+                        label={t("config.ivaPorDefecto")}
                         nombre="impuesto_id"
                         opcional
                         valor={iva.config.impuestoId}
                         onChange={(opcion) => iva.cambiar("impuestoId", opcion?.valor ?? "")}
                     />
                     <QCheckbox
-                        label="Utilizar I.V.A. por defecto"
+                        label={t("config.utilizarIvaPorDefecto")}
                         nombre="usar_iva_defecto"
                         valor={iva.config.usarIvaDefecto}
                         onChange={(valor) => iva.cambiar("usarIvaDefecto", valor === "true")}
                     />
-                    <p className="descripcion-config">
-                        Los artículos nuevos que se den de alta sin impuesto toman el I.V.A. por defecto.
-                        Con «Utilizar I.V.A. por defecto», las líneas nuevas de presupuestos, pedidos, albaranes
-                        y facturas de venta y de compra nacen con este impuesto; al elegir un artículo, la línea
-                        toma el impuesto del artículo.
-                    </p>
+                    <p className="descripcion-config">{t("config.ayudaIvaPorDefecto")}</p>
                     {aviso && <p className="descripcion-config">{aviso}</p>}
                 </section>
             )}

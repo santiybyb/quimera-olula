@@ -13,10 +13,11 @@ import { Grupo } from "../diseño.ts";
 import { AltaGrupo } from "./AltaGrupo.tsx";
 import { ContextoMaestroGrupo, EstadoMaestroGrupo } from "./diseño.ts";
 import { getMaquina } from "./maquina.ts";
+import { tAuth, useTAuth } from "#/auth/i18n/index.ts";
 
 const metaTablaGrupos = [
-  { id: "nombre", cabecera: "Nombre" },
-  { id: "id", cabecera: "Grupo" },
+  { id: "nombre", get cabecera() { return tAuth("grupos.nombre"); } },
+  { id: "id", get cabecera() { return tAuth("grupos.grupo"); } },
 ];
 
 const criteriaBaseGrupos: Criteria = {
@@ -25,6 +26,7 @@ const criteriaBaseGrupos: Criteria = {
 };
 
 export const MaestroConDetalleGruposReglas = () => {
+  const t = useTAuth();
   const { id, criteria } = getUrlParams();
   const criteriaInicial: Criteria = {
     ...criteriaBaseGrupos,
@@ -60,7 +62,7 @@ export const MaestroConDetalleGruposReglas = () => {
         seleccionada={ctx.grupos.activo}
         Maestro={
           <>
-            <h2>Grupos</h2>
+            <h2>{t("grupos.grupos")}</h2>
             <Listado<Grupo>
               metaTabla={metaTablaGrupos}
               criteria={ctx.grupos.criteria}
@@ -72,7 +74,7 @@ export const MaestroConDetalleGruposReglas = () => {
               renderAcciones={() => (
                 <div className="maestro-botones">
                   <QBoton onClick={() => emitir("ALTA_INICIADA")}>
-                    Nuevo Grupo
+                    {t("grupos.nuevoGrupo")}
                   </QBoton>
                 </div>
               )}

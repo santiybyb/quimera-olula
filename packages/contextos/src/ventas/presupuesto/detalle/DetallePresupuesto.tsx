@@ -1,5 +1,7 @@
 import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEstado.tsx";
 import { ModalTraza } from "#/comun/componentes/traza/ModalTraza.tsx";
+import { EnviarDocumentoPorEmail } from "#/comun/correo/documentos/enviar/EnviarDocumentoPorEmail.tsx";
+import { useTComun } from "#/comun/i18n/index.ts";
 import { Detalle } from "@olula/componentes/detalle/Detalle.tsx";
 import { Tab, Tabs } from "@olula/componentes/detalle/tabs/Tabs.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
@@ -24,6 +26,7 @@ import { PedidoGenerado } from "../aprobar/PedidoGenerado.tsx";
 import { BorrarPresupuesto } from "../borrar/BorrarPresupuesto.tsx";
 import { Presupuesto } from "../diseño.ts";
 import { aprobado, etiquetaEstadoPresupuesto } from "../dominio.ts";
+import { documentoCorreoPresupuesto } from "../enviar_email/correo.ts";
 import { getReportPresupuesto, getTrazaPresupuesto } from "../infraestructura.ts";
 import { metaPresupuesto, presupuestoVacio } from "./detalle.ts";
 import "./DetallePresupuesto.css";
@@ -32,6 +35,7 @@ import { getMaquina } from "./maquina.ts";
 import { TabCliente } from "./TabCliente/TabCliente.tsx";
 import { TabDatosBase as TabDatos } from "./TabDatosBase.tsx";
 import { TabObservaciones } from "./TabObservaciones.tsx";
+import { useTVentas } from "../../i18n/index.ts";
 
 export const DetallePresupuesto = ({
   id,
@@ -40,6 +44,8 @@ export const DetallePresupuesto = ({
   id?: string;
   publicar?: EmitirEvento;
 }) => {
+  const t = useTVentas();
+  const tComun = useTComun();
   const params = useParams();
   const navigate = useNavigate();
   const presupuestoId = id ?? params.id;
@@ -79,7 +85,7 @@ export const DetallePresupuesto = ({
   const { estado, lineaActiva, pedidoCreado } = ctx;
 
   const titulo = (presupuesto: Presupuesto) =>
-    tituloDocumentoVenta(presupuesto, "Nuevo Presupuesto");
+    tituloDocumentoVenta(presupuesto, t("presupuesto.maestro.nuevo"));
 
   const imprimir = useCallback(async () => {
     const blob = await getReportPresupuesto(ctx.presupuesto.id);
@@ -89,29 +95,33 @@ export const DetallePresupuesto = ({
   const acciones = useMemo(
     () => [
       {
-        texto: "Aprobar",
+        texto: t("presupuesto.detalle.aprobar"),
         onClick: parcial
           ? () => navigate(`/ventas/aprobar-presupuesto/${ctx.presupuesto.id}`)
           : () => emitir("aprobacion_solicitada", ctx.presupuesto),
         deshabilitado: aprobado(ctx.presupuesto),
       },
       {
-        texto: "Imprimir",
+        texto: t("documento.detalle.imprimir"),
         onClick: imprimir,
       },
       {
-        texto: "Documentos relacionados",
+        texto: tComun("correoDocumentos.enviarEmail"),
+        onClick: () => emitir("envio_email_solicitado"),
+      },
+      {
+        texto: t("documento.detalle.documentosRelacionados"),
         onClick: () => emitir("traza_solicitada"),
       },
       {
         icono: "eliminar",
-        texto: "Borrar",
+        texto: t("documento.detalle.borrar"),
         advertencia: true,
         onClick: () => emitir("borrar_solicitado"),
         deshabilitado: aprobado(ctx.presupuesto),
       },
     ],
-    [parcial, navigate, emitir, imprimir, ctx.presupuesto]
+    [parcial, navigate, emitir, imprimir, ctx.presupuesto, t, tComun]
   );
 
   if (!ctx.presupuesto.id) return;
@@ -138,7 +148,7 @@ export const DetallePresupuesto = ({
       </div>
 
       <Tabs>
-        <Tab label="Líneas">
+        <Tab label={t("documento.detalle.pestanas.lineas")}>
           <Lineas
             presupuesto={ctx.presupuesto}
             lineaActiva={lineaActiva}
@@ -147,7 +157,7 @@ export const DetallePresupuesto = ({
           />
         </Tab>
 
-        <Tab label="Cliente">
+        <Tab label={t("documento.detalle.pestanas.cliente")}>
           <TabCliente
             presupuesto={presupuesto}
             estado={estado}
@@ -155,7 +165,7 @@ export const DetallePresupuesto = ({
           />
         </Tab>
 
-        <Tab label="Datos">
+        <Tab label={t("documento.detalle.pestanas.datos")}>
           <TabDatos
             presupuesto={presupuesto}
             estado={estado}
@@ -163,7 +173,7 @@ export const DetallePresupuesto = ({
           />
         </Tab>
 
-        <Tab label="Observaciones">
+        <Tab label={t("documento.detalle.pestanas.observaciones")}>
           <TabObservaciones presupuesto={presupuesto} />
         </Tab>
       </Tabs>
@@ -201,6 +211,14 @@ export const DetallePresupuesto = ({
 
       {estado === "PEDIDO_CREADO" && pedidoCreado && (
         <PedidoGenerado pedido={pedidoCreado} publicar={emitir} />
+      )}
+
+      {estado === "ENVIANDO_EMAIL" && (
+        <EnviarDocumentoPorEmail
+          documento={documentoCorreoPresupuesto}
+          aEnviar={ctx.presupuesto}
+          publicar={emitir}
+        />
       )}
 
       {estado === "VIENDO_TRAZA" && (

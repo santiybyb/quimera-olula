@@ -1,4 +1,6 @@
-import { Almacen } from "#/almacen/comun/componentes/Almacen.tsx";
+import { filtroAlmacen } from "#/almacen/comun/componentes/FiltroAlmacen.tsx";
+import { criteriaInicialSga } from "#/almacen/comun/preferencias.ts";
+import { criteriaDefecto } from "@olula/lib/dominio.js";
 import { Articulo } from "#/almacen/comun/componentes/Articulo.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.ts";
 import { Listado } from "@olula/componentes/maestro/Listado.js";
@@ -11,13 +13,15 @@ import { DetalleStock } from "../detalle/DetalleStock.tsx";
 import { StockItem } from "../diseño.ts";
 import { metaTablaStock } from "./diseño.ts";
 import { getMaquina } from "./maquina.ts";
+import { tAlmacen, useTAlmacen } from "../../i18n/index.ts";
 
 export const MaestroConDetalleStock = () => {
+    const t = useTAlmacen();
     const { id, criteria } = getUrlParams();
 
     const { ctx, emitir } = useMaquina(getMaquina, {
         estado: "INICIAL",
-        stocks: listaActivaEntidadesInicial<StockItem>(id, criteria),
+        stocks: listaActivaEntidadesInicial<StockItem>(id, criteriaInicialSga(criteria, criteriaDefecto)),
     });
 
     useUrlParams(ctx.stocks.activo, ctx.stocks.criteria);
@@ -32,7 +36,7 @@ export const MaestroConDetalleStock = () => {
             <MaestroDetalle<StockItem>
                 Maestro={
                     <>
-                        <h2>Stock</h2>
+                        <h2>{t("stock.stock")}</h2>
                         <Listado<StockItem>
                             metaTabla={metaTablaStock}
                             metaFiltro={metaFiltro}
@@ -59,7 +63,7 @@ const metaFiltro: MetaFiltro = {
     articulo: {
         id: "articulo",
         campo: "articulo_id",
-        label: "Artículo",
+        get label() { return tAlmacen("stock.articulo"); },
         filtro: (v) => (v ? ["articulo_id", "=", v as string] : null),
         render: (valor, onChange) => (
             <Articulo
@@ -68,28 +72,16 @@ const metaFiltro: MetaFiltro = {
             />
         ),
     },
-    almacen: {
-        id: "almacen",
-        campo: "almacen_id",
-        label: "Almacén",
-        filtro: (v) => (v ? ["almacen_id", "=", v as string] : null),
-        render: (valor, onChange) => (
-        <Almacen
-            nombre="almacen_id"
-            valor={(valor as string) ?? ""}
-            onChange={(opcion) => onChange(opcion?.valor ?? "")}
-        />
-        ),
-    },
+    almacen: filtroAlmacen(),
     fisica: {
         id: "fisica",
-        label: "Cantidad física",
+        get label() { return tAlmacen("stock.cantidadFisica"); },
         tipo: "intervalo_numeros",
         filtro: (valor) => filtroNumeros("cantidad", valor),
     },
     disponible: {
         id: "disponible",
-        label: "Disponible",
+        get label() { return tAlmacen("stock.disponible"); },
         tipo: "intervalo_numeros",
         filtro: (valor) => filtroNumeros("disponible", valor),
     }

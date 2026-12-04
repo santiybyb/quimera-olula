@@ -4,6 +4,7 @@ import { getDirecciones } from "#/ventas/cliente/infraestructura.ts";
 import { ModeloClienteFacturaRegistrado } from "#/ventas/factura/cliente_factura/cliente_factura.ts";
 import { ClienteFacturaRegistrado } from "#/ventas/factura/diseño.ts";
 import { RestAPI } from "@olula/lib/api/rest_api.js";
+import { tTpv } from "#/tpv/i18n/index.ts";
 
 const baseUrl = new Tpv_Urls().VENTA;
 
@@ -14,9 +15,7 @@ type PatchVentaClienteSimplificada = (id: string) => Promise<void>;
 
 // DOMINIO
 
-export const avisoClienteSinDireccion =
-    "El cliente seleccionado no tiene dirección de facturación. " +
-    "Créala en Ventas > Cliente > Direcciones antes de asignarlo a la venta.";
+export const avisoClienteSinDireccion = () => tTpv("venta.avisoClienteSinDireccion");
 
 /** El servidor solo puede poner en la venta un cliente con dirección de facturación. */
 export const tieneDireccionFacturacion = (direcciones: Pick<DirCliente, "dir_facturacion">[]): boolean =>
@@ -64,7 +63,7 @@ const patchVentaClienteRegistrado: PatchVentaClienteRegistrado = async (id, clie
     };
 
     await RestAPI.patch(`${baseUrl}/${id}/cambiar_cliente`, payload,
-        'Error al guardar la venta'
+        tTpv("venta.errorGuardar")
     );
 };
 
@@ -75,7 +74,7 @@ const patchVentaClienteSimplificada: PatchVentaClienteSimplificada = async (id) 
     };
 
     await RestAPI.patch(`${baseUrl}/${id}/cambiar_cliente`, payload,
-        'Error al guardar la venta'
+        tTpv("venta.errorGuardar")
     );
 };
 
@@ -104,6 +103,6 @@ const patchVentaClienteSimplificada: PatchVentaClienteSimplificada = async (id) 
 //     };
 
 //     await RestAPI.patch(`${baseUrl}/${id}/cambiar_cliente`, payload,
-//         'Error al guardar la venta'
+//         tTpv("venta.errorGuardar")
 //     );
 // };

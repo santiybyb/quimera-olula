@@ -4,7 +4,9 @@ import { camposCambiados, metaFiltroCodigoDescripcion, texto, textoONull } from 
 import { ConfigMaestroFiscal } from "../comun/maestro/diseño.ts";
 import FISCAL_Urls from "../comun/urls.ts";
 import { CamposGrupoIvaNegocio } from "./CamposGrupoIvaNegocio.tsx";
+import { textoRegimenIva } from "./regimenes.ts";
 import { DatosGrupoIvaNegocio, GrupoIvaNegocioFiscal, NuevoGrupoIvaNegocio } from "./diseño.ts";
+import { tFiscal } from "#/fiscal/i18n/index.ts";
 
 /** Campo web -> campo de la API (/comun/grupo_iva_negocio). */
 const MAPA: [keyof DatosGrupoIvaNegocio, string, ((v: unknown) => unknown)?][] = [
@@ -70,16 +72,16 @@ export const metaNuevoGrupo: MetaModelo<NuevoGrupoIvaNegocio> = {
 };
 
 const metaTabla: MetaTabla<GrupoIvaNegocioFiscal> = [
-    { id: "id", cabecera: "Código" },
-    { id: "descripcion", cabecera: "Descripción" },
-    { id: "regimenIva", cabecera: "Régimen IVA" },
-    { id: "regimenIvaVerifactu", cabecera: "Régimen Veri*Factu" },
-    { id: "causaExencionIvaVerifactu", cabecera: "Causa exención" },
+    { id: "id", get cabecera() { return tFiscal("grupo_iva_negocio.codigo"); } },
+    { id: "descripcion", get cabecera() { return tFiscal("grupo_iva_negocio.descripcion"); } },
+    { id: "regimenIva", get cabecera() { return tFiscal("grupo_iva_negocio.regimenIva"); }, render: (g: GrupoIvaNegocioFiscal) => textoRegimenIva(g.regimenIva) },
+    { id: "regimenIvaVerifactu", get cabecera() { return tFiscal("grupo_iva_negocio.regimenVerifactu"); } },
+    { id: "causaExencionIvaVerifactu", get cabecera() { return tFiscal("grupo_iva_negocio.causaExencion"); } },
 ];
 
 export const configGrupoIvaNegocio: ConfigMaestroFiscal<GrupoIvaNegocioFiscal, NuevoGrupoIvaNegocio> = {
-    titulo: "Grupos contables Veri*Factu",
-    nombre: "grupo contable",
+    get titulo() { return tFiscal("grupo_iva_negocio.titulo"); },
+    get nombre() { return tFiscal("grupo_iva_negocio.nombre"); },
     url: new FISCAL_Urls().GRUPO_IVA_NEGOCIO,
     regla: "comun.grupo_iva_negocio",
     metaTabla,
@@ -94,5 +96,5 @@ export const configGrupoIvaNegocio: ConfigMaestroFiscal<GrupoIvaNegocioFiscal, N
     Campos: CamposGrupoIvaNegocio,
     CamposNuevo: CamposGrupoIvaNegocio,
     codigoEnCampos: true,
-    avisoBorrado: "No se puede borrar si lo usan clientes, proveedores, subcuentas o documentos.",
+    get avisoBorrado() { return tFiscal("grupo_iva_negocio.avisoBorrado"); },
 };

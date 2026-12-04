@@ -10,6 +10,7 @@ import { useCallback } from "react";
 import { OPCIONES_CADUCIDAD, metaNuevaApiKey, nuevaApiKeyVacia } from "../dominio.ts";
 import { postApiKey } from "../infraestructura.ts";
 import "./CrearApiKey.css";
+import { useTAuth } from "#/auth/i18n/index.ts";
 
 /**
  * Modal de alta de una clave de API propia. Emite:
@@ -17,6 +18,7 @@ import "./CrearApiKey.css";
  *   "alta_cancelada" sin payload
  */
 export const CrearApiKey = ({ publicar }: { publicar: EmitirEvento }) => {
+    const t = useTAuth();
     const { modelo, uiProps, valido } = useModelo(metaNuevaApiKey, nuevaApiKeyVacia);
 
     const crear_ = useCallback(async () => {
@@ -31,19 +33,18 @@ export const CrearApiKey = ({ publicar }: { publicar: EmitirEvento }) => {
     const focus = useFocus();
 
     return (
-        <QModal abierto={true} nombre="crearApiKey" titulo="Nueva clave de API" onCerrar={cancelar}>
+        <QModal abierto={true} nombre="crearApiKey" titulo={t("apikey.nuevaClaveDeApi")} onCerrar={cancelar}>
             <div className="CrearApiKey">
                 <p>
-                    La clave da acceso a Olula con tus permisos. Ponle un nombre que te diga
-                    dónde la vas a usar, por ejemplo «Claude Code del portátil».
+                    {t("apikey.explicacionAlta")}
                 </p>
                 <quimera-formulario>
-                    <QInput label="Nombre" {...uiProps("nombre")} ref={focus} />
-                    <QSelect label="Caduca en" {...uiProps("expiracion")} opciones={OPCIONES_CADUCIDAD} />
+                    <QInput label={t("apikey.nombre")} {...uiProps("nombre")} ref={focus} />
+                    <QSelect label={t("apikey.caducaEn")} {...uiProps("expiracion")} opciones={OPCIONES_CADUCIDAD} />
                 </quimera-formulario>
                 <div className="botones maestro-botones">
                     <QBoton onClick={crear} deshabilitado={!valido}>
-                        Crear
+                        {t("apikey.crear")}
                     </QBoton>
                 </div>
             </div>

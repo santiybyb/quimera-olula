@@ -4,6 +4,7 @@ import { FormaPago } from "#/comun/componentes/formapago.tsx";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
 import { FormModelo } from "@olula/lib/dominio.js";
 import "./TabValoresDefecto.css";
+import { useTEmpresa } from "#/empresa/i18n/index.ts";
 
 interface TabValoresDefectoProps {
     form: FormModelo;
@@ -11,6 +12,7 @@ interface TabValoresDefectoProps {
 
 export const TabValoresDefecto = ({ form }: TabValoresDefectoProps) => {
 
+    const t = useTEmpresa();
     const { uiProps } = form;
 
     return (
@@ -20,7 +22,7 @@ export const TabValoresDefecto = ({ form }: TabValoresDefectoProps) => {
                 <FormaPago {...uiProps("formaPagoId")} nombre="empresa/forma_pago_id" />
                 <Almacen {...uiProps("almacenId")} nombre="empresa/almacen_id" />
                 <QInput
-                    label="Serie facturación"
+                    label={t("empresa.serieFacturacion")}
                     {...uiProps("serieId")}
                     nombre="empresa/serie_id"
                 />

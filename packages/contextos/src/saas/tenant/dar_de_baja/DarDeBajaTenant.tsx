@@ -4,8 +4,10 @@ import { useForm } from "@olula/lib/useForm.js";
 import { useCallback } from "react";
 import { Tenant } from "../diseño.js";
 import { bajaTenant } from "../infraestructura.js";
+import { useTSaas } from "../../i18n/index.ts";
 
 export const DarDeBajaTenant = ({ publicar, tenant }: { tenant: Tenant; publicar: EmitirEvento }) => {
+    const t = useTSaas();
     const baja_ = useCallback(
         async () => {
             await bajaTenant(tenant.id);
@@ -21,9 +23,9 @@ export const DarDeBajaTenant = ({ publicar, tenant }: { tenant: Tenant; publicar
         <QModalConfirmacion
             nombre="darDeBajaTenant"
             abierto={true}
-            titulo="Dar de baja la empresa"
-            mensaje={`¿Seguro que desea dar de baja a "${tenant.nombre}"?\nLos usuarios dejarán de poder acceder.`}
-            labelAceptar="Dar de baja"
+            titulo={t("tenant.darDeBajaTitulo")}
+            mensaje={t("tenant.darDeBajaMensaje", { nombre: tenant.nombre })}
+            labelAceptar={t("tenant.darDeBaja")}
             destructivo
             onCerrar={cancelar}
             onAceptar={baja}

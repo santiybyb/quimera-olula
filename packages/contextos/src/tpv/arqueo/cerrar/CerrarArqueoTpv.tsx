@@ -11,6 +11,7 @@ import { useCallback, useContext, useMemo, useState } from "react";
 import { moneda } from "../dominio.ts";
 import "./CerrarArqueoTpv.css";
 import { cierreArqueoTpvVacio, metaCierreArqueoTpv } from "./cerrar_arqueo.ts";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 
 export const CerrarArqueoTpv = ({
   arqueo,
@@ -19,6 +20,7 @@ export const CerrarArqueoTpv = ({
   arqueo: ArqueoTpv;
   publicar: EmitirEvento;
 }) => {
+  const t = useTTpv();
   const { intentar } = useContext(ContextoError);
 
   const cierreInicial = useMemo(
@@ -71,29 +73,29 @@ export const CerrarArqueoTpv = ({
     <QModal
       abierto={true}
       nombre="mostrar"
-      titulo="Cierre de arqueo"
+      titulo={t("arqueo.cierreDeArqueo")}
       onCerrar={cancelar}
     >
       <div className="CierreArqueo">
         <quimera-formulario>
           <div id="cierre">
-            {`Total efectivo: ${moneda(arqueo.recuentoEfectivo)}`}
+            {t("arqueo.totalEfectivo", { importe: moneda(arqueo.recuentoEfectivo) })}
           </div>
-          <div id="cierre">{`Sale de caja: ${moneda(movimientoCierre)}`}</div>
+          <div id="cierre">{t("arqueo.saleDeCaja", { importe: moneda(movimientoCierre) })}</div>
 
           <QInput
-            label="Cambio dejado en caja"
+            label={t("arqueo.cambioDejadoEnCaja")}
             {...uiProps("cambioDejadoEnCaja")}
           />
         </quimera-formulario>
 
         <div className="botones maestro-botones ">
-          <QBoton onClick={limpiar}>Limpiar</QBoton>
+          <QBoton onClick={limpiar}>{t("comun.limpiar")}</QBoton>
         </div>
 
         <div className="botones maestro-botones ">
           <QBoton onClick={cerrar} deshabilitado={!valido}>
-            Cerrar
+            {t("comun.cerrar")}
           </QBoton>
         </div>
       </div>

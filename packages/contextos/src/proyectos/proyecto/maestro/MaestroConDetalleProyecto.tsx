@@ -14,16 +14,18 @@ import { DetalleProyecto } from "../detalle/DetalleProyecto.js";
 import { getDescripcionEstado, Proyecto } from "../diseño.js";
 import "./MaestroConDetalleProyecto.css";
 import { getMaquina } from "./maquina.js";
+import { tProyectos, useTProyectos } from "#/proyectos/i18n/index.ts";
 
 const metaTablaProyecto: MetaTabla<Proyecto> = [
-    { id: 'id', cabecera: 'ID' },
-    { id: 'nombre', cabecera: 'Nombre' },
-    { id: 'estado', cabecera: 'Estado', render: (p: Proyecto) => getDescripcionEstado(p.estado) },
-    { id: 'fechaInicio', cabecera: 'Fecha inicio', tipo: 'fecha' },
-    { id: 'fechaFin', cabecera: 'Fecha fin', tipo: 'fecha' },
+    { id: 'id', get cabecera() { return tProyectos("proyecto.id"); } },
+    { id: 'nombre', get cabecera() { return tProyectos("proyecto.nombre"); } },
+    { id: 'estado', get cabecera() { return tProyectos("proyecto.estado"); }, render: (p: Proyecto) => getDescripcionEstado(p.estado) },
+    { id: 'fechaInicio', get cabecera() { return tProyectos("proyecto.fechaInicio"); }, tipo: 'fecha' },
+    { id: 'fechaFin', get cabecera() { return tProyectos("proyecto.fechaFin"); }, tipo: 'fecha' },
 ];
 
 export const MaestroConDetalleProyecto = () => {
+    const t = useTProyectos();
     const criteriaBase = useMemo(() => criteriaDefecto, []);
     const { layout, cambiarLayout } = useLayout("TARJETA");
     const { id, criteria } = getUrlParams();
@@ -48,7 +50,7 @@ export const MaestroConDetalleProyecto = () => {
             <MaestroDetalle<Proyecto>
                 Maestro={
                     <>
-                        <h2>Proyectos</h2>
+                        <h2>{t("proyecto.proyectos")}</h2>
                         <div className="maestro-botones">
                             <span
                                 className="cambio-modo-icono"
@@ -71,7 +73,7 @@ export const MaestroConDetalleProyecto = () => {
                             renderAcciones={() => (
                                 <div className="maestro-botones">
                                     <QBoton onClick={() => emitir("crear_proyecto_solicitado")}>
-                                        Nuevo Proyecto
+                                        {t("proyecto.nuevoProyecto")}
                                     </QBoton>
                                 </div>
                             )}
