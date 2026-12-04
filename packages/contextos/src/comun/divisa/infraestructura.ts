@@ -91,6 +91,10 @@ export const patchDivisa: PatchDivisa = async (id, cambios) => {
     await RestAPI.patch(urlDivisa(id), cambiosDivisaAApi(cambios), "Error al guardar la divisa");
 };
 
+export const patchTasasConversion = async (tasas: TasaConversion[]): Promise<void> => {
+    await RestAPI.patch(`${baseUrl}/tasa-conversion`, { tasas }, "Error al actualizar las tasas de conversión");
+};
+
 export const deleteDivisa: DeleteDivisa = async (id) => {
     await RestAPI.delete(urlDivisa(id), "Error al borrar la divisa");
 };
