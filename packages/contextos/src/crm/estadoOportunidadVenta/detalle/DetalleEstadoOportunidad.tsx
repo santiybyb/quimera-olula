@@ -1,3 +1,4 @@
+import { puede } from "@olula/lib/dominio.ts";
 import { EstadoBaseOportunidad } from "#/crm/comun/componentes/estado_base_oportunidad.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
 import { Detalle, QBoton, QInput } from "@olula/componentes/index.js";
@@ -61,12 +62,12 @@ export const DetalleEstadoOportunidad = ({
           <QuimeraAcciones
             vertical
             acciones={[
-              {
+              puede("crm.estado_oportunidad_venta.cambiar") && {
                 texto: t("estadoOportunidadVenta.marcarPorDefecto"),
                 onClick: () => emitir("marcar_estado_oportunidad_por_defecto"),
                 deshabilitado: modelo.valorDefecto,
               },
-              {
+              puede("crm.estado_oportunidad_venta.borrar") && {
                 texto: t("estadoOportunidadVenta.borrar"),
                 onClick: () => emitir("borrado_estado_oportunidad_solicitado"),
                 advertencia: true,
@@ -76,7 +77,7 @@ export const DetalleEstadoOportunidad = ({
 
           <quimera-formulario>
             <QInput label={t("estadoOportunidadVenta.descripcion")} {...uiProps("descripcion")} />
-            <QInput label={t("estadoOportunidadVenta.probabilidad")} {...uiProps("probabilidad")} />
+            <QInput label={t("estadoOportunidadVenta.probabilidad")} autoSeleccion {...uiProps("probabilidad")} />
             <EstadoBaseOportunidad {...uiProps("estadobase")} />
           </quimera-formulario>
 

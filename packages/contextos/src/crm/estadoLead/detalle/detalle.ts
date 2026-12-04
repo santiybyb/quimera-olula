@@ -1,5 +1,5 @@
 import { ProcesarContexto } from "@olula/lib/diseño.js";
-import { ejecutarListaProcesos, MetaModelo, stringNoVacio } from "@olula/lib/dominio.js";
+import { ejecutarListaProcesos, MetaModelo, stringNoVacio, puede } from "@olula/lib/dominio.js";
 import { pipe } from "@olula/lib/funcional.js";
 import { EstadoLead } from "../diseño.ts";
 import { getEstadoLead, marcarPorDefectoEstadoLead, patchEstadoLead } from "../infraestructura.ts";
@@ -12,6 +12,7 @@ export const estadoLeadVacio: EstadoLead = {
 };
 
 export const metaEstadoLead: MetaModelo<EstadoLead> = {
+    editable: () => puede("crm.estado_lead.cambiar"),
     campos: {
         id: { requerido: true },
         descripcion: { requerido: true, validacion: (estado: EstadoLead) => stringNoVacio(estado.descripcion), },

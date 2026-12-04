@@ -1,4 +1,5 @@
 import { ContactoSelector } from "#/crm/comun/componentes/contacto.tsx";
+import { Agente } from "#/ventas/comun/componentes/agente.tsx";
 import { EstadoLead } from "#/crm/comun/componentes/estado_lead.tsx";
 import { FuenteLead } from "#/crm/comun/componentes/fuente_lead.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
@@ -45,6 +46,7 @@ export const TabDatos = ({ lead }: { lead: HookModelo<Lead> }) => {
           descripcion={modelo.contacto?.nombre ?? modelo.contacto_id ?? ""}
         />
         <QInput label={t("lead.nombre")} {...uiProps("nombre")} />
+        <Agente {...uiProps("agente_id", "nombre_agente")} />
         <QInput label={t("lead.cifNif")} {...uiProps("id_fiscal")} />
         <QInput label={t("lead.telefono1")} {...uiProps("telefono_1")} />
         <QInput label={t("lead.telefono2")} {...uiProps("telefono_2")} />

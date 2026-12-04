@@ -2,7 +2,7 @@ import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
 import { Detalle, QBoton, Tab, Tabs } from "@olula/componentes/index.js";
 import { QuimeraAcciones } from "@olula/componentes/moleculas/qacciones.tsx";
 import { EmitirEvento, Entidad } from "@olula/lib/diseño.js";
-import { formatearFechaDate } from "@olula/lib/dominio.js";
+import { formatearFechaDate, puede } from "@olula/lib/dominio.js";
 import { useModelo } from "@olula/lib/useModelo.js";
 import { useEffect } from "react";
 import { useParams } from "react-router";
@@ -64,14 +64,16 @@ export const DetalleAccion = ({
                 {modelo.fecha_fin ? ` ${formatearFechaDate(modelo.fecha_fin)}` : ""}
               </span>
             ) : (
-              <QBoton onClick={() => emitir("finalizacion_accion_solicitada")}>
-                {t("accion.finalizar")}
-              </QBoton>
+              puede("crm.accion.cambiar") && (
+                <QBoton onClick={() => emitir("finalizacion_accion_solicitada")}>
+                  {t("accion.finalizar")}
+                </QBoton>
+              )
             )}
             <QuimeraAcciones
               vertical
               acciones={[
-                {
+                puede("crm.accion.borrar") && {
                   texto: t("accion.borrar"),
                   onClick: () => emitir("borrado_accion_solicitado"),
                   advertencia: true,

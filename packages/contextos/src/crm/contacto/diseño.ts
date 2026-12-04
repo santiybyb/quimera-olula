@@ -8,6 +8,7 @@ export interface Contacto extends Entidad {
   email: string;
   nif?: string
   telefono1?: string;
+  activo: boolean;
 };
 
 export type CambiosContacto = Partial<Contacto>;

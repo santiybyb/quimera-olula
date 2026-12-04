@@ -109,7 +109,7 @@ export const CrearOportunidadVenta = ({
             </>
           )}
           {/* Pendiente: permitir nombre_cliente manual para clientes no registrados. */}
-          <QInput label={t("oportunidadventa.total")} {...uiProps("importe")} />
+          <QInput label={t("oportunidadventa.total")} autoSeleccion {...uiProps("importe")} />
         </quimera-formulario>
 
         <div className="botones">

@@ -1,5 +1,5 @@
 import { ProcesarContexto } from "@olula/lib/diseño.js";
-import { ejecutarListaProcesos, MetaModelo, stringNoVacio } from "@olula/lib/dominio.js";
+import { ejecutarListaProcesos, MetaModelo, stringNoVacio, puede } from "@olula/lib/dominio.js";
 import { pipe } from "@olula/lib/funcional.js";
 import { Accion } from "../diseño.ts";
 import { getAccion, patchAccion } from "../infraestructura.ts";
@@ -27,6 +27,7 @@ export const accionVacia: Accion = {
 };
 
 export const metaAccion: MetaModelo<Accion> = {
+    editable: () => puede("crm.accion.cambiar"),
     campos: {
         fecha: { requerido: true, tipo: "fecha" },
         descripcion: { requerido: true, validacion: (accion: Accion) => stringNoVacio(accion.descripcion) },

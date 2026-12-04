@@ -1,3 +1,4 @@
+import { puede } from "@olula/lib/dominio.ts";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
 import { Detalle, QBoton, QInput } from "@olula/componentes/index.js";
 import { QuimeraAcciones } from "@olula/componentes/moleculas/qacciones.tsx";
@@ -56,12 +57,12 @@ export const DetalleEstadoLead = ({
           <QuimeraAcciones
             vertical
             acciones={[
-              {
+              puede("crm.estado_lead.cambiar") && {
                 texto: t("estadoLead.marcarPorDefecto"),
                 onClick: () => emitir("marcar_estado_lead_por_defecto"),
                 deshabilitado: modelo.valorDefecto,
               },
-              {
+              puede("crm.estado_lead.borrar") && {
                 texto: t("estadoLead.borrar"),
                 onClick: () => emitir("borrado_estado_lead_solicitado"),
                 advertencia: true,

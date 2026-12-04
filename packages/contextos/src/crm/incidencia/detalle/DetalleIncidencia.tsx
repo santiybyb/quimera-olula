@@ -1,3 +1,4 @@
+import { puede } from "@olula/lib/dominio.ts";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
 import { Detalle, QBoton, Tab, Tabs } from "@olula/componentes/index.js";
 import { QuimeraAcciones } from "@olula/componentes/moleculas/qacciones.tsx";
@@ -58,7 +59,7 @@ export const DetalleIncidencia = ({
           <QuimeraAcciones
             vertical
             acciones={[
-              {
+              puede("crm.incidencia.borrar") && {
                 texto: t("incidencia.borrar"),
                 onClick: () => emitir("borrado_incidencia_solicitado"),
                 advertencia: true,

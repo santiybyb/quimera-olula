@@ -1,3 +1,4 @@
+import { puede } from "@olula/lib/dominio.ts";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
 import { Detalle, QBoton, Tab, Tabs } from "@olula/componentes/index.js";
 import { QuimeraAcciones } from "@olula/componentes/moleculas/qacciones.tsx";
@@ -55,7 +56,7 @@ export const DetalleLead = ({
         <QuimeraAcciones
           vertical
           acciones={[
-            {
+            puede("crm.lead.borrar") && {
               texto: t("lead.borrar"),
               onClick: () => emitir("borrado_lead_solicitado"),
               advertencia: true,

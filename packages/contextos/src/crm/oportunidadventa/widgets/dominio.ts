@@ -1,4 +1,5 @@
 import { ClausulaFiltro, Filtro, Orden, Paginacion } from "@olula/lib/diseño.ts";
+import { filtroResponsablePorDefecto } from "#/crm/comun/componentes/filtro_responsable.tsx";
 import { construirUrlConFiltro } from "../../widgets/comun.ts";
 import {
     agruparPrevisionPorEstado,
@@ -33,13 +34,17 @@ export const modeloWidgetPrevisionInicial: ModeloWidgetPrevision = {
     urlVer: RUTA_OPO_VENTA,
 };
 
-const construirFiltroAbiertas = (idsTerminales: string[]): ClausulaFiltro[] =>
-    [["estado_id", "!in", idsTerminales.join(",")] as unknown as ClausulaFiltro];
+const construirFiltroAbiertas = (idsTerminales: string[]): ClausulaFiltro[] => [
+    ["estado_id", "!in", idsTerminales.join(",")] as unknown as ClausulaFiltro,
+    ...filtroResponsablePorDefecto(),
+];
 
 const construirFiltroApiAbiertas = (idsTerminales: string[]): Filtro => {
-    if (idsTerminales.length === 0) return [] as unknown as Filtro;
+    const abiertas = idsTerminales.length === 0
+        ? []
+        : [["estado_id", "!in", idsTerminales as unknown as string] as ClausulaFiltro];
 
-    return [["estado_id", "!in", idsTerminales as unknown as string]] as unknown as Filtro;
+    return [...abiertas, ...filtroResponsablePorDefecto()] as unknown as Filtro;
 };
 
 const cargarOportunidades = async (
