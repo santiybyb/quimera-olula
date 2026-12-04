@@ -1,0 +1,15 @@
+/* Dentro de .DetalleTurno: `.TabGeneral` lo usan muchos módulos y "descripcion" tiene otros anchos. */
+.DetalleTurno .TabGeneral {
+
+    quimera-input[nombre="descripcion"] {
+        grid-column: span 12;
+    }
+
+    quimera-select[nombre="empresaId"] {
+        grid-column: span 8;
+    }
+
+    quimera-input[nombre="horasSemana"] {
+        grid-column: span 4;
+    }
+}
