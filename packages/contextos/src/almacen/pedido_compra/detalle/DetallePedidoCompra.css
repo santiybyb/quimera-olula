@@ -14,5 +14,40 @@
  * Ver la referencia de anchos en TabLineas.css.
  */
 
-.DetallePedidoCompra {
+/* Fila 1: código y fecha; fila 2: el proveedor, con su código junto a la etiqueta. */
+.DetallePedidoCompra__datos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espaciado-s) var(--espaciado-m);
+    margin: 0 0 var(--espaciado-m);
+}
+
+.DetallePedidoCompra__datos dt {
+    display: flex;
+    align-items: baseline;
+    gap: var(--espaciado-xs);
+    font-size: var(--tamaño-letra-xs);
+    color: var(--color-texto-secundario);
+}
+
+.DetallePedidoCompra__datos dd {
+    margin: 0;
+    font-weight: var(--grosor-letra-5);
+    overflow-wrap: anywhere;
+}
+
+.DetallePedidoCompra__proveedor {
+    grid-column: 1 / -1;
+}
+
+/* Mismo tamaño y color que la etiqueta (sin ruido); se distingue por el punto medio y el grosor. */
+.DetallePedidoCompra__codigo-proveedor {
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--grosor-letra-5);
+}
+
+.DetallePedidoCompra__codigo-proveedor::before {
+    content: "·";
+    margin-right: var(--espaciado-xs);
+    font-weight: var(--grosor-letra-4);
 }
