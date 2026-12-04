@@ -1,4 +1,17 @@
 import { RestAPI } from "@olula/lib/api/rest_api.ts";
+
+export type TasaConversion = {
+    date: string;
+    base: string;
+    quote: string;
+    rate: number;
+};
+
+export const getTasasConversion = async (): Promise<TasaConversion[]> =>
+    await RestAPI.get<TasaConversion[]>(
+        "/comun/divisa/tasa-conversion",
+        "Error al consultar las tasas de conversión"
+    );
 import ApiUrls from "@olula/lib/api/urls.ts";
 import {
     CambiosDivisa,
@@ -77,6 +90,10 @@ export const postDivisa: PostDivisa = async (nueva) => {
 
 export const patchDivisa: PatchDivisa = async (id, cambios) => {
     await RestAPI.patch(urlDivisa(id), cambiosDivisaAApi(cambios), tComun("divisas.errorAlGuardarLaDivisa"));
+};
+
+export const patchTasasConversion = async (tasas: TasaConversion[]): Promise<void> => {
+    await RestAPI.patch(`${baseUrl}/tasa-conversion`, { tasas }, "Error al actualizar las tasas de conversión");
 };
 
 export const deleteDivisa: DeleteDivisa = async (id) => {
