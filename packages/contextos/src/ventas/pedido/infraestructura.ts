@@ -7,6 +7,9 @@ import ApiUrls from "../comun/urls.ts";
 import { direccionVacia, payloadCambioCliente } from "../venta/dominio.ts";
 import { articuloDeLinea, NuevaLineaVentaApiReq, NuevaLineaVentaApiRes, peticionNuevaLineaApi, respuestaNuevaLineaApi } from "../venta/infraestructura.ts";
 import { DeleteLinea, GetLineasPedido, GetPedido, GetPedidos, GetReportPedido, LineaPedido, PatchArticuloLinea, PatchCambiarAgente, PatchCambiarDivisa, PatchCantidadLinea, PatchClientePedido, PatchLinea, Pedido, PostLinea, PostPedido, QueryNuevaLinea } from "./diseño.ts";
+import { DatosEnvioMailDocumento } from "#/comun/correo/documentos/diseño.ts";
+import { getDatosEnvioMailDocumento } from "#/comun/correo/documentos/infraestructura.ts";
+import { tComun } from "#/comun/i18n/index.ts";
 import { getTraza } from "#/comun/componentes/traza/infraestructura.ts";
 import { tVentas } from "../i18n/index.ts";
 
@@ -130,6 +133,10 @@ export const getOrdenesAlmacenDePedido = async (pedidoId: string): Promise<Orden
 
 export const getReportPedido: GetReportPedido = async (id) =>
     RestAPI.blob(`${baseUrl}/${id}/report`, tVentas("pedido.errores.report"));
+
+/** Datos para enviar el documento por correo (destinatario, plantilla de email…). */
+export const getDatosEnvioMailPedido = async (id: string): Promise<DatosEnvioMailDocumento> =>
+    getDatosEnvioMailDocumento(`${baseUrl}/${id}/envio_mail`, tComun("correoDocumentos.pedido.errorDatos"));
 
 export const getPedidos: GetPedidos = async (
     filtro: Filtro,
@@ -321,6 +328,19 @@ export const postAlbaranarPedidos = async (pedidoIds: string[]): Promise<{ id: s
     const datos = "datos" in respuesta ? respuesta.datos : respuesta;
     const id = String(datos.albaran_id ?? "");
     return { id, codigo: String(datos.codigo ?? id) };
+};
+
+export const patchFacturarPedido = async (id: string): Promise<{ id: string; codigo: string }> => {
+    const respuesta = (await RestAPI.patch(
+        `${baseUrl}/${id}/facturar`,
+        {},
+        "Error al facturar el pedido"
+    )) as unknown as
+        | { datos: { factura_id: string; codigo?: string } }
+        | { factura_id: string; codigo?: string };
+    const datos = "datos" in respuesta ? respuesta.datos : respuesta;
+    const facturaId = String(datos.factura_id ?? "");
+    return { id: facturaId, codigo: String(datos.codigo ?? facturaId) };
 };
 
 export const getTrazaPedido = (id: string): Promise<unknown> => getTraza(`${baseUrl}/${id}`);

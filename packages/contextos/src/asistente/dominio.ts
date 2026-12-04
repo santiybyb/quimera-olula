@@ -7,6 +7,7 @@ import {
     HiloIa, MensajeHiloIa, MensajesHiloIa, AdjuntoHiloIa, AdjuntoIa, AdjuntoMensaje,
     CanalIa, ConfirmacionVoz, ContextoPantalla, DeteccionActivacion, EstadoModoVoz, EventoModoVoz,
 } from "#/asistente/diseño.ts";
+import { tAsistente } from "#/asistente/i18n/index.ts";
 
 export const construirUrlNavegacion = (accion: AccionNavegacion): string => {
     // El LLM decide `ruta` en tiempo real (ver enlaceFila en el asistente) y a veces se
@@ -139,7 +140,7 @@ export const eventoStreamDesdeApi = (raw: Record<string, unknown>): EventoStream
             const accionPantalla = accionPantallaDesdeApi(raw.accion_pantalla);
             return accionPantalla
                 ? { tipo: "accion_pantalla", accionPantalla }
-                : { tipo: "error", contenido: "Acción de pantalla mal formada" };
+                : { tipo: "error", contenido: tAsistente("chat.accionDePantallaMalFormada") };
         }
         case "descarga":
             return {
@@ -163,7 +164,7 @@ export const eventoStreamDesdeApi = (raw: Record<string, unknown>): EventoStream
             };
         case "error":
         default:
-            return { tipo: "error", contenido: String(raw.contenido ?? "Error desconocido del asistente") };
+            return { tipo: "error", contenido: String(raw.contenido ?? tAsistente("chat.errorDesconocido")) };
     }
 };
 

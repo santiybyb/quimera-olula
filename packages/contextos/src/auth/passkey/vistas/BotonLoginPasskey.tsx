@@ -3,10 +3,12 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { permisosGrupo, whoAmI, whoAmIStorage } from "../../login/infraestructura.ts";
 import { autenticarConPasskey } from "../dominio.ts";
+import { useTAuth } from "#/auth/i18n/index.ts";
 
 type Estado = "idle" | "cargando" | "error";
 
 export const BotonLoginPasskey = () => {
+    const t = useTAuth();
     const navigate = useNavigate();
     const [estado, setEstado] = useState<Estado>("idle");
     const [mostrarInfo, setMostrarInfo] = useState(false);
@@ -32,7 +34,7 @@ export const BotonLoginPasskey = () => {
                     onClick={handleClick}
                     deshabilitado={estado === "cargando"}
                 >
-                    {estado === "cargando" ? "Verificando..." : "Iniciar sesión con passkey"}
+                    {estado === "cargando" ? t("passkey.verificando") : t("passkey.iniciarSesionConPasskey")}
                 </QBoton>
                 <button
                     type="button"
@@ -52,7 +54,7 @@ export const BotonLoginPasskey = () => {
                         flexShrink: 0,
                         lineHeight: 1,
                     }}
-                    aria-label="Más información sobre passkeys"
+                    aria-label={t("passkey.masInformacion")}
                     aria-expanded={mostrarInfo}
                 >
                     ?
@@ -61,7 +63,7 @@ export const BotonLoginPasskey = () => {
             {mostrarInfo && (
                 <div
                     role="region"
-                    aria-label="Ventajas de las passkeys"
+                    aria-label={t("passkey.ventajas")}
                     style={{
                         marginTop: "0.75rem",
                         padding: "0.75rem",
@@ -73,18 +75,18 @@ export const BotonLoginPasskey = () => {
                         lineHeight: "1.5",
                     }}
                 >
-                    <strong style={{ display: "block", marginBottom: "0.375rem" }}>¿Por qué usar una passkey?</strong>
+                    <strong style={{ display: "block", marginBottom: "0.375rem" }}>{t("passkey.porQueUsarUnaPasskey")}</strong>
                     <ul style={{ margin: 0, paddingLeft: "1.25rem" }}>
-                        <li>Sin contraseña que recordar ni que robar</li>
-                        <li>Protegida por tu dispositivo (huella, cara o PIN)</li>
-                        <li>Resistente al phishing</li>
-                        <li>Inicio de sesión más rápido</li>
+                        <li>{t("passkey.sinContrasena")}</li>
+                        <li>{t("passkey.protegidaPorTuDispositivo")}</li>
+                        <li>{t("passkey.resistenteAlPhishing")}</li>
+                        <li>{t("passkey.inicioMasRapido")}</li>
                     </ul>
                 </div>
             )}
             {estado === "error" && (
                 <p style={{ color: "var(--color-error, red)", marginTop: "0.5rem", fontSize: "0.875rem" }}>
-                    No se pudo autenticar con passkey. Inténtalo de nuevo.
+                    {t("passkey.noSePudoAutenticar")}
                 </p>
             )}
         </div>

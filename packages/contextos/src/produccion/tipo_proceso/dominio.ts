@@ -11,30 +11,39 @@ import {
     TipoProduccion,
     UnidadTiempo,
 } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 /** Longitudes de pr_tiposproceso.mtd y pr_tipostareapro.mtd. */
 export const LONGITUD_CODIGO_TIPO_PROCESO = 15;
 export const LONGITUD_DESCRIPCION_TIPO_PROCESO = 100;
 
 export const UNIDADES: { valor: UnidadTiempo; descripcion: string }[] = [
-    { valor: "Segundos", descripcion: "Segundos" },
-    { valor: "Minutos", descripcion: "Minutos" },
-    { valor: "Horas", descripcion: "Horas" },
-    { valor: "Días", descripcion: "Días" },
+    { valor: "Segundos", get descripcion() { return tProduccion("tipo_proceso.segundos"); } },
+    { valor: "Minutos", get descripcion() { return tProduccion("tipo_proceso.minutos"); } },
+    { valor: "Horas", get descripcion() { return tProduccion("tipo_proceso.horas"); } },
+    { valor: "Días", get descripcion() { return tProduccion("tipo_proceso.dias"); } },
 ];
 
+/** Texto de la unidad guardada (en español en la BD) en el idioma activo. */
+export const textoUnidad = (unidad: string): string =>
+    UNIDADES.find((u) => u.valor === unidad)?.descripcion ?? unidad;
+
 export const TIPOS_PRODUCCION: { valor: TipoProduccion; descripcion: string }[] = [
-    { valor: "Fabricación", descripcion: "Fabricación" },
-    { valor: "Modificación", descripcion: "Modificación" },
+    { valor: "Fabricación", get descripcion() { return tProduccion("tipo_proceso.fabricacion"); } },
+    { valor: "Modificación", get descripcion() { return tProduccion("tipo_proceso.modificacion"); } },
 ];
+
+/** Texto del tipo de producción guardado (en español en la BD) en el idioma activo. */
+export const textoTipoProduccion = (tipo: string): string =>
+    TIPOS_PRODUCCION.find((t) => t.valor === tipo)?.descripcion ?? tipo;
 
 export const validarTipoProceso = (
     t: Pick<NuevoTipoProceso, "id" | "descripcion"> & { tiempoMedio?: number | null },
 ): string | true =>
     primerError(
-        motivoTextoNoValido(t.id, "El código", LONGITUD_CODIGO_TIPO_PROCESO),
-        motivoTextoNoValido(t.descripcion, "La descripción", LONGITUD_DESCRIPCION_TIPO_PROCESO),
-        motivoNumeroNoValido(t.tiempoMedio, "El tiempo medio"),
+        motivoTextoNoValido(t.id, tProduccion("comun.elCodigo"), LONGITUD_CODIGO_TIPO_PROCESO),
+        motivoTextoNoValido(t.descripcion, tProduccion("comun.laDescripcion"), LONGITUD_DESCRIPCION_TIPO_PROCESO),
+        motivoNumeroNoValido(t.tiempoMedio, tProduccion("tipo_proceso.elTiempoMedio")),
     );
 
 const campos = {
@@ -66,11 +75,11 @@ export const metaNuevoTipoProceso: MetaModelo<NuevoTipoProceso> = { campos, vali
 
 export const validarTareaProceso = (t: FormTareaProceso): string | true =>
     primerError(
-        sinTexto(t.tipoTareaId) ? "El tipo de tarea es obligatorio" : null,
-        motivoTextoNoValido(t.descripcion, "La descripción", LONGITUD_DESCRIPCION_TIPO_PROCESO, false),
-        motivoNumeroNoValido(t.orden, "El orden"),
+        sinTexto(t.tipoTareaId) ? tProduccion("tipo_proceso.tipoTareaObligatorio") : null,
+        motivoTextoNoValido(t.descripcion, tProduccion("comun.laDescripcion"), LONGITUD_DESCRIPCION_TIPO_PROCESO, false),
+        motivoNumeroNoValido(t.orden, tProduccion("tipo_proceso.elOrden")),
         t.orden !== null && t.orden !== undefined && !Number.isInteger(Number(t.orden))
-            ? "El orden ha de ser un número entero" : null,
+            ? tProduccion("tipo_proceso.ordenEntero") : null,
     );
 
 export const metaFormTareaProceso: MetaModelo<FormTareaProceso> = {
@@ -102,11 +111,11 @@ export const formDesdeTarea = (t: TareaProceso): FormTareaProceso => ({
 /** Marcas de la tarea para la rejilla: "Inicial, Final, Un paso...". */
 export const marcasTarea = (t: TareaProceso): string =>
     [
-        t.inicial && "Inicial",
-        t.final && "Final",
-        t.terminaEnUnPaso && "Un paso",
-        t.verificarConsumos && "Verifica consumos",
-        t.opcional && "Opcional",
+        t.inicial && tProduccion("tipo_proceso.marcaInicial"),
+        t.final && tProduccion("tipo_proceso.marcaFinal"),
+        t.terminaEnUnPaso && tProduccion("tipo_proceso.marcaUnPaso"),
+        t.verificarConsumos && tProduccion("tipo_proceso.marcaVerifica"),
+        t.opcional && tProduccion("tipo_proceso.marcaOpcional"),
     ].filter(Boolean).join(", ");
 
 /** "Código - descripción" de una tarea (o solo la descripción si no tiene código). */
@@ -120,10 +129,10 @@ export const nombreTarea = (codigo: string | null | undefined, descripcion: stri
  * misma o ya existe) o `null`. Los ciclos los comprueba el servidor.
  */
 export const motivoSecuenciaNoValida = (inicioId: string, finId: string, secuencias: Secuencia[]): string | null => {
-    if (!inicioId || !finId) return "Elija la tarea de inicio y la de fin";
-    if (inicioId === finId) return "La tarea de inicio y la de fin han de ser distintas";
+    if (!inicioId || !finId) return tProduccion("tipo_proceso.eligeInicioFin");
+    if (inicioId === finId) return tProduccion("tipo_proceso.inicioFinDistintas");
     if (secuencias.some((s) => s.tareaInicioId === inicioId && s.tareaFinId === finId))
-        return "Esa secuencia ya existe";
+        return tProduccion("tipo_proceso.secuenciaExiste");
     return null;
 };
 
@@ -136,8 +145,8 @@ export const metaCopiaTipoProceso: MetaModelo<CopiaTipoProceso> = {
     campos: { nuevoId: { requerido: true }, descripcion: { requerido: false } },
     validacion: (c) =>
         primerError(
-            motivoTextoNoValido(c.nuevoId, "El código nuevo", LONGITUD_CODIGO_TIPO_PROCESO),
-            motivoTextoNoValido(c.descripcion, "La descripción", LONGITUD_DESCRIPCION_TIPO_PROCESO, false),
+            motivoTextoNoValido(c.nuevoId, tProduccion("tipo_proceso.elCodigoNuevo"), LONGITUD_CODIGO_TIPO_PROCESO),
+            motivoTextoNoValido(c.descripcion, tProduccion("comun.laDescripcion"), LONGITUD_DESCRIPCION_TIPO_PROCESO, false),
         ),
 };
 

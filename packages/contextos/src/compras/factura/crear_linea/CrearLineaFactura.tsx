@@ -3,7 +3,7 @@ import {
     CamposArticuloLinea,
 } from "#/compras/comun/componentes/articulo_linea/ArticuloLinea.tsx";
 import { useAplicarImpuestoDefecto } from "#/almacen/config/useImpuestoDefecto.ts";
-import { reinicioAlCambiarArticulo } from "#/compras/comun/dominio.ts";
+import { conDecimalesCoste, reinicioAlCambiarArticulo } from "#/compras/comun/dominio.ts";
 import { GrupoIvaProducto } from "#/ventas/comun/componentes/grupo_iva_producto.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
@@ -45,8 +45,9 @@ export const CrearLineaFactura = ({
         [factura.id]
     );
 
+    const meta = useMemo(() => conDecimalesCoste(metaNuevaLineaFactura, "pvpUnitario"), []);
     const { modelo, uiProps, valido, set } = useModelo(
-        metaNuevaLineaFactura,
+        meta,
         inicial,
         onModeloListo
     );

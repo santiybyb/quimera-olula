@@ -4,8 +4,10 @@ import { useForm } from "@olula/lib/useForm.js";
 import { useCallback } from "react";
 import { ExtraCatalogo } from "../diseño.js";
 import { deleteExtra } from "../infraestructura.js";
+import { useTSaas } from "../../i18n/index.ts";
 
 export const BorrarExtraCatalogo = ({ publicar, extra }: { publicar: EmitirEvento; extra: ExtraCatalogo }) => {
+    const t = useTSaas();
     const borrar_ = useCallback(
         async () => {
             await deleteExtra(extra.id);
@@ -21,8 +23,8 @@ export const BorrarExtraCatalogo = ({ publicar, extra }: { publicar: EmitirEvent
         <QModalConfirmacion
             nombre="borrarExtraCatalogo"
             abierto={true}
-            titulo="Borrar extra"
-            mensaje={`¿Seguro que desea borrar el extra "${extra.nombre}"?\nNo se puede si alguna empresa lo tiene contratado; en ese caso, desactívelo.`}
+            titulo={t("catalogo.borrarExtra")}
+            mensaje={t("catalogo.confirmarBorrarExtra", { nombre: extra.nombre })}
             onCerrar={cancelar}
             onAceptar={borrar}
         />

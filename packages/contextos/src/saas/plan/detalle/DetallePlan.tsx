@@ -19,6 +19,7 @@ import { TabGeneralPlan } from "./TabGeneralPlan.js";
 import { TabLimitesPlan } from "./TabLimitesPlan.js";
 import { TabModulosPlan } from "./TabModulosPlan.js";
 import { TabVistaPreviaPlan } from "./TabVistaPreviaPlan.js";
+import { useTSaas } from "../../i18n/index.ts";
 
 export const DetallePlan = ({
     plan,
@@ -31,6 +32,7 @@ export const DetallePlan = ({
     idsExistentes: string[];
     publicar?: EmitirEvento;
 }) => {
+    const t = useTSaas();
     const { ctx, emitir } = useMaquina(getMaquina, contextoDetallePlanInicial, publicar);
 
     // El borrador se reinicia cuando llega otro plan (o el mismo guardado).
@@ -48,16 +50,16 @@ export const DetallePlan = ({
 
     const acciones = [
         {
-            texto: "Duplicar",
+            texto: t("plan.duplicar"),
             onClick: () => emitir("duplicar_solicitado"),
         },
         {
-            texto: plan.activo ? "Archivar" : "Reactivar",
+            texto: plan.activo ? t("plan.archivar") : t("plan.reactivar"),
             onClick: () => emitir("archivar_solicitado", { id: plan.id, activo: !plan.activo }),
             deshabilitado: modificado,
         },
         {
-            texto: "Borrar",
+            texto: t("comun.borrar"),
             onClick: () => emitir("borrar_solicitado"),
             advertencia: true,
         },
@@ -73,21 +75,21 @@ export const DetallePlan = ({
         >
             <div className="DetallePlan">
                 <div className="estado-plan">
-                    <QEtiqueta variante={plan.activo ? "exito" : "gris"}>{plan.activo ? "Activo" : "Archivado"}</QEtiqueta>
-                    {modificado && <QEtiqueta variante="advertencia">Cambios sin guardar</QEtiqueta>}
+                    <QEtiqueta variante={plan.activo ? "exito" : "gris"}>{plan.activo ? t("comun.activo") : t("plan.archivado")}</QEtiqueta>
+                    {modificado && <QEtiqueta variante="advertencia">{t("plan.cambiosSinGuardar")}</QEtiqueta>}
                 </div>
 
                 <QAviso variante="info" className="aviso-precio">
-                    Cambiar un precio no cambia lo que pagan las empresas que ya tienen el plan.
+                    {t("plan.avisoPrecio")}
                 </QAviso>
 
                 <div className="maestro-botones">
                     <QBoton onClick={() => emitir("guardar_solicitado", borrador)}
                         deshabilitado={!modificado || problemas.length > 0}>
-                        Guardar
+                        {t("comun.guardar")}
                     </QBoton>
                     {modificado && (
-                        <QBoton variante="borde" onClick={() => setBorrador(guardado)}>Descartar cambios</QBoton>
+                        <QBoton variante="borde" onClick={() => setBorrador(guardado)}>{t("plan.descartarCambios")}</QBoton>
                     )}
                     <QuimeraAcciones acciones={acciones} vertical />
                 </div>
@@ -98,16 +100,16 @@ export const DetallePlan = ({
                 )}
 
                 <Tabs children={[
-                    <Tab label="General" key="tab-general"
+                    <Tab label={t("plan.general")} key="tab-general"
                         children={<TabGeneralPlan plan={borrador} onChange={setBorrador} />}
                     />,
-                    <Tab label="Módulos" key="tab-modulos"
+                    <Tab label={t("catalogo.modulos")} key="tab-modulos"
                         children={<TabModulosPlan plan={borrador} modulos={catalogo.modulos} onChange={setBorrador} />}
                     />,
-                    <Tab label="Límites" key="tab-limites"
+                    <Tab label={t("catalogo.limites")} key="tab-limites"
                         children={<TabLimitesPlan plan={borrador} limites={catalogo.limites} onChange={setBorrador} />}
                     />,
-                    <Tab label="Vista previa" key="tab-vista-previa"
+                    <Tab label={t("plan.vistaPrevia")} key="tab-vista-previa"
                         children={<TabVistaPreviaPlan plan={borrador} guardado={plan} catalogo={catalogo} />}
                     />,
                 ]} />

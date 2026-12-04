@@ -7,15 +7,16 @@ import {
     MovimientoLote,
     Trazabilidad,
 } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 const TIPOS: Record<string, string> = {
-    albaran_compra: "Albarán de compra",
-    factura_compra: "Factura de compra",
-    albaran_venta: "Albarán de venta",
-    factura_venta: "Factura de venta",
-    produccion: "Producción",
-    transferencia: "Transferencia",
-    otro: "Otro",
+    get albaran_compra() { return tProduccion("trazabilidad.albaranCompra"); },
+    get factura_compra() { return tProduccion("trazabilidad.facturaCompra"); },
+    get albaran_venta() { return tProduccion("trazabilidad.albaranVenta"); },
+    get factura_venta() { return tProduccion("trazabilidad.facturaVenta"); },
+    get produccion() { return tProduccion("trazabilidad.produccion"); },
+    get transferencia() { return tProduccion("trazabilidad.transferencia"); },
+    get otro() { return tProduccion("trazabilidad.otro"); },
 };
 
 /** «Albarán de compra», «Producción»... */
@@ -35,11 +36,11 @@ export const cantidadConSigno = (cantidad: number): string => {
 export const textoDocumentoMovimiento = (m: MovimientoLote): string => {
     if (m.codigo) return m.codigo;
     if (m.tipo === "produccion") {
-        const orden = m.ordenId ? `Orden ${m.ordenId}` : "";
-        const producido = !m.entrada && m.loteProducidoId ? `para el lote ${m.loteProducidoId}` : "";
+        const orden = m.ordenId ? tProduccion("trazabilidad.ordenN", { orden: m.ordenId }) : "";
+        const producido = !m.entrada && m.loteProducidoId ? tProduccion("trazabilidad.paraLote", { lote: m.loteProducidoId }) : "";
         return [orden, producido].filter(Boolean).join(" ") || m.concepto;
     }
-    if (m.tipo === "transferencia" && m.documentoId) return `Transferencia ${m.documentoId}`;
+    if (m.tipo === "transferencia" && m.documentoId) return tProduccion("trazabilidad.transferenciaN", { id: m.documentoId });
     return m.concepto || m.documentoId;
 };
 
@@ -120,8 +121,10 @@ export const lotesRelacionados = (trazabilidad: Trazabilidad): LoteTrazado[] =>
 
 /** Texto del enlace con el padre: "consumo 12,5 en Tejer, Acabar". */
 export const textoEnlace = (enlace: EnlaceArbol): string =>
-    `consumo ${formatearCantidad(enlace.cantidad)}${enlace.tareas.length ? ` en ${enlace.tareas.join(", ")}` : ""}`;
+    enlace.tareas.length
+        ? tProduccion("trazabilidad.consumoEn", { cantidad: formatearCantidad(enlace.cantidad), tareas: enlace.tareas.join(", ") })
+        : tProduccion("trazabilidad.consumo", { cantidad: formatearCantidad(enlace.cantidad) });
 
 /** Mensaje de un error al leer la trazabilidad: si el lote no existe (404), se dice; si no, `porDefecto`. */
 export const textoErrorLectura = (error: unknown, porDefecto: string): string =>
-    (error as { estado?: number } | null)?.estado === 404 ? "El lote no existe." : porDefecto;
+    (error as { estado?: number } | null)?.estado === 404 ? tProduccion("trazabilidad.loteNoExiste") : porDefecto;

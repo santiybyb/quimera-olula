@@ -7,6 +7,9 @@ import ApiUrls from "../comun/urls.ts";
 import { direccionVacia, payloadCambioCliente } from "../venta/dominio.ts";
 import { articuloDeLinea, NuevaLineaVentaApiReq, NuevaLineaVentaApiRes, peticionNuevaLineaApi, respuestaNuevaLineaApi } from "../venta/infraestructura.ts";
 import { CambiarArticuloLinea, CambiarCantidadLinea, CambioClientePresupuesto, DeleteLinea, EstadoAprobado, GetPresupuesto, GetPresupuestos, GetReportPresupuesto, LineaPresupuesto, PatchAprobarPresupuesto, PatchCambiarDivisa, PatchLinea, PostLinea, PostPresupuesto, Presupuesto, QueryNuevaLinea } from "./diseño.ts";
+import { DatosEnvioMailDocumento } from "#/comun/correo/documentos/diseño.ts";
+import { getDatosEnvioMailDocumento } from "#/comun/correo/documentos/infraestructura.ts";
+import { tComun } from "#/comun/i18n/index.ts";
 import { getTraza } from "#/comun/componentes/traza/infraestructura.ts";
 import { tVentas } from "../i18n/index.ts";
 
@@ -77,6 +80,10 @@ export const getPresupuesto: GetPresupuesto = async (id) =>
 
 export const getReportPresupuesto: GetReportPresupuesto = async (id) =>
     RestAPI.blob(`${baseUrl}/${id}/report`, tVentas("presupuesto.errores.report"));
+
+/** Datos para enviar el documento por correo (destinatario, plantilla de email…). */
+export const getDatosEnvioMailPresupuesto = async (id: string): Promise<DatosEnvioMailDocumento> =>
+    getDatosEnvioMailDocumento(`${baseUrl}/${id}/envio_mail`, tComun("correoDocumentos.presupuesto.errorDatos"));
 
 export const getPresupuestos: GetPresupuestos = async (
     filtro: Filtro,

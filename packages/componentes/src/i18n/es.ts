@@ -110,6 +110,7 @@ export const es = {
         "Ubicaciones": "Ubicaciones",
         "Picking fijo": "Picking fijo",
         "Slotting": "Slotting",
+        "Impresoras de etiquetas": "Impresoras de etiquetas",
         "Configuración": "Configuración",
         // Compras (las que no estaban ya)
         "Compras": "Compras",
@@ -135,6 +136,8 @@ export const es = {
         "Informe Cuentas Anuales": "Informe Cuentas Anuales",
         "Informe Estado de cambios en el patrimonio neto": "Informe Estado de cambios en el patrimonio neto",
         "Regularización de IVA": "Regularización de IVA",
+        "Modelos": "Modelos",
+        "Modelo 347": "Modelo 347",
         // Tesorería
         "Tesorería": "Tesorería",
         "Remesas de cobro": "Remesas de cobro",
@@ -201,6 +204,7 @@ export const es = {
         "Provincias": "Provincias",
         "Zonas geográficas": "Zonas geográficas",
         "Divisas": "Divisas",
+        "Plantillas de email": "Plantillas de email",
         "Asistente IA": "Asistente IA",
         "Chat": "Chat",
         "Memoria del asistente": "Memoria del asistente",

@@ -9,6 +9,7 @@ import { useCallback, useMemo } from "react";
 import { AlSuperar, LimiteCatalogo, TipoLimite } from "../diseño.js";
 import { etiquetaAlSuperar, etiquetaTipoLimite, formALimite, limiteAForm, metaLimite, nuevoLimiteVacio } from "../dominio.js";
 import { putLimite } from "../infraestructura.js";
+import { useTSaas } from "../../i18n/index.ts";
 
 /** Alta (limite = null) y edición de un límite: ambas son un PUT. */
 export const EditarLimiteCatalogo = ({
@@ -20,6 +21,7 @@ export const EditarLimiteCatalogo = ({
     limite: LimiteCatalogo | null;
     idsExistentes: string[];
 }) => {
+    const t = useTSaas();
     const nuevo = limite === null;
     const inicial = useMemo(() => (limite ? limiteAForm(limite) : nuevoLimiteVacio), [limite]);
     const meta = useMemo(() => metaLimite(nuevo, idsExistentes), [nuevo, idsExistentes]);
@@ -37,22 +39,22 @@ export const EditarLimiteCatalogo = ({
     const [guardar, cancelar] = useForm(guardar_, cancelar_);
 
     return (
-        <QModal abierto={true} nombre="editarLimiteCatalogo" titulo={nuevo ? "Nuevo límite" : `Límite ${limite.nombre}`} onCerrar={cancelar}>
+        <QModal abierto={true} nombre="editarLimiteCatalogo" titulo={nuevo ? t("catalogo.nuevoLimite") : t("catalogo.limiteNombre", { nombre: limite.nombre })} onCerrar={cancelar}>
             <quimera-formulario>
-                <QInput label="Identificador" {...uiProps("id")} deshabilitado={!nuevo} />
-                <QInput label="Nombre" {...uiProps("nombre")} />
-                <QInput label="Unidad" {...uiProps("unidad")} />
-                <QSelect label="Tipo" {...uiProps("tipo")}
+                <QInput label={t("comun.identificador")} {...uiProps("id")} deshabilitado={!nuevo} />
+                <QInput label={t("comun.nombre")} {...uiProps("nombre")} />
+                <QInput label={t("catalogo.unidad")} {...uiProps("unidad")} />
+                <QSelect label={t("catalogo.tipo")} {...uiProps("tipo")}
                     opciones={(Object.keys(etiquetaTipoLimite) as TipoLimite[])
-                        .map((t) => ({ valor: t, descripcion: etiquetaTipoLimite[t] }))} />
-                <QSelect label="Al superarlo" {...uiProps("alSuperar")}
+                        .map((x) => ({ valor: x, descripcion: etiquetaTipoLimite[x] }))} />
+                <QSelect label={t("catalogo.alSuperarlo")} {...uiProps("alSuperar")}
                     opciones={(Object.keys(etiquetaAlSuperar) as AlSuperar[])
                         .map((a) => ({ valor: a, descripcion: etiquetaAlSuperar[a] }))} />
-                <QInput label="Umbral de aviso (%)" {...uiProps("umbralAviso")} tipo="entero" />
-                <QInput label="Orden" {...uiProps("orden")} tipo="entero" />
+                <QInput label={t("catalogo.umbralAviso")} {...uiProps("umbralAviso")} tipo="entero" />
+                <QInput label={t("comun.orden")} {...uiProps("orden")} tipo="entero" />
             </quimera-formulario>
             <div className="botones maestro-botones">
-                <QBoton onClick={guardar} deshabilitado={!valido}>Guardar</QBoton>
+                <QBoton onClick={guardar} deshabilitado={!valido}>{t("comun.guardar")}</QBoton>
             </div>
         </QModal>
     );

@@ -13,6 +13,7 @@ import { Usuario } from "../diseño.ts";
 import { metaTablaUsuario } from "../dominio.ts";
 import "./MaestroConDetalleUsuario.css";
 import { getMaquina } from "./maquina.ts";
+import { useTAuth } from "#/auth/i18n/index.ts";
 
 const criteriaBaseUsuarios = {
   ...criteriaDefecto,
@@ -20,6 +21,7 @@ const criteriaBaseUsuarios = {
 };
 
 export const MaestroConDetalleUsuario = () => {
+  const t = useTAuth();
   const { id, criteria } = getUrlParams();
   const criteriaInicial = criteria?.orden?.length
     ? { ...criteriaBaseUsuarios, ...criteria }
@@ -72,7 +74,7 @@ export const MaestroConDetalleUsuario = () => {
       <MaestroDetalle<Usuario>
         Maestro={
           <>
-            <h2>Usuarios</h2>
+            <h2>{t("usuario.usuarios")}</h2>
             <Listado
               metaTabla={metaTablaUsuario}
               criteriaInicial={criteriaBaseUsuarios}
@@ -83,7 +85,7 @@ export const MaestroConDetalleUsuario = () => {
               seleccionada={ctx.usuarios.activo?.id}
               renderAcciones={() => (
                 <div className="maestro-botones">
-                  <QBoton onClick={crear}>Nuevo Usuario</QBoton>
+                  <QBoton onClick={crear}>{t("usuario.nuevoUsuario")}</QBoton>
                 </div>
               )}
               onSeleccion={(id) => {

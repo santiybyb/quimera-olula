@@ -90,6 +90,12 @@
     font-weight: 600;
 }
 
+.Visita .fila {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
 .Visita .acciones {
     display: grid;
     grid-auto-columns: 1fr;
@@ -118,4 +124,10 @@
     padding-inline: 0.25rem;
     font-size: 0.85rem;
     color: var(--color-texto-secundario);
+}
+
+.Visita .dialogo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
 }

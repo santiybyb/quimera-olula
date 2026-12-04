@@ -20,9 +20,10 @@ import {
     TipoNivel,
     ValoresMedidas,
 } from "./diseño.ts";
+import { tAnalisis } from "#/analisis/i18n/index.ts";
 
-const TOTAL = "Total";
-const SIN_VALOR = "(sin valor)";
+const textoTotal = () => tAnalisis("cubo.total");
+const sinValor = () => tAnalisis("cubo.sinValor");
 
 export const claveRuta = (ruta: Miembro[]) => JSON.stringify(ruta.map((m) => m.codigo));
 
@@ -134,7 +135,7 @@ export const columnasTabla = (
         const etiquetas = columna.map((m) => m.etiqueta);
         const hoja = columna.length === nivelesColumna;
         const porMiembro = {
-            cabecera: hoja && columna.length > 0 ? etiquetas[etiquetas.length - 1] : TOTAL,
+            cabecera: hoja && columna.length > 0 ? etiquetas[etiquetas.length - 1] : textoTotal(),
             grupo: hoja && columna.length > 0 ? etiquetas.slice(0, -1) : etiquetas,
             destacada: !hoja,
         };
@@ -148,7 +149,7 @@ export const columnasTabla = (
                 ...tipoColumna(medida.formato),
             }];
         }
-        const grupo = hoja ? etiquetas : [...etiquetas, TOTAL];
+        const grupo = hoja ? etiquetas : [...etiquetas, textoTotal()];
         return medidas.map((medida) => ({
             id: `${claveRuta(columna)}|${medida.id}`,
             cabecera: medida.descripcion,
@@ -209,7 +210,7 @@ export const filasTabla = (
         ];
     };
 
-    const total = { id: "total", etiqueta: TOTAL, nivel: 0, expandible: false, expandida: false, destacada: true };
+    const total = { id: "total", etiqueta: textoTotal(), nivel: 0, expandible: false, expandida: false, destacada: true };
     return [...arbol.nodos.flatMap(filasNodo), ...filasDeValores(total, arbol.total, medidas, medidasEnColumnas)];
 };
 
@@ -415,16 +416,16 @@ export const claveCodigo = (codigo: CodigoMiembro) => JSON.stringify(codigo === 
 const MAX_NOMBRES_RESUMEN = 2;
 
 export const resumenFiltro = (codigos: CodigoMiembro[], etiquetas: Record<string, string>): string => {
-    const nombres = codigos.map((c) => etiquetas[claveCodigo(c)] ?? (c === null ? SIN_VALOR : String(c)));
+    const nombres = codigos.map((c) => etiquetas[claveCodigo(c)] ?? (c === null ? sinValor() : String(c)));
     if (nombres.length <= MAX_NOMBRES_RESUMEN + 1) return nombres.join(", ");
-    return `${nombres.slice(0, MAX_NOMBRES_RESUMEN).join(", ")} y ${nombres.length - MAX_NOMBRES_RESUMEN} más`;
+    return tAnalisis("cubo.yNMas", { nombres: nombres.slice(0, MAX_NOMBRES_RESUMEN).join(", "), resto: nombres.length - MAX_NOMBRES_RESUMEN });
 };
 
 export const PAGINA_MIEMBROS = 10;
 
 export const miembroConocido = (codigo: CodigoMiembro, conocidos: Miembro[]): Miembro =>
     conocidos.find((m) => claveCodigo(m.codigo) === claveCodigo(codigo)) ??
-    { codigo, etiqueta: codigo === null ? SIN_VALOR : String(codigo) };
+    { codigo, etiqueta: codigo === null ? sinValor() : String(codigo) };
 
 export const paginaDesdeLista = (miembros: Miembro[], hayMasEnOrigen: boolean, consulta: ConsultaMiembros): PaginaMiembros => {
     const elegidos = new Set(consulta.seleccionados.map(claveCodigo));

@@ -3,6 +3,7 @@ import { MetaModelo } from "@olula/lib/dominio.ts";
 import { metaFiltroCodigoDescripcion, texto } from "./dominio.ts";
 import { CamposCodigoDescripcion } from "./CamposCodigoDescripcion.tsx";
 import { ConfigMaestroFiscal } from "./maestro/diseño.ts";
+import { tFiscal } from "#/fiscal/i18n/index.ts";
 
 /** Maestros Veri*Factu de código (50) y descripción obligatoria (250):
  * veri_regimenesiva y veri_causasexencioniva. */
@@ -29,10 +30,14 @@ export const cambiosCodigoDescripcion = (previo: CodigoDescripcion, actual: Codi
 export const configCodigoDescripcion = (
     datos: { titulo: string; nombre: string; url: string; regla: string },
 ): ConfigMaestroFiscal<CodigoDescripcion, CodigoDescripcion> => ({
-    ...datos,
+    // Getters: `datos` trae el título y el nombre traducidos al leerlos.
+    get titulo() { return datos.titulo; },
+    get nombre() { return datos.nombre; },
+    url: datos.url,
+    regla: datos.regla,
     metaTabla: [
-        { id: "id", cabecera: "Código" },
-        { id: "descripcion", cabecera: "Descripción" },
+        { id: "id", get cabecera() { return tFiscal("comun.codigo"); } },
+        { id: "descripcion", get cabecera() { return tFiscal("comun.descripcion"); } },
     ],
     metaFiltro: metaFiltroCodigoDescripcion,
     desdeApi: desdeApiCodigoDescripcion,
@@ -44,5 +49,5 @@ export const configCodigoDescripcion = (
     cambiosAApi: cambiosCodigoDescripcion,
     Campos: CamposCodigoDescripcion,
     CamposNuevo: CamposCodigoDescripcion,
-    avisoBorrado: "No se puede borrar si lo usa algún grupo contable de IVA de negocio.",
+    get avisoBorrado() { return tFiscal("comun.avisoBorradoCodigoDescripcion"); },
 });

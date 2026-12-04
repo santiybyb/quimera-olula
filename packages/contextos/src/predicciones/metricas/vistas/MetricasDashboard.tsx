@@ -7,6 +7,7 @@ import { RestAPI } from "@olula/lib/api/rest_api.ts";
 import { criteriaDefecto, puede } from "@olula/lib/dominio.ts";
 import { useEffect, useMemo, useState } from "react";
 import "./metricas_dashboard.css";
+import { tPredicciones, useTPredicciones } from "#/predicciones/i18n/index.ts";
 
 interface Metricas {
     Accuracy_porcentaje?: number;
@@ -56,21 +57,21 @@ const REGLA = "predicciones.metricas.leer";
 const safeFixed = (value: unknown, digits: number) => typeof value === "number" && isFinite(value) ? value.toFixed(digits) : "—";
 
 const camposMetricas = [
-    { key: "Accuracy_porcentaje", label: "Accuracy (%)", digits: 2 },
+    { key: "Accuracy_porcentaje", get label() { return tPredicciones("metricas.accuracyPct"); }, digits: 2 },
     { key: "WAPE_porcentaje", label: "WAPE (%)", digits: 2 },
     { key: "MAPE_porcentaje", label: "MAPE (%)", digits: 2 },
     { key: "MAE", label: "MAE", digits: 2 },
     { key: "RMSE", label: "RMSE", digits: 2 },
-    { key: "Sesgo_Unidades", label: "Sesgo (Unidades)", digits: 2 },
-    { key: "Cobertura_Intervalo_pct", label: "Cobertura Intervalo (%)", digits: 2 },
-    { key: "total_entidades_evaluadas", label: "Total entidades", digits: 0 },
-    { key: "total_referencias_evaluadas", label: "Total referencias", digits: 0 },
+    { key: "Sesgo_Unidades", get label() { return tPredicciones("metricas.sesgoUnidades"); }, digits: 2 },
+    { key: "Cobertura_Intervalo_pct", get label() { return tPredicciones("metricas.coberturaIntervaloPct"); }, digits: 2 },
+    { key: "total_entidades_evaluadas", get label() { return tPredicciones("metricas.totalEntidades"); }, digits: 0 },
+    { key: "total_referencias_evaluadas", get label() { return tPredicciones("metricas.totalReferencias"); }, digits: 0 },
 ];
 
 const tipos = [
-    { key: "todos", label: "Todos" },
-    { key: "facturacion", label: "Facturación" },
-    { key: "ventas", label: "Ventas" },
+    { key: "todos", get label() { return tPredicciones("metricas.todos"); } },
+    { key: "facturacion", get label() { return tPredicciones("metricas.facturacion"); } },
+    { key: "ventas", get label() { return tPredicciones("metricas.ventas"); } },
 ];
 
 function filtrarPorTipo(datos: MetricaData[], tipo: string): MetricaData[] {
@@ -86,22 +87,22 @@ function filtrarPorTipo(datos: MetricaData[], tipo: string): MetricaData[] {
 
 
 const metaTablaMetricas = [
-    { id: "nombre_dataset", cabecera: "Dataset" },
-    { id: "frecuencia", cabecera: "Frecuencia" },
-    { id: "fecha", cabecera: "Fecha" },
-    { id: "fecha_calculo", cabecera: "Fecha cálculo" },
+    { id: "nombre_dataset", get cabecera() { return tPredicciones("metricas.dataset"); } },
+    { id: "frecuencia", get cabecera() { return tPredicciones("metricas.frecuencia"); } },
+    { id: "fecha", get cabecera() { return tPredicciones("metricas.fecha"); } },
+    { id: "fecha_calculo", get cabecera() { return tPredicciones("metricas.fechaCalculo"); } },
     ...camposMetricas.map((campo) => {
         const tipo: "numero" | "texto" = campo.digits === 0 ? "numero" : "texto";
         return {
             id: campo.key,
-            cabecera: campo.label,
+            get cabecera() { return campo.label; },
             tipo,
             render: (e: MetricaEntidad) => safeFixed(e[campo.key as keyof MetricaEntidad], campo.digits),
         };
     }),
     {
         id: "agrupacion",
-        cabecera: "Agrupación",
+        get cabecera() { return tPredicciones("metricas.agrupacion"); },
         render: (e: MetricaEntidad) => Array.isArray(e.agrupacion) ? e.agrupacion.join(", ") : "",
     },
 ];
@@ -120,6 +121,7 @@ function mapMetricasToEntidad(fila: MetricaData, i: number): MetricaEntidad {
 }
 
 export const MetricasDashboard = () => {
+    const t = useTPredicciones();
     const [datos, setDatos] = useState<MetricaData[]>([]);
     const [cargando, setCargando] = useState(true);
     const [tipo, setTipo] = useState("todos");
@@ -150,38 +152,38 @@ export const MetricasDashboard = () => {
         }
         return [
             {
-                titulo: "Accuracy medio",
+                titulo: t("metricas.accuracyMedio"),
                 valor: n ? `${(acc / n).toFixed(1)}%` : "—",
                 icono: "check",
                 comparacion: null,
             },
             {
-                titulo: "MAE medio",
+                titulo: t("metricas.maeMedio"),
                 valor: n ? (mae / n).toFixed(2) : "—",
                 icono: "grafico_barras",
                 comparacion: null,
             },
             {
-                titulo: "RMSE medio",
+                titulo: t("metricas.rmseMedio"),
                 valor: n ? (rmse / n).toFixed(2) : "—",
                 icono: "grafico_barras",
                 comparacion: null,
             },
             {
-                titulo: "Datasets",
+                titulo: t("metricas.datasets"),
                 valor: String(n),
                 icono: "tabla",
                 comparacion: null,
             },
         ];
-    }, [datosFiltrados]);
+    }, [datosFiltrados, t]);
 
     if (!puede(REGLA)) {
         return (
             <div className="metricas-sin-acceso">
                 <QIcono nombre="candado" tamaño="xl" color="var(--gris-5, #999)" />
-                <h2>Acceso restringido</h2>
-                <p>No tienes permisos para acceder a las métricas de predicciones.</p>
+                <h2>{t("metricas.accesoRestringido")}</h2>
+                <p>{t("metricas.sinPermisos")}</p>
             </div>
         );
     }
@@ -189,33 +191,33 @@ export const MetricasDashboard = () => {
     return (
         <div className="metricas-dashboard">
             <div className="metricas-cabecera">
-                <h1>Métricas de Calidad de Predicciones</h1>
+                <h1>{t("metricas.metricasDeCalidad")}</h1>
                 <div className="metricas-filtro">
-                    {tipos.map((t) => (
+                    {tipos.map((opcion) => (
                         <QBoton
-                            key={t.key}
-                            variante={tipo === t.key ? "solido" : "borde"}
+                            key={opcion.key}
+                            variante={tipo === opcion.key ? "solido" : "borde"}
                             tamaño="pequeño"
-                            onClick={() => setTipo(t.key)}
+                            onClick={() => setTipo(opcion.key)}
                         >
-                            {t.label}
+                            {opcion.label}
                         </QBoton>
                     ))}
                 </div>
             </div>
             <div className="metricas-tarjetas">
-                {tarjetas.map((t) => (
+                {tarjetas.map((tarjeta) => (
                     <QTarjetaResumen
-                        key={t.titulo}
-                        titulo={t.titulo}
-                        valor={t.valor}
-                        icono={t.icono}
-                        comparacion={t.comparacion}
+                        key={tarjeta.titulo}
+                        titulo={tarjeta.titulo}
+                        valor={tarjeta.valor}
+                        icono={tarjeta.icono}
+                        comparacion={tarjeta.comparacion}
                     />
                 ))}
             </div>
             {cargando ? (
-                <div className="metricas-cargando">Cargando métricas...</div>
+                <div className="metricas-cargando">{t("metricas.cargandoMetricas")}</div>
             ) : (
                 <Listado
                     metaTabla={metaTablaMetricas}

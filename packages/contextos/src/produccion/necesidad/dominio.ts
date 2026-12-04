@@ -8,6 +8,7 @@ import {
     OrdenPropuesta,
     OrigenNecesidad,
 } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 /**
  * «Incluir componentes» (`chkGenerarCompuestos`) marcado al abrir el asistente. En Eneboo
@@ -35,15 +36,15 @@ export const filtrosNecesidadesIniciales = (
 });
 
 export const ORIGENES: Record<OrigenNecesidad, string> = {
-    pedido: "Pedido",
-    stock: "Stock",
-    componente: "Componente",
-    manual: "Manual",
+    get pedido() { return tProduccion("necesidad.origenPedido"); },
+    get stock() { return tProduccion("necesidad.origenStock"); },
+    get componente() { return tProduccion("necesidad.origenComponente"); },
+    get manual() { return tProduccion("necesidad.origenManual"); },
 };
 
 export const TIPOS_FECHA = [
-    { valor: "pedido", descripcion: "Pedido" },
-    { valor: "salida", descripcion: "Salida" },
+    { valor: "pedido", get descripcion() { return tProduccion("necesidad.fechaPedido"); } },
+    { valor: "salida", get descripcion() { return tProduccion("necesidad.fechaSalida"); } },
 ];
 
 const texto = (valor: string | null | undefined): string => (valor ?? "").trim();
@@ -54,11 +55,11 @@ export const filtraPorPedido = (f: FiltrosNecesidades): boolean =>
 
 /** Por qué no se puede buscar con estos filtros, o `null`. */
 export const motivoFiltrosNoValidos = (f: FiltrosNecesidades): string | null => {
-    if (!f.enPedidos && !f.enStock && !f.bajoMinimo) return "Marca dónde buscar: en pedidos, en stock o bajo mínimo";
+    if (!f.enPedidos && !f.enStock && !f.bajoMinimo) return tProduccion("necesidad.marcaDonde");
     if (!sinTexto(f.fechaDesde) && !sinTexto(f.fechaHasta) && f.fechaDesde > f.fechaHasta)
-        return "La fecha desde no puede ser posterior a la fecha hasta";
+        return tProduccion("necesidad.fechaPosterior");
     if (!sinTexto(f.referenciaDesde) && !sinTexto(f.referenciaHasta) && texto(f.referenciaDesde) > texto(f.referenciaHasta))
-        return "La referencia desde no puede ser posterior a la referencia hasta";
+        return tProduccion("necesidad.referenciaPosterior");
     return null;
 };
 
@@ -135,11 +136,11 @@ export const filasTrasBuscar = (anteriores: FilaPropuesta[], necesidades: Necesi
 
 /** Motivo por el que «A fabricar» no vale, o `null`. */
 export const motivoAFabricarNoValido = (valor: string): string | null => {
-    if (sinTexto(valor)) return "Indica la cantidad a fabricar";
+    if (sinTexto(valor)) return tProduccion("necesidad.indicaCantidad");
     const numero = cantidadDesdeTexto(valor);
-    if (numero === null) return "La cantidad ha de ser un número";
-    if (numero <= 0) return "La cantidad ha de ser mayor que cero";
-    if (Math.abs(Math.round(numero * 1000) - numero * 1000) > 1e-6) return "La cantidad admite como máximo 3 decimales";
+    if (numero === null) return tProduccion("orden.cantidadNumero");
+    if (numero <= 0) return tProduccion("orden.cantidadMayorQueCero");
+    if (Math.abs(Math.round(numero * 1000) - numero * 1000) > 1e-6) return tProduccion("orden.cantidadDecimales");
     return null;
 };
 
@@ -211,10 +212,10 @@ export const cambiarFila = (filas: FilaPropuesta[], id: string, cambio: Partial<
 export type OrdenRejilla = "busqueda" | "cliente" | "referencia" | "seleccionadas";
 
 export const ORDENES_REJILLA: { valor: OrdenRejilla; descripcion: string }[] = [
-    { valor: "busqueda", descripcion: "Como llegan" },
-    { valor: "cliente", descripcion: "Cliente" },
-    { valor: "referencia", descripcion: "Referencia" },
-    { valor: "seleccionadas", descripcion: "Seleccionadas primero" },
+    { valor: "busqueda", get descripcion() { return tProduccion("necesidad.comoLlegan"); } },
+    { valor: "cliente", get descripcion() { return tProduccion("necesidad.cliente"); } },
+    { valor: "referencia", get descripcion() { return tProduccion("necesidad.referencia"); } },
+    { valor: "seleccionadas", get descripcion() { return tProduccion("necesidad.seleccionadasPrimero"); } },
 ];
 
 export const ordenarFilas = (filas: FilaPropuesta[], orden: OrdenRejilla): FilaPropuesta[] => {
@@ -253,7 +254,7 @@ export const necesidadManual = (
         stockMinimo: 0, stockMaximo: 0, cantidadNecesaria: null, compuestos: [],
         cantidad,
         lotes: [], ordenesAbiertas: [],
-        avisos: articulo.tipoProcesoId ? [] : ["El artículo no tiene tipo de proceso: la orden no se podrá lanzar"],
+        avisos: articulo.tipoProcesoId ? [] : [tProduccion("necesidad.sinTipoProceso")],
         // Sin la consulta no se sabe si el tipo está completo: si no lo está, el servidor da 409 al lanzar.
         lanzable: !!articulo.tipoProcesoId,
     },
@@ -262,9 +263,9 @@ export const necesidadManual = (
 /** Resumen de stock de la fila para la ayuda contextual de «Existencias». */
 export const ayudaStock = (n: Necesidad): string =>
     [
-        `Disponible ${n.disponible}`,
-        `por recibir ${n.porRecibir}`,
-        n.aFaltas !== null ? `a faltas ${n.aFaltas}` : null,
-        `mínimo ${n.stockMinimo}`,
-        `máximo ${n.stockMaximo}`,
+        tProduccion("necesidad.disponible", { n: n.disponible }),
+        tProduccion("necesidad.porRecibir", { n: n.porRecibir }),
+        n.aFaltas !== null ? tProduccion("necesidad.aFaltasN", { n: n.aFaltas }) : null,
+        tProduccion("necesidad.minimo", { n: n.stockMinimo }),
+        tProduccion("necesidad.maximo", { n: n.stockMaximo }),
     ].filter(Boolean).join(" · ");

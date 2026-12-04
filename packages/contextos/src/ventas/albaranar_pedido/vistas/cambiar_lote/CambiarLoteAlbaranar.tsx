@@ -52,7 +52,7 @@ export const CambiarLoteAlbaranar = ({
             </quimera-formulario>
             <div className="botones maestro-botones">
                 <QBoton onClick={cambiar} deshabilitado={!valido || !modificado}>
-                    Guardar
+                    {t("comun.guardar")}
                 </QBoton>
             </div>
         </QModal>

@@ -130,10 +130,10 @@ export const CrearPedido = ({
               : !pedidoRegistrado.valido
           }
         >
-          Guardar
+          {t("comun.guardar")}
         </QBoton>
         <QBoton onClick={cancelar} variante="texto">
-          Cancelar
+          {t("comun.cancelar")}
         </QBoton>
       </div>
     </>

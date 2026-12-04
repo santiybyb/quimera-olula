@@ -8,6 +8,7 @@ import { useModelo } from "@olula/lib/useModelo.ts";
 import { useCallback, useMemo } from "react";
 import { ConfigMaestroFiscal } from "./diseño.ts";
 import { conConfirmacion, postUno } from "./infraestructura.ts";
+import { useTFiscal } from "#/fiscal/i18n/index.ts";
 
 export const CrearFiscal = <T extends Entidad & Modelo, N extends Modelo>({
     config, publicar,
@@ -15,6 +16,7 @@ export const CrearFiscal = <T extends Entidad & Modelo, N extends Modelo>({
     config: ConfigMaestroFiscal<T, N>;
     publicar: EmitirEvento;
 }) => {
+    const t = useTFiscal();
     const inicial = useMemo(() => config.nuevoVacio(), [config]);
     const { modelo, uiProps, valido } = useModelo(config.metaNuevo, inicial);
 
@@ -30,18 +32,18 @@ export const CrearFiscal = <T extends Entidad & Modelo, N extends Modelo>({
     const [crear, cancelar] = useForm(crear_, cancelar_);
     const focus = useFocus();
     const Campos = config.CamposNuevo;
-    const codigo = <QInput label="Código" {...uiProps("id")} ref={focus} />;
+    const codigo = <QInput label={t("comun.codigo")} {...uiProps("id")} ref={focus} />;
 
     return (
         <QModal abierto={true} nombre={`crear_${config.nombre}`}
-            titulo={`Nuevo: ${config.nombre}`} onCerrar={cancelar}>
+            titulo={t("comun.nuevoNombre", { nombre: config.nombre })} onCerrar={cancelar}>
             <div className="CrearFiscal">
                 <quimera-formulario>
                     {!config.codigoEnCampos && codigo}
                     {Campos && <Campos uiProps={uiProps} codigo={config.codigoEnCampos ? codigo : undefined} />}
                 </quimera-formulario>
                 <div className="botones maestro-botones">
-                    <QBoton onClick={crear} deshabilitado={!valido}>Crear</QBoton>
+                    <QBoton onClick={crear} deshabilitado={!valido}>{t("comun.crear")}</QBoton>
                 </div>
             </div>
         </QModal>

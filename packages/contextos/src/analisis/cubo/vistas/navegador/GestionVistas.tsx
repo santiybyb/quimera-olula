@@ -6,6 +6,7 @@ import { QModalConfirmacion } from "@olula/componentes/moleculas/qmodalconfirmac
 import { useState } from "react";
 import { ResumenVista } from "../../../vista/diseño.ts";
 import { BotonAccion } from "./BotonAccion.tsx";
+import { useTAnalisis } from "#/analisis/i18n/index.ts";
 
 type GestionVistasProps = {
     vistas: ResumenVista[];
@@ -17,6 +18,7 @@ const SIN_VISTA = "";
 const MAX_NOMBRE = 80;
 
 export const GestionVistas = ({ vistas, vista, emitir }: GestionVistasProps) => {
+    const t = useTAnalisis();
     const [pidiendoNombre, setPidiendoNombre] = useState(false);
     const [confirmandoBorrado, setConfirmandoBorrado] = useState(false);
     const [nombre, setNombre] = useState("");
@@ -25,11 +27,11 @@ export const GestionVistas = ({ vistas, vista, emitir }: GestionVistasProps) => 
     return (
         <div className="analisis-vistas">
             <QSelect
-                label="Vista"
+                label={t("vista.vista")}
                 nombre="vista"
                 valor={vista?.id ?? SIN_VISTA}
                 opciones={[
-                    { valor: SIN_VISTA, descripcion: "Sin vista" },
+                    { valor: SIN_VISTA, descripcion: t("vista.sinVista") },
                     ...vistas.map((v) => ({ valor: v.id, descripcion: v.nombre })),
                 ]}
                 onChange={(opcion) =>
@@ -38,23 +40,23 @@ export const GestionVistas = ({ vistas, vista, emitir }: GestionVistasProps) => 
             />
             <BotonAccion
                 icono="guardar"
-                texto="Guardar"
+                texto={t("vista.guardar")}
                 soloIcono
                 deshabilitado={!vista}
                 onClick={() => emitir("vista_guardada")}
             />
             <BotonAccion
                 icono="copiar"
-                texto="Guardar como"
+                texto={t("vista.guardarComo")}
                 soloIcono
                 onClick={() => {
-                    setNombre(vista ? `${vista.nombre} (copia)` : "");
+                    setNombre(vista ? t("vista.copia", { nombre: vista.nombre }) : "");
                     setPidiendoNombre(true);
                 }}
             />
             <BotonAccion
                 icono="eliminar"
-                texto="Borrar vista"
+                texto={t("vista.borrarVista")}
                 soloIcono
                 destructivo
                 deshabilitado={!vista}
@@ -62,12 +64,12 @@ export const GestionVistas = ({ vistas, vista, emitir }: GestionVistasProps) => 
             />
 
             {pidiendoNombre && (
-                <QModal nombre="guardar-vista" titulo="Guardar vista" abierto onCerrar={() => setPidiendoNombre(false)}>
+                <QModal nombre="guardar-vista" titulo={t("vista.guardarVista")} abierto onCerrar={() => setPidiendoNombre(false)}>
                     <div className="analisis-recarga">
-                        <QInput label="Nombre" nombre="nombre" valor={nombre} onChange={setNombre} maxLength={MAX_NOMBRE} autoFocus />
+                        <QInput label={t("vista.nombre")} nombre="nombre" valor={nombre} onChange={setNombre} maxLength={MAX_NOMBRE} autoFocus />
                         <div className="analisis-filtro-botones">
                             <QBoton variante="texto" onClick={() => setPidiendoNombre(false)}>
-                                Cancelar
+                                {t("vista.cancelar")}
                             </QBoton>
                             <QBoton
                                 deshabilitado={nombreLimpio.length === 0}
@@ -76,7 +78,7 @@ export const GestionVistas = ({ vistas, vista, emitir }: GestionVistasProps) => 
                                     emitir("vista_guardada_como", nombreLimpio);
                                 }}
                             >
-                                Guardar
+                                {t("vista.guardar")}
                             </QBoton>
                         </div>
                     </div>
@@ -86,10 +88,10 @@ export const GestionVistas = ({ vistas, vista, emitir }: GestionVistasProps) => 
             <QModalConfirmacion
                 nombre="borrar-vista"
                 abierto={confirmandoBorrado}
-                titulo="Borrar vista"
-                mensaje={vista ? `¿Borrar la vista "${vista.nombre}"?` : ""}
+                titulo={t("vista.borrarVista")}
+                mensaje={vista ? t("vista.seguroBorrar", { nombre: vista.nombre }) : ""}
                 destructivo
-                labelAceptar="Borrar"
+                labelAceptar={t("vista.borrar")}
                 onCerrar={() => setConfirmandoBorrado(false)}
                 onAceptar={() => {
                     setConfirmandoBorrado(false);

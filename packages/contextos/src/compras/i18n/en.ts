@@ -348,6 +348,24 @@ export const en: Traduccion<typeof es> = {
             actualizarLinea: "Error updating the line",
             borrarLineas: "Error deleting the delivery note lines",
         },
+        // Lines of batch-tracked items (H4740).
+        lotes: {
+            titulo: "Batches",
+            anadirLote: "+ Add batch",
+            lote: "Batch",
+            loteNuevo: "New batch: it will be created when added.",
+            cantidad: "Quantity",
+            caducidad: "Expiry date",
+            anadir: "Add",
+            anadiendo: "Adding...",
+            cancelar: "Cancel",
+            borrar: "Delete",
+            sinLotes: "No batches yet.",
+            indiqueElLote: "Enter the batch",
+            cantidadMayorQueCero: "The quantity must be greater than 0",
+            avisoPorLotes: "Batch-tracked item: batches and their quantities are added afterwards.",
+            anadirCantidades: "Add quantities",
+        },
     },
     factura: {
         maestro: {

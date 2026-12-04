@@ -47,7 +47,7 @@ export const ArticulosTarifa = ({
                     deshabilitado={!articulos.activo}
                     advertencia
                 >
-                    Quitar
+                    {t("comun.quitar")}
                 </QBoton>
             </div>
             <ArticulosTarifaLista

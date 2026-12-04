@@ -6,6 +6,7 @@ import {
     ExtraCatalogo, Factura, FichaModuloEmpresa, MiSuscripcion, ModuloCatalogo, NuevoMandato, Objetivo, Periodicidad,
     PlanCatalogo, PrecioPeriodo, Presupuesto, RecomendacionModulo, Suscripcion, SuscripcionWhoami, Exceso, LimitePlan,
 } from "./diseño.ts";
+import { tSuscripcion } from "#/saas_suscripcion/i18n/index.ts";
 
 export const PLAN_LEGADO = "legado";
 export const RUTA_SUSCRIPCION = "/ajustes/suscripcion";
@@ -25,7 +26,11 @@ export const fechaCorta = (iso?: string | null): string => {
 
 export const importeEuros = (importe: string | number): string => formatearMoneda(importe, "EUR");
 
-export const textoPeriodicidad = (p: Periodicidad): string => (p === "mensual" ? "mes" : "año");
+export const textoPeriodicidad = (p: Periodicidad): string => (p === "mensual" ? tSuscripcion("comun.mes") : tSuscripcion("comun.anio"));
+
+/** "mensual" / "anual" en el idioma activo (el valor guardado no cambia). */
+export const textoNombrePeriodicidad = (p: Periodicidad): string =>
+    p === "mensual" ? tSuscripcion("comun.mensual") : p === "anual" ? tSuscripcion("comun.anual") : p;
 
 /** "99,00 €/mes" */
 export const textoImportePeriodo = (importe: string | number, p: Periodicidad): string =>
@@ -44,14 +49,14 @@ export const ahorroAnual = (precio: PrecioPeriodo): number => {
 export type VarianteEtiqueta = "exito" | "error" | "advertencia" | "primario" | "neutro" | "gris";
 
 export const estadoVisible = (s: Suscripcion): { texto: string; variante: VarianteEtiqueta } => {
-    if (s.estado === "finalizada") return { texto: "Finalizada", variante: "gris" };
-    if (s.estado === "impagada") return { texto: "Pago pendiente", variante: "error" };
-    if (s.estado === "solo_lectura") return { texto: "Solo lectura", variante: "error" };
-    if (s.cancelarAlFin) return { texto: `Cancelada: activa hasta el ${fechaCorta(s.finPeriodo)}`, variante: "advertencia" };
+    if (s.estado === "finalizada") return { texto: tSuscripcion("comun.finalizada"), variante: "gris" };
+    if (s.estado === "impagada") return { texto: tSuscripcion("comun.pagoPendiente"), variante: "error" };
+    if (s.estado === "solo_lectura") return { texto: tSuscripcion("comun.soloLectura"), variante: "error" };
+    if (s.cancelarAlFin) return { texto: tSuscripcion("comun.canceladaHasta", { fecha: fechaCorta(s.finPeriodo) }), variante: "advertencia" };
     if (s.estado === "prueba") {
-        return { texto: s.finPrueba ? `En prueba hasta el ${fechaCorta(s.finPrueba)}` : "En prueba", variante: "primario" };
+        return { texto: s.finPrueba ? tSuscripcion("comun.enPruebaHasta", { fecha: fechaCorta(s.finPrueba) }) : tSuscripcion("comun.enPrueba"), variante: "primario" };
     }
-    return { texto: "Activa", variante: "exito" };
+    return { texto: tSuscripcion("comun.activa"), variante: "exito" };
 };
 
 export const esLegado = (s: Suscripcion): boolean => s.planId === PLAN_LEGADO;
@@ -71,7 +76,9 @@ export const textoCambioProgramado = (s: Suscripcion, catalogo: Catalogo | null)
     if (!s.cambioProgramado) return null;
     const plan = catalogo?.planes.find((p) => p.id === s.cambioProgramado!.planId);
     const nombre = plan?.nombre ?? s.cambioProgramado.planId;
-    return `El ${fechaCorta(s.finPeriodo)} pasarás al plan ${nombre} (${s.cambioProgramado.periodicidad}).`;
+    return tSuscripcion("comun.cambioProgramado", {
+        fecha: fechaCorta(s.finPeriodo), plan: nombre, periodicidad: textoNombrePeriodicidad(s.cambioProgramado.periodicidad),
+    });
 };
 
 // ---------------------------------------------------------------- uso de límites
@@ -88,22 +95,22 @@ export interface UsoLimite {
 }
 
 export const usoLimite = (l: DerechoLimite): UsoLimite => {
-    const unidad = l.tipo === "consumo_mensual" ? `${l.unidad} este mes` : l.unidad;
+    const unidad = l.tipo === "consumo_mensual" ? tSuscripcion("comun.unidadEsteMes", { unidad: l.unidad }) : l.unidad;
     if (l.valor === null) {
-        return { id: l.id, nombre: l.nombre, porcentaje: null, nivel: "normal", texto: `${formatearNumero(l.uso)} ${unidad} · ilimitado` };
+        return { id: l.id, nombre: l.nombre, porcentaje: null, nivel: "normal", texto: tSuscripcion("comun.usoIlimitado", { uso: formatearNumero(l.uso), unidad }) };
     }
     if (l.valor === 0) {
         return {
             id: l.id, nombre: l.nombre, porcentaje: l.uso > 0 ? 100 : 0,
             nivel: l.uso > 0 ? "excedido" : "normal",
-            texto: l.uso > 0 ? `${formatearNumero(l.uso)} ${unidad}, y tu plan no los incluye` : "No incluido en tu plan",
+            texto: l.uso > 0 ? tSuscripcion("comun.usoNoIncluido", { uso: formatearNumero(l.uso), unidad }) : tSuscripcion("comun.noIncluidoEnTuPlan"),
         };
     }
     const real = (l.uso / l.valor) * 100;
     const nivel: NivelUso = l.uso > l.valor ? "excedido" : real >= UMBRAL_USO_ALTO ? "alto" : "normal";
     return {
         id: l.id, nombre: l.nombre, porcentaje: Math.min(100, Math.round(real)), nivel,
-        texto: `${formatearNumero(l.uso)} de ${formatearNumero(l.valor)} ${unidad}`,
+        texto: tSuscripcion("comun.usoDe", { uso: formatearNumero(l.uso), valor: formatearNumero(l.valor), unidad }),
     };
 };
 
@@ -163,14 +170,14 @@ const nombreModulo = (catalogo: Catalogo, id: string): string =>
     catalogo.modulos.find((m) => m.id === id)?.nombre ?? id;
 
 const listaConY = (nombres: string[]): string =>
-    nombres.length <= 1 ? (nombres[0] ?? "") : `${nombres.slice(0, -1).join(", ")} y ${nombres[nombres.length - 1]}`;
+    nombres.length <= 1 ? (nombres[0] ?? "") : tSuscripcion("comun.listaY", { lista: nombres.slice(0, -1).join(", "), ultimo: nombres[nombres.length - 1] });
 
 /** Por qué no se puede marcar un módulo (le faltan los módulos de los que depende); null si se puede. */
 export const motivoModuloBloqueado = (
     modulo: ModuloOfrecido | ModuloCatalogo, presentes: Set<string>, catalogo: Catalogo,
 ): string | null => {
     const faltan = modulo.dependeDe.filter((id) => !presentes.has(id));
-    return faltan.length ? `Necesita ${listaConY(faltan.map((id) => nombreModulo(catalogo, id)))}` : null;
+    return faltan.length ? tSuscripcion("comun.necesita", { modulos: listaConY(faltan.map((id) => nombreModulo(catalogo, id))) }) : null;
 };
 
 /** Quita los módulos extra a los que ya les falta alguno de los que dependen (en cascada). */
@@ -244,19 +251,24 @@ export const objetivoConPeriodicidad = (objetivo: Objetivo, periodicidad: Period
 
 export const textoEfecto = (p: Presupuesto): string => {
     if (p.efecto === "fin_periodo") {
-        return `Se aplica el ${fechaCorta(p.fechaEfecto)}, cuando termine tu periodo actual. Hasta entonces sigues como ahora.`;
+        return tSuscripcion("comun.efectoFinPeriodo", { fecha: fechaCorta(p.fechaEfecto) });
     }
     return Number(p.prorrateo) > 0
-        ? `Se aplica hoy. Cobramos ${importeEuros(p.prorrateo)} por lo que queda del periodo actual.`
-        : "Se aplica hoy, sin cargo adicional por lo que queda del periodo.";
+        ? tSuscripcion("comun.efectoProrrateo", { importe: importeEuros(p.prorrateo) })
+        : tSuscripcion("comun.efectoSinCargo");
 };
 
 export const textoExceso = (e: Exceso, nombrePlan: string, limite?: DerechoLimite): string => {
     const unidad = limite?.unidad ?? e.nombre.toLowerCase();
     if (limite?.tipo === "consumo_mensual") {
-        return `Este mes llevas ${formatearNumero(e.uso)} ${unidad} y ${nombrePlan} permite ${formatearNumero(e.limite)}. Podrás hacer este cambio cuando se renueve el periodo.`;
+        return tSuscripcion("comun.excesoMensual", {
+            uso: formatearNumero(e.uso), unidad, plan: nombrePlan, limite: formatearNumero(e.limite),
+        });
     }
-    return `Tienes ${formatearNumero(e.uso)} ${unidad} y ${nombrePlan} permite ${formatearNumero(e.limite)}: libera ${formatearNumero(e.uso - e.limite)} antes de hacer este cambio.`;
+    return tSuscripcion("comun.exceso", {
+        uso: formatearNumero(e.uso), unidad, plan: nombrePlan, limite: formatearNumero(e.limite),
+        sobran: formatearNumero(e.uso - e.limite),
+    });
 };
 
 /** Se puede confirmar si el presupuesto es de lo que hay en pantalla, es aplicable y supone un cambio. */
@@ -281,10 +293,11 @@ export const planPorDefecto = (planes: PlanCatalogo[]): PlanCatalogo | null =>
 export const textoLimitePlan = (limite: LimitePlan, catalogo: Catalogo): string | null => {
     const def = catalogo.limites.find((l) => l.id === limite.limiteId);
     if (!def) return null;
-    if (limite.valor === null) return `${def.nombre}: ilimitado`;
+    if (limite.valor === null) return tSuscripcion("comun.limiteIlimitado", { nombre: def.nombre });
     if (limite.valor === 0) return null;
-    const mes = def.tipo === "consumo_mensual" ? " al mes" : "";
-    return `${formatearNumero(limite.valor)} ${def.unidad}${mes}`;
+    return def.tipo === "consumo_mensual"
+        ? tSuscripcion("comun.limiteAlMes", { valor: formatearNumero(limite.valor), unidad: def.unidad })
+        : `${formatearNumero(limite.valor)} ${def.unidad}`;
 };
 
 export const limitesDePlan = (plan: PlanCatalogo, catalogo: Catalogo): string[] =>
@@ -306,7 +319,7 @@ export const modulosDePlan = (
         .map((m) => m.nombre);
 
 export const textoPrueba = (plan: PlanCatalogo | null): string =>
-    plan && plan.diasPrueba > 0 ? `${plan.diasPrueba} días gratis, sin tarjeta` : "";
+    plan && plan.diasPrueba > 0 ? tSuscripcion("comun.diasGratis", { dias: plan.diasPrueba }) : "";
 
 export const textoPrecioPlan = (plan: PlanCatalogo, p: Periodicidad): string =>
     textoImportePeriodo(plan.precio[p], p);
@@ -336,11 +349,11 @@ export const metaNuevoMandato: MetaModelo<NuevoMandato> = {
 
 export const estadoFactura = (f: Factura): { texto: string; variante: VarianteEtiqueta } => {
     switch (f.estado) {
-        case "pagada": return { texto: "Pagada", variante: "exito" };
-        case "pendiente": return { texto: "Pendiente de cobro", variante: "advertencia" };
-        case "devuelta": return { texto: "Devuelta", variante: "error" };
-        case "fallida": return { texto: "Cobro fallido", variante: "error" };
-        case "anulada": return { texto: "Anulada", variante: "gris" };
+        case "pagada": return { texto: tSuscripcion("comun.facturaPagada"), variante: "exito" };
+        case "pendiente": return { texto: tSuscripcion("comun.facturaPendiente"), variante: "advertencia" };
+        case "devuelta": return { texto: tSuscripcion("comun.facturaDevuelta"), variante: "error" };
+        case "fallida": return { texto: tSuscripcion("comun.facturaFallida"), variante: "error" };
+        case "anulada": return { texto: tSuscripcion("comun.facturaAnulada"), variante: "gris" };
         default: return { texto: f.estado ? f.estado.charAt(0).toUpperCase() + f.estado.slice(1) : "—", variante: "neutro" };
     }
 };
@@ -378,36 +391,36 @@ export const avisoSuscripcion = (s: SuscripcionWhoami | null): AvisoSuscripcion 
     if (s.estado === "impagada") {
         return {
             variante: "error",
-            mensaje: "No hemos podido cobrar tu última cuota. Revisa tu método de pago para no quedarte en solo lectura.",
-            accion: "Resolver el pago",
+            mensaje: tSuscripcion("comun.avisoImpagada"),
+            accion: tSuscripcion("comun.resolverPago"),
         };
     }
     if (s.estado === "solo_lectura") {
         return {
             variante: "error",
-            mensaje: "Tu empresa está en solo lectura: puedes consultar tus datos, pero no modificarlos.",
-            accion: "Ver mi suscripción",
+            mensaje: tSuscripcion("comun.avisoSoloLectura"),
+            accion: tSuscripcion("comun.verMiSuscripcion"),
         };
     }
     if (s.estado === "finalizada") {
-        return { variante: "error", mensaje: "Tu suscripción ha terminado.", accion: "Ver mi suscripción" };
+        return { variante: "error", mensaje: tSuscripcion("comun.avisoFinalizada"), accion: tSuscripcion("comun.verMiSuscripcion") };
     }
     if (s.cancelarAlFin) {
         return {
             variante: "advertencia",
             mensaje: s.finPeriodo
-                ? `Has cancelado tu suscripción: terminará el ${fechaCorta(s.finPeriodo)}.`
-                : "Has cancelado tu suscripción: terminará al final del periodo.",
-            accion: "Reanudar suscripción",
+                ? tSuscripcion("comun.avisoCanceladaHasta", { fecha: fechaCorta(s.finPeriodo) })
+                : tSuscripcion("comun.avisoCancelada"),
+            accion: tSuscripcion("comun.reanudarSuscripcion"),
         };
     }
     if (s.estado === "prueba" && !s.tieneMetodoPago) {
         return {
             variante: "info",
             mensaje: s.finPrueba
-                ? `Tu prueba termina el ${fechaCorta(s.finPrueba)}. Añade un método de pago para seguir sin interrupciones.`
-                : "Estás en periodo de prueba. Añade un método de pago para seguir sin interrupciones.",
-            accion: "Añadir método de pago",
+                ? tSuscripcion("comun.avisoPruebaHasta", { fecha: fechaCorta(s.finPrueba) })
+                : tSuscripcion("comun.avisoPrueba"),
+            accion: tSuscripcion("comun.anadirMetodoPago"),
         };
     }
     return null;
@@ -418,24 +431,24 @@ export const avisoSuscripcion = (s: SuscripcionWhoami | null): AvisoSuscripcion 
 /** Qué se ofrece junto a un error de límite: enlace a la suscripción o remitir al administrador. */
 export const accionErrorSuscripcion = (_error: ErrorLimite, puedeVerSuscripcion: boolean): AccionError =>
     puedeVerSuscripcion
-        ? { texto: "Ver mi suscripción", url: RUTA_SUSCRIPCION }
-        : { texto: "Pide a tu administrador que revise la suscripción de la empresa." };
+        ? { texto: tSuscripcion("comun.verMiSuscripcion"), url: RUTA_SUSCRIPCION }
+        : { texto: tSuscripcion("comun.pideAdministradorSuscripcion") };
 
 // ---------------------------------------------------------------- módulos disponibles
 
 export const RUTA_MODULOS = "/ajustes/modulos";
 
 export const etiquetaEstadoModulo: Record<EstadoModuloEmpresa, string> = {
-    activo: "Activo",
-    disponible: "Disponible",
-    otro_plan: "En otro plan",
-    no_disponible: "No disponible",
+    get activo() { return tSuscripcion("comun.estadoActivo"); },
+    get disponible() { return tSuscripcion("comun.estadoDisponible"); },
+    get otro_plan() { return tSuscripcion("comun.estadoOtroPlan"); },
+    get no_disponible() { return tSuscripcion("comun.estadoNoDisponible"); },
 };
 
 export const etiquetaCategoriaModulo: Record<CategoriaModulo, string> = {
-    contexto: "Módulos",
-    plugin: "Funcionalidades",
-    servicio: "Servicios",
+    get contexto() { return tSuscripcion("comun.categoriaContexto"); },
+    get plugin() { return tSuscripcion("comun.categoriaPlugin"); },
+    get servicio() { return tSuscripcion("comun.categoriaServicio"); },
 };
 
 const precioModuloEnPlan = (plan: PlanCatalogo, modulo: ModuloCatalogo): PrecioPeriodo | null => {
@@ -508,11 +521,11 @@ export const normalizarBusqueda = (texto: string): string =>
 export type FiltroModulos = "todos" | EstadoModuloEmpresa;
 
 export const etiquetaFiltroModulos: Record<FiltroModulos, string> = {
-    todos: "Todos",
-    activo: "Activos",
-    disponible: "Para añadir",
-    otro_plan: "En otros planes",
-    no_disponible: "No disponibles",
+    get todos() { return tSuscripcion("comun.filtroTodos"); },
+    get activo() { return tSuscripcion("comun.filtroActivos"); },
+    get disponible() { return tSuscripcion("comun.filtroDisponibles"); },
+    get otro_plan() { return tSuscripcion("comun.filtroOtroPlan"); },
+    get no_disponible() { return tSuscripcion("comun.filtroNoDisponibles"); },
 };
 
 /** Cada palabra buscada tiene que aparecer en el nombre, las descripciones, características o palabras clave. */
@@ -537,16 +550,17 @@ export const recuentoFichas = (fichas: FichaModuloEmpresa[]): Record<FiltroModul
 export const textoPrecioFicha = (f: FichaModuloEmpresa, p: Periodicidad): string => {
     switch (f.estado) {
         case "activo":
-            return f.origen === "plan" ? "Incluido en tu plan" : f.origen === "cortesia" ? "De cortesía" : "Contratado";
+            return f.origen === "plan" ? tSuscripcion("comun.incluidoEnTuPlan")
+                : f.origen === "cortesia" ? tSuscripcion("comun.deCortesia") : tSuscripcion("comun.contratado");
         case "disponible":
             return f.precio ? `+${textoImportePeriodo(f.precio[p], p)}` : "";
         case "otro_plan":
             if (!f.planAlternativo) return "";
             return f.precio
-                ? `Con el plan ${f.planAlternativo.nombre} (+${textoImportePeriodo(f.precio[p], p)})`
-                : `Incluido en el plan ${f.planAlternativo.nombre}`;
+                ? tSuscripcion("comun.conElPlan", { plan: f.planAlternativo.nombre, precio: textoImportePeriodo(f.precio[p], p) })
+                : tSuscripcion("comun.incluidoEnElPlan", { plan: f.planAlternativo.nombre });
         default:
-            return "No se ofrece en ningún plan";
+            return tSuscripcion("comun.noSeOfrece");
     }
 };
 

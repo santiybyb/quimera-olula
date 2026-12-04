@@ -20,6 +20,7 @@ import {
 import "./DetalleUsuario.css";
 import { ContextoDetalleUsuario } from "./diseño.ts";
 import { getMaquina } from "./maquina.ts";
+import { useTAuth } from "#/auth/i18n/index.ts";
 
 const titulo = (usuario: Entidad) => usuario.id as string;
 
@@ -30,6 +31,7 @@ export const DetalleUsuario = ({
   usuarioInicial?: Usuario | null;
   publicar?: EmitirEvento;
 }) => {
+  const t = useTAuth();
   const params = useParams();
   const usuarioId = usuarioInicial?.id ?? params.id;
   const usuarioIdCargadoRef = useRef<string | null>(null);
@@ -56,7 +58,7 @@ export const DetalleUsuario = ({
     if (!valor) return "";
     return isoRegex.test(valor)
       ? ""
-      : "Formato inválido. Debe ser YYYY-MM-DDTHH:MMZ o YYYY-MM-DDTHH:MM:SSZ";
+      : t("usuario.formatoExpiracionInvalido");
   };
 
   const onExpiracionChange = (valor: string) => {
@@ -112,14 +114,14 @@ export const DetalleUsuario = ({
       {!!usuarioId && (
         <div className="DetalleUsuario">
           <div className="maestro-botones ">
-            <QBoton onClick={abrirGenerarToken}>Generar Token</QBoton>
-            <QBoton onClick={abrirConsultaToken}>Token Refresco</QBoton>
-            <QBoton onClick={() => emitir("borrar_solicitado")}>Borrar</QBoton>
+            <QBoton onClick={abrirGenerarToken}>{t("usuario.generarToken")}</QBoton>
+            <QBoton onClick={abrirConsultaToken}>{t("usuario.tokenRefresco")}</QBoton>
+            <QBoton onClick={() => emitir("borrar_solicitado")}>{t("usuario.borrar")}</QBoton>
           </div>
 
           <quimera-formulario>
-            <QInput label="Nombre" {...uiProps("nombre")} />
-            <QInput label="Email" {...uiProps("email")} />
+            <QInput label={t("usuario.nombre")} {...uiProps("nombre")} />
+            <QInput label={t("usuario.email")} {...uiProps("email")} />
             <Grupo {...uiProps("grupo_id")} />
             <EmpresasUsuario {...uiProps("empresas")} />
           </quimera-formulario>
@@ -127,14 +129,14 @@ export const DetalleUsuario = ({
           {modificado && (
             <div className="botones maestro-botones">
               <QBoton onClick={guardar} deshabilitado={!valido}>
-                Guardar
+                {t("usuario.guardar")}
               </QBoton>
               <QBoton
                 tipo="reset"
                 variante="texto"
                 onClick={() => emitir("edicion_de_usuario_cancelada")}
               >
-                Cancelar
+                {t("usuario.cancelar")}
               </QBoton>
             </div>
           )}
@@ -152,10 +154,10 @@ export const DetalleUsuario = ({
               setTokenGenerado(null);
             }}
           >
-            <h2>Generar token refresco</h2>
+            <h2>{t("usuario.generarTokenRefresco")}</h2>
             <QDate
               nombre="expiracion"
-              label="Expiración"
+              label={t("usuario.expiracion")}
               valor={expiracion}
               onChange={onExpiracionChange}
             />
@@ -164,7 +166,7 @@ export const DetalleUsuario = ({
                 onClick={onGenerar}
                 deshabilitado={!!validarExpiracion(expiracion)}
               >
-                Guardar
+                {t("usuario.guardar")}
               </QBoton>
               <QBoton
                 tipo="reset"
@@ -175,12 +177,12 @@ export const DetalleUsuario = ({
                   setTokenGenerado(null);
                 }}
               >
-                Cancelar
+                {t("usuario.cancelar")}
               </QBoton>
             </div>
             {tokenGenerado && (
               <div className="token-generado">
-                <label htmlFor="token-generado">Token refresco generado</label>
+                <label htmlFor="token-generado">{t("usuario.tokenRefrescoGenerado")}</label>
                 <textarea
                   id="token-generado"
                   className="token-textarea"
@@ -201,7 +203,7 @@ export const DetalleUsuario = ({
               setTokenGenerado(null);
             }}
           >
-            <h2>Token refresco</h2>
+            <h2>{t("usuario.tokenRefrescoTitulo")}</h2>
             {tokenGenerado && (
               <div className="token-generado">
                 <textarea

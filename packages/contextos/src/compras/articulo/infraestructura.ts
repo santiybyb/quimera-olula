@@ -29,6 +29,7 @@ interface TagArticuloApi {
     id: string;
     descripcion: string;
     grupo_iva_producto_id: string | null;
+    por_lotes?: boolean;
 }
 
 const baseUrl = new ApiUrls().ARTICULO;
@@ -37,6 +38,7 @@ const tagArticuloDesdeApi = (t: TagArticuloApi): TagArticulo => ({
     id: t.id,
     descripcion: t.descripcion,
     grupoIvaProductoId: t.grupo_iva_producto_id ?? "",
+    porLotes: t.por_lotes ?? false,
 });
 
 export const articuloDesdeApi = (api: ArticuloApi): Articulo => ({

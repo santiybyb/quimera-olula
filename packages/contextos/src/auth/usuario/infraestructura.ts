@@ -3,6 +3,7 @@ import { RespuestaLista2 } from "@olula/lib/diseño.ts";
 import { criteriaQuery } from "@olula/lib/infraestructura.ts";
 import { Logout } from "../login/diseño.ts";
 import { DeleteUsuario, GenerarTokenUsuario, GetTokenUsuario, GetUsuario, GetUsuarios, PatchUsuario, PostUsuario, Usuario, UsuarioAPI, UsuarioApi } from "./diseño.ts";
+import { tAuth } from "#/auth/i18n/index.ts";
 
 
 const baseUrl = '/auth';
@@ -39,7 +40,7 @@ export const getUsuarios: GetUsuarios = async (filtro, orden, paginacion) => {
 
 export const postUsuario: PostUsuario = async (usuario) => {
     const apiUsuario = usuarioToApi(usuario as Usuario);
-    return await RestAPI.post(baseUrlUsuario, apiUsuario, "Error al guardar Usuario").then(
+    return await RestAPI.post(baseUrlUsuario, apiUsuario, tAuth("usuario.errorAlGuardarUsuario")).then(
         (respuesta) => respuesta.id
     );
 };
@@ -49,17 +50,17 @@ export const patchUsuario: PatchUsuario = async (id, usuario) => {
     const usuarioSinNulls = Object.fromEntries(
         Object.entries(apiUsuario).map(([k, v]) => [k, v === null ? "" : v])
     );
-    await RestAPI.patch(`${baseUrlUsuario}/${id}`, usuarioSinNulls, "Error al guardar Usuario");
+    await RestAPI.patch(`${baseUrlUsuario}/${id}`, usuarioSinNulls, tAuth("usuario.errorAlGuardarUsuario"));
 };
 
 export const deleteUsuario: DeleteUsuario = async (id) => {
-    await RestAPI.delete(`${baseUrlUsuario}/${id}`, "Error al borrar Usuario");
+    await RestAPI.delete(`${baseUrlUsuario}/${id}`, tAuth("usuario.errorAlBorrarUsuario"));
 };
 
 export const generarTokenUsuario: GenerarTokenUsuario = async (id, expiracion) => {
     const payload = { id, expiracion };
     const callback = (respuesta: { token: string }) => respuesta.token as string;
-    return RestAPI.post(`/auth/token`, payload, "Error al generar token")
+    return RestAPI.post(`/auth/token`, payload, tAuth("usuario.errorAlGenerarToken"))
         .then(callback as unknown as (_: { id: string }) => string);
 }
 

@@ -10,6 +10,7 @@ import {
     PostTipoTarea,
     TipoTarea,
 } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 const baseUrl = `/produccion/tipo_tarea`;
 
@@ -45,14 +46,14 @@ export const postTipoTarea: PostTipoTarea = async (nuevo: NuevoTipoTarea) => {
     const respuesta = await RestAPI.post(
         baseUrl,
         { id: nuevo.id.trim(), ...cambiosTipoTareaAApi(nuevo) },
-        "Error al crear el tipo de tarea");
+        tProduccion("tipo_tarea.errCrear"));
     return respuesta.id;
 };
 
 export const patchTipoTarea: PatchTipoTarea = async (id, cambios) => {
-    await RestAPI.patch(url(id), cambiosTipoTareaAApi(cambios), "Error al guardar el tipo de tarea");
+    await RestAPI.patch(url(id), cambiosTipoTareaAApi(cambios), tProduccion("tipo_tarea.errGuardar"));
 };
 
 export const deleteTipoTarea: DeleteTipoTarea = async (id) => {
-    await RestAPI.delete(url(id), "Error al borrar el tipo de tarea");
+    await RestAPI.delete(url(id), tProduccion("tipo_tarea.errBorrar"));
 };

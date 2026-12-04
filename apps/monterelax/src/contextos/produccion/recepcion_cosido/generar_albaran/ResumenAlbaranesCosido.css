@@ -1,0 +1,42 @@
+.ResumenAlbaranesCosido {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaciado-m);
+
+    p {
+        margin: 0;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: var(--tamaño-letra-s);
+    }
+
+    th,
+    td {
+        padding: var(--espaciado-xs) var(--espaciado-s);
+        text-align: left;
+        border-bottom: var(--tamaño-borde-s) solid var(--color-borde-sutil);
+    }
+
+    th {
+        color: var(--color-texto-secundario);
+        font-weight: var(--grosor-letra-6);
+    }
+
+    tfoot td {
+        font-weight: var(--grosor-letra-6);
+        border-bottom: none;
+    }
+
+    .numero {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .q-aviso ul {
+        margin: var(--espaciado-xs) 0 0;
+        padding-left: var(--espaciado-l);
+    }
+}

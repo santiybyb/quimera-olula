@@ -5,6 +5,7 @@ import { Albaran, LineaAlbaran } from "../diseño.ts";
 export type EstadoDetalleAlbaran =
     | 'INICIAL'
     | 'ABIERTO' | 'VIENDO_TRAZA'
+    | 'ENVIANDO_EMAIL'
     | 'BORRANDO'
     | 'FACTURANDO'
     | 'FACTURA_CREADA'

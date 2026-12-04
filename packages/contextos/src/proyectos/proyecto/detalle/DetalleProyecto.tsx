@@ -11,6 +11,7 @@ import { contextoDetalleProyectoInicial, guardarProyecto, metaProyecto } from ".
 import "./DetalleProyecto.css";
 import { getMaquina } from "./maquina.js";
 import { TabGeneral } from "./TabGeneral.js";
+import { useTProyectos } from "#/proyectos/i18n/index.ts";
 
 export const DetalleProyecto = ({
     id,
@@ -19,6 +20,7 @@ export const DetalleProyecto = ({
     id?: string;
     publicar?: EmitirEvento;
 }) => {
+    const t = useTProyectos();
     const { ctx, emitir } = useMaquina(
         getMaquina,
         contextoDetalleProyectoInicial,
@@ -47,7 +49,7 @@ export const DetalleProyecto = ({
 
     const accionesProyecto = [
         {
-            texto: "Borrar",
+            texto: t("proyecto.borrar"),
             onClick: () => emitir("borrado_solicitado"),
             advertencia: true,
         },
@@ -64,7 +66,7 @@ export const DetalleProyecto = ({
             <div className="DetalleProyecto">
                 <QuimeraAcciones acciones={accionesProyecto} />
                 <Tabs children={[
-                    <Tab label="General" key="tab-general"
+                    <Tab label={t("proyecto.general")} key="tab-general"
                         children={<TabGeneral form={formModelo} />}
                     />,
                 ]} />

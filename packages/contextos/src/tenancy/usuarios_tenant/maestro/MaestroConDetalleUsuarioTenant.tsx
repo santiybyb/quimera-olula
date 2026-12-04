@@ -11,20 +11,22 @@ import { UsuarioTenant } from "../diseño.js";
 import { CrearUsuarioTenant } from "../crear/CrearUsuarioTenant.js";
 import { DetalleUsuarioTenant } from "../detalle/DetalleUsuarioTenant.js";
 import { getMaquina } from "./maquina.js";
+import { tTenancy, useTTenancy } from "#/tenancy/i18n/index.ts";
 
 const metaTablaUsuarioTenant: MetaTabla<UsuarioTenant> = [
-    { id: 'nombre', cabecera: 'Nombre' },
-    { id: 'email', cabecera: 'Email' },
-    { id: 'clienteId', cabecera: 'Cliente' },
+    { id: 'nombre', get cabecera() { return tTenancy("usuario.nombre"); } },
+    { id: 'email', get cabecera() { return tTenancy("usuario.email"); } },
+    { id: 'clienteId', get cabecera() { return tTenancy("usuario.cliente"); } },
     {
         id: 'activo',
-        cabecera: 'Activo',
-        render: (u: UsuarioTenant) => u.activo ? 'Sí' : 'No',
+        get cabecera() { return tTenancy("usuario.activo"); },
+        render: (u: UsuarioTenant) => u.activo ? tTenancy("usuario.si") : tTenancy("usuario.no"),
     },
 ];
 
 export const MaestroConDetalleUsuarioTenant = () => {
 
+    const t = useTTenancy();
     const criteriaBase = useMemo(() => criteriaDefecto, []);
     const { id, criteria } = getUrlParams();
     const criteriaInicial = criteria.filtro.length > 0 ? criteria : criteriaBase;
@@ -48,7 +50,7 @@ export const MaestroConDetalleUsuarioTenant = () => {
             <MaestroDetalle<UsuarioTenant>
                 Maestro={
                     <>
-                        <h2>Usuarios Tenant</h2>
+                        <h2>{t("usuario.usuariosTenant")}</h2>
                         <Listado<UsuarioTenant>
                             metaTabla={metaTablaUsuarioTenant}
                             criteria={usuarios.criteria}
@@ -59,7 +61,7 @@ export const MaestroConDetalleUsuarioTenant = () => {
                             renderAcciones={() => (
                                 <div className="maestro-botones">
                                     <QBoton onClick={() => emitir("crear_usuario_solicitado")}>
-                                        Nuevo Usuario
+                                        {t("usuario.nuevoUsuario")}
                                     </QBoton>
                                 </div>
                             )}

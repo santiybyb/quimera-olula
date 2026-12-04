@@ -1,5 +1,6 @@
 import { CredencialExterna } from "../../comun/credencial_externa/diseño.js";
 import { CambiosPasarela, FormPasarela, Pasarela, ResumenCiclo } from "./diseño.js";
+import { tSaas } from "../i18n/index.ts";
 
 export const formDePasarela = (p: Pasarela): FormPasarela => ({
     activa: p.activa,
@@ -36,7 +37,7 @@ export const sustituirPasarela = (lista: Pasarela[], pasarela: Pasarela): Pasare
     lista.map((p) => (p.id === pasarela.id ? pasarela : p));
 
 export const resumenCicloATexto = (r: ResumenCiclo): string =>
-    `Suscripciones revisadas: ${r.revisadas}. Cambios: ${r.cambios}. Errores: ${r.errores}.`;
+    tSaas("pasarela.resumenCiclo", { revisadas: r.revisadas, cambios: r.cambios, errores: r.errores });
 
 /** Credenciales que puede usar una pasarela: conectores activos del proveedor que pide. */
 export const credencialesDePasarela = (lista: CredencialExterna[], proveedor: string | null): CredencialExterna[] =>

@@ -1,3 +1,7 @@
+import {
+  BotonEnviarEmailSeleccionados,
+  EnvioEmailMaestro,
+} from "#/comun/correo/documentos/maestro/EnvioEmailMaestro.tsx";
 import { widgetsDocumentoCompra } from "#/compras/comun/dominio.ts";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.ts";
@@ -8,10 +12,11 @@ import { camelASnake } from "@olula/componentes/maestro/maestroFiltros/dominio.t
 import { criteriaDefecto } from "@olula/lib/dominio.ts";
 import { listaActivaEntidadesInicial } from "@olula/lib/ListaActivaEntidades.ts";
 import { getUrlParams, useUrlParams } from "@olula/lib/url-params.ts";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTCompras } from "#/compras/i18n/index.ts";
 import { CrearAlbaran } from "../crear/CrearAlbaran.tsx";
 import { DetalleAlbaran } from "../detalle/DetalleAlbaran.tsx";
+import { documentoCorreoAlbaran } from "../enviar_email/correo.ts";
 import { Albaran } from "../diseño.ts";
 import "./MaestroConDetalleAlbaran.css";
 import { getMaquina } from "./maquina.ts";
@@ -46,9 +51,15 @@ export const MaestroConDetalleAlbaran = () => {
     const { ctx, emitir } = useMaquina(getMaquina, {
         estado: "INICIAL",
         albaranes: listaActivaEntidadesInicial<Albaran>(id, criteriaInicial),
+        seleccionados: [],
+        envio: null,
     });
 
-    const { estado, albaranes } = ctx;
+    // Como en los recibos: el modo multiselección es estado de la vista y los
+    // ids marcados viven en la máquina.
+    const [multiseleccion, setMultiseleccion] = useState(false);
+
+    const { estado, albaranes, seleccionados, envio } = ctx;
 
     useUrlParams(albaranes.activo, albaranes.criteria);
 
@@ -72,11 +83,22 @@ export const MaestroConDetalleAlbaran = () => {
                             entidades={albaranes.lista}
                             totalEntidades={albaranes.total}
                             seleccionada={albaranes.activo}
+                            seleccionadas={seleccionados}
+                            onMultiSeleccion={(ids) => emitir("seleccionados_cambiados", ids)}
+                            modoMultiseleccion={multiseleccion}
+                            onModoMultiseleccionChanged={setMultiseleccion}
                             renderAcciones={() => (
                                 <div className="maestro-botones">
                                     <QBoton onClick={() => emitir("crear_albaran_solicitado")}>
                                         {t("albaran.maestro.nuevo")}
                                     </QBoton>
+                                    {multiseleccion && (
+                                        <BotonEnviarEmailSeleccionados
+                                            seleccionados={seleccionados}
+                                            documentos={albaranes.lista}
+                                            publicar={emitir}
+                                        />
+                                    )}
                                 </div>
                             )}
                             onSeleccion={(payload) => emitir("albaran_seleccionado", payload)}
@@ -91,6 +113,12 @@ export const MaestroConDetalleAlbaran = () => {
 
             {estado === "CREANDO" && <CrearAlbaran publicar={emitir} />}
 
+            <EnvioEmailMaestro
+                documento={documentoCorreoAlbaran}
+                estado={estado}
+                envio={envio}
+                publicar={emitir}
+            />
         </div>
     );
 };

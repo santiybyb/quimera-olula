@@ -1,13 +1,18 @@
 import { Maquina } from "@olula/lib/diseño.js";
+import { maquinaEnvioEmailMaestro } from "#/comun/correo/documentos/maestro/maquina.ts";
 import { ContextoMaestroPedido, EstadoMaestroPedido } from "./diseño.ts";
-import { Pedidos, albaranarPedidos, ampliarPedidos, recargarPedidos } from "./maestro.ts";
+import { EnvioEmail, Pedidos, albaranarPedidos, ampliarPedidos, facturarPedidos, recargarPedidos } from "./maestro.ts";
 
 
 export const getMaquina: () => Maquina<EstadoMaestroPedido, ContextoMaestroPedido> = () => {
 
+    const envioEmail = maquinaEnvioEmailMaestro(EnvioEmail);
+
     return {
 
         INICIAL: {
+
+            ...envioEmail.INICIAL,
 
             pedido_cambiado: Pedidos.cambiar,
 
@@ -30,6 +35,8 @@ export const getMaquina: () => Maquina<EstadoMaestroPedido, ContextoMaestroPedid
             seleccionados_cambiados: async (ctx, payload) => ({ ...ctx, seleccionados: payload as string[] }),
 
             albaranado_multiple_solicitado: "ALBARANANDO_PEDIDOS",
+
+            facturado_multiple_solicitado: "FACTURANDO_PEDIDOS",
         },
 
         CREANDO_PEDIDO: {
@@ -50,5 +57,21 @@ export const getMaquina: () => Maquina<EstadoMaestroPedido, ContextoMaestroPedid
 
             resultado_albaranado_cerrado: "INICIAL",
         },
+
+        FACTURANDO_PEDIDOS: {
+
+            pedidos_facturados: [facturarPedidos],
+
+            facturado_multiple_cancelado: "INICIAL",
+        },
+
+        FACTURAS_CREADAS: {
+
+            resultado_facturado_cerrado: "INICIAL",
+        },
+
+        ENVIANDO_EMAIL: envioEmail.ENVIANDO_EMAIL,
+
+        RESUMEN_ENVIO_EMAIL: envioEmail.RESUMEN_ENVIO_EMAIL,
     }
 }

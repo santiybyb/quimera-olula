@@ -11,6 +11,7 @@ import { useCallback, useMemo } from "react";
 import { LimiteCatalogo, ModuloCatalogo } from "../diseño.js";
 import { claveAporta, formAModulo, metaModulo, moduloAForm } from "../dominio.js";
 import { putModulo } from "../infraestructura.js";
+import { useTSaas } from "../../i18n/index.ts";
 
 export const EditarModuloCatalogo = ({
     publicar,
@@ -21,6 +22,7 @@ export const EditarModuloCatalogo = ({
     modulo: ModuloCatalogo;
     limites: LimiteCatalogo[];
 }) => {
+    const t = useTSaas();
     const inicial = useMemo(() => moduloAForm(modulo, limites), [modulo, limites]);
     const meta = useMemo(() => metaModulo(limites), [limites]);
     const { modelo, uiProps, valido } = useModelo(meta, inicial);
@@ -37,36 +39,35 @@ export const EditarModuloCatalogo = ({
     const [guardar, cancelar] = useForm(guardar_, cancelar_);
 
     return (
-        <QModal abierto={true} nombre="editarModuloCatalogo" titulo={`${modulo.plugin ? "Plugin" : "Módulo"} ${modulo.nombre}`} onCerrar={cancelar}>
+        <QModal abierto={true} nombre="editarModuloCatalogo" titulo={`${t(modulo.plugin ? "comun.plugin" : "comun.modulo")} ${modulo.nombre}`} onCerrar={cancelar}>
             <quimera-formulario>
-                <QInput label="Nombre" {...uiProps("nombre")} />
-                <QInput label="Descripción" {...uiProps("descripcion")} />
-                <QInput label="Precio suelto mensual" {...uiProps("precioMensual")} tipo="moneda" />
-                <QInput label="Precio suelto anual" {...uiProps("precioAnual")} tipo="moneda" />
-                <QCheckbox label="Contratable suelto" {...uiProps("contratableSuelto")} />
-                <QCheckbox label="Público" {...uiProps("publico")} />
+                <QInput label={t("comun.nombre")} {...uiProps("nombre")} />
+                <QInput label={t("comun.descripcion")} {...uiProps("descripcion")} />
+                <QInput label={t("catalogo.precioSueltoMensual")} {...uiProps("precioMensual")} tipo="moneda" />
+                <QInput label={t("catalogo.precioSueltoAnual")} {...uiProps("precioAnual")} tipo="moneda" />
+                <QCheckbox label={t("catalogo.contratableSuelto")} {...uiProps("contratableSuelto")} />
+                <QCheckbox label={t("comun.publico")} {...uiProps("publico")} />
                 {modulo.plugin && (
                     <>
-                        <QSelect label="Variante al contratarlo" {...uiProps("variante")}
+                        <QSelect label={t("catalogo.varianteAlContratar")} {...uiProps("variante")}
                             opciones={modulo.variantes.map((v) => ({ valor: v, descripcion: v }))} />
                         <p style={{ fontSize: "0.85em", opacity: 0.7 }}>
-                            Plugin <code>{modulo.plugin}</code>: instalado para todas las empresas; las que no lo
-                            tienen contratado usan la variante inactiva.
+                            {t("comun.plugin")} <code>{modulo.plugin}</code>{t("catalogo.ayudaPlugin")}
                         </p>
                     </>
                 )}
-                <h4>Ficha en «Módulos disponibles»</h4>
-                <QTextArea label="Descripción larga" {...uiProps("descripcionLarga")} rows={3} />
-                <QTextArea label="Características (una por línea)" {...uiProps("caracteristicas")} rows={4} />
-                <QInput label="Palabras clave para el buscador (separadas por comas)" {...uiProps("palabrasClave")} />
-                <h4>Aporta al límite</h4>
+                <h4>{t("catalogo.fichaModulos")}</h4>
+                <QTextArea label={t("catalogo.descripcionLarga")} {...uiProps("descripcionLarga")} rows={3} />
+                <QTextArea label={t("catalogo.caracteristicas")} {...uiProps("caracteristicas")} rows={4} />
+                <QInput label={t("catalogo.palabrasClave")} {...uiProps("palabrasClave")} />
+                <h4>{t("catalogo.aportaLimite")}</h4>
                 {limites.map((l) => (
                     <QInput key={l.id} label={`${l.nombre} (${l.unidad})`}
                         {...uiProps(claveAporta(l.id))} tipo="entero" opcional />
                 ))}
             </quimera-formulario>
             <div className="botones maestro-botones">
-                <QBoton onClick={guardar} deshabilitado={!valido}>Guardar</QBoton>
+                <QBoton onClick={guardar} deshabilitado={!valido}>{t("comun.guardar")}</QBoton>
             </div>
         </QModal>
     );

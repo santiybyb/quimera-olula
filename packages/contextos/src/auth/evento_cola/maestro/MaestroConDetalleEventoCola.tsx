@@ -10,50 +10,52 @@ import { getUrlParams, useUrlParams } from "@olula/lib/url-params.js";
 import { useEffect } from "react";
 import { DetalleEventoCola } from "../detalle/DetalleEventoCola.tsx";
 import { EventoCola } from "../diseño.ts";
-import { ESTADOS_EVENTO_COLA, formatearMarcaTiempo, varianteEstadoEvento } from "../dominio.ts";
+import { ESTADOS_EVENTO_COLA, formatearMarcaTiempo, textoEstadoEvento, varianteEstadoEvento } from "../dominio.ts";
 import { getMaquina } from "./maquina.ts";
+import { tAuth, useTAuth } from "#/auth/i18n/index.ts";
 
 // Columnas del escritorio (flmastercolas.qs, ordenarColumnas).
 const metaTabla: MetaTabla<EventoCola> = [
-    { id: "creacion", cabecera: "Creación", render: (e) => formatearMarcaTiempo(e.creacion) },
-    { id: "programada", cabecera: "Programada", render: (e) => formatearMarcaTiempo(e.programada) },
-    { id: "inicio", cabecera: "Inicio", render: (e) => formatearMarcaTiempo(e.inicio) },
-    { id: "fin", cabecera: "Fin", render: (e) => formatearMarcaTiempo(e.fin) },
+    { id: "creacion", get cabecera() { return tAuth("evento_cola.creacion"); }, render: (e) => formatearMarcaTiempo(e.creacion) },
+    { id: "programada", get cabecera() { return tAuth("evento_cola.programada"); }, render: (e) => formatearMarcaTiempo(e.programada) },
+    { id: "inicio", get cabecera() { return tAuth("evento_cola.inicio"); }, render: (e) => formatearMarcaTiempo(e.inicio) },
+    { id: "fin", get cabecera() { return tAuth("evento_cola.fin"); }, render: (e) => formatearMarcaTiempo(e.fin) },
     {
-        id: "estado", cabecera: "Estado",
-        render: (e) => <QEtiqueta variante={varianteEstadoEvento(e.estado)}>{e.estado}</QEtiqueta>,
+        id: "estado", get cabecera() { return tAuth("evento_cola.estado"); },
+        render: (e) => <QEtiqueta variante={varianteEstadoEvento(e.estado)}>{textoEstadoEvento(e.estado)}</QEtiqueta>,
     },
-    { id: "tipo", cabecera: "Tipo de evento" },
-    { id: "colaId", cabecera: "Cola" },
-    { id: "error", cabecera: "Error" },
+    { id: "tipo", get cabecera() { return tAuth("evento_cola.tipoDeEvento"); } },
+    { id: "colaId", get cabecera() { return tAuth("evento_cola.cola"); } },
+    { id: "error", get cabecera() { return tAuth("evento_cola.error"); } },
 ];
 
 const metaFiltro: MetaFiltro = {
     estado: {
         id: "estado",
-        label: "Estado",
+        get label() { return tAuth("evento_cola.estado"); },
         tipo: "multiseleccion",
-        opciones: ESTADOS_EVENTO_COLA.map((e) => ({ valor: e, descripcion: e })),
+        get opciones() { return ESTADOS_EVENTO_COLA.map((e) => ({ valor: e, descripcion: textoEstadoEvento(e) })); },
         filtro: (valor) => {
             const elegidos = (valor as string[]) ?? [];
             return elegidos.length === 0 ? null : ["estado", "in", elegidos as unknown as string];
         },
     },
-    tipo: { id: "tipo", label: "Tipo de evento", tipo: "texto", filtro: (v) => (v ? ["tipo", "~", v as string] : null) },
-    cola_id: { id: "cola_id", label: "Cola", tipo: "texto", filtro: (v) => (v ? ["cola_id", "~", v as string] : null) },
+    tipo: { id: "tipo", get label() { return tAuth("evento_cola.tipoDeEvento"); }, tipo: "texto", filtro: (v) => (v ? ["tipo", "~", v as string] : null) },
+    cola_id: { id: "cola_id", get label() { return tAuth("evento_cola.cola"); }, tipo: "texto", filtro: (v) => (v ? ["cola_id", "~", v as string] : null) },
     // Por día (el servidor compara la parte de fecha de cada marca de tiempo).
     ...Object.fromEntries(([
-        ["fecha_creacion", "Fecha creación"],
-        ["fecha_programada", "Fecha programada"],
-        ["fecha_inicio", "Fecha inicio"],
-        ["fecha_fin", "Fecha fin"],
-    ] as const).map(([id, label]) => [id, {
-        id, label, tipo: "intervalo_fechas" as const, filtro: (v: unknown) => filtroFechas(id, v),
+        ["fecha_creacion", "fechaCreacion"],
+        ["fecha_programada", "fechaProgramada"],
+        ["fecha_inicio", "fechaInicio"],
+        ["fecha_fin", "fechaFin"],
+    ] as const).map(([id, clave]) => [id, {
+        id, get label() { return tAuth(`evento_cola.${clave}`); }, tipo: "intervalo_fechas" as const, filtro: (v: unknown) => filtroFechas(id, v),
     }])),
 };
 
 /** Administración > Cola de eventos (flmastercolas.ui / flcolas.ui). */
 export const MaestroConDetalleEventoCola = () => {
+    const t = useTAuth();
     const { id, criteria } = getUrlParams();
     const criteriaInicial = criteria.filtro.length > 0 || criteria.orden.length ? criteria : criteriaDefecto;
 
@@ -75,7 +77,7 @@ export const MaestroConDetalleEventoCola = () => {
             <MaestroDetalle<EventoCola>
                 Maestro={
                     <>
-                        <h2>Cola de eventos</h2>
+                        <h2>{t("evento_cola.colaDeEventos")}</h2>
                         <Listado<EventoCola>
                             metaTabla={metaTabla}
                             metaFiltro={metaFiltro}

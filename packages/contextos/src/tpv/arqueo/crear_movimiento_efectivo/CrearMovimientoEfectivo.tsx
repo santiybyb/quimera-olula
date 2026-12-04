@@ -13,6 +13,7 @@ import {
   movimientoEfectivoVacio,
 } from "./crear_movimiento_efectivo.ts";
 import "./CrearMovimientoEfectivo.css";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 
 export const CrearMovimientoEfectivo = ({
   publicar,
@@ -21,6 +22,7 @@ export const CrearMovimientoEfectivo = ({
   publicar: EmitirEvento;
   arqueo: ArqueoTpv;
 }) => {
+  const t = useTTpv();
   const miAgenteActivo = agenteActivo.obtenerSeguro();
 
   const { modelo, uiProps, valido } = useModelo(
@@ -50,7 +52,7 @@ export const CrearMovimientoEfectivo = ({
     <QModal
       abierto={true}
       nombre="mostrar"
-      titulo="Crear movimiento de efectivo"
+      titulo={t("arqueo.crearMovimiento")}
       onCerrar={cancelar}
     >
       <div className="CrearMovimiento">
@@ -59,14 +61,14 @@ export const CrearMovimientoEfectivo = ({
             {`Agente: ${miAgenteActivo?.id ?? ""} ${miAgenteActivo?.nombre ?? ""}`}
           </div>
 
-          <QInput label="Importe" {...uiProps("importe")} ref={focus} />
+          <QInput label={t("comun.importe")} {...uiProps("importe")} ref={focus} />
 
-          <QDate label="Fecha" {...uiProps("fecha")} />
+          <QDate label={t("comun.fecha")} {...uiProps("fecha")} />
         </quimera-formulario>
 
         <div className="botones maestro-botones ">
           <QBoton
-            texto="Crear"
+            texto={t("comun.crear")}
             onClick={crear}
             deshabilitado={!valido || !miAgenteActivo}
           />

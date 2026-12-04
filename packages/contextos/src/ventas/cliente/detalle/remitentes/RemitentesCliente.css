@@ -1,0 +1,45 @@
+.remitentes-cliente {
+    margin-top: var(--espaciado-l, 1.5rem);
+
+    h3 {
+        margin: 0;
+    }
+
+    .ayuda {
+        margin: 0.25rem 0 0.75rem;
+        opacity: 0.75;
+    }
+
+    dl {
+        margin: 0;
+    }
+
+    .remitentes-cliente-tipo {
+        display: grid;
+        grid-template-columns: 10rem 1fr auto;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.4rem 0;
+        border-bottom: 1px solid var(--color-borde, #e0e0e0);
+    }
+
+    dt {
+        font-weight: 600;
+    }
+
+    dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    dd.vacio {
+        opacity: 0.6;
+        font-style: italic;
+    }
+}
+
+.elegir-remitentes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}

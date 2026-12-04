@@ -7,6 +7,8 @@ class ComunUrls {
     readonly CREDENCIAL_EXTERNA = `/comun/credencial-externa`;
     readonly HITL_COLA = `/comun/hitl-cola`;
     readonly DASHBOARD = `/comun/dashboard`;
+    readonly CORREO = `/comun/correo`;
+    readonly CORREO_REMITENTE = `/comun/correo/remitente`;
 }
 
 export default ComunUrls;

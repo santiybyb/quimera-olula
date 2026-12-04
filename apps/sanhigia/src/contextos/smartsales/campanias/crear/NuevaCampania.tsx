@@ -4,22 +4,26 @@ import { QInput } from "@olula/componentes/atomos/qinput.tsx";
 import { QSelect } from "@olula/componentes/atomos/qselect.tsx";
 import { QTextArea } from "@olula/componentes/atomos/qtextarea.tsx";
 import { QAutocompletar } from "@olula/componentes/moleculas/qautocompletar.tsx";
-import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
-import { useEffect, useState } from "react";
+import { QCargando } from "@olula/componentes/atomos/qcargando.tsx";
+import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { rutasSmartsales } from "../../comun/rutas.ts";
 import { useAgenteSeguido } from "../../comun/useAgenteSeguido.ts";
+import { useMaquinaConProceso } from "../../comun/useMaquinaConProceso.ts";
 import { EtiquetaAfinidad } from "../../comun/componentes/EtiquetaAfinidad.tsx";
 import { LayoutSmartsales } from "../../comun/componentes/LayoutSmartsales.tsx";
 import { ListaArticulos } from "../../comun/componentes/ListaArticulos.tsx";
 import { SelectorAgente } from "../../comun/componentes/SelectorAgente.tsx";
 import { buscarProductos } from "../../nueva_tarea/infraestructura.ts";
 import { FormularioCampania, TipoCampania } from "../diseño.ts";
-import { contextoInicial, textoTipoCampania, tipoProductoDe } from "../dominio.ts";
+import { aplicarCambio, contextoInicial, textoTipoCampania, tipoProductoDe } from "../dominio.ts";
 import { getMaquina } from "../maquina.ts";
+import { buscarProductosAfinidad } from "../infraestructura.ts";
 import "../maestro/Campanias.css";
 
-const TIPOS = (Object.keys(textoTipoCampania) as TipoCampania[]).map((valor) => ({ valor, descripcion: textoTipoCampania[valor] }));
+const EVENTOS_SIN_BLOQUEO = ["cambiar", "fijar_agente"];
+
+const TIPOS =(Object.keys(textoTipoCampania) as TipoCampania[]).map((valor) => ({ valor, descripcion: textoTipoCampania[valor] }));
 
 const Errores = ({ errores }: { errores: string[] }) =>
     errores.length > 0 ? (
@@ -33,18 +37,15 @@ const Errores = ({ errores }: { errores: string[] }) =>
 export const NuevaCampania = () => {
     const navigate = useNavigate();
     const { agenteSeguido } = useAgenteSeguido();
-    const { ctx, emitir } = useMaquina(getMaquina, contextoInicial);
+    const { ctx, emitir, modificar, procesando: enviando } = useMaquinaConProceso(getMaquina, contextoInicial, EVENTOS_SIN_BLOQUEO);
     const { estado, formulario, clientes, errores } = ctx;
-    const [enviando, setEnviando] = useState(false);
 
     const enviar = (evento: string) => {
-        setEnviando(true);
-        emitir(evento)
-            .catch(() => undefined)
-            .finally(() => setEnviando(false));
+        emitir(evento).catch(() => undefined);
     };
 
-    const cambiar = (cambios: Partial<FormularioCampania>) => emitir("cambiar", cambios);
+    // Al instante (no por emitir, que es asíncrono): si no, el cursor salta al final al escribir.
+    const cambiar = (cambios: Partial<FormularioCampania>) => modificar((actual) => aplicarCambio(actual, cambios));
 
     useEffect(() => {
         emitir("fijar_agente", agenteSeguido);
@@ -58,10 +59,26 @@ export const NuevaCampania = () => {
 
     const tipoProducto = tipoProductoDe(formulario);
 
+    const accionesVistaPrevia = (
+        <>
+            <Errores errores={errores} />
+            <div className="acciones">
+                <QBoton variante="borde" deshabilitado={enviando} onClick={() => enviar("volver")}>
+                    Modificar filtros
+                </QBoton>
+                <QBoton deshabilitado={enviando || estado !== "REVISANDO" || clientes.length === 0} onClick={() => enviar("crear")}>
+                    Crear campaña
+                </QBoton>
+            </div>
+        </>
+    );
+
     if (estado !== "DEFINIENDO") {
         return (
-            <LayoutSmartsales>
+            // En la vista previa, el "Volver" de arriba regresa al formulario, no a la lista de campañas.
+            <LayoutSmartsales alVolver={() => enviar("volver")}>
                 <div className="Campanias">
+                    <QCargando visible={enviando} mensaje="Procesando…" />
                     <header>
                         <h1>{formulario.nombre}</h1>
                     </header>
@@ -69,6 +86,8 @@ export const NuevaCampania = () => {
                         {clientes.length} {clientes.length === 1 ? "cliente entrará" : "clientes entrarán"} en la campaña. Se creará un trato
                         publicado para cada uno.
                     </p>
+                    {/* La lista puede ser larga: los botones van arriba y abajo. */}
+                    {accionesVistaPrevia}
                     <ul className="lista">
                         {clientes.map((cliente) => (
                             <li key={cliente.codCliente}>
@@ -80,15 +99,7 @@ export const NuevaCampania = () => {
                             </li>
                         ))}
                     </ul>
-                    <Errores errores={errores} />
-                    <div className="acciones">
-                        <QBoton variante="borde" deshabilitado={enviando} onClick={() => enviar("volver")}>
-                            Volver
-                        </QBoton>
-                        <QBoton deshabilitado={enviando || estado !== "REVISANDO" || clientes.length === 0} onClick={() => enviar("crear")}>
-                            Crear campaña
-                        </QBoton>
-                    </div>
+                    {clientes.length > 0 && accionesVistaPrevia}
                 </div>
             </LayoutSmartsales>
         );
@@ -97,6 +108,7 @@ export const NuevaCampania = () => {
     return (
         <LayoutSmartsales>
             <div className="Campanias">
+                <QCargando visible={enviando} mensaje="Procesando…" />
                 <header>
                     <h1>Nueva campaña</h1>
                 </header>
@@ -112,24 +124,12 @@ export const NuevaCampania = () => {
                 />
 
                 {formulario.tipo === "inactivos" && (
-                    <>
-                        <QInput
-                            label="Días sin comprar"
-                            nombre="dias"
-                            valor={String(formulario.dias)}
-                            onChange={(valor) => cambiar({ dias: Number(valor) || 0 })}
-                        />
-                        <QSelect
-                            label="Producto"
-                            nombre="tipo_producto"
-                            valor={formulario.tipoProducto}
-                            opciones={[
-                                { valor: "subfamilia", descripcion: "Una subfamilia" },
-                                { valor: "listadearticulos", descripcion: "Unos artículos" },
-                            ]}
-                            onChange={(opcion) => opcion && cambiar({ tipoProducto: opcion.valor as FormularioCampania["tipoProducto"] })}
-                        />
-                    </>
+                    <QInput
+                        label="Días sin comprar"
+                        nombre="dias"
+                        valor={String(formulario.dias)}
+                        onChange={(valor) => cambiar({ dias: Number(valor) || 0 })}
+                    />
                 )}
 
                 {formulario.tipo === "ventaCruzada" && (
@@ -145,6 +145,20 @@ export const NuevaCampania = () => {
                         nombre="umbral"
                         valor={String(Math.round(formulario.umbral * 100))}
                         onChange={(valor) => cambiar({ umbral: (Number(valor) || 0) / 100 })}
+                    />
+                )}
+
+                {/* Inactivos y afinidad: por una subfamilia o por unos artículos. Venta cruzada siempre es por artículos. */}
+                {formulario.tipo !== "ventaCruzada" && (
+                    <QSelect
+                        label="Producto"
+                        nombre="tipo_producto"
+                        valor={formulario.tipoProducto}
+                        opciones={[
+                            { valor: "subfamilia", descripcion: "Una subfamilia" },
+                            { valor: "listadearticulos", descripcion: "Unos artículos" },
+                        ]}
+                        onChange={(opcion) => opcion && cambiar({ tipoProducto: opcion.valor as FormularioCampania["tipoProducto"] })}
                     />
                 )}
 
@@ -165,6 +179,8 @@ export const NuevaCampania = () => {
                         nombre="articulos"
                         articulos={formulario.articulos}
                         onChange={(articulos) => cambiar({ articulos })}
+                        // En afinidad solo tienen sentido los productos del modelo de recomendación.
+                        buscar={formulario.tipo === "captacion" ? buscarProductosAfinidad : undefined}
                     />
                 )}
 

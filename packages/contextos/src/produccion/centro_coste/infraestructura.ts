@@ -10,6 +10,7 @@ import {
     PatchCentroCoste,
     PostCentroCoste,
 } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 const baseUrl = `/produccion/centro_coste`;
 
@@ -46,15 +47,15 @@ export const postCentroCoste: PostCentroCoste = async (nuevo: NuevoCentroCoste) 
     const respuesta = await RestAPI.post(
         baseUrl,
         { id: nuevo.id.trim(), descripcion: nuevo.descripcion, tipo_centro_id: nuevo.tipoCentroId },
-        "Error al crear el centro de coste");
+        tProduccion("centro_coste.errCrear"));
     return respuesta.id;
 };
 
 export const patchCentroCoste: PatchCentroCoste = async (id, cambios) => {
     await RestAPI.patch(
-        `${baseUrl}/${encodeURIComponent(id)}`, cambiosCentroCosteAApi(cambios), "Error al guardar el centro de coste");
+        `${baseUrl}/${encodeURIComponent(id)}`, cambiosCentroCosteAApi(cambios), tProduccion("centro_coste.errGuardar"));
 };
 
 export const deleteCentroCoste: DeleteCentroCoste = async (id) => {
-    await RestAPI.delete(`${baseUrl}/${encodeURIComponent(id)}`, "Error al borrar el centro de coste");
+    await RestAPI.delete(`${baseUrl}/${encodeURIComponent(id)}`, tProduccion("centro_coste.errBorrar"));
 };

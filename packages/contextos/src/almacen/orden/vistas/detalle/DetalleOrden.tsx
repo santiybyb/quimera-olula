@@ -12,6 +12,7 @@ import { accionesDeOrden } from "./acciones_orden.ts";
 import { AdquirirOrdenDetalle } from "../adquirir/AdquirirOrdenDetalle.tsx";
 import { Detalle } from "@olula/componentes/detalle/Detalle.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
+import { QModalConfirmacion } from "@olula/componentes/moleculas/qmodalconfirmacion.tsx";
 import { ContextoError } from "@olula/lib/contexto.ts";
 import { EmitirEvento } from "@olula/lib/diseño.js";
 import { plugin } from "@olula/lib/dominio.js";
@@ -20,7 +21,7 @@ import { listaEntidadesInicial } from "@olula/lib/ListaEntidades.js";
 import { useModelo } from "@olula/lib/useModelo.ts";
 import { usePreferencia } from "@olula/lib/usePreferencia.ts";
 import { desbloquearTTS, useSintesisVoz } from "@olula/lib/voz/useSintesisVoz.ts";
-import { useCallback, useContext, useEffect } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { TipoOrden } from "../../../comun/componentes/TipoOrden.tsx";
 import { useTAlmacen } from "../../../i18n/index.ts";
@@ -35,10 +36,17 @@ import {
     ordenNoEsMia,
     urlAlbaranDeOrden,
 } from "../../dominio.ts";
-import { crearCajasOrden, getEtiquetaEnvio, getReportEtiquetasOrden } from "../../infraestructura.ts";
+import {
+    crearCajasOrden,
+    getEtiquetaEnvio,
+    getReportEtiquetasOrden,
+    postAnularEnvio,
+    postConfirmarEnvio,
+} from "../../infraestructura.ts";
 import { definicionDeLinea, tieneFaseDrop } from "../../pasos/catalogo.ts";
 import { AlbaranarOrden } from "../albaranar/AlbaranarOrden.tsx";
 import { BorrarOrden } from "../borrar/BorrarOrden.tsx";
+import { SeguimientoEnvioAlbaran } from "../seguimiento_envio/SeguimientoEnvio.tsx";
 import { ColocacionOrden } from "../colocar/ColocacionOrden.tsx";
 import { GenerarEnvioOrden } from "../generar_envio/GenerarEnvioOrden.tsx";
 import { ImprimirEtiquetasOrden } from "../imprimir_etiquetas/ImprimirEtiquetasOrden.tsx";
@@ -85,6 +93,36 @@ export const DetalleOrden = ({
             imprimir_blob(blob);
         });
     }, [ctx.orden.id, intentar]);
+
+    // Albarán cuyo seguimiento se está viendo (se pregunta a la agencia al abrirlo).
+    const [seguimientoDe, setSeguimientoDe] = useState<{ id: string; codigo: string } | null>(null);
+    // Albarán cuyo envío se va a anular (se pide confirmación antes).
+    const [anulacionDe, setAnulacionDe] = useState<{ id: string; codigo: string } | null>(null);
+    // Mientras se llama a la agencia, para no pedir lo mismo dos veces.
+    const [llamandoAgencia, setLlamandoAgencia] = useState(false);
+
+    const accionEnvio = useCallback(async (accion: () => Promise<void>) => {
+        setLlamandoAgencia(true);
+        try {
+            await intentar(async () => {
+                await accion();
+                await emitir("orden_id_cambiada", ctx.orden.id, true);
+            });
+        } finally {
+            setLlamandoAgencia(false);
+        }
+    }, [ctx.orden.id, emitir, intentar]);
+
+    const confirmarEnvio = useCallback(
+        (albaranId: string) => accionEnvio(() => postConfirmarEnvio(albaranId)),
+        [accionEnvio]);
+
+    const anularEnvio = useCallback(async () => {
+        if (!anulacionDe) return;
+        const albaranId = anulacionDe.id;
+        setAnulacionDe(null);
+        await accionEnvio(() => postAnularEnvio(albaranId));
+    }, [accionEnvio, anulacionDe]);
 
     const reimprimirEtiquetaEnvio = useCallback(async (albaranId: string) => {
         await intentar(async () => {
@@ -208,21 +246,71 @@ export const DetalleOrden = ({
                     {modelo.albaranes.length > 0 && (
                         <div className="DetalleOrden__albaranes">
                             <span>{modelo.albaranes.length === 1 ? t("orden.albaran") : t("orden.albaranes")}</span>
-                            {modelo.albaranes.map(({ id, codigo, agenciaEnvio, numeroTracking }) => (
+                            {modelo.albaranes.map(({
+                                id, codigo, agenciaEnvio, numeroTracking, estadoEnvio, recogida,
+                                permiteConfirmarEnvio, permiteAnularEnvio, urlSeguimiento,
+                            }) => (
                                 <span key={id} className="DetalleOrden__albaran">
                                     <ValorConEnlace href={urlAlbaranDeOrden(modelo, id)} etiqueta={`Abrir albarán ${codigo}`}>
                                         {codigo}
                                     </ValorConEnlace>
                                     {numeroTracking && (
                                         <>
-                                            <span>{agenciaEnvio} {numeroTracking}</span>
-                                            <QBoton
-                                                variante="texto"
-                                                tamaño="pequeño"
-                                                onClick={() => reimprimirEtiquetaEnvio(id)}
-                                            >
-                                                {t("orden.etiqueta")}
-                                            </QBoton>
+                                            <span>
+                                                {agenciaEnvio}{" "}
+                                                {urlSeguimiento
+                                                    ? (
+                                                        <a href={urlSeguimiento} target="_blank" rel="noreferrer"
+                                                            title="Seguimiento en la web de la agencia">
+                                                            {numeroTracking}
+                                                        </a>
+                                                    )
+                                                    : numeroTracking}
+                                            </span>
+                                            {estadoEnvio && (
+                                                <span className="DetalleOrden__estado-envio">{estadoEnvio}</span>
+                                            )}
+                                            {recogida && (
+                                                <span className="DetalleOrden__estado-envio">
+                                                    Recogida {recogida.numero}
+                                                    {recogida.estado ? ` (${recogida.estado})` : ""}
+                                                </span>
+                                            )}
+                                            <span className="DetalleOrden__acciones-envio">
+                                                <QBoton
+                                                    variante="borde"
+                                                    tamaño="pequeño"
+                                                    onClick={() => reimprimirEtiquetaEnvio(id)}
+                                                >
+                                                    Imprimir etiqueta de envío
+                                                </QBoton>
+                                                <QBoton
+                                                    variante="borde"
+                                                    tamaño="pequeño"
+                                                    onClick={() => setSeguimientoDe({ id, codigo })}
+                                                >
+                                                    Seguimiento
+                                                </QBoton>
+                                                {permiteConfirmarEnvio && (
+                                                    <QBoton
+                                                        tamaño="pequeño"
+                                                        deshabilitado={llamandoAgencia}
+                                                        onClick={() => confirmarEnvio(id)}
+                                                    >
+                                                        Confirmar envío
+                                                    </QBoton>
+                                                )}
+                                                {permiteAnularEnvio && (
+                                                    <QBoton
+                                                        variante="borde"
+                                                        tamaño="pequeño"
+                                                        deshabilitado={llamandoAgencia}
+                                                        onClick={() => setAnulacionDe({ id, codigo })}
+                                                    >
+                                                        Anular envío
+                                                    </QBoton>
+                                                )}
+                                            </span>
                                         </>
                                     )}
                                 </span>
@@ -307,6 +395,28 @@ export const DetalleOrden = ({
                 publicar={emitir}
                 modoVoz={modoVoz}
             />
+
+            {anulacionDe && (
+                <QModalConfirmacion
+                    nombre="confirmarAnularEnvio"
+                    abierto={true}
+                    titulo="Anular envío"
+                    mensaje={`Se pedirá a la agencia que anule el envío del albarán ${anulacionDe.codigo}`
+                        + " y el albarán quedará sin envío ni etiquetas."}
+                    onCerrar={() => setAnulacionDe(null)}
+                    onAceptar={anularEnvio}
+                    labelAceptar="Anular envío"
+                    destructivo
+                />
+            )}
+
+            {seguimientoDe && (
+                <SeguimientoEnvioAlbaran
+                    albaranId={seguimientoDe.id}
+                    codigo={seguimientoDe.codigo}
+                    onCerrar={() => setSeguimientoDe(null)}
+                />
+            )}
 
             {ctx.estado === "BORRANDO" && (
                 <BorrarOrden

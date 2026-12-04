@@ -1,9 +1,9 @@
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
+import { QCargando } from "@olula/componentes/atomos/qcargando.tsx";
 import { QCheckbox } from "@olula/componentes/atomos/qcheckbox.tsx";
-import { QIcono } from "@olula/componentes/atomos/qicono.tsx";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
 import { QTextArea } from "@olula/componentes/atomos/qtextarea.tsx";
-import { QModal } from "@olula/componentes/moleculas/qmodal.tsx";
+import { ModalProcesando } from "../../comun/componentes/ModalProcesando.tsx";
 import { ContextoError } from "@olula/lib/contexto.ts";
 import { puede } from "@olula/lib/dominio.js";
 import { ReactNode, useCallback, useContext, useEffect, useState } from "react";
@@ -13,7 +13,9 @@ import { rutasSmartsales } from "../../comun/rutas.ts";
 import { useAgenteSeguido } from "../../comun/useAgenteSeguido.ts";
 import { LayoutSmartsales } from "../../comun/componentes/LayoutSmartsales.tsx";
 import { TarjetaTarea } from "../../comun/componentes/TarjetaTarea.tsx";
-import { enlaceEmail, enlaceLlamar, enlaceWhatsapp, textoEstadoTrato } from "../../clientes/dominio.ts";
+import { AccionesContacto } from "../../comun/componentes/AccionesContacto.tsx";
+import { TarjetaTrato } from "../../comun/componentes/TarjetaTrato.tsx";
+import { enlaceEmail, enlaceLlamar, enlaceWhatsapp } from "../../clientes/dominio.ts";
 import { getNombreCliente } from "../../nueva_tarea/infraestructura.ts";
 import { Contacto, EventoContacto, FormularioContacto, NotaContacto, TratoContacto } from "../diseño.ts";
 import { accesoCompleto, edicionParaAPI, erroresEdicion, formularioEdicion, visiblesPara } from "../dominio.ts";
@@ -30,22 +32,8 @@ import {
 import { CamposContacto } from "./CamposContacto.tsx";
 import "./Contacto.css";
 
-const euros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
 const fecha = (iso: string | null) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateString("es-ES") : "—");
-
-const AccionContacto = ({ href, icono, texto }: { href: string | null; icono: string; texto: string }) =>
-    href ? (
-        <a className="accion" href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">
-            <QIcono nombre={icono} />
-            <span>{texto}</span>
-        </a>
-    ) : (
-        <span className="accion deshabilitada">
-            <QIcono nombre={icono} />
-            <span>{texto}</span>
-        </span>
-    );
 
 const Dato = ({ titulo, children }: { titulo: string; children: ReactNode }) => (
     <div className="dato">
@@ -163,17 +151,21 @@ export const FichaContacto = () => {
     const tareasVisibles = visiblesPara(tareas, usuario);
 
     return (
-        <LayoutSmartsales>
+        // Mientras se editan los datos, el "Volver" de arriba cancela la edición (como "Cancelar").
+        <LayoutSmartsales alVolver={edicion ? () => setEdicion(null) : undefined}>
             <div className="Contacto">
+                <QCargando visible={procesando} mensaje="Procesando…" />
                 <header>
                     <h1>{contacto.nombre}</h1>
                 </header>
 
-                <nav className="acciones-contacto" aria-label="Contactar">
-                    <AccionContacto href={enlaceLlamar(contacto.telefono)} icono="telefono" texto="Llamar" />
-                    <AccionContacto href={enlaceEmail(contacto.email)} icono="correo" texto="Email" />
-                    <AccionContacto href={enlaceWhatsapp(contacto.telefono)} icono="whatsapp" texto="WhatsApp" />
-                </nav>
+                <AccionesContacto
+                    acciones={[
+                        { icono: "telefono", texto: "Llamar", href: enlaceLlamar(contacto.telefono) },
+                        { icono: "correo", texto: "Email", href: enlaceEmail(contacto.email) },
+                        { icono: "whatsapp", texto: "WhatsApp", href: enlaceWhatsapp(contacto.telefono) },
+                    ]}
+                />
 
                 <section className="tarjeta">
                     {edicion ? (
@@ -260,15 +252,10 @@ export const FichaContacto = () => {
                                 />
                             </header>
                             {tratosVisibles.length === 0 && <p className="vacio">Sin tratos</p>}
-                            <ul className="lista">
+                            <ul className="tratos">
                                 {tratosVisibles.map((trato) => (
                                     <li key={trato.id}>
-                                        <Link to={rutasSmartsales.trato(trato.id)}>
-                                            <strong>{trato.titulo}</strong>
-                                            <span className="secundario">
-                                                {textoEstadoTrato(trato.estado)} · {euros.format(trato.valor)} · {fecha(trato.fecha)}
-                                            </span>
-                                        </Link>
+                                        <TarjetaTrato trato={trato} />
                                     </li>
                                 ))}
                             </ul>
@@ -317,25 +304,25 @@ export const FichaContacto = () => {
 
                 {acceso && (
                     <div className="borrar">
-                        <QBoton variante="borde" onClick={() => setConfirmarBorrado(true)}>
+                        <QBoton variante="borde" destructivo onClick={() => setConfirmarBorrado(true)}>
                             Borrar contacto
                         </QBoton>
                     </div>
                 )}
 
-                <QModal nombre="borrar_contacto" titulo="Borrar contacto" abierto={confirmarBorrado} onCerrar={() => setConfirmarBorrado(false)}>
+                <ModalProcesando procesando={procesando} nombre="borrar_contacto" titulo="Borrar contacto" abierto={confirmarBorrado} onCerrar={() => setConfirmarBorrado(false)}>
                     <div className="dialogo">
                         <p>El contacto se eliminará definitivamente.</p>
                         <div className="acciones">
                             <QBoton variante="borde" onClick={() => setConfirmarBorrado(false)}>
                                 Cancelar
                             </QBoton>
-                            <QBoton deshabilitado={procesando} onClick={() => borrar()}>
+                            <QBoton destructivo deshabilitado={procesando} onClick={() => borrar()}>
                                 Borrar
                             </QBoton>
                         </div>
                     </div>
-                </QModal>
+                </ModalProcesando>
             </div>
         </LayoutSmartsales>
     );

@@ -4,6 +4,7 @@ import { useForm } from "@olula/lib/useForm.js";
 import { useCallback } from "react";
 import { Impresora } from "../diseño.ts";
 import { deleteImpresora } from "../infraestructura.ts";
+import { useTAlmacen } from "#/almacen/i18n/index.ts";
 
 export const BorrarImpresora = ({
     publicar,
@@ -12,6 +13,7 @@ export const BorrarImpresora = ({
     impresora: Impresora;
     publicar: EmitirEvento;
 }) => {
+    const t = useTAlmacen();
     const borrar_ = useCallback(async () => {
         await deleteImpresora(impresora.id);
         publicar("impresora_borrada", impresora.id);
@@ -25,8 +27,8 @@ export const BorrarImpresora = ({
         <QModalConfirmacion
             nombre="borrarImpresora"
             abierto={true}
-            titulo="Borrar impresora"
-            mensaje={`¿Está seguro de que desea borrar la impresora "${impresora.codigo}"?`}
+            titulo={t("impresora.borrarImpresora")}
+            mensaje={t("impresora.estaSeguroDeQueDeseaBorrar", { codigo: impresora.codigo })}
             onCerrar={cancelar}
             onAceptar={borrar}
         />

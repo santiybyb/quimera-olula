@@ -37,9 +37,22 @@ export interface FabricacionArticulo extends Entidad {
     avisos: string[];
 }
 
+/**
+ * Alta o cambio de un componente (plugin `articulos_compuestos`): el artículo componente y la
+ * cantidad por unidad del compuesto. `descripcionComponente` solo es para el autocompletar.
+ */
+export interface ModeloComponente extends Entidad {
+    componenteArticuloId: string;
+    descripcionComponente: string;
+    cantidad: number;
+}
+
 export type CambiosFabricacion = Partial<Pick<FabricacionArticulo, "fabricado" | "tipoProcesoId">>;
 
 export type GetFabricacionArticulo = (id: string) => Promise<FabricacionArticulo>;
 export type GetFabricacionArticulos = (criteria: Criteria) => RespuestaLista<FabricacionArticulo>;
 export type PatchFabricacionArticulo = (id: string, cambios: CambiosFabricacion) => Promise<void>;
 export type PatchTareaComponente = (id: string, componenteId: string, tareaProcesoId: string | null) => Promise<void>;
+export type PostComponente = (id: string, componente: ModeloComponente) => Promise<void>;
+export type PatchComponente = (id: string, componenteId: string, componente: ModeloComponente) => Promise<void>;
+export type DeleteComponente = (id: string, componenteId: string) => Promise<void>;

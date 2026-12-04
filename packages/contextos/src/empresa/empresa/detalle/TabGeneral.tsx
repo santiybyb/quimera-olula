@@ -7,6 +7,7 @@ import { useState } from "react";
 import { CambiarDireccionEmpresa } from "../cambiar_direccion/CambiarDireccionEmpresa.js";
 import { Empresa } from "../diseño.js";
 import "./TabGeneral.css";
+import { useTEmpresa } from "#/empresa/i18n/index.ts";
 
 interface TabGeneralProps {
     form: HookModelo<Empresa>;
@@ -15,6 +16,7 @@ interface TabGeneralProps {
 
 export const TabGeneral = ({ form, publicar }: TabGeneralProps) => {
 
+    const t = useTEmpresa();
     const { uiProps, modelo } = form;
     const [editandoDireccion, setEditandoDireccion] = useState(false);
 
@@ -38,22 +40,22 @@ export const TabGeneral = ({ form, publicar }: TabGeneralProps) => {
     return (
         <div className="TabGeneral">
             <quimera-formulario>
-                <QInput label="Nombre" {...uiProps("nombre")} />
-                <QInput label="Administrador" {...uiProps("administrador")} />
-                <QInput label="CIF / NIF" {...uiProps("cifNif")} />
-                <QInput label="Teléfono" {...uiProps("telefono")} />
-                <QInput label="Email" {...uiProps("email")} />
-                <QInput label="Web" {...uiProps("web")} />
-                <QInput label="Ejercicio" {...uiProps("ejercicioId")} />
+                <QInput label={t("empresa.nombre")} {...uiProps("nombre")} />
+                <QInput label={t("empresa.administrador")} {...uiProps("administrador")} />
+                <QInput label={t("empresa.cifNifEspaciado")} {...uiProps("cifNif")} />
+                <QInput label={t("empresa.telefono")} {...uiProps("telefono")} />
+                <QInput label={t("empresa.email")} {...uiProps("email")} />
+                <QInput label={t("empresa.web")} {...uiProps("web")} />
+                <QInput label={t("empresa.ejercicio")} {...uiProps("ejercicioId")} />
 
                 <section className="TabGeneral-direccion-resumen">
                     <div className="TabGeneral-direccion-resumen-label">
-                        Dirección
+                        {t("empresa.direccion")}
                     </div>
                     <div className="TabGeneral-direccion-resumen-contenido">
                         <span>
                             {direccionSinDefinir
-                                ? "Dirección sin definir"
+                                ? t("empresa.direccionSinDefinir")
                                 : direccionResumen}
                         </span>
                         <QBoton
@@ -61,7 +63,7 @@ export const TabGeneral = ({ form, publicar }: TabGeneralProps) => {
                             variante="texto"
                             onClick={() => setEditandoDireccion(true)}
                         >
-                            Editar
+                            {t("empresa.editar")}
                         </QBoton>
                     </div>
                 </section>

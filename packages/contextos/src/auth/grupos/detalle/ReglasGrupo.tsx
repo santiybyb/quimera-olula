@@ -5,12 +5,14 @@ import { ContextoDetalleGrupo, EstadoDetalleGrupo } from "./diseño.ts";
 import { getMaquina } from "./maquina.ts";
 import { ReglasOrganizadas } from "./Reglas/ReglasOrganizadas.tsx";
 import "./ReglasGrupo.css";
+import { useTAuth } from "#/auth/i18n/index.ts";
 
 export const ReglasGrupo = ({
   grupoSeleccionado,
 }: {
   grupoSeleccionado: Grupo | null;
 }) => {
+  const t = useTAuth();
   const { ctx, emitir } = useMaquina<EstadoDetalleGrupo, ContextoDetalleGrupo>(
     getMaquina,
     {
@@ -35,7 +37,7 @@ export const ReglasGrupo = ({
 
   return (
     <div className="ReglasGrupo">
-      <h2>Reglas{nombreGrupo ? ` ${nombreGrupo}` : ""}</h2>
+      <h2>{nombreGrupo ? t("grupos.reglasDelGrupo", { grupo: nombreGrupo }) : t("grupos.reglas")}</h2>
       <div className="ListaReglas">
         <ReglasOrganizadas
           reglasOrganizadas={ctx.reglasOrganizadas}

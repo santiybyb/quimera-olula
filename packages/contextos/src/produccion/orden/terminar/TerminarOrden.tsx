@@ -4,6 +4,7 @@ import { useContext, useState } from "react";
 import { SelectorTrabajador } from "../../trabajador/SelectorTrabajador.tsx";
 import { OrdenProduccion } from "../diseño.ts";
 import { postTerminarOrden } from "../infraestructura.ts";
+import { useTProduccion } from "#/produccion/i18n/index.ts";
 
 /**
  * «Terminar orden»: inicia y termina en bloque las tareas que faltan, con el trabajador que se
@@ -18,6 +19,7 @@ export const TerminarOrden = ({
     cerrar: () => void;
     recargar: () => Promise<void>;
 }) => {
+    const t = useTProduccion();
     const { intentar } = useContext(ContextoError);
     const [trabajadorId, setTrabajadorId] = useState("");
 
@@ -36,15 +38,15 @@ export const TerminarOrden = ({
         <QModalConfirmacion
             nombre="terminarOrdenProduccion"
             abierto={true}
-            titulo="Terminar orden"
-            mensaje={`Se inician y terminan todas las tareas pendientes de la orden ${orden.id}, se consumen los componentes y entra el producto en el almacén.`}
-            labelAceptar="Terminar orden"
+            titulo={t("orden.terminarOrden")}
+            mensaje={t("orden.textoTerminar", { orden: orden.id })}
+            labelAceptar={t("orden.terminarOrden")}
             onCerrar={cerrar}
             onAceptar={terminar}
         >
             <quimera-formulario>
                 <SelectorTrabajador
-                    label="Trabajador (opcional)"
+                    label={t("orden.trabajadorOpcional")}
                     nombre="trabajadorId"
                     valor={trabajadorId}
                     onChange={(opcion) => setTrabajadorId(opcion?.valor ?? "")}

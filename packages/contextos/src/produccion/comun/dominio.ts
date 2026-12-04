@@ -1,6 +1,7 @@
 /** Utilidades compartidas por los maestros de producción. */
 import { Criteria } from "@olula/lib/diseño.ts";
 import { criteriaDefecto } from "@olula/lib/dominio.ts";
+import { tProduccion } from "#/produccion/i18n/index.ts";
 
 /** Campo de texto vacío. `useModelo` deja en `null` el campo que se borra, aunque su tipo sea `string`. */
 export const sinTexto = (s: string | null | undefined): boolean => !s || s.trim() === "";
@@ -15,9 +16,9 @@ export const motivoTextoNoValido = (
     longitudMaxima: number,
     obligatorio = true,
 ): string | null => {
-    if (sinTexto(valor)) return obligatorio ? `${etiqueta} es obligatorio` : null;
+    if (sinTexto(valor)) return obligatorio ? tProduccion("comun.esObligatorio", { campo: etiqueta }) : null;
     if ((valor ?? "").length > longitudMaxima)
-        return `${etiqueta} admite como máximo ${longitudMaxima} caracteres`;
+        return tProduccion("comun.admiteComoMaximo", { campo: etiqueta, maximo: longitudMaxima });
     return null;
 };
 
@@ -68,10 +69,10 @@ export const criteriaTodos: Criteria = { ...criteriaDefecto, orden: ["id", "ASC"
 export const motivoNumeroNoValido = (valor: unknown, etiqueta: string, minimo = 0): string | null => {
     if (valor === null || valor === undefined || valor === "") return null;
     const numero = Number(valor);
-    if (Number.isNaN(numero)) return `${etiqueta} ha de ser un número`;
-    if (numero < minimo) return `${etiqueta} no puede ser menor que ${minimo}`;
+    if (Number.isNaN(numero)) return tProduccion("comun.haDeSerUnNumero", { campo: etiqueta });
+    if (numero < minimo) return tProduccion("comun.noPuedeSerMenorQue", { campo: etiqueta, minimo });
     return null;
 };
 
 /** Texto de un booleano para las tablas: "Sí" o vacío. */
-export const siONada = (valor: unknown): string => (comoBooleano(valor) ? "Sí" : "");
+export const siONada = (valor: unknown): string => (comoBooleano(valor) ? tProduccion("comun.si") : "");

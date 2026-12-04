@@ -7,6 +7,7 @@ import { FormTareaProceso, TareaProceso, TipoProceso } from "../diseño.ts";
 import { esSecuencial, formDesdeTarea, marcasTarea, nuevaTareaProcesoVacia } from "../dominio.ts";
 import { deleteTareaProceso, patchTareaProceso, postTareaProceso } from "../infraestructura.ts";
 import { ModalTareaProceso } from "./ModalTareaProceso.tsx";
+import { useTProduccion } from "../../i18n/index.ts";
 
 type Edicion = { titulo: string; tareaId: string | null; inicial: FormTareaProceso };
 
@@ -18,6 +19,7 @@ export const TareasTipoProceso = ({
     tipo: TipoProceso;
     recargar: () => Promise<void>;
 }) => {
+    const t = useTProduccion();
     const { intentar } = useContext(ContextoError);
     const [edicion, setEdicion] = useState<Edicion | null>(null);
     const secuencial = esSecuencial(tipo);
@@ -30,28 +32,28 @@ export const TareasTipoProceso = ({
         await recargar();
     };
 
-    const quitar = (t: TareaProceso) => async () => {
-        await intentar(() => deleteTareaProceso(tipo.id, t.id));
+    const quitar = (x: TareaProceso) => async () => {
+        await intentar(() => deleteTareaProceso(tipo.id, x.id));
         await recargar();
     };
 
     const metaTabla: MetaTabla<TareaProceso> = [
-        { id: "orden", cabecera: "Orden", ancho: "8%" },
-        { id: "codigo", cabecera: "Código", estilo: "secundario" },
-        { id: "descripcion", cabecera: "Descripción", estilo: "destacado" },
-        { id: "tipoTarea", cabecera: "Tipo de tarea", render: (t) => t.tipoTarea || t.tipoTareaId },
-        { id: "marcas", cabecera: "Marcas", render: marcasTarea },
+        { id: "orden", cabecera: t("comun.orden"), ancho: "8%" },
+        { id: "codigo", cabecera: t("comun.codigo"), estilo: "secundario" },
+        { id: "descripcion", cabecera: t("comun.descripcion"), estilo: "destacado" },
+        { id: "tipoTarea", cabecera: t("tipo_proceso.tipoDeTarea"), render: (x) => x.tipoTarea || x.tipoTareaId },
+        { id: "marcas", cabecera: t("tipo_proceso.marcas"), render: marcasTarea },
         {
             id: "acciones",
             cabecera: "",
-            render: (t) => (
+            render: (x) => (
                 <div className="maestro-botones">
                     <QBoton variante="texto" tamaño="pequeño"
-                        onClick={() => setEdicion({ titulo: `Cambiar tarea ${t.codigo}`, tareaId: t.id, inicial: formDesdeTarea(t) })}>
-                        Editar
+                        onClick={() => setEdicion({ titulo: t("tipo_proceso.cambiarTarea", { codigo: x.codigo }), tareaId: x.id, inicial: formDesdeTarea(x) })}>
+                        {t("comun.editar")}
                     </QBoton>
-                    <QBoton variante="texto" tamaño="pequeño" destructivo onClick={quitar(t)}>
-                        Quitar
+                    <QBoton variante="texto" tamaño="pequeño" destructivo onClick={quitar(x)}>
+                        {t("comun.quitar")}
                     </QBoton>
                 </div>
             ),
@@ -61,9 +63,9 @@ export const TareasTipoProceso = ({
     return (
         <div className="TareasTipoProceso">
             <div className="cabecera-rejilla">
-                <h3>Tareas</h3>
-                <QBoton onClick={() => setEdicion({ titulo: "Añadir tarea", tareaId: null, inicial: nuevaTareaProcesoVacia() })}>
-                    Añadir tarea
+                <h3>{t("tipo_proceso.tareas")}</h3>
+                <QBoton onClick={() => setEdicion({ titulo: t("tipo_proceso.anadirTarea"), tareaId: null, inicial: nuevaTareaProcesoVacia() })}>
+                    {t("tipo_proceso.anadirTarea")}
                 </QBoton>
             </div>
             <QTabla<TareaProceso> metaTabla={metaTabla} datos={tipo.tareas} cargando={false} orden={[]} />

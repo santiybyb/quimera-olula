@@ -4,8 +4,10 @@ import { useForm } from "@olula/lib/useForm.js";
 import { useCallback } from "react";
 import { Tenant } from "../diseño.js";
 import { deleteBdTenant } from "../infraestructura.js";
+import { useTSaas } from "../../i18n/index.ts";
 
 export const EliminarBdTenant = ({ publicar, tenant }: { tenant: Tenant; publicar: EmitirEvento }) => {
+    const t = useTSaas();
     const eliminar_ = useCallback(
         async () => {
             await deleteBdTenant(tenant.id);
@@ -21,9 +23,9 @@ export const EliminarBdTenant = ({ publicar, tenant }: { tenant: Tenant; publica
         <QModalConfirmacion
             nombre="eliminarBdTenant"
             abierto={true}
-            titulo="Eliminar base de datos"
-            mensaje={`ATENCIÓN: se eliminará de forma IRREVERSIBLE la base de datos "${tenant.nombreBd}" de "${tenant.nombre}".\nSolo es posible una vez transcurrido el periodo de retención. Asegúrese de haber exportado los datos.`}
-            labelAceptar="Eliminar definitivamente"
+            titulo={t("tenant.eliminarBdTitulo")}
+            mensaje={t("tenant.eliminarBdMensaje", { bd: tenant.nombreBd, nombre: tenant.nombre })}
+            labelAceptar={t("tenant.eliminarDefinitivamente")}
             destructivo
             onCerrar={cancelar}
             onAceptar={eliminar}

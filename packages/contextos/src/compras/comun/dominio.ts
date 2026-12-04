@@ -1,7 +1,28 @@
 import { ConfigWidgets } from "@olula/componentes/index.js";
-import { formatearFechaDate } from "@olula/lib/dominio.ts";
+import { FactoryObj } from "@olula/lib/factory_ctx.tsx";
+import { Modelo } from "@olula/lib/diseño.ts";
+import { formatearFechaDate, MetaModelo } from "@olula/lib/dominio.ts";
 import { tCompras } from "#/compras/i18n/index.ts";
 import { ArticuloDeLinea, ArticuloDeLineaConTipo, TipoArticuloLinea } from "./diseño.ts";
+
+/** Decimales del coste de compra por defecto; un app los cambia con el slot `decimales_coste`. */
+export const DECIMALES_COSTE = 2;
+
+/** Decimales del coste de compra en esta app (slot `decimales_coste` de la factory de Compras). */
+export const decimalesCoste = (): number =>
+    (FactoryObj.app.Compras?.decimales_coste as number | undefined) ?? DECIMALES_COSTE;
+
+/** El metamodelo con los decimales del coste de la app en el campo `campo`. */
+export const conDecimalesCoste = <T extends Modelo>(
+    meta: MetaModelo<T>,
+    campo: keyof T & string,
+): MetaModelo<T> => ({
+    ...meta,
+    campos: {
+        ...meta.campos,
+        [campo]: { ...meta.campos?.[campo], decimales: decimalesCoste() },
+    },
+});
 
 export const getTipoArticulo = (linea: ArticuloDeLinea): TipoArticuloLinea =>
     linea.referencia

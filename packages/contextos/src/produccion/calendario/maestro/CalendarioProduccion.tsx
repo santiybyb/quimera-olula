@@ -11,16 +11,17 @@ import { motivoRangoNoValido, rangoMes } from "../dominio.ts";
 import { GenerarCalendario } from "../generar/GenerarCalendario.tsx";
 import { getCalendarioRango } from "../infraestructura.ts";
 import "./CalendarioProduccion.css";
+import { tProduccion, useTProduccion } from "../../i18n/index.ts";
 
 const metaTabla: MetaTabla<DiaCalendario> = [
-    { id: "fecha", cabecera: "Fecha", render: (d) => fechaDdMmAaaa(d.fecha) },
-    { id: "descripcion", cabecera: "Día" },
-    { id: "horario", cabecera: "Horario", render: (d) => d.horario || d.horarioId || "No laborable" },
-    { id: "horaEntradaManana", cabecera: "Entrada mañana" },
-    { id: "horaSalidaManana", cabecera: "Salida mañana" },
-    { id: "horaEntradaTarde", cabecera: "Entrada tarde" },
-    { id: "horaSalidaTarde", cabecera: "Salida tarde" },
-    { id: "tiempo", cabecera: "Tiempo", render: (d) => tiempoEnHorasMinutos(d.tiempo) },
+    { id: "fecha", get cabecera() { return tProduccion("comun.fecha"); }, render: (d) => fechaDdMmAaaa(d.fecha) },
+    { id: "descripcion", get cabecera() { return tProduccion("calendario.dia"); } },
+    { id: "horario", get cabecera() { return tProduccion("calendario.horario"); }, render: (d) => d.horario || d.horarioId || tProduccion("calendario.noLaborable") },
+    { id: "horaEntradaManana", get cabecera() { return tProduccion("comun.entradaManana"); } },
+    { id: "horaSalidaManana", get cabecera() { return tProduccion("comun.salidaManana"); } },
+    { id: "horaEntradaTarde", get cabecera() { return tProduccion("comun.entradaTarde"); } },
+    { id: "horaSalidaTarde", get cabecera() { return tProduccion("comun.salidaTarde"); } },
+    { id: "tiempo", get cabecera() { return tProduccion("comun.tiempo"); }, render: (d) => tiempoEnHorasMinutos(d.tiempo) },
 ];
 
 type Modal = { tipo: "generar" } | { tipo: "cambiar"; dia: DiaCalendario } | null;
@@ -31,6 +32,7 @@ type Modal = { tipo: "generar" } | { tipo: "cambiar"; dia: DiaCalendario } | nul
  * de un rango a partir de los horarios de diario, sábado y domingo.
  */
 export const CalendarioProduccion = () => {
+    const t = useTProduccion();
     const { intentar } = useContext(ContextoError);
     const [rango, setRango] = useState(() => rangoMes(new Date()));
     const [dias, setDias] = useState<DiaCalendario[]>([]);
@@ -58,7 +60,7 @@ export const CalendarioProduccion = () => {
 
     const generado = (r: ResultadoGeneracion) => {
         setModal(null);
-        setAviso(`Generados ${r.dias} días del ${fechaDdMmAaaa(r.desde)} al ${fechaDdMmAaaa(r.hasta)}.`);
+        setAviso(t("calendario.generados", { dias: r.dias, desde: fechaDdMmAaaa(r.desde), hasta: fechaDdMmAaaa(r.hasta) }));
         setRango({ desde: r.desde, hasta: r.hasta });
     };
 
@@ -71,14 +73,14 @@ export const CalendarioProduccion = () => {
 
     return (
         <div className="CalendarioProduccion">
-            <h2>Calendario laboral</h2>
+            <h2>{t("calendario.titulo")}</h2>
             <div className="calendario-filtros">
-                <QDate label="Desde" nombre="desde" valor={rango.desde}
+                <QDate label={t("comun.desde")} nombre="desde" valor={rango.desde}
                     onChange={(desde) => setRango((r) => ({ ...r, desde }))} />
-                <QDate label="Hasta" nombre="hasta" valor={rango.hasta}
+                <QDate label={t("comun.hasta")} nombre="hasta" valor={rango.hasta}
                     onChange={(hasta) => setRango((r) => ({ ...r, hasta }))} />
                 <div className="maestro-botones">
-                    <QBoton onClick={() => setModal({ tipo: "generar" })}>Generar calendario</QBoton>
+                    <QBoton onClick={() => setModal({ tipo: "generar" })}>{t("calendario.generarCalendario")}</QBoton>
                 </div>
             </div>
             {(motivo || aviso) && <p className="calendario-aviso">{motivo ?? aviso}</p>}
@@ -93,8 +95,8 @@ export const CalendarioProduccion = () => {
                     />
                     <p className="calendario-resumen">
                         {dias.length === 0 && !cargando
-                            ? "No hay días generados en estas fechas."
-                            : `${dias.length} días, ${dias.filter((d) => d.horarioId).length} laborables, ${tiempoEnHorasMinutos(tiempoTotal)} h de trabajo.`}
+                            ? t("calendario.sinDias")
+                            : t("calendario.resumen", { dias: dias.length, laborables: dias.filter((d) => d.horarioId).length, tiempo: tiempoEnHorasMinutos(tiempoTotal) })}
                     </p>
                 </>
             )}

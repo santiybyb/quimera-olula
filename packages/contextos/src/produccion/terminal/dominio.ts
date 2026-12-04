@@ -11,6 +11,7 @@ import {
     TramoTerminal,
     TrabajadorLeido,
 } from "./diseño.ts";
+import { tProduccion } from "#/produccion/i18n/index.ts";
 
 // ---------------------------------------------------------------------------------------------
 // Códigos leídos y atajos del teclado numérico (`formatearCodigo` y `lanzarTarea` de Eneboo)
@@ -56,8 +57,11 @@ export const atajoOperario = (tecla: string): ResultadoAtajo =>
 
 /** Por qué no vale el operario leído, o `null` si vale. */
 export const motivoOperarioNoValido = (t: TrabajadorLeido): string | null => {
-    if (!t.existe) return `El operario ${t.codigo} no existe`;
-    if (t.deBaja) return `El operario ${t.codigo}${t.nombre ? ` (${t.nombre})` : ""} está de baja`;
+    if (!t.existe) return tProduccion("terminal.operarioNoExiste", { codigo: t.codigo });
+    if (t.deBaja)
+        return t.nombre
+            ? tProduccion("terminal.operarioNombreDeBaja", { codigo: t.codigo, nombre: t.nombre })
+            : tProduccion("terminal.operarioDeBaja", { codigo: t.codigo });
     return null;
 };
 
@@ -82,15 +86,18 @@ export const accionTerminal = (
     switch (tarea.estado) {
         case "PTE":
         case "EN PAUSA": {
-            const verbo = tarea.estado === "PTE" ? "Iniciar" : "Reanudar";
-            return { tipo: "iniciar", texto: tarea.terminaEnUnPaso ? `${verbo} y terminar` : verbo };
+            const pte = tarea.estado === "PTE";
+            const texto = tarea.terminaEnUnPaso
+                ? (pte ? tProduccion("terminal.iniciarYTerminar") : tProduccion("terminal.reanudarYTerminar"))
+                : (pte ? tProduccion("terminal.iniciar") : tProduccion("terminal.reanudar"));
+            return { tipo: "iniciar", texto };
         }
         case "EN CURSO":
-            return { tipo: "consumos", texto: config.usarTramos ? "Declarar producción" : "Declarar y terminar" };
+            return { tipo: "consumos", texto: config.usarTramos ? tProduccion("terminal.declararProduccion") : tProduccion("terminal.declararYTerminar") };
         case "TERMINADA":
-            return { tipo: "ninguna", motivo: `La tarea ${tarea.id} ya está terminada` };
+            return { tipo: "ninguna", motivo: tProduccion("terminal.tareaYaTerminada", { tarea: tarea.id }) };
         default:
-            return { tipo: "ninguna", motivo: `La tarea ${tarea.id} no está activa` };
+            return { tipo: "ninguna", motivo: tProduccion("terminal.tareaNoActiva", { tarea: tarea.id }) };
     }
 };
 
@@ -161,7 +168,7 @@ export const transicionTerminal = (e: EstadoTerminal, ev: EventoTerminal): Estad
         case "operario_leido":
             return { ...e, operario: { codigo: ev.codigo, nombre: ev.nombre }, tarea: null, modo: null, paso: "tarea", mensaje: null };
         case "tarea_leida":
-            if (!e.operario) return { ...e, mensaje: { tipo: "error", texto: "Lea primero el código del operario" } };
+            if (!e.operario) return { ...e, mensaje: { tipo: "error", texto: tProduccion("terminal.leaPrimeroOperario") } };
             return { ...e, tarea: ev.tarea, modo: null, paso: "tarea", mensaje: null };
         case "tarea_recargada":
             return e.tarea && e.tarea.id === ev.tarea.id ? { ...e, tarea: ev.tarea } : e;
@@ -240,11 +247,11 @@ export const anadirLoteLeido = (
 ): ResultadoLoteLeido => {
     const linea = lineas.find((l) => l.componente.componenteId === lote.componenteId);
     if (!lote.componenteId || !linea)
-        return { ok: false, motivo: `El lote ${lote.id} (${lote.articuloId}) no es de ningún componente de esta tarea` };
+        return { ok: false, motivo: tProduccion("terminal.loteNoEsDeComponente", { lote: lote.id, articulo: lote.articuloId }) };
     if (!linea.componente.porLotes)
-        return { ok: false, motivo: `El componente ${linea.componente.articuloId} no se consume por lotes` };
+        return { ok: false, motivo: tProduccion("terminal.componenteNoPorLotes", { articulo: linea.componente.articuloId }) };
     if (linea.lotes.some((l) => l.loteId === lote.id))
-        return { ok: false, motivo: `El lote ${lote.id} ya está leído` };
+        return { ok: false, motivo: tProduccion("terminal.loteYaLeido", { lote: lote.id }) };
     const cantidad = cantidadPropuestaLote(faltaLinea(linea, cantidadTramo), lote.disponible);
     const nueva: LineaConsumo = {
         ...linea,
@@ -282,16 +289,16 @@ export const motivoCantidadTramo = (
     texto: string,
     config: Pick<ConfigTerminal, "decimales" | "maximoTramo">,
 ): string | null => {
-    if (texto.trim() === "") return "Indique la cantidad a fabricar";
+    if (texto.trim() === "") return tProduccion("terminal.indiqueCantidad");
     const cantidad = cantidadDesdeTexto(texto);
-    if (cantidad === null) return "La cantidad a fabricar ha de ser un número";
-    if (cantidad <= 0) return "La cantidad a fabricar ha de ser mayor que cero";
+    if (cantidad === null) return tProduccion("terminal.cantidadNumero");
+    if (cantidad <= 0) return tProduccion("terminal.cantidadMayorQueCero");
     if (decimalesDe(cantidad) > config.decimales)
         return config.decimales === 0
-            ? "La cantidad a fabricar no admite decimales"
-            : `La cantidad a fabricar admite como máximo ${config.decimales} decimales`;
+            ? tProduccion("terminal.cantidadSinDecimales")
+            : tProduccion("terminal.cantidadDecimales", { decimales: config.decimales });
     if (config.maximoTramo !== null && cantidad > config.maximoTramo)
-        return `La cantidad a fabricar no puede pasar de ${formatearCantidad(config.maximoTramo)}`;
+        return tProduccion("terminal.cantidadMaximo", { maximo: formatearCantidad(config.maximoTramo) });
     return null;
 };
 
@@ -311,17 +318,21 @@ export const validarConsumos = (
         if (linea.componente.porLotes) {
             for (const lote of linea.lotes) {
                 const c = cantidadDesdeTexto(lote.cantidad);
-                if (c === null || c <= 0) errores.push(`${ref}: la cantidad del lote ${lote.loteId} ha de ser mayor que cero`);
+                if (c === null || c <= 0) errores.push(tProduccion("terminal.cantidadLoteMayorQueCero", { ref, lote: lote.loteId }));
             }
         } else if (linea.cantidad !== null) {
             const c = cantidadDesdeTexto(linea.cantidad);
-            if (c === null || c < 0) errores.push(`${ref}: la cantidad consumida ha de ser un número no negativo`);
+            if (c === null || c < 0) errores.push(tProduccion("terminal.cantidadConsumidaNoNegativa", { ref }));
         }
         if (!motivo && lineaBajoMinimo(linea, cantidad)) {
             const previsto = previstoTramo(cantidad, linea.componente);
             bajoMinimo.push(
-                `${ref}: ${formatearCantidad(consumoLinea(linea, cantidad))} de ${formatearCantidad(previsto)} previstos ` +
-                `(mínimo ${formatearCantidad(linea.componente.minimo)} %)`,
+                tProduccion("terminal.bajoMinimo", {
+                    ref,
+                    consumo: formatearCantidad(consumoLinea(linea, cantidad)),
+                    previsto: formatearCantidad(previsto),
+                    minimo: formatearCantidad(linea.componente.minimo),
+                }),
             );
         }
     }
@@ -396,11 +407,11 @@ export const cantidadPropuestaTramo = (pendiente: number, config: Pick<ConfigTer
 // ---------------------------------------------------------------------------------------------
 
 const PREFIJOS_ESTADO: Record<number, string> = {
-    400: "No válido",
-    403: "Sin permiso",
-    404: "No encontrado",
-    409: "No se puede",
-    422: "Faltan datos",
+    get 400() { return tProduccion("terminal.noValido"); },
+    get 403() { return tProduccion("terminal.sinPermiso"); },
+    get 404() { return tProduccion("terminal.noEncontrado"); },
+    get 409() { return tProduccion("terminal.noSePuede"); },
+    get 422() { return tProduccion("terminal.faltanDatos"); },
 };
 
 /**
@@ -409,7 +420,7 @@ const PREFIJOS_ESTADO: Record<number, string> = {
  */
 export const textoError = (error: unknown): string => {
     const e = (error ?? {}) as { estado?: number; descripcion?: unknown; message?: string; nombre?: string };
-    let motivo = typeof e.descripcion === "string" ? e.descripcion : e.message ?? e.nombre ?? "Error";
+    let motivo = typeof e.descripcion === "string" ? e.descripcion : e.message ?? e.nombre ?? tProduccion("terminal.error");
     try {
         const json = JSON.parse(motivo);
         const detalle = json?.detail ?? json?.descripcion ?? json;

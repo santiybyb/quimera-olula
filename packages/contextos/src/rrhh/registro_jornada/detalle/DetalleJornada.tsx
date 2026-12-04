@@ -14,6 +14,8 @@ import { PausasJornada } from "../pausas/PausasJornada.tsx";
 import "./DetalleJornada.css";
 import { ContextoDetalleJornada, jornadaVacia, metaJornada } from "./diseño.ts";
 import { getMaquina } from "./maquina.ts";
+import { textoEstadoJornada } from "#/rrhh_comun/dominio.ts";
+import { useTRrhh } from "#/rrhh_comun/i18n/index.ts";
 
 const ESTADOS_PAUSAS = ["BORRADOR", "CREANDO_PAUSA", "EDITANDO_PAUSA", "BORRANDO_PAUSA"];
 
@@ -24,6 +26,7 @@ export const DetalleJornada = ({
     id?: string;
     publicar?: EmitirEvento;
 }) => {
+    const t = useTRrhh();
     const contextoInicial: ContextoDetalleJornada = {
         estado: "INICIAL",
         jornada: jornadaVacia,
@@ -57,7 +60,7 @@ export const DetalleJornada = ({
     const { estado, jornada } = ctx;
 
     const titulo = (j: Entidad) =>
-        `Jornada ${formatearFechaDate(j.fecha as Date)} — ${j.estado as string}`;
+        t("jornada.tituloJornada", { fecha: formatearFechaDate(j.fecha as Date), estado: textoEstadoJornada(j.estado as string) });
 
     return (
         <Detalle
@@ -70,21 +73,21 @@ export const DetalleJornada = ({
             <div className="DetalleJornada">
                 <quimera-formulario>
                     <QInput
-                        label="Hora de entrada"
+                        label={t("jornada.horaDeEntrada")}
                         {...uiProps("horaEntrada")}
                     />
                     <QInput
-                        label="Hora de salida"
+                        label={t("jornada.horaDeSalida")}
                         {...uiProps("horaSalida")}
                     />
                     <QInput
-                        label="Duración"
+                        label={t("jornada.duracion")}
                         nombre="minutosJornada"
                         valor={minutosAHorasMinutos(jornada.minutosJornada)}
                         soloLectura
                     />
                     <QInput
-                        label="Observaciones"
+                        label={t("jornada.observaciones")}
                         {...uiProps("observaciones")}
                     />
                 </quimera-formulario>
@@ -93,11 +96,11 @@ export const DetalleJornada = ({
                     <div className="botones maestro-botones">
                         {jornada.estadoBorrador === "CERRADA" && (
                             <QBoton onClick={() => emitir("aprobar_solicitado")}>
-                                Aprobar
+                                {t("jornada.aprobar")}
                             </QBoton>
                         )}
                         <QBoton onClick={() => emitir("anular_solicitado")}>
-                            Anular
+                            {t("jornada.anular")}
                         </QBoton>
                     </div>
                 )}
@@ -105,7 +108,7 @@ export const DetalleJornada = ({
                 {estado === "APROBADA" && (
                     <div className="botones maestro-botones">
                         <QBoton onClick={() => emitir("anular_solicitado")}>
-                            Anular
+                            {t("jornada.anular")}
                         </QBoton>
                     </div>
                 )}

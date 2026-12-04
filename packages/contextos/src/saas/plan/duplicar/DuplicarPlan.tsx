@@ -10,6 +10,7 @@ import { metaNuevoPlan, nuevoPlanVacio } from "../crear/crear.js";
 import { Plan } from "../diseño.js";
 import { duplicarPlan } from "../dominio.js";
 import { putPlan } from "../infraestructura.js";
+import { useTSaas } from "../../i18n/index.ts";
 
 /** Pide id y nombre nuevos y crea una copia del plan (sin publicar ni destacar). */
 export const DuplicarPlan = ({
@@ -21,6 +22,7 @@ export const DuplicarPlan = ({
     plan: Plan;
     idsExistentes: string[];
 }) => {
+    const t = useTSaas();
     const meta = useMemo(() => metaNuevoPlan(idsExistentes), [idsExistentes]);
     const { modelo, uiProps, valido } = useModelo(meta, nuevoPlanVacio);
 
@@ -37,13 +39,13 @@ export const DuplicarPlan = ({
     const focus = useFocus();
 
     return (
-        <QModal abierto={true} nombre="duplicarPlan" titulo={`Duplicar el plan ${plan.nombre}`} onCerrar={cancelar}>
+        <QModal abierto={true} nombre="duplicarPlan" titulo={t("plan.duplicarTitulo", { nombre: plan.nombre })} onCerrar={cancelar}>
             <quimera-formulario>
-                <QInput label="Identificador del nuevo plan" {...uiProps("id")} ref={focus} />
-                <QInput label="Nombre del nuevo plan" {...uiProps("nombre")} />
+                <QInput label={t("plan.idNuevo")} {...uiProps("id")} ref={focus} />
+                <QInput label={t("plan.nombreNuevo")} {...uiProps("nombre")} />
             </quimera-formulario>
             <div className="botones maestro-botones">
-                <QBoton onClick={duplicar} deshabilitado={!valido}>Duplicar</QBoton>
+                <QBoton onClick={duplicar} deshabilitado={!valido}>{t("plan.duplicar")}</QBoton>
             </div>
         </QModal>
     );

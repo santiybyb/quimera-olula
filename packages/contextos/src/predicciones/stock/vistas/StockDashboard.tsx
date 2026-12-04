@@ -20,6 +20,7 @@ import {
 } from "../infraestructura.ts";
 import { GraficoCoberturaSubfamilia, GraficoRiesgoStock } from "./graficos_stock.tsx";
 import "./stock_dashboard.css";
+import { tPredicciones, useTPredicciones } from "#/predicciones/i18n/index.ts";
 
 type AccionStock = {
     texto: string;
@@ -34,7 +35,7 @@ const accionesPorEstado = (
 ): AccionStock[] => {
     const acciones: AccionStock[] = [
         {
-            texto: "Ver stock",
+            texto: tPredicciones("stock.verStock"),
             icono: "ver",
             onClick: () => navigate("/almacen/transferencias"),
             variante: "texto",
@@ -43,7 +44,7 @@ const accionesPorEstado = (
 
     if (estado === "critico" || estado === "bajo") {
         acciones.unshift({
-            texto: "Pedir stock",
+            texto: tPredicciones("stock.pedirStock"),
             icono: "carrito",
             onClick: () => navigate("/ventas/pedido"),
             variante: "borde",
@@ -52,7 +53,7 @@ const accionesPorEstado = (
 
     if (estado === "exceso") {
         acciones.unshift({
-            texto: "Crear promoción",
+            texto: tPredicciones("stock.crearPromocion"),
             icono: "crear",
             onClick: () => navigate("/ventas/presupuesto"),
             variante: "borde",
@@ -61,7 +62,7 @@ const accionesPorEstado = (
 
     if (estado === "normal") {
         acciones.unshift({
-            texto: "Nuevo pedido",
+            texto: tPredicciones("stock.nuevoPedido"),
             icono: "añadir",
             onClick: () => navigate("/ventas/pedido"),
             variante: "texto",
@@ -72,30 +73,30 @@ const accionesPorEstado = (
 };
 
 const crearMetaTablaStock = (navigate: (url: string) => void): MetaTabla<AnalisisStock> => [
-    { id: "referencia", cabecera: "Referencia" },
-    { id: "subfamilia", cabecera: "Subfamilia" },
-    { id: "familia", cabecera: "Familia" },
+    { id: "referencia", get cabecera() { return tPredicciones("stock.referencia"); } },
+    { id: "subfamilia", get cabecera() { return tPredicciones("stock.subfamilia"); } },
+    { id: "familia", get cabecera() { return tPredicciones("stock.familia"); } },
     {
         id: "stockActual",
-        cabecera: "Stock",
+        get cabecera() { return tPredicciones("stock.stock"); },
         tipo: "numero",
         render: (e) => Math.round(e.stockActual ?? 0).toLocaleString(),
     },
     {
         id: "ventasPrediccionSemanal",
-        cabecera: "Pred. semanal",
+        get cabecera() { return tPredicciones("stock.predSemanal"); },
         tipo: "numero",
         render: (e) => Math.round(e.ventasPrediccionSemanal ?? 0).toLocaleString(),
     },
     {
         id: "coberturaSemanas",
-        cabecera: "Cobertura (sem.)",
+        get cabecera() { return tPredicciones("stock.coberturaSem"); },
         tipo: "numero",
-        render: (e) => (e.coberturaSemanas ?? 0) >= 999 ? "Sin venta" : (e.coberturaSemanas ?? 0).toFixed(1),
+        render: (e) => (e.coberturaSemanas ?? 0) >= 999 ? tPredicciones("stock.sinVenta") : (e.coberturaSemanas ?? 0).toFixed(1),
     },
     {
         id: "estado",
-        cabecera: "Estado",
+        get cabecera() { return tPredicciones("stock.estado"); },
         render: (e) => (
             <span className={`stock-estado stock-estado--${e.estado}`}>
                 {ETIQUETAS_ESTADO[e.estado]}
@@ -104,7 +105,7 @@ const crearMetaTablaStock = (navigate: (url: string) => void): MetaTabla<Analisi
     },
     {
         id: "id",
-        cabecera: "Acciones",
+        get cabecera() { return tPredicciones("stock.acciones"); },
         ancho: "220px",
         render: (e) => (
             <div className="stock-acciones" onClick={(ev) => ev.stopPropagation()}>
@@ -167,6 +168,7 @@ const aplicarCriteria = (datos: AnalisisStock[], criteria: Criteria): { datos: A
 };
 
 export const StockDashboard = () => {
+    const t = useTPredicciones();
     const navigate = useNavigate();
     const [analisis, setAnalisis] = useState<AnalisisStock[]>([]);
     const [cargando, setCargando] = useState(true);
@@ -200,26 +202,26 @@ export const StockDashboard = () => {
 
     return (
         <div className="stock-dashboard">
-            <h1>Análisis de Stock vs Predicciones</h1>
+            <h1>{t("stock.analisisDeStock")}</h1>
 
             <div className="stock-dashboard-tarjetas">
-                {tarjetas.map((t) => (
+                {tarjetas.map((tarjeta) => (
                     <QTarjetaResumen
-                        key={t.titulo}
-                        titulo={t.titulo}
-                        valor={t.valor}
-                        icono={t.icono}
-                        comparacion={t.comparacion}
+                        key={tarjeta.titulo}
+                        titulo={tarjeta.titulo}
+                        valor={tarjeta.valor}
+                        icono={tarjeta.icono}
+                        comparacion={tarjeta.comparacion}
                     />
                 ))}
             </div>
 
             <div className="stock-dashboard-fila">
                 <div className="stock-dashboard-seccion stock-dashboard-fila-principal">
-                    <h2>Referencias con menor cobertura</h2>
+                    <h2>{t("stock.referenciasMenorCobertura")}</h2>
                     <div className="stock-dashboard-grafico">
                         {cargando ? (
-                            <div className="stock-dashboard-grafico-cargando">Cargando datos...</div>
+                            <div className="stock-dashboard-grafico-cargando">{t("stock.cargandoDatos")}</div>
                         ) : (
                             <GraficoRiesgoStock datos={analisis} />
                         )}
@@ -227,10 +229,10 @@ export const StockDashboard = () => {
                 </div>
 
                 <div className="stock-dashboard-seccion stock-dashboard-fila-secundaria">
-                    <h2>Cobertura media por subfamilia</h2>
+                    <h2>{t("stock.coberturaMediaPorSubfamilia")}</h2>
                     <div className="stock-dashboard-grafico">
                         {cargando ? (
-                            <div className="stock-dashboard-grafico-cargando">Cargando datos...</div>
+                            <div className="stock-dashboard-grafico-cargando">{t("stock.cargandoDatos")}</div>
                         ) : (
                             <GraficoCoberturaSubfamilia datos={resumenSubfamilia} />
                         )}
@@ -239,7 +241,7 @@ export const StockDashboard = () => {
             </div>
 
             <div className="stock-dashboard-seccion">
-                <h2>Detalle por referencia</h2>
+                <h2>{t("stock.detallePorReferencia")}</h2>
                 <Listado<AnalisisStock>
                     metaTabla={metaTablaStock}
                     criteriaInicial={criteriaInicial}

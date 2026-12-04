@@ -23,6 +23,7 @@ import {
 } from "../dominio.js";
 import { BarraRejillaPlan, SelectorSegmentado } from "./BarraRejillaPlan.js";
 import "./TabModulosPlan.css";
+import { tSaas, useTSaas } from "../../i18n/index.ts";
 
 const CATEGORIAS: CategoriaModulo[] = ["contexto", "plugin", "servicio"];
 
@@ -40,6 +41,7 @@ export const TabModulosPlan = ({
     modulos: ModuloCatalogo[];
     onChange: (plan: Plan) => void;
 }) => {
+    const t = useTSaas();
     const [texto, setTexto] = useState("");
     const [filtro, setFiltro] = useState<FiltroModo>("todos");
     const [abierto, setAbierto] = useState<string | null>(null);
@@ -52,7 +54,7 @@ export const TabModulosPlan = ({
             <BarraRejillaPlan nombre="modulos" texto={texto} onTexto={setTexto} filtro={filtro} onFiltro={setFiltro}
                 etiquetas={etiquetaFiltroModo} recuento={recuento} />
 
-            {visibles.length === 0 && <p className="rejilla-plan-vacia">Ningún módulo coincide con la búsqueda.</p>}
+            {visibles.length === 0 && <p className="rejilla-plan-vacia">{t("plan.ningunModulo")}</p>}
 
             {CATEGORIAS.map((categoria) => {
                 const deCategoria = modulosDeCategoria(visibles, categoria);
@@ -63,7 +65,7 @@ export const TabModulosPlan = ({
                     <section key={categoria}>
                         <h4>
                             {etiquetaCategoria[categoria]}
-                            <span className="recuento-categoria">{incluidos} de {todos.length} incluidos</span>
+                            <span className="recuento-categoria">{t("plan.incluidosDe", { incluidos, total: todos.length })}</span>
                         </h4>
                         <div className="rejilla-plan">
                             {deCategoria.map((modulo) => {
@@ -86,7 +88,7 @@ export const TabModulosPlan = ({
 const textoEstado = (pm: PlanModulo, modulo: ModuloCatalogo): string => {
     if (pm.modo !== "extra") return etiquetaModo[pm.modo];
     const precio = precioExtraEfectivo(pm, modulo);
-    return precio ? `Extra · ${formatearImporte(precio.mensual)}/mes` : etiquetaModo.extra;
+    return precio ? tSaas("plan.extraPrecio", { precio: formatearImporte(precio.mensual) }) : etiquetaModo.extra;
 };
 
 const TarjetaModuloPlan = ({
@@ -106,6 +108,7 @@ const TarjetaModuloPlan = ({
     abierta: boolean;
     onAbrir: () => void;
 }) => {
+    const t = useTSaas();
     const sinCubrir = dependenciasSinCubrir(plan, modulo, modulos);
     const incluido = pm.modo === "incluido";
     return (
@@ -114,12 +117,12 @@ const TarjetaModuloPlan = ({
                 <span className="tarjeta-plan-icono"><QIcono nombre={iconoModulo(modulo)} tamaño="lg" /></span>
                 <span className="tarjeta-plan-nombre">{modulo.nombre}</span>
                 <span className="tarjeta-plan-estado">
-                    {sinCubrir.length > 0 && <span className="aviso-dependencia" title={`Necesita: ${sinCubrir.join(", ")}`}>!</span>}
+                    {sinCubrir.length > 0 && <span className="aviso-dependencia" title={t("plan.necesita", { lista: sinCubrir.join(", ") })}>!</span>}
                     {textoEstado(pm, modulo)}
                 </span>
             </button>
             <button type="button" role="checkbox" aria-checked={incluido} className="tarjeta-plan-check"
-                aria-label={`Incluir ${modulo.nombre} en el plan`} title={incluido ? "Quitar del plan" : "Incluir en el plan"}
+                aria-label={t("plan.incluirEnPlanNombre", { nombre: modulo.nombre })} title={incluido ? t("plan.quitarDelPlan") : t("plan.incluirEnPlan")}
                 onClick={() => onChange(alternarIncluido(plan, modulo.id, modulos))}>
                 {incluido && <QIcono nombre="check" tamaño="sm" />}
             </button>
@@ -147,38 +150,39 @@ const ConfigModuloPlan = ({
     sinCubrir: string[];
     onChange: (plan: Plan) => void;
 }) => {
+    const t = useTSaas();
     const necesita = modulo.dependeDe.map((id) => modulos.find((m) => m.id === id)?.nombre ?? id);
     return (
         <div className="tarjeta-plan-config">
             {modulo.descripcion && <p className="tarjeta-plan-descripcion">{modulo.descripcion}</p>}
             <p className="tarjeta-plan-detalle">
                 {modulo.contratableSuelto
-                    ? `Suelto: ${formatearImporte(modulo.precio.mensual)}/mes · ${formatearImporte(modulo.precio.anual)}/año`
-                    : "No se contrata suelto: solo puede ir incluido o no disponible"}
-                {necesita.length > 0 && ` · Necesita: ${necesita.join(", ")}`}
+                    ? t("plan.precioSuelto", { mensual: formatearImporte(modulo.precio.mensual), anual: formatearImporte(modulo.precio.anual) })
+                    : t("plan.noSeContrataSuelto")}
+                {necesita.length > 0 && ` · ${t("plan.necesita", { lista: necesita.join(", ") })}`}
             </p>
             {sinCubrir.length > 0 && (
-                <p className="tarjeta-plan-aviso">El plan no ofrece {sinCubrir.join(", ")}, que este módulo necesita.</p>
+                <p className="tarjeta-plan-aviso">{t("plan.noOfrece", { lista: sinCubrir.join(", ") })}</p>
             )}
 
-            <SelectorSegmentado<ModoModulo> etiqueta="Modo" valor={pm.modo}
+            <SelectorSegmentado<ModoModulo> etiqueta={t("plan.modo")} valor={pm.modo}
                 opciones={modosPermitidos(modulo).map((m) => ({ valor: m, descripcion: etiquetaModo[m] }))}
                 onChange={(m) => onChange(cambiarModoModulo(plan, modulo.id, m, modulos))} />
 
             {pm.modo === "extra" && (
                 <div className="tarjeta-plan-precios">
-                    <QInput label="Extra mensual" nombre={`extra_mensual_${modulo.id}`} tipo="moneda" condensado opcional
+                    <QInput label={t("plan.extraMensual")} nombre={`extra_mensual_${modulo.id}`} tipo="moneda" condensado opcional
                         placeholder={modulo.precio.mensual} valor={pm.precio?.mensual ?? ""}
                         onChange={(v) => onChange(cambiarPrecioExtra(plan, modulo.id, "mensual", v))} />
-                    <QInput label="Extra anual" nombre={`extra_anual_${modulo.id}`} tipo="moneda" condensado opcional
+                    <QInput label={t("plan.extraAnual")} nombre={`extra_anual_${modulo.id}`} tipo="moneda" condensado opcional
                         placeholder={modulo.precio.anual} valor={pm.precio?.anual ?? ""}
                         onChange={(v) => onChange(cambiarPrecioExtra(plan, modulo.id, "anual", v))} />
-                    <p className="tarjeta-plan-detalle">Déjalos vacíos para usar el precio suelto del módulo.</p>
+                    <p className="tarjeta-plan-detalle">{t("plan.dejarVacios")}</p>
                 </div>
             )}
 
             {modulo.id === MODULO_MCP && pm.modo !== "no_disponible" && (
-                <SelectorSegmentado<ModoMcp> etiqueta="Modo MCP" valor={pm.opciones.mcpModo ?? "lectura"}
+                <SelectorSegmentado<ModoMcp> etiqueta={t("plan.modoMcp")} valor={pm.opciones.mcpModo ?? "lectura"}
                     opciones={(Object.keys(etiquetaModoMcp) as ModoMcp[]).map((m) => ({ valor: m, descripcion: etiquetaModoMcp[m] }))}
                     onChange={(m) => onChange(cambiarModoMcp(plan, m))} />
             )}

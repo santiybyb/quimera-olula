@@ -12,6 +12,7 @@ import { construirUrlNavegacion } from "#/asistente/dominio.ts";
 import type { AccionNavegacion, EstadoModoVoz } from "#/asistente/diseño.ts";
 import { useModoVoz } from "#/asistente/vistas/modo_voz/useModoVoz.ts";
 import "./AsistenteVoz.css";
+import { useTAsistente } from "#/asistente/i18n/index.ts";
 
 export interface AsistenteVozProps {
     navigate?: (url: string) => void;
@@ -65,6 +66,7 @@ const IconoEstado = ({ estado }: { estado: EstadoModoVoz }) => {
  * respuesta al decir «Oye Olula».
  */
 export const AsistenteVozBase = ({ navigate }: AsistenteVozProps) => {
+    const t = useTAsistente();
     const orbeRef = useRef<HTMLButtonElement>(null);
 
     const onNavegar = useCallback(
@@ -137,29 +139,29 @@ export const AsistenteVozBase = ({ navigate }: AsistenteVozProps) => {
                     {estado === "confirmando" && (
                         <>
                             <button type="button" className="asistente-voz__accion" onClick={() => voz.confirmar(false)}>
-                                <IconX size={14} /> No
+                                <IconX size={14} /> {t("voz.no")}
                             </button>
                             <button
                                 type="button"
                                 className="asistente-voz__accion asistente-voz__accion--principal"
                                 onClick={() => voz.confirmar(true)}
                             >
-                                <IconCheck size={14} /> Sí
+                                <IconCheck size={14} /> {t("voz.si")}
                             </button>
                         </>
                     )}
                     {ESTADOS_CANCELABLES.includes(estado) && estado !== "confirmando" && (
                         <button type="button" className="asistente-voz__accion" onClick={cancelar}>
-                            <IconPlayerStop size={14} /> Parar
+                            <IconPlayerStop size={14} /> {t("voz.parar")}
                         </button>
                     )}
                     {estado === "error" && (
                         <>
                             <button type="button" className="asistente-voz__accion" onClick={voz.reintentar}>
-                                Reintentar
+                                {t("voz.reintentar")}
                             </button>
                             <button type="button" className="asistente-voz__accion" onClick={voz.desactivar}>
-                                Desactivar
+                                {t("voz.desactivar")}
                             </button>
                         </>
                     )}
@@ -171,10 +173,10 @@ export const AsistenteVozBase = ({ navigate }: AsistenteVozProps) => {
                     ref={orbeRef}
                     type="button"
                     className="asistente-voz__orbe"
-                    aria-label="Hablar con el asistente"
+                    aria-label={t("voz.hablarConElAsistente")}
                     aria-keyshortcuts="Control+Shift+Space"
                     title={
-                        voz.pausado ? "Modo voz en pausa: otra pantalla está usando la voz"
+                        voz.pausado ? t("voz.modoVozEnPausa")
                         : estado === "en_espera" ? ayuda
                         : undefined
                     }
@@ -189,8 +191,8 @@ export const AsistenteVozBase = ({ navigate }: AsistenteVozProps) => {
                     <button
                         type="button"
                         className="asistente-voz__ver-chat"
-                        aria-label="Ver el chat de voz"
-                        title="Ver el chat de voz"
+                        aria-label={t("voz.verElChatDeVoz")}
+                        title={t("voz.verElChatDeVoz")}
                         onClick={() => solicitarAbrirHiloAsistente(voz.threadId as string)}
                     >
                         <IconMessageCircle size={16} />

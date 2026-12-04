@@ -3,6 +3,14 @@
         max-width: 500px;
     }
 
+    .aviso-por-lotes {
+        grid-column: 1 / -1;
+        font-size: var(--tamaño-letra-s);
+        font-weight: 600;
+        color: var(--color-primario);
+        margin: 0;
+    }
+
     .ArticuloLinea-campo,
     quimera-input[nombre="descripcion"] {
         grid-column: 1 / span 12;

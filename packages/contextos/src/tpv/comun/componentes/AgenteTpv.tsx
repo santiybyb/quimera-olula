@@ -3,6 +3,7 @@ import { getAgentesTpv } from "#/tpv/agente/infraestructura.ts";
 import { QSelect, QSelectProps } from "@olula/componentes/index.js";
 import { Criteria } from "@olula/lib/diseño.js";
 import { useEffect, useState } from "react";
+import { tTpv } from "#/tpv/i18n/index.ts";
 
 type AgenteProps =  Omit<QSelectProps, 'opciones'>;
 
@@ -15,7 +16,7 @@ type OpcionAgente = {
 export const AgenteTpv = ({
     valor,
     nombre = "agente_tpv",
-    label = "Agente",
+    label = tTpv("comun.agente"),
     onChange,
     ...props
 }: AgenteProps) => {

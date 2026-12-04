@@ -4,6 +4,7 @@ import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { useContext } from "react";
 import { Usuario } from "../diseño.ts";
 import { deleteUsuario } from "../infraestructura.ts";
+import { useTAuth } from "#/auth/i18n/index.ts";
 
 export const BorrarUsuario = ({
   usuario,
@@ -14,6 +15,7 @@ export const BorrarUsuario = ({
   abierto: boolean;
   publicar?: EmitirEvento;
 }) => {
+  const t = useTAuth();
   const { intentar } = useContext(ContextoError);
 
   const borrar = async () => {
@@ -31,11 +33,11 @@ export const BorrarUsuario = ({
     <QModalConfirmacion
       nombre="borrarUsuario"
       abierto={abierto}
-      titulo="Confirmar borrado"
-      mensaje={`¿Está seguro de que desea borrar el usuario "${usuario?.nombre}"?`}
+      titulo={t("usuario.confirmarBorrado")}
+      mensaje={t("usuario.estaSeguroDeQueDeseaBorrar", { nombre: usuario?.nombre })}
       onCerrar={cancelar}
       onAceptar={borrar}
-      labelAceptar="Borrar"
+      labelAceptar={t("usuario.borrar")}
     />
   );
 };

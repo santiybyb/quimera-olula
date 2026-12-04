@@ -1,4 +1,5 @@
 import { EstadoTenant, ModuloTenant, NuevoTenant, Tenant } from "./diseño.js";
+import { tSaas } from "../i18n/index.ts";
 
 export const idTenantValido = (id: string): boolean => /^[a-z][a-z0-9_]{1,39}$/.test(id);
 
@@ -29,12 +30,12 @@ export const nuevoTenantVacio: NuevoTenant = {
 };
 
 export const etiquetaEstadoTenant: Record<EstadoTenant, string> = {
-    pendiente_verificacion: 'Pendiente de verificación',
-    provisionando: 'Provisionando',
-    activo: 'Activo',
-    suspendido: 'Suspendido',
-    baja: 'Baja',
-    error: 'Error',
+    get pendiente_verificacion() { return tSaas("tenant.pendienteVerificacion"); },
+    get provisionando() { return tSaas("tenant.provisionando"); },
+    get activo() { return tSaas("comun.activo"); },
+    get suspendido() { return tSaas("tenant.suspendido"); },
+    get baja() { return tSaas("tenant.baja"); },
+    get error() { return tSaas("tenant.error"); },
 };
 
 export const varianteEstadoTenant = (estado: EstadoTenant) => {

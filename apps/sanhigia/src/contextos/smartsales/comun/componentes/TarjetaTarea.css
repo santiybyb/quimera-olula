@@ -1,5 +1,6 @@
 .TarjetaTarea {
     display: grid;
+    /* hora · icono del tipo · contenido · etiqueta de estado */
     grid-template-columns: 3rem auto 1fr auto;
     align-items: center;
     gap: 0.75rem;
@@ -13,6 +14,14 @@
 .TarjetaTarea.atrasada {
     padding-left: 0.5rem;
     border-left: 3px solid var(--color-error);
+}
+
+.TarjetaTarea.completada {
+    opacity: 0.7;
+}
+
+.TarjetaTarea.completada .interlocutores {
+    text-decoration: line-through;
 }
 
 .TarjetaTarea.en_curso {
@@ -56,6 +65,8 @@
     gap: 0.25rem;
 }
 
+/* Icono del tipo de tarea, con un color propio por tipo para reconocerlo de un vistazo. Sin rojo ni naranja,
+   que son los de las etiquetas de estado (Atrasada, En curso). */
 .TarjetaTarea .icono {
     display: grid;
     place-items: center;
@@ -66,16 +77,27 @@
     background: var(--color-primario-selected);
 }
 
-.TarjetaTarea .q-etiqueta.tipo-cita {
-    background: var(--verde-1);
-    color: var(--verde-9);
-    box-shadow: none;
+.TarjetaTarea .icono.tipo-cita {
+    color: var(--rosa-9);
+    background: var(--rosa-1);
 }
 
-.TarjetaTarea .q-etiqueta.tipo-llamada,
-.TarjetaTarea .q-etiqueta.tipo-email,
-.TarjetaTarea .q-etiqueta.tipo-whatsapp {
-    background: var(--azul-1);
+.TarjetaTarea .icono.tipo-llamada {
     color: var(--azul-9);
-    box-shadow: none;
+    background: var(--azul-1);
+}
+
+.TarjetaTarea .icono.tipo-email {
+    color: var(--violeta-9);
+    background: var(--violeta-1);
+}
+
+.TarjetaTarea .icono.tipo-whatsapp {
+    color: var(--verde-9);
+    background: var(--verde-1);
+}
+
+.TarjetaTarea .distancia {
+    font-size: 0.8rem;
+    color: var(--color-texto-secundario);
 }

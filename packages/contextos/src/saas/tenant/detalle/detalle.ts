@@ -12,6 +12,7 @@ import {
     getSuscripcionTenant, patchSuscripcionTenant, postEstadoFactura, postEstadoSuscripcion, putDatosFiscales,
 } from "../suscripcion/infraestructura.js";
 import { ContextoDetalleTenant, EstadoDetalleTenant } from "./diseño.js";
+import { tSaas } from "../../i18n/index.ts";
 
 type ProcesarDetalle = ProcesarContexto<EstadoDetalleTenant, ContextoDetalleTenant>;
 
@@ -78,7 +79,7 @@ export const refrescarSuscripcion: ProcesarDetalle = async (contexto) => {
         return { ...contexto, suscripcion: await getSuscripcionTenant(contexto.tenant.id), suscripcionError: '' };
     } catch (error) {
         const e = error as { descripcion?: string; message?: string };
-        return { ...contexto, suscripcion: null, suscripcionError: e?.descripcion ?? e?.message ?? 'No se pudo cargar la suscripción' };
+        return { ...contexto, suscripcion: null, suscripcionError: e?.descripcion ?? e?.message ?? tSaas("suscripcion.noSePudoCargar") };
     }
 };
 

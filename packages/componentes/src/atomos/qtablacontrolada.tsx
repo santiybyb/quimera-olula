@@ -32,6 +32,8 @@ export type MetaColumna<T extends Entidad> = {
   esTitulo?: boolean;
   tipo?: TipoColumna;
   divisa?: string | ((entidad: T) => string);
+  /** Columna de moneda: decimales máximos si son más que los de la divisa (ver formatearMoneda). */
+  decimales?: number;
   ancho?: string; // Ancho específico para esta columna
   /** Énfasis visual: `destacado` en negrita (cliente, total), `secundario` en gris (código). */
   estilo?: "destacado" | "secundario";
@@ -194,7 +196,8 @@ const CeldaCabecera = <T extends Entidad>({
 const a_string = (
   valor: unknown,
   tipo?: TipoColumna,
-  divisa?: string
+  divisa?: string,
+  decimales?: number
 ): string => {
   let formateado = "";
 
@@ -202,7 +205,7 @@ const a_string = (
 
   if (tipo === "moneda") {
     if (typeof valor === "number" || typeof valor === "string") {
-      formateado = formatearMoneda(valor, divisa ?? "EUR");
+      formateado = formatearMoneda(valor, divisa ?? "EUR", decimales);
     }
   } else if (tipo === "fecha" && typeof valor === "string") {
     formateado = formatearFechaString(valor);
@@ -244,6 +247,7 @@ const fila = <T extends Entidad>(
     render,
     tipo,
     divisa,
+    decimales,
     ancho,
     estilo,
     enlace,
@@ -255,7 +259,8 @@ const fila = <T extends Entidad>(
           a_string(
             entidad[id] as string,
             tipo,
-            resolverDivisa(divisa, entidad as T)
+            resolverDivisa(divisa, entidad as T),
+            decimales
           ));
 
     return (

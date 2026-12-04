@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { tAsistente } from "#/asistente/i18n/index.ts";
 
 export interface AudioGrabado {
     datosBase64: string;
@@ -66,7 +67,7 @@ export function useGrabacionAudio(): UseGrabacionAudio {
             recorder.start();
             setGrabando(true);
         } catch {
-            setError("No se pudo acceder al micrófono.");
+            setError(tAsistente("chat.noSePudoAccederAlMicrofono"));
             liberarMicrofono();
         }
     }, [soportado, liberarMicrofono]);

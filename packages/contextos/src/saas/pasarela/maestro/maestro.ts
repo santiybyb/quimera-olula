@@ -7,6 +7,7 @@ import {
     avanzarCiclo, getPasarelas, patchPasarela, probarPasarela, sincronizarPasarela,
 } from "../infraestructura.js";
 import { ContextoMaestroPasarela, EstadoMaestroPasarela } from "./diseño.js";
+import { tSaas } from "../../i18n/index.ts";
 
 type ProcesarMaestro = ProcesarContexto<EstadoMaestroPasarela, ContextoMaestroPasarela>;
 
@@ -30,7 +31,7 @@ export const guardarPasarela: ProcesarMaestro = async (contexto, payload) => {
     const pasarela = await patchPasarela(id, cambios);
     // Activar o marcar por defecto una pasarela puede cambiar las demás: se relee la lista.
     const pasarelas = await getPasarelas().catch(() => sustituirPasarela(contexto.pasarelas, pasarela));
-    return { ...contexto, pasarelas, mensajes: { ...contexto.mensajes, [id]: "Guardado." } };
+    return { ...contexto, pasarelas, mensajes: { ...contexto.mensajes, [id]: tSaas("pasarela.guardado") } };
 };
 
 /** La prueba deja constancia en el servidor (última prueba): se relee la lista. */
@@ -45,7 +46,7 @@ export const sincronizarCatalogo: ProcesarMaestro = async (contexto, payload) =>
     const creados = await sincronizarPasarela(id);
     return {
         ...contexto,
-        mensajes: { ...contexto.mensajes, [id]: `Catálogo sincronizado: ${creados} precios creados.` },
+        mensajes: { ...contexto.mensajes, [id]: tSaas("pasarela.sincronizado", { creados }) },
     };
 };
 

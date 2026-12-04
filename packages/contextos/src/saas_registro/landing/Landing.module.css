@@ -218,6 +218,287 @@
     }
 }
 
+/* Origen: texto corrido en columna de lectura. */
+.origen {
+    max-width: 46rem;
+
+    p {
+        margin: 0 0 var(--espaciado-m);
+        font-size: var(--tamaño-letra-m);
+        line-height: 1.6;
+        color: var(--color-texto-secundario);
+    }
+
+    p:first-child {
+        color: var(--color-texto-primario);
+        font-size: var(--tamaño-letra-l);
+    }
+}
+
+/* «Tu camino con Olula»: tres pasos en línea de tiempo, panel de caminos por sector y banda
+   final del taller a medida en el verde de la presentación. */
+.camino {
+    --camino-tinta: color-mix(in srgb, var(--mg-4) 45%, #0e1517);
+    --camino-suave: color-mix(in srgb, var(--mg-6) 30%, var(--color-superficie));
+
+    h2 {
+        max-width: 44rem;
+        margin-top: var(--espaciado-xs);
+    }
+}
+
+.pasos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--espaciado-xl);
+
+    /* Línea que une los iconos de los tres pasos. */
+    &::before {
+        content: "";
+        position: absolute;
+        top: 1.75rem;
+        left: 1.75rem;
+        right: calc(33.333% - 1.75rem);
+        height: 2px;
+        background: linear-gradient(90deg, var(--mg-4), var(--mg-6));
+        border-radius: 2px;
+        z-index: 0;
+    }
+}
+
+.paso {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaciado-xs);
+    min-width: 0;
+
+    h3 {
+        margin: 0;
+        font-size: var(--tamaño-letra-xl);
+    }
+
+    p {
+        margin: 0;
+        color: var(--color-texto-secundario);
+        line-height: 1.6;
+    }
+}
+
+.pasoIcono {
+    display: grid;
+    place-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: var(--espaciado-s);
+    border-radius: 50%;
+    background: var(--camino-tinta);
+    color: #ffffff;
+    box-shadow: 0 0 0 6px var(--color-fondo), 0 10px 24px -10px rgb(0 0 0 / 0.45);
+}
+
+.pasoNumero {
+    font-size: var(--tamaño-letra-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mg-4);
+}
+
+.paso .pasoLema {
+    color: var(--color-texto-primario);
+    font-weight: 600;
+}
+
+/* Caminos de ejemplo por sector. */
+.caminosPanel {
+    margin-top: var(--espaciado-3xl);
+    padding: var(--espaciado-xl);
+    border-radius: var(--redondeo-borde-s);
+    background: var(--camino-suave);
+    border: 1px solid color-mix(in srgb, var(--mg-5) 35%, transparent);
+}
+
+.caminosCabecera {
+    max-width: 44rem;
+    margin-bottom: var(--espaciado-xl);
+
+    h3 {
+        margin: 0 0 var(--espaciado-xs);
+        font-size: var(--tamaño-letra-l);
+    }
+
+    p {
+        margin: 0;
+        color: var(--color-texto-secundario);
+        line-height: 1.6;
+    }
+
+    strong {
+        color: var(--color-texto-primario);
+    }
+}
+
+.caminos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--espaciado-l);
+}
+
+.caminoSector {
+    padding: var(--espaciado-l);
+    border-radius: var(--redondeo-borde-s);
+    background: var(--color-superficie);
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.05), 0 8px 20px -14px rgb(15 23 42 / 0.25);
+    min-width: 0;
+
+    /* Mini línea de tiempo vertical: punto por capacidad unido por un trazo. */
+    ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        position: relative;
+    }
+
+    ol::before {
+        content: "";
+        position: absolute;
+        left: 0.3125rem;
+        top: 0.6rem;
+        bottom: 0.6rem;
+        width: 2px;
+        background: color-mix(in srgb, var(--mg-5) 55%, transparent);
+    }
+
+    li {
+        position: relative;
+        padding: 0.3rem 0 0.3rem 1.5rem;
+        font-size: var(--tamaño-letra-s);
+        color: var(--color-texto-primario);
+    }
+
+    li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: calc(50% - 0.375rem);
+        width: 0.75rem;
+        height: 0.75rem;
+        border-radius: 50%;
+        background: var(--color-superficie);
+        border: 2px solid var(--mg-4);
+        box-sizing: border-box;
+    }
+
+    li:last-child {
+        font-weight: 600;
+    }
+
+    li:last-child::before {
+        background: var(--mg-4);
+    }
+}
+
+.caminoTitulo {
+    display: flex;
+    align-items: center;
+    gap: var(--espaciado-xs);
+    margin-bottom: var(--espaciado-m);
+    font-weight: 700;
+    color: var(--camino-tinta);
+}
+
+/* Banda del taller a medida: mismo verde oscuro que la presentación. */
+.taller {
+    margin-top: var(--espaciado-xl);
+    padding: var(--espaciado-xl);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaciado-l);
+    border-radius: var(--redondeo-borde-s);
+    color: #f3f7f6;
+    background:
+        radial-gradient(30rem 16rem at 100% 0%, color-mix(in srgb, var(--mg-5) 45%, transparent), transparent 70%),
+        linear-gradient(135deg, color-mix(in srgb, var(--mg-4) 40%, #0e1517), color-mix(in srgb, var(--mg-4) 60%, #0e1517));
+
+    > div {
+        flex: 1 1 28rem;
+        min-width: 0;
+    }
+
+    h3 {
+        margin: 0 0 var(--espaciado-xs);
+        font-size: var(--tamaño-letra-l);
+    }
+
+    p {
+        margin: 0;
+        line-height: 1.6;
+        color: color-mix(in srgb, #ffffff 80%, transparent);
+    }
+}
+
+.botonTaller {
+    flex: 0 0 auto;
+    padding: var(--espaciado-m) var(--espaciado-xl);
+    border-radius: var(--redondeo-borde-xs);
+    background: #ffffff;
+    color: color-mix(in srgb, var(--mg-4) 45%, #0e1517) !important;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+@media (max-width: 52rem) {
+    .pasos {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--espaciado-xl);
+
+        &::before {
+            display: none;
+        }
+    }
+
+    .paso {
+        padding-left: 4.75rem;
+    }
+
+    /* En una columna, un tramo por paso que baja de su icono al siguiente. */
+    .paso:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        left: 1.6875rem;
+        top: 3.5rem;
+        bottom: calc(-1 * var(--espaciado-xl));
+        width: 2px;
+        background: linear-gradient(180deg, var(--mg-4), var(--mg-6));
+        z-index: -1;
+    }
+
+    .pasoIcono {
+        position: absolute;
+        left: 0;
+        top: 0;
+    }
+
+    .caminos {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .caminosPanel {
+        padding: var(--espaciado-l);
+    }
+}
+
 .periodicidad {
     display: inline-flex;
     gap: var(--espaciado-xs);

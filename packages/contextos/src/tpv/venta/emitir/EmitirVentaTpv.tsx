@@ -4,6 +4,7 @@ import { useForm } from "@olula/lib/useForm.js";
 import { useCallback } from "react";
 import { VentaTpv } from "../diseño.ts";
 import { patchEmitirVenta } from "../infraestructura.ts";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 
 export const EmitirVentaTpv = ({
     publicar,
@@ -12,6 +13,7 @@ export const EmitirVentaTpv = ({
     venta: VentaTpv;
     publicar: EmitirEvento;
 }) => {
+    const t = useTTpv();
 
     const emitir_ = useCallback(
         async () => {
@@ -32,8 +34,8 @@ export const EmitirVentaTpv = ({
         <QModalConfirmacion
             nombre="emitirVenta"
             abierto={true}
-            titulo="Emitir venta"
-            mensaje={`Vas a emitir la venta ${venta.codigo}.\nNo podrás modificar las líneas pero podrás asociarle pagos más tarde.\n¿Estás seguro?`}
+            titulo={t("venta.emitirVenta")}
+            mensaje={t("venta.confirmarEmitir", { codigo: venta.codigo })}
             onCerrar={cancelar}
             onAceptar={emitir}
         />

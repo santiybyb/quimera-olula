@@ -1,0 +1,16 @@
+.DetalleModelo347 quimera-formulario {
+    quimera-input,
+    quimera-select,
+    quimera-checkbox {
+        grid-column: span 3;
+    }
+
+    quimera-input[nombre="nombre"],
+    quimera-input[nombre="contacto"] {
+        grid-column: span 6;
+    }
+}
+
+.DetalleModelo347 .resultado-modelo-347 {
+    white-space: pre-line;
+}

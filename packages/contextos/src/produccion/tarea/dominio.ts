@@ -3,6 +3,7 @@ import { ClausulaFiltro, Criteria } from "@olula/lib/diseño.ts";
 import { AccionesCicloVida, cabeAccion, motivoAccion } from "../comun/ciclo_vida.ts";
 import { fechaDdMmAaaa } from "../comun/dominio.ts";
 import { AccionTarea, EstadoTarea, TareaProduccion } from "./diseño.ts";
+import { tProduccion } from "#/produccion/i18n/index.ts";
 
 /** Agregado del ciclo de vida de la tarea (`comandos/produccion/tarea/ciclo_vida.yaml`). */
 export const AGREGADO_TAREA = "produccion.tarea";
@@ -15,10 +16,10 @@ export const COMANDO_TAREA: Record<AccionTarea, string> = {
 };
 
 export const ACCIONES_TAREA: { accion: AccionTarea; texto: string }[] = [
-    { accion: "iniciar", texto: "Iniciar" },
-    { accion: "pausar", texto: "Pausar" },
-    { accion: "terminar", texto: "Terminar" },
-    { accion: "deshacer", texto: "Deshacer" },
+    { accion: "iniciar", get texto() { return tProduccion("tarea.iniciar"); } },
+    { accion: "pausar", get texto() { return tProduccion("tarea.pausar"); } },
+    { accion: "terminar", get texto() { return tProduccion("tarea.terminar"); } },
+    { accion: "deshacer", get texto() { return tProduccion("tarea.deshacer"); } },
 ];
 
 /**
@@ -33,24 +34,24 @@ const ESTADOS_ACCION: Record<AccionTarea, EstadoTarea[]> = {
 };
 
 export const ESTADOS_TAREA: { valor: EstadoTarea; descripcion: string }[] = [
-    { valor: "OFF", descripcion: "Inactiva" },
-    { valor: "PTE", descripcion: "Pendiente" },
-    { valor: "EN CURSO", descripcion: "En curso" },
-    { valor: "EN PAUSA", descripcion: "En pausa" },
-    { valor: "TERMINADA", descripcion: "Terminada" },
+    { valor: "OFF", get descripcion() { return tProduccion("tarea.inactiva"); } },
+    { valor: "PTE", get descripcion() { return tProduccion("tarea.pendiente"); } },
+    { valor: "EN CURSO", get descripcion() { return tProduccion("tarea.enCurso"); } },
+    { valor: "EN PAUSA", get descripcion() { return tProduccion("tarea.enPausa"); } },
+    { valor: "TERMINADA", get descripcion() { return tProduccion("tarea.terminada"); } },
 ];
 
-const etiquetas: Record<EstadoTarea, EstadoEtiqueta> = {
-    OFF: { texto: "Inactiva", tono: "borrador" },
-    PTE: { texto: "Pendiente", tono: "pendiente" },
-    "EN CURSO": { texto: "En curso", tono: "parcial" },
-    "EN PAUSA": { texto: "En pausa", tono: "error" },
-    TERMINADA: { texto: "Terminada", tono: "completado" },
-};
+const etiquetas = (): Record<EstadoTarea, EstadoEtiqueta> => ({
+    OFF: { texto: tProduccion("tarea.inactiva"), tono: "borrador" },
+    PTE: { texto: tProduccion("tarea.pendiente"), tono: "pendiente" },
+    "EN CURSO": { texto: tProduccion("tarea.enCurso"), tono: "parcial" },
+    "EN PAUSA": { texto: tProduccion("tarea.enPausa"), tono: "error" },
+    TERMINADA: { texto: tProduccion("tarea.terminada"), tono: "completado" },
+});
 
 /** Píldora del estado de la tarea (cada estado con su color). */
 export const etiquetaEstadoTarea = (estado: string | null | undefined): EstadoEtiqueta =>
-    etiquetas[(estado ?? "") as EstadoTarea] ?? { texto: estado || "—", tono: "borrador" };
+    etiquetas()[(estado ?? "") as EstadoTarea] ?? { texto: estado || "—", tono: "borrador" };
 
 const descripcionEstado = (estado: string): string =>
     ESTADOS_TAREA.find((e) => e.valor === estado)?.descripcion.toLowerCase() ?? estado;
@@ -71,7 +72,7 @@ export const motivoAccionTarea = (
     if (cabeAccionTarea(tarea, acciones, accion)) return undefined;
     const texto = ACCIONES_TAREA.find((a) => a.accion === accion)?.texto.toLowerCase() ?? accion;
     return motivoAccion(acciones, COMANDO_TAREA[accion])
-        ?? `No se puede ${texto} una tarea ${descripcionEstado(tarea.estado)}`;
+        ?? tProduccion("tarea.noSePuede", { accion: texto, estado: descripcionEstado(tarea.estado) });
 };
 
 /** Día ("AAAA-MM-DD") y hora ("HH:MM:SS") en "dd/mm/aaaa HH:MM"; vacío si no hay día. */
@@ -97,7 +98,7 @@ export const textoTrabajador = (t: Pick<TareaProduccion, "realizadaPor" | "traba
 
 /** "Inicial", "Final", "Inicial y final" o vacío. */
 export const textoInicialFinal = (t: Pick<TareaProduccion, "inicial" | "final">): string =>
-    t.inicial && t.final ? "Inicial y final" : t.inicial ? "Inicial" : t.final ? "Final" : "";
+    t.inicial && t.final ? tProduccion("tarea.inicialYFinal") : t.inicial ? tProduccion("tarea.inicial") : t.final ? tProduccion("tarea.final") : "";
 
 /** Por orden de producción (las más recientes primero) y por el orden de la tarea en el proceso. */
 export const ORDEN_TAREAS_DEFECTO = ["orden_id", "DESC", "orden", "ASC", "id", "ASC"];

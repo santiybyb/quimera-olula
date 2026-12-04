@@ -13,6 +13,7 @@ import {
   guardarRecuento,
 } from "./recuento.ts";
 import "./RecuentoArqueoTpv.css";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 
 export const RecuentoArqueoTpv = ({
   arqueo,
@@ -21,6 +22,7 @@ export const RecuentoArqueoTpv = ({
   arqueo: ArqueoTpv;
   publicar: EmitirEvento;
 }) => {
+  const t = useTTpv();
   const recuentoInicial = useMemo(() => getRecuentoInicial(arqueo), [arqueo]);
 
   const tiposTarjetaIniciales = useMemo(
@@ -77,12 +79,12 @@ export const RecuentoArqueoTpv = ({
     <QModal
       abierto={true}
       nombre="recuento"
-      titulo="Recuento de arqueo"
+      titulo={t("arqueo.recuentoDeArqueo")}
       onCerrar={cancelar}
     >
       <div className="RecuentoArqueo">
         <quimera-formulario>
-          <h4>Recuento</h4>
+          <h4>{t("arqueo.recuento")}</h4>
           <div className="denominacion-item"><EuroDenominacion valor={500} /><QInput label="B 500€" {...uiProps("b500")} /></div>
           <div className="denominacion-item"><EuroDenominacion valor={200} /><QInput label="B 200€" {...uiProps("b200")} /></div>
           <div className="denominacion-item"><EuroDenominacion valor={100} /><QInput label="B 100€" {...uiProps("b100")} /></div>
@@ -105,10 +107,10 @@ export const RecuentoArqueoTpv = ({
               <table className="tabla-tipo-tarjeta">
                 <thead>
                   <tr>
-                    <th>Tipo tarjeta</th>
-                    <th>Calculado</th>
-                    <th>Contado</th>
-                    <th>Diferencia</th>
+                    <th>{t("arqueo.tipoTarjeta")}</th>
+                    <th>{t("arqueo.calculado")}</th>
+                    <th>{t("arqueo.contado")}</th>
+                    <th>{t("arqueo.diferencia")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -148,37 +150,37 @@ export const RecuentoArqueoTpv = ({
           {/* <div id="recuento">
             {`Total: ${moneda(recuentoEfectivo(modelo))}`}
           </div> */}
-          <QInput label="Efectivo" {...uiProps("recuentoEfectivo")} />
+          <QInput label={t("comun.efectivo")} {...uiProps("recuentoEfectivo")} />
           <QInput
-            label="Tarjeta"
+            label={t("comun.tarjeta")}
             {...uiProps("recuentoTarjeta")}
             {...(hayTiposTarjeta && { deshabilitado: true })}
           />
-          <QInput label="Vales" {...uiProps("recuentoVales")} />
+          <QInput label={t("comun.vales")} {...uiProps("recuentoVales")} />
 
-          <h4>Teórico</h4>
+          <h4>{t("arqueo.teorico")}</h4>
           
 
-          <QInput label="Efectivo inicial" nombre="efectivoInicial" valor={arqueo.efectivoInicial.toString()} soloLectura tipo='moneda'/>
-          <QInput label="Pagos efectivo" nombre="pagosEfectivo" valor={arqueo.pagosEfectivo.toString()} soloLectura tipo='moneda'/>
-          <QInput label="Movimientos efectivo" nombre="movimientosEfectivo" valor={totalMovimientos(arqueo.movimientos).toString()} soloLectura tipo='moneda'/>
-          <QInput label="Efectivo" nombre="totalEfectivo" valor={totalEfectivo(arqueo).toString()} soloLectura tipo='moneda'/>
-          <QInput label="Tarjeta" nombre="totalTarjeta" valor={arqueo.pagosTarjeta.toString()} soloLectura tipo='moneda'/>
-          <QInput label="Vale" nombre="totalVale" valor={arqueo.pagosVale.toString()} soloLectura tipo='moneda'/>
+          <QInput label={t("comun.efectivoInicial")} nombre="efectivoInicial" valor={arqueo.efectivoInicial.toString()} soloLectura tipo='moneda'/>
+          <QInput label={t("arqueo.pagosEfectivo")} nombre="pagosEfectivo" valor={arqueo.pagosEfectivo.toString()} soloLectura tipo='moneda'/>
+          <QInput label={t("arqueo.movimientosEfectivo")} nombre="movimientosEfectivo" valor={totalMovimientos(arqueo.movimientos).toString()} soloLectura tipo='moneda'/>
+          <QInput label={t("comun.efectivo")} nombre="totalEfectivo" valor={totalEfectivo(arqueo).toString()} soloLectura tipo='moneda'/>
+          <QInput label={t("comun.tarjeta")} nombre="totalTarjeta" valor={arqueo.pagosTarjeta.toString()} soloLectura tipo='moneda'/>
+          <QInput label={t("comun.vale")} nombre="totalVale" valor={arqueo.pagosVale.toString()} soloLectura tipo='moneda'/>
 
-          <h4>Diferencia</h4>
-          <QInput label="Efectivo" nombre="difEfectivo" valor={(modelo.recuentoEfectivo - totalEfectivo(arqueo)).toString()} soloLectura tipo='moneda'/>
-          <QInput label="Tarjeta" nombre="difTarjeta" valor={(modelo.recuentoTarjeta - arqueo.pagosTarjeta).toString()} soloLectura tipo='moneda'/>
-          <QInput label="Vale" nombre="difVale" valor={(modelo.recuentoVales - arqueo.pagosVale).toString()} soloLectura tipo='moneda'/>
+          <h4>{t("arqueo.diferencia")}</h4>
+          <QInput label={t("comun.efectivo")} nombre="difEfectivo" valor={(modelo.recuentoEfectivo - totalEfectivo(arqueo)).toString()} soloLectura tipo='moneda'/>
+          <QInput label={t("comun.tarjeta")} nombre="difTarjeta" valor={(modelo.recuentoTarjeta - arqueo.pagosTarjeta).toString()} soloLectura tipo='moneda'/>
+          <QInput label={t("comun.vale")} nombre="difVale" valor={(modelo.recuentoVales - arqueo.pagosVale).toString()} soloLectura tipo='moneda'/>
         </quimera-formulario>
 
         <div className="botones maestro-botones ">
-          <QBoton onClick={limpiar}>Limpiar</QBoton>
+          <QBoton onClick={limpiar}>{t("comun.limpiar")}</QBoton>
         </div>
 
         <div className="botones maestro-botones ">
           <QBoton onClick={aceptar} deshabilitado={!valido}>
-            Guardar
+            {t("comun.guardar")}
           </QBoton>
         </div>
       </div>

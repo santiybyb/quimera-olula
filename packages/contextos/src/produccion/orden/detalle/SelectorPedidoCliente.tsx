@@ -1,6 +1,7 @@
 import { getPedidos } from "#/ventas/pedido/infraestructura.ts";
 import { QAutocompletar } from "@olula/componentes/moleculas/qautocompletar.tsx";
 import { filtroPedidosCliente } from "../dominio.ts";
+import { useTProduccion } from "#/produccion/i18n/index.ts";
 
 export type OpcionPedidoCliente = {
     /** Código del pedido (`pedidoscli.codigo`), que es lo que guarda la orden. */
@@ -18,7 +19,7 @@ export const SelectorPedidoCliente = ({
     valor,
     clienteId,
     nombre = "pedidoId",
-    label = "Pedido de cliente",
+    label,
     onChange,
     evaluarCambio,
     soloLectura,
@@ -31,6 +32,7 @@ export const SelectorPedidoCliente = ({
     evaluarCambio?: () => void;
     soloLectura?: boolean;
 }) => {
+    const t = useTProduccion();
     const obtenerOpciones = async (texto: string, codigo?: string): Promise<OpcionPedidoCliente[]> => {
         const { datos } = await getPedidos(
             filtroPedidosCliente(texto, clienteId, codigo), ["fecha", "DESC"], { pagina: 1, limite: 10 });
@@ -44,7 +46,7 @@ export const SelectorPedidoCliente = ({
 
     return (
         <QAutocompletar<OpcionPedidoCliente>
-            label={label}
+            label={label ?? t("orden.pedidoDeCliente")}
             nombre={nombre}
             valor={valor ? String(valor) : ""}
             obtenerOpciones={obtenerOpciones}
@@ -52,7 +54,7 @@ export const SelectorPedidoCliente = ({
             evaluarCambio={evaluarCambio}
             soloLectura={soloLectura}
             opcional
-            placeholder="Código del pedido"
+            placeholder={t("orden.codigoDelPedido")}
         />
     );
 };

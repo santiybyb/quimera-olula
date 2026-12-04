@@ -14,6 +14,7 @@ import {
 } from "../dominio.ts";
 import { DemoEmbebida } from "./DemoEmbebida.tsx";
 import "./FichaModulo.css";
+import { useTSuscripcion } from "#/saas_suscripcion/i18n/index.ts";
 
 type Vista = "ficha" | "demo" | "contratar";
 
@@ -32,6 +33,7 @@ export const FichaModulo = ({
     publicar: EmitirEvento;
     onCerrar: () => void;
 }) => {
+    const t = useTSuscripcion();
     const [vista, setVista] = useState<Vista>("ficha");
     const [enviando, setEnviando] = useState(false);
     const { modulo, estado } = ficha;
@@ -56,8 +58,8 @@ export const FichaModulo = ({
     };
 
     const textoContratar = estado === "otro_plan" && ficha.planAlternativo
-        ? `Cambiar al plan ${ficha.planAlternativo.nombre}`
-        : "Añadir a mi suscripción";
+        ? t("modulos.cambiarAlPlan", { plan: ficha.planAlternativo.nombre })
+        : t("modulos.anadirASuscripcion");
 
     return (
         <QModal nombre="fichaModulo" abierto titulo={modulo.nombre} onCerrar={onCerrar}
@@ -87,16 +89,17 @@ export const FichaModulo = ({
                             </ul>
                         )}
                         {necesita.length > 0 && (
-                            <p className="ficha-modulo-detalle">Funciona junto con {necesita.join(" y ")}.</p>
+                            <p className="ficha-modulo-detalle">
+                                {t("modulos.funcionaJuntoCon", { modulos: necesita.length > 1 ? t("modulos.listaY", { lista: necesita.slice(0, -1).join(", "), ultimo: necesita[necesita.length - 1] }) : necesita.join("") })}
+                            </p>
                         )}
                         {ficha.faltan.length > 0 && (
                             <QAviso variante="advertencia">
-                                Tu plan no permite añadir {ficha.faltan.join(" ni ")}, que este módulo necesita.
-                                Escríbenos y lo vemos contigo.
+                                {t("modulos.planNoPermite", { modulos: ficha.faltan.length > 1 ? t("modulos.listaNi", { lista: ficha.faltan.slice(0, -1).join(", "), ultimo: ficha.faltan[ficha.faltan.length - 1] }) : ficha.faltan.join("") })}
                             </QAviso>
                         )}
                         {estado === "no_disponible" && (
-                            <p className="ficha-modulo-detalle">Ahora mismo no se ofrece en ningún plan. Si te interesa, escríbenos.</p>
+                            <p className="ficha-modulo-detalle">{t("modulos.noSeOfreceAhora")}</p>
                         )}
                     </>
                 )}
@@ -114,15 +117,15 @@ export const FichaModulo = ({
 
                 <div className="botones maestro-botones ficha-modulo-botones">
                     {vista === "demo" ? (
-                        <QBoton variante="borde" onClick={() => setVista("ficha")}>Volver a la ficha</QBoton>
+                        <QBoton variante="borde" onClick={() => setVista("ficha")}>{t("modulos.volverALaFicha")}</QBoton>
                     ) : conDemo && (
-                        <QBoton variante="borde" onClick={() => setVista("demo")}>Probar con datos de ejemplo</QBoton>
+                        <QBoton variante="borde" onClick={() => setVista("demo")}>{t("modulos.probarConDatos")}</QBoton>
                     )}
                     {objetivo && vista === "ficha" && (
                         <QBoton onClick={() => setVista("contratar")} deshabilitado={deshabilitado}>{textoContratar}</QBoton>
                     )}
                     {vista === "contratar" && (
-                        <QBoton variante="texto" onClick={() => setVista("ficha")}>Ahora no</QBoton>
+                        <QBoton variante="texto" onClick={() => setVista("ficha")}>{t("modulos.ahoraNo")}</QBoton>
                     )}
                 </div>
             </div>

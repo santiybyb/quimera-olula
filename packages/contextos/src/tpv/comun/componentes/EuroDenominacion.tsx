@@ -1,4 +1,5 @@
 import "./EuroDenominacion.css";
+import { tTpv } from "#/tpv/i18n/index.ts";
 
 type EuroDenominacionProps = {
   valor: number;
@@ -33,7 +34,7 @@ const EuroBillete = ({ valor }: { valor: number }) => {
       className="euro-billete"
       viewBox="0 0 80 45"
       xmlns="http://www.w3.org/2000/svg"
-      aria-label={`Billete de ${etiqueta}`}
+      aria-label={tTpv("comun.billeteDe", { etiqueta })}
     >
       {/* Fondo principal */}
       <rect x="0" y="0" width="80" height="45" rx="4" ry="4" fill={color} />
@@ -108,7 +109,7 @@ const EuroMoneda = ({ valor }: { valor: number }) => {
       className="euro-moneda"
       viewBox="0 0 48 48"
       xmlns="http://www.w3.org/2000/svg"
-      aria-label={`Moneda de ${etiqueta}`}
+      aria-label={tTpv("comun.monedaDe", { etiqueta })}
     >
       {/* Sombra exterior */}
       <circle cx="24" cy="25" r="21" fill="rgba(0,0,0,0.2)" />

@@ -4,6 +4,7 @@ import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { useContext, useEffect } from "react";
 import { Impresora } from "../diseño.ts";
 import { getEstadoImpresora } from "../infraestructura.ts";
+import { useTAlmacen } from "#/almacen/i18n/index.ts";
 
 /**
  * Pregunta el estado a la impresora al montarse y muestra el spinner mientras
@@ -20,6 +21,7 @@ export const ComprobarEstadoImpresora = ({
     impresora: Impresora;
     publicar: EmitirEvento;
 }) => {
+    const t = useTAlmacen();
     const { intentar } = useContext(ContextoError);
 
     useEffect(() => {
@@ -37,5 +39,5 @@ export const ComprobarEstadoImpresora = ({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    return <QCargando visible={true} mensaje={`Comprobando ${impresora.codigo}...`} />;
+    return <QCargando visible={true} mensaje={t("impresora.comprobandoCodigo", { codigo: impresora.codigo })} />;
 };

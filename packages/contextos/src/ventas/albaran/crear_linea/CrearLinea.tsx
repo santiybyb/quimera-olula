@@ -95,7 +95,7 @@ export const CrearLinea = ({
                         onChange={onArticuloCambiado}
                     />
                     {porLotes ? (
-                        <p className="aviso-por-lotes">Artículo por lotes</p>
+                        <p className="aviso-por-lotes">{t("comun.articuloPorLotes")}</p>
                     ) : (
                         <QInput label={t("documento.formLinea.cantidad")} {...lineaArticulo.uiProps("cantidad")} />
                     )}
@@ -114,11 +114,11 @@ export const CrearLinea = ({
 
                     {mostrarMas && (
                         <>
-                            <div className="seccion-separador">Descuento</div>
+                            <div className="seccion-separador">{t("comun.seccionDescuento")}</div>
                             <QInput label={t("documento.formLinea.descuento")} {...lineaArticulo.uiProps("dtoPorcentual")} />
                             <QInput label={t("documento.formLinea.dtoLineal")} {...lineaArticulo.uiProps("dtoLineal")} />
 
-                            <div className="seccion-separador">Impuestos</div>
+                            <div className="seccion-separador">{t("comun.seccionImpuestos")}</div>
                             <GrupoIvaProducto {...lineaArticulo.uiProps("idGrupoIvaProducto")} soloLectura={!libre} />
                             <QInput label={t("documento.formLinea.iva")} {...lineaArticulo.uiProps("tipoIva")} soloLectura />
                             <QInput label={t("documento.formLinea.recargo")} {...lineaArticulo.uiProps("tipoRecargo")} soloLectura />

@@ -6,7 +6,8 @@ import { ConfigMaestroFiscal } from "../comun/maestro/diseño.ts";
 import FISCAL_Urls from "../comun/urls.ts";
 import { CamposImpuesto } from "./CamposImpuesto.tsx";
 import { CampoSubcuenta, DatosImpuesto, Impuesto, NuevoImpuesto, SufijoSubcuenta, TipoBienes } from "./diseño.ts";
-import { SUBCUENTAS } from "./subcuentas.ts";
+import { SUBCUENTAS, textoTipoBienes } from "./subcuentas.ts";
+import { tFiscal } from "#/fiscal/i18n/index.ts";
 
 export { SUBCUENTAS, TIPOS_BIENES } from "./subcuentas.ts";
 
@@ -80,16 +81,16 @@ export const metaNuevoImpuesto: MetaModelo<NuevoImpuesto> = {
 };
 
 const metaTabla: MetaTabla<Impuesto> = [
-    { id: "id", cabecera: "Código" },
-    { id: "descripcion", cabecera: "Descripción" },
-    { id: "iva", cabecera: "% IVA" },
-    { id: "recargo", cabecera: "% Recargo" },
-    { id: "tipoBienes", cabecera: "Tipo de bienes" },
+    { id: "id", get cabecera() { return tFiscal("impuesto.codigo"); } },
+    { id: "descripcion", get cabecera() { return tFiscal("impuesto.descripcion"); } },
+    { id: "iva", get cabecera() { return tFiscal("impuesto.pctIva"); } },
+    { id: "recargo", get cabecera() { return tFiscal("impuesto.pctRecargo"); } },
+    { id: "tipoBienes", get cabecera() { return tFiscal("impuesto.tipoDeBienes"); }, render: (i: Impuesto) => textoTipoBienes(i.tipoBienes) },
 ];
 
 export const configImpuesto: ConfigMaestroFiscal<Impuesto, NuevoImpuesto> = {
-    titulo: "Impuestos",
-    nombre: "impuesto",
+    get titulo() { return tFiscal("impuesto.titulo"); },
+    get nombre() { return tFiscal("impuesto.nombre"); },
     url: new FISCAL_Urls().IMPUESTO,
     regla: "comun.impuesto",
     metaTabla,
@@ -103,9 +104,9 @@ export const configImpuesto: ConfigMaestroFiscal<Impuesto, NuevoImpuesto> = {
     cambiosAApi: cambiosImpuestoAApi,
     Campos: CamposImpuesto,
     CamposNuevo: CamposImpuesto,
-    avisoBorrado: "No se puede borrar si lo usan artículos, líneas de documentos o subcuentas.",
+    get avisoBorrado() { return tFiscal("impuesto.avisoBorrado"); },
     confirmacion: {
         campo: "asociar_cuentas_especiales",
-        pregunta: "¿Desea establecer la asociación ahora de forma automática?",
+        get pregunta() { return tFiscal("impuesto.preguntaAsociar"); },
     },
 };

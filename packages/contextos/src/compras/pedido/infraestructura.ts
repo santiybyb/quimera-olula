@@ -31,6 +31,9 @@ import {
     PostPedido,
     Recibido,
 } from "./diseño.ts";
+import { DatosEnvioMailDocumento } from "#/comun/correo/documentos/diseño.ts";
+import { getDatosEnvioMailDocumento } from "#/comun/correo/documentos/infraestructura.ts";
+import { tComun } from "#/comun/i18n/index.ts";
 import { getTraza } from "#/comun/componentes/traza/infraestructura.ts";
 
 const baseUrl = new ApiUrls().PEDIDO;
@@ -347,6 +350,10 @@ export const deletePedido: DeletePedido = async (id) => {
 
 export const getReportPedido: GetReportPedido = async (id) =>
     await RestAPI.blob(`${baseUrl}/${id}/report`, tCompras("pedido.errores.report"));
+
+/** Datos para enviar el documento por correo (destinatario, plantilla de email…). */
+export const getDatosEnvioMailPedido = async (id: string): Promise<DatosEnvioMailDocumento> =>
+    getDatosEnvioMailDocumento(`${baseUrl}/${id}/envio_mail`, tComun("correoDocumentos.pedido.errorDatos"));
 
 export const getLineasPedido: GetLineasPedido = async (id) =>
     await RestAPI.getLista<LineaPedido, LineaPedidoApi>(

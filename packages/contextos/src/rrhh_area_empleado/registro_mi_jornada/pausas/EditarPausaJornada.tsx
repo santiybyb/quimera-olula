@@ -8,6 +8,7 @@ import { useCallback, useContext, useMemo } from "react";
 import { PausaJornada, RegistroJornada } from "../diseño.ts";
 import { patchJornada } from "../infraestructura.ts";
 import { metaPausaForm, pausaFormDesde } from "./diseño.ts";
+import { useTRrhh } from "#/rrhh_comun/i18n/index.ts";
 
 export const EditarPausaJornada = ({
     publicar,
@@ -18,6 +19,7 @@ export const EditarPausaJornada = ({
     jornada: RegistroJornada;
     pausa: PausaJornada;
 }) => {
+    const t = useTRrhh();
     const pausaInicial = useMemo(() => pausaFormDesde(pausa), [pausa]);
     const { modelo, uiProps, valido } = useModelo(metaPausaForm(jornada, pausa.id), pausaInicial);
     const { intentar } = useContext(ContextoError);
@@ -49,18 +51,18 @@ export const EditarPausaJornada = ({
         <QModal
             abierto={true}
             nombre="editarPausaJornada"
-            titulo="Editar pausa"
+            titulo={t("jornada.editarPausa")}
             onCerrar={cancelar}
         >
             <quimera-formulario>
-                <QInput label="Hora de inicio" {...uiProps("horaInicio")} />
-                <QInput label="Hora de fin" {...uiProps("horaFin")} />
-                <QInput label="Causa" {...uiProps("causa")} />
+                <QInput label={t("jornada.horaDeInicio")} {...uiProps("horaInicio")} />
+                <QInput label={t("jornada.horaDeFin")} {...uiProps("horaFin")} />
+                <QInput label={t("jornada.causa")} {...uiProps("causa")} />
             </quimera-formulario>
 
             <div className="botones maestro-botones">
                 <QBoton onClick={guardar} deshabilitado={!valido}>
-                    Guardar
+                    {t("jornada.guardar")}
                 </QBoton>
             </div>
         </QModal>

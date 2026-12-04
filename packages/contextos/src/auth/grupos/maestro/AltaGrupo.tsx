@@ -4,12 +4,14 @@ import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { useModelo } from "@olula/lib/useModelo.ts";
 import { grupoVacio, metaNuevoGrupo } from "../dominio.ts";
 import "./AltaGrupo.css";
+import { useTAuth } from "#/auth/i18n/index.ts";
 
 export const AltaGrupo = ({
   emitir = async () => {},
 }: {
   emitir?: EmitirEvento;
 }) => {
+  const t = useTAuth();
   const nuevoGrupo = useModelo(metaNuevoGrupo, grupoVacio);
 
   const guardar = async () => {
@@ -23,17 +25,17 @@ export const AltaGrupo = ({
 
   return (
     <div className="AltaGrupo">
-      <h2>Nuevo Grupo</h2>
+      <h2>{t("grupos.nuevoGrupo")}</h2>
       <quimera-formulario>
-        <QInput label="Identificador" {...nuevoGrupo.uiProps("id")} />
-        <QInput label="Nombre" {...nuevoGrupo.uiProps("nombre")} />
+        <QInput label={t("grupos.identificador")} {...nuevoGrupo.uiProps("id")} />
+        <QInput label={t("grupos.nombre")} {...nuevoGrupo.uiProps("nombre")} />
       </quimera-formulario>
       <div className="botones">
         <QBoton onClick={guardar} deshabilitado={!nuevoGrupo.valido}>
-          Guardar
+          {t("grupos.guardar")}
         </QBoton>
         <QBoton onClick={() => emitir("ALTA_CANCELADA")} variante="texto">
-          Cancelar
+          {t("grupos.cancelar")}
         </QBoton>
       </div>
     </div>

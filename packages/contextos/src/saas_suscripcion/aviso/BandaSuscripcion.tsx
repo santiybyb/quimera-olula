@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { avisoSuscripcion, leerSuscripcionWhoami, REGLA_SUSCRIPCION, RUTA_SUSCRIPCION } from "../dominio.ts";
 import "./BandaSuscripcion.css";
+import { useTSuscripcion } from "#/saas_suscripcion/i18n/index.ts";
 
 const leerAviso = () => avisoSuscripcion(leerSuscripcionWhoami(localStorage.getItem("whoami")));
 
@@ -12,6 +13,7 @@ const leerAviso = () => avisoSuscripcion(leerSuscripcionWhoami(localStorage.getI
  * Solo se ofrece el enlace si el usuario puede entrar en la página de suscripción.
  */
 export const BandaSuscripcion = () => {
+    const t = useTSuscripcion();
     const [aviso, setAviso] = useState(leerAviso);
 
     useEffect(() => {
@@ -28,7 +30,7 @@ export const BandaSuscripcion = () => {
             <span>{aviso.mensaje}</span>
             {puedeVer
                 ? <Link to={RUTA_SUSCRIPCION}>{aviso.accion}</Link>
-                : <span className="banda-suscripcion-admin">Pide a tu administrador que lo revise.</span>}
+                : <span className="banda-suscripcion-admin">{t("comun.pideAdministradorRevise")}</span>}
         </div>
     );
 };

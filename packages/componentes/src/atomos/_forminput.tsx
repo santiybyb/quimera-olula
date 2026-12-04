@@ -135,7 +135,7 @@ export const FormInput = ({
     if (!esFormateable) return null;
     const v = valorFinal ?? valor;
     if (v === "" || v === undefined || v === null) return null;
-    if (tipo === "moneda") return formatearMoneda(v, divisa ?? "EUR");
+    if (tipo === "moneda") return formatearMoneda(v, divisa ?? "EUR", decimales);
     if (tipo === "entero") return formatearNumero(v, 0);
     return formatearNumero(v, decimales);
   }, [esFormateable, valorFinal, valor, tipo, divisa, decimales]);

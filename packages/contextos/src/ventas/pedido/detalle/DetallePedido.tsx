@@ -1,5 +1,7 @@
 import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEstado.tsx";
 import { ModalTraza } from "#/comun/componentes/traza/ModalTraza.tsx";
+import { EnviarDocumentoPorEmail } from "#/comun/correo/documentos/enviar/EnviarDocumentoPorEmail.tsx";
+import { useTComun } from "#/comun/i18n/index.ts";
 import { IndicadorGuardado } from "#/ventas/comun/componentes/IndicadorGuardado.tsx";
 import { CambiarAgente } from "#/ventas/comun/componentes/moleculas/CambiarAgente/CambiarAgente.tsx";
 import { CambiarDescuento } from "#/ventas/comun/componentes/moleculas/CambiarDescuento/CambiarDescuento.tsx";
@@ -23,6 +25,7 @@ import { useTVentas } from "../../i18n/index.ts";
 import { BorrarPedido } from "../borrar/BorrarPedido.tsx";
 import { Pedido } from "../diseño.ts";
 import { pedidoPendiente } from "../dominio.ts";
+import { documentoCorreoPedido } from "../enviar_email/correo.ts";
 import { getReportPedido, getTrazaPedido } from "../infraestructura.ts";
 import { etiquetaEstadoPedido } from "../maestro/maestro.ts";
 import { AvisoPreparacionAlmacen } from "./aviso_almacen/AvisoPreparacionAlmacen.tsx";
@@ -56,6 +59,7 @@ export const DetallePedidoBase = ({
   publicar = async () => {},
 }: DetallePedidoProps) => {
   const t = useTVentas();
+  const tComun = useTComun();
   const params = useParams();
   const navigate = useNavigate();
   const pedidoId = id ?? params.id;
@@ -118,6 +122,12 @@ export const DetallePedidoBase = ({
       icono: "imprimir",
       texto: t("documento.detalle.imprimir"),
       onClick: imprimir,
+    },
+    {
+      id: "enviar_email",
+      icono: "correo",
+      texto: tComun("correoDocumentos.enviarEmail"),
+      onClick: () => emitir("envio_email_solicitado"),
     },
     {
       id: "documentos_relacionados",
@@ -212,6 +222,14 @@ export const DetallePedidoBase = ({
 
       {estado === "BORRANDO_PEDIDO" && (
         <BorrarPedido pedido={ctx.pedido} publicar={emitir} />
+      )}
+
+      {estado === "ENVIANDO_EMAIL" && (
+        <EnviarDocumentoPorEmail
+          documento={documentoCorreoPedido}
+          aEnviar={ctx.pedido}
+          publicar={emitir}
+        />
       )}
 
       {estado === "VIENDO_TRAZA" && (

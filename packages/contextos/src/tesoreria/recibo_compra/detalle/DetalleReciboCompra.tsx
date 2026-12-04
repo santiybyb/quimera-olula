@@ -9,7 +9,9 @@ import { useEffect } from "react";
 import { bancaActiva } from "../../comun/banca.js";
 import { ReciboCompra } from "../diseño.js";
 import {
+  reciboCompraAgrupado,
   reciboCompraAnulable,
+  reciboCompraDesagrupable,
   reciboCompraDevolvible,
   reciboCompraPagable,
   ultimoMovimiento,
@@ -26,6 +28,8 @@ import {
   metaReciboCompra,
 } from "./detalle.js";
 import "./DetalleReciboCompra.css";
+import { RecibosAgrupadosCompra } from "./agrupados/RecibosAgrupadosCompra.tsx";
+import { DeshacerAgrupacionCompra } from "./desagrupar/DeshacerAgrupacionCompra.tsx";
 import { OrdenarPagoReciboCompra } from "./ordenar_pago/OrdenarPagoReciboCompra.tsx";
 import { getMaquina } from "./maquina.js";
 import { useTTesoreria } from "../../i18n/index.ts";
@@ -58,6 +62,8 @@ export const DetalleReciboCompra = ({
   const bancaHabilitada = bancaActiva();
 
   const ultimo = ultimoMovimiento(ctx.recibo);
+  // Un agrupado se paga con su grupo: sus pagos no se tocan sueltos.
+  const agrupado = reciboCompraAgrupado(ctx.recibo);
 
   const acciones = [
     // TES-02: pago y devolución manuales, como `pagosdevolprov` en el ERP.
@@ -78,8 +84,13 @@ export const DetalleReciboCompra = ({
     {
       texto: t("recibo_compra.anularUltimoPagoODevolucion"),
       onClick: () => emitir("anulacion_pago_solicitada"),
-      deshabilitado: !reciboCompraAnulable(ctx.recibo),
+      deshabilitado: agrupado || !reciboCompraAnulable(ctx.recibo),
       advertencia: true,
+    },
+    {
+      texto: t("recibo_compra.deshacerAgrupacion"),
+      onClick: () => emitir("desagrupado_solicitado"),
+      deshabilitado: !reciboCompraDesagrupable(ctx.recibo),
     },
     // "Documentos relacionados" no existe en el ERP; posibilidad de habilitarla si se pide:
     // {
@@ -118,6 +129,10 @@ export const DetalleReciboCompra = ({
 
         <PagosReciboVenta pagos={ctx.recibo.pagos} />
 
+        {ctx.recibo.recibosAgrupados.length > 0 && (
+          <RecibosAgrupadosCompra recibos={ctx.recibo.recibosAgrupados} />
+        )}
+
         {ctx.estado === "PAGANDO" && (
           <PagarReciboCompra recibo={ctx.recibo} publicar={emitir} />
         )}
@@ -152,6 +167,10 @@ export const DetalleReciboCompra = ({
             fecha={ultimo.fecha}
             publicar={emitir}
           />
+        )}
+
+        {ctx.estado === "DESAGRUPANDO" && (
+          <DeshacerAgrupacionCompra recibo={ctx.recibo} publicar={emitir} />
         )}
 
         {ctx.estado === "ORDENANDO_PAGO" && (

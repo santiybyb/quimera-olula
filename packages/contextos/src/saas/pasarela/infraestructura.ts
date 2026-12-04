@@ -1,6 +1,7 @@
 import { RestAPI } from "@olula/lib/api/rest_api.ts";
 import ApiUrls from "../comun/urls.js";
 import { CambiosPasarela, CampoPasarela, ModoPasarela, Pasarela, PruebaPasarela, ResumenCiclo } from "./diseño.js";
+import { tSaas } from "../i18n/index.ts";
 
 interface PasarelaApi {
     id: string;
@@ -51,20 +52,20 @@ export const patchPasarela = async (id: string, cambios: CambiosPasarela): Promi
             publica: cambios.publica,
             credencial_id: cambios.credencialId,
         },
-        "Error al guardar la pasarela"
+        tSaas("pasarela.errGuardar")
     ) as unknown as PasarelaApi;
     return pasarelaDesdeApi(respuesta);
 };
 
 export const probarPasarela = async (id: string): Promise<{ ok: boolean; mensaje: string }> =>
     RestAPI.query<Record<string, never>, { ok: boolean; mensaje: string }>(
-        `${urls.PASARELA}/${id}/probar`, {}, "Error al probar la conexión"
+        `${urls.PASARELA}/${id}/probar`, {}, tSaas("pasarela.errProbar")
     );
 
 /** Devuelve cuántos precios se han creado en la pasarela. */
 export const sincronizarPasarela = async (id: string): Promise<number> => {
     const r = await RestAPI.query<Record<string, never>, { precios_creados: number }>(
-        `${urls.PASARELA}/${id}/sincronizar`, {}, "Error al sincronizar el catálogo"
+        `${urls.PASARELA}/${id}/sincronizar`, {}, tSaas("pasarela.errSincronizar")
     );
     return r.precios_creados ?? 0;
 };
@@ -72,5 +73,5 @@ export const sincronizarPasarela = async (id: string): Promise<number> => {
 /** Lo mismo que hace el cron diario de cobros. */
 export const avanzarCiclo = async (): Promise<ResumenCiclo> =>
     RestAPI.query<Record<string, never>, ResumenCiclo>(
-        `${urls.SUSCRIPCION}/avanzar`, {}, "Error al pasar el ciclo de cobro"
+        `${urls.SUSCRIPCION}/avanzar`, {}, tSaas("pasarela.errCiclo")
     );

@@ -13,12 +13,14 @@ import { ResumenSuscripcion } from "../resumen/ResumenSuscripcion.tsx";
 import { getMaquina } from "./maquina.ts";
 import { contextoPaginaInicial } from "./pagina.ts";
 import "./PaginaSuscripcion.css";
+import { useTSuscripcion } from "#/saas_suscripcion/i18n/index.ts";
 
 /**
  * Ajustes > Suscripción. Los emails del backend enlazan aquí; la pasarela de pago vuelve
  * con `?pago=ok` o `?pago=cancelado`.
  */
 export const PaginaSuscripcion = () => {
+    const t = useTSuscripcion();
     const { ctx, emitir } = useMaquina(getMaquina, contextoPaginaInicial);
     const [busqueda] = useSearchParams();
     const navigate = useNavigate();
@@ -48,17 +50,17 @@ export const PaginaSuscripcion = () => {
 
     return (
         <div className="PaginaSuscripcion">
-            <h2>Suscripción</h2>
+            <h2>{t("pagina.suscripcion")}</h2>
 
-            {estado === "CARGANDO" && <QCargando visible mensaje="Cargando tu suscripción…" />}
+            {estado === "CARGANDO" && <QCargando visible mensaje={t("pagina.cargando")} />}
 
             {estado === "ERROR" && (
                 <QAviso variante="error">
                     <div>
-                        <p><strong>No hemos podido cargar tu suscripción.</strong></p>
+                        <p><strong>{t("pagina.noHemosPodidoCargar")}</strong></p>
                         <p>{ctx.error}</p>
                         <QBoton variante="borde" onClick={reintentar} deshabilitado={reintentando}>
-                            {reintentando ? "Reintentando…" : "Reintentar"}
+                            {reintentando ? t("pagina.reintentando") : t("pagina.reintentar")}
                         </QBoton>
                     </div>
                 </QAviso>
@@ -67,8 +69,8 @@ export const PaginaSuscripcion = () => {
             {estado === "SIN_SUSCRIPCION" && (
                 <QAviso variante="info">
                     <div>
-                        <p><strong>Tu empresa todavía no tiene un plan contratado.</strong></p>
-                        <p>Ponte en contacto con nosotros para activar uno y poder gestionarlo desde aquí.</p>
+                        <p><strong>{t("pagina.sinPlan")}</strong></p>
+                        <p>{t("pagina.contactaParaActivar")}</p>
                     </div>
                 </QAviso>
             )}
@@ -80,7 +82,7 @@ export const PaginaSuscripcion = () => {
                             <span>{ctx.aviso}</span>
                             {estado === "ABIERTA" && (
                                 <QBoton variante="texto" tamaño="pequeño" onClick={() => emitir("aviso_cerrado")}>
-                                    Cerrar
+                                    {t("pagina.cerrar")}
                                 </QBoton>
                             )}
                         </QAviso>

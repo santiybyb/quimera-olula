@@ -78,7 +78,9 @@ export const MaestroConDetallePedidoNrj = () => {
     pedidos: listaActivaEntidadesInicial<PedidoNrj>(id, criteriaBase),
     seleccionados: [],
     albaranesCreados: [],
+    facturasCreadas: [],
     fallidos: [],
+    envio: null,
   });
 
   useUrlParams(ctx.pedidos.activo, ctx.pedidos.criteria);

@@ -2,6 +2,7 @@ import { QAutocompletar } from "@olula/componentes/moleculas/qautocompletar.tsx"
 import { Filtro, Orden } from "@olula/lib/diseño.ts";
 import { useEffect, useState } from "react";
 import { getTagsEmpleado } from "../../empleado/infraestructura.ts";
+import { tRrhh } from "#/rrhh_comun/i18n/index.ts";
 
 interface EmpleadoProps {
     descripcion?: string;
@@ -17,7 +18,7 @@ export const Empleado = ({
     descripcion: descripcionProp = "",
     valor,
     nombre = "empleadoId",
-    label = "Empleado",
+    label = tRrhh("jornada.empleado"),
     onChange,
     ...props
 }: EmpleadoProps) => {

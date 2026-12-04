@@ -1,0 +1,8 @@
+/* Franja del centro de venta del equipo (Cash), como la de los maestros de Eneboo */
+.banda-aviso-app.banda-centro-venta {
+    background-color: rgb(255, 200, 0);
+    color: black;
+    font-weight: bold;
+    text-align: center;
+    padding: 0.2rem;
+}

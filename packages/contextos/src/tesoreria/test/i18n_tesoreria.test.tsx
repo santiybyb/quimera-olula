@@ -5,6 +5,7 @@ import { BorrarBanco } from "../banco/borrar/BorrarBanco.tsx";
 import { Banco } from "../banco/diseño.ts";
 import { metaTablaBanco } from "../banco/maestro/diseño.ts";
 import { textoEstado } from "../comun/estados.ts";
+import { cuantosRecibos } from "../comun/recibo.ts";
 import { opcionesEstadoMovimientoBancario } from "../conciliacion/dominio.ts";
 import { opcionesModoPagoRemesa } from "../config/dominio.ts";
 import { opcionesGeneraRecibos } from "../forma_pago/dominio.ts";
@@ -44,5 +45,11 @@ describe("Tesorería en español e inglés", () => {
         expect(screen.getByText("Borrar banco")).toBeInTheDocument();
         await act(() => cambiarIdioma("en"));
         expect(screen.getByText("Delete bank")).toBeInTheDocument();
+    });
+
+    test("recuento de recibos con plural en el idioma activo", async () => {
+        expect([cuantosRecibos(1), cuantosRecibos(3)]).toEqual(["1 recibo", "3 recibos"]);
+        await cambiarIdioma("en");
+        expect([cuantosRecibos(1), cuantosRecibos(3)]).toEqual(["1 receipt", "3 receipts"]);
     });
 });

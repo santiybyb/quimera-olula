@@ -30,6 +30,8 @@ export const getMaquina: () => Maquina<EstadoDetalleFactura, ContextoDetalleFact
 
             traza_solicitada: "VIENDO_TRAZA",
 
+            envio_email_solicitado: "ENVIANDO_EMAIL",
+
             factura_id_cambiado: [cargarContexto],
 
             factura_guardada: [refrescarFactura],
@@ -99,6 +101,10 @@ export const getMaquina: () => Maquina<EstadoDetalleFactura, ContextoDetalleFact
         BORRANDO_LINEA: {
             linea_borrada: [onLineaBorrada, "ABIERTO"],
             borrado_de_linea_cancelado: "ABIERTO",
+        },
+
+        ENVIANDO_EMAIL: {
+            envio_email_cerrado: "ABIERTO",
         },
 
         VIENDO_TRAZA: {

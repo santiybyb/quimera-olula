@@ -3,8 +3,7 @@ import {
   ElementoMenu,
   ElementoMenuHijo,
   ElementoMenuPadre,
-  pluginsActivos,
-  disponibleEnSaas,
+  visibleEnMenu,
 } from "@olula/lib/menu.ts";
 
 /** Pantalla del menú ya aplanada (grupo › pantalla) para buscar y listar. */
@@ -47,13 +46,14 @@ export const partesCoincidencia = (
 export const esPadre = (e: ElementoMenu): e is ElementoMenuPadre =>
   "subelementos" in e && e.subelementos.length > 0;
 
-/** Pantallas visibles para el usuario, en el orden del menú. */
+/** Pantallas visibles para el usuario, en el orden del menú. Sin sesión solo
+ *  las marcadas como `publico`. */
 export const aplanarMenu = (
   menu: ElementoMenu[],
-  puede: (regla: string | string[]) => boolean
+  puede: (regla: string | string[]) => boolean,
+  conSesion = true
 ): PantallaMenu[] => {
-  const visible = (e: ElementoMenu) =>
-    (!e.regla || puede(e.regla)) && pluginsActivos(e) && disponibleEnSaas(e);
+  const visible = (e: ElementoMenu) => visibleEnMenu(e, puede, conSesion);
   const pantalla = (hijo: ElementoMenuHijo, grupo: string): PantallaMenu => ({
     nombre: hijo.nombre,
     grupo,

@@ -4,9 +4,11 @@ import { useForm } from "@olula/lib/useForm.js";
 import { useCallback } from "react";
 import { ApiKey } from "../diseño.ts";
 import { deleteApiKey } from "../infraestructura.ts";
+import { useTAuth } from "#/auth/i18n/index.ts";
 
 /** Confirma y revoca una clave. Emite "clave_revocada" (con la clave) o "revocacion_cancelada". */
 export const RevocarApiKey = ({ clave, publicar }: { clave: ApiKey; publicar: EmitirEvento }) => {
+    const t = useTAuth();
     const revocar_ = useCallback(async () => {
         await deleteApiKey(clave.id);
         publicar("clave_revocada", clave);
@@ -20,8 +22,8 @@ export const RevocarApiKey = ({ clave, publicar }: { clave: ApiKey; publicar: Em
         <QModalConfirmacion
             nombre="revocarApiKey"
             abierto={true}
-            titulo="Revocar clave de API"
-            mensaje={`¿Revocar «${clave.nombre}»? Los agentes que la usen dejarán de entrar en Olula.`}
+            titulo={t("apikey.revocarClaveDeApi")}
+            mensaje={t("apikey.confirmarRevocar", { nombre: clave.nombre })}
             onCerrar={cancelar}
             onAceptar={revocar}
         />

@@ -7,6 +7,7 @@ import { EmitirEvento } from "@olula/lib/diseño.js";
 import { useMemo, useState } from "react";
 import { FormCondiciones, PasarelaSuscripcion, SuscripcionTenant } from "../../suscripcion/diseño.js";
 import { cambiosCondiciones, descuentoValido, formCondiciones, hayCambiosCondiciones } from "../../suscripcion/dominio.js";
+import { useTSaas } from "../../../i18n/index.ts";
 
 /**
  * Condiciones comerciales de la empresa: descuento, precio fijado, notas, pasarela, ampliar la prueba
@@ -23,6 +24,7 @@ export const CondicionesSuscripcion = ({
     editable: boolean;
     publicar: EmitirEvento;
 }) => {
+    const t = useTSaas();
     const inicial = useMemo(() => formCondiciones(suscripcion), [suscripcion]);
     const [form, setForm] = useState<FormCondiciones>(inicial);
     const [origen, setOrigen] = useState<FormCondiciones>(inicial);
@@ -37,32 +39,32 @@ export const CondicionesSuscripcion = ({
 
     return (
         <div className="CondicionesSuscripcion">
-            <h4>Condiciones</h4>
+            <h4>{t("suscripcion.condiciones")}</h4>
             <quimera-formulario>
-                <QInput label="Descuento (%)" nombre="descuentoPct" tipo="decimal" valor={form.descuentoPct}
-                    deshabilitado={!editable} erroneo={!valido} textoValidacion={valido ? "" : "Entre 0 y 100"}
+                <QInput label={t("suscripcion.descuento")} nombre="descuentoPct" tipo="decimal" valor={form.descuentoPct}
+                    deshabilitado={!editable} erroneo={!valido} textoValidacion={valido ? "" : t("suscripcion.entre0y100")}
                     onChange={(v) => campo({ descuentoPct: v })} />
-                <QDate label="Precio fijado hasta" nombre="precioFijadoHasta" valor={form.precioFijadoHasta} opcional
+                <QDate label={t("suscripcion.precioFijadoHasta")} nombre="precioFijadoHasta" valor={form.precioFijadoHasta} opcional
                     deshabilitado={!editable} onChange={(v) => campo({ precioFijadoHasta: v })} />
-                <QSelect label="Pasarela" nombre="pasarelaId" valor={form.pasarelaId} deshabilitado={!editable}
-                    opciones={[{ valor: "", descripcion: "Ninguna" },
+                <QSelect label={t("suscripcion.pasarela")} nombre="pasarelaId" valor={form.pasarelaId} deshabilitado={!editable}
+                    opciones={[{ valor: "", descripcion: t("suscripcion.ninguna") },
                     ...pasarelas.map((p) => ({ valor: p.id, descripcion: p.nombre }))]}
                     onChange={(o) => o && campo({ pasarelaId: o.valor })} />
                 {suscripcion.estado === "prueba" && (
-                    <QDate label="Fin de la prueba (ampliar)" nombre="finPrueba" valor={form.finPrueba}
+                    <QDate label={t("suscripcion.finPruebaAmpliar")} nombre="finPrueba" valor={form.finPrueba}
                         deshabilitado={!editable} onChange={(v) => campo({ finPrueba: v })} />
                 )}
-                <QDate label="Fin del periodo (regalar días)" nombre="finPeriodo" valor={form.finPeriodo}
+                <QDate label={t("suscripcion.finPeriodoRegalar")} nombre="finPeriodo" valor={form.finPeriodo}
                     deshabilitado={!editable} onChange={(v) => campo({ finPeriodo: v })} />
-                <QTextArea label="Notas" nombre="notas" valor={form.notas} deshabilitado={!editable}
+                <QTextArea label={t("suscripcion.notas")} nombre="notas" valor={form.notas} deshabilitado={!editable}
                     onChange={(v) => campo({ notas: v })} />
             </quimera-formulario>
             <div className="maestro-botones">
                 <QBoton deshabilitado={!editable || !cambiado || !valido}
                     onClick={() => publicar("condiciones_guardadas", cambiosCondiciones(suscripcion, form))}>
-                    Guardar condiciones
+                    {t("suscripcion.guardarCondiciones")}
                 </QBoton>
-                {cambiado && <QBoton variante="borde" onClick={() => setForm(inicial)}>Descartar</QBoton>}
+                {cambiado && <QBoton variante="borde" onClick={() => setForm(inicial)}>{t("suscripcion.descartar")}</QBoton>}
             </div>
         </div>
     );

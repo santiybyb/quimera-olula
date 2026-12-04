@@ -9,6 +9,7 @@ export type TratoLista = {
     titulo: string;
     cliente: string | null;
     contacto: string | null;
+    agente: string | null;
     valor: number;
     estado: string;
     fecha: string | null;
@@ -20,6 +21,7 @@ export type TratoListaAPI = {
     titulo: string;
     nombrecliente: string | null;
     nombrecontacto: string | null;
+    nombreagente?: string | null;
     valor: number | null;
     estado: string;
     fecha: string | null;
@@ -58,6 +60,7 @@ export type FamiliaTrato = {
 export type FormularioTrato = {
     titulo: string;
     cliente: { codigo: string; nombre: string } | null;
+    contacto: { codigo: string; nombre: string } | null;
     idTipoTrato: string | null;
     valor: number;
     familias: FamiliaTrato[];
@@ -66,11 +69,17 @@ export type FormularioTrato = {
 
 export type NuevoTratoAPI = {
     titulo: string;
-    codcliente: string;
+    codcliente: string | null;
+    codcontacto: string | null;
     idtipotrato: number | null;
     valor: number;
     familias: string;
     referencia: string | null;
     codfamilia: string | null;
     codsubfamilia: string | null;
+    codagente: string | null;
+    estado: string;
+    estadoasigagente: string;
+    fecha: string;
+    horaalta: string;
 };

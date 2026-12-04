@@ -2,8 +2,10 @@ import { QModalConfirmacion } from "@olula/componentes/moleculas/qmodalconfirmac
 import { EmitirEvento } from "@olula/lib/diseño.js";
 import { useForm } from "@olula/lib/useForm.js";
 import { useCallback } from "react";
+import { useTSaas } from "../../i18n/index.ts";
 
 export const MigrarTodasTenant = ({ publicar }: { publicar: EmitirEvento }) => {
+    const t = useTSaas();
     const migrar_ = useCallback(
         async () => { await publicar("migracion_confirmada"); },
         [publicar]
@@ -16,9 +18,9 @@ export const MigrarTodasTenant = ({ publicar }: { publicar: EmitirEvento }) => {
         <QModalConfirmacion
             nombre="migrarTodasTenant"
             abierto={true}
-            titulo="Migrar todas las empresas"
-            mensaje="Se aplicarán las migraciones pendientes en la base de datos de todas las empresas. ¿Desea continuar?"
-            labelAceptar="Migrar todas"
+            titulo={t("tenant.migrarTodasTitulo")}
+            mensaje={t("tenant.migrarTodasMensaje")}
+            labelAceptar={t("tenant.migrarTodas")}
             onCerrar={cancelar}
             onAceptar={migrar}
         />

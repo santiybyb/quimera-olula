@@ -2,6 +2,7 @@ import { Tarea } from "./diseño.ts";
 import {
     estadoTarea,
     nivelAfinidad,
+    porcentajeAfinidad,
     porcentajeConseguido,
     porcentajeTiempoTranscurrido,
     rangoPeriodo,
@@ -20,6 +21,7 @@ const tarea = (datos: Partial<Tarea> = {}): Tarea => ({
     enCurso: false,
     nombreCliente: null,
     nombreContacto: null,
+    codCliente: null,
     ...datos,
 });
 
@@ -29,7 +31,15 @@ describe("nivelAfinidad", () => {
         expect(nivelAfinidad(0.84)).toBe("alta");
         expect(nivelAfinidad(0.7)).toBe("alta");
         expect(nivelAfinidad(0.5)).toBe("media");
-        expect(nivelAfinidad(0.49)).toBeNull();
+        expect(nivelAfinidad(0.49)).toBe("baja");
+        expect(nivelAfinidad(0.01)).toBe("baja");
+        expect(nivelAfinidad(0)).toBeNull();
+    });
+
+    test("el porcentaje de afinidad no pasa del 100 % aunque el modelo dé más de 1", () => {
+        expect(porcentajeAfinidad(0.583)).toBe(58);
+        expect(porcentajeAfinidad(1.209)).toBe(100);
+        expect(nivelAfinidad(1.209)).toBe("muy_alta");
     });
 });
 
@@ -73,6 +83,10 @@ describe("tareaAtrasada", () => {
     test("en curso tiene prioridad sobre atrasada", () => {
         expect(estadoTarea(tarea({ enCurso: true }), ahora)).toBe("en_curso");
         expect(estadoTarea(tarea(), ahora)).toBe("atrasada");
+    });
+
+    test("una tarea completada se marca como completada aunque su fecha haya pasado", () => {
+        expect(estadoTarea(tarea({ fecha: "2026-01-01", completada: true }), ahora)).toBe("completada");
     });
 });
 

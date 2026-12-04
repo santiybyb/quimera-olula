@@ -5,6 +5,7 @@ import { FactoryObj } from "@olula/lib/factory_ctx.tsx";
 import { pasarelaPagoActiva } from "#/tesoreria/cobro_online/dominio.ts";
 import { VentaTpv } from "../../diseño.ts";
 import "./PendienteVenta.css";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 
 interface PendienteVentaProps {
   venta: VentaTpv;
@@ -15,6 +16,7 @@ export const PendienteVenta = ({
   venta,
   publicar,
 }: PendienteVentaProps) => {
+  const t = useTTpv();
 
   const total = venta.total;
   const pagado = venta.pagado;
@@ -30,28 +32,28 @@ export const PendienteVenta = ({
 
         {pendiente < 0 && (
           <QBoton onClick={() => publicar("emision_de_vale_solicitada", venta)}>
-            Emitir Vale
+            {t("venta.emitirVale")}
           </QBoton>
         )}
 
         {/* {pendiente > 0 && (
           <> */}
             <QBoton onClick={() => publicar("pago_efectivo_solicitado")}>
-              P. Efectivo 
+              {t("venta.pEfectivo")}
             </QBoton>
 
             <QBoton onClick={() => publicar("pago_tarjeta_solicitado")}>
-              P. Tarjeta 
+              {t("venta.pTarjeta")}
             </QBoton>
 
             <QBoton onClick={() => publicar("pago_vale_solicitado")}>
-              P. Vale 
+              {t("venta.pVale")}
             </QBoton>
 
             {/* Cobro con QR (Stripe): solo para cobrar, no para devolver. */}
             {pagoConQr && pasarelaPagoActiva() && pendiente > 0 && (
               <QBoton onClick={() => publicar("pago_qr_solicitado")}>
-                P. QR
+                {t("venta.pQr")}
               </QBoton>
             )}
           {/* </> */}
@@ -59,17 +61,17 @@ export const PendienteVenta = ({
 
       </div>
       <div className="pendientes-venta-item">
-        <label>Total:</label>
+        <label>{t("venta.totalDosPuntos")}</label>
         <span>{formatearMoneda(total, divisa)}</span>
       </div>
 
       <div className="pendientes-venta-item">
-        <label>Pagado:</label>
+        <label>{t("venta.pagado")}</label>
         <span>{formatearMoneda(pagado, divisa)}</span>
       </div>
 
       <div className="pendientes-venta-item">
-        <label>Pendiente:</label>
+        <label>{t("venta.pendiente")}</label>
         <span>{formatearMoneda(total - pagado, divisa)}</span>
       </div>
       

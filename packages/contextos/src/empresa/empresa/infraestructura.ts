@@ -11,6 +11,7 @@ import {
     PatchEmpresa,
     PostEmpresa,
 } from "./diseño.js";
+import { tEmpresa } from "#/empresa/i18n/index.ts";
 
 export interface EmpresaApi {
     id: string;
@@ -183,7 +184,7 @@ export const postEmpresa: PostEmpresa = async (nueva) => {
     const respuesta = await RestAPI.post<NuevaEmpresaApi>(
         baseUrl,
         nuevaEmpresaAApi(nueva),
-        "Error al crear empresa",
+        tEmpresa("empresa.errorAlCrearEmpresa"),
     );
     return respuesta.id;
 };
@@ -192,14 +193,14 @@ export const patchEmpresa: PatchEmpresa = async (id, cambios) => {
     await RestAPI.patch<CambiosEmpresaApi>(
         `${baseUrl}/${id}`,
         cambiosEmpresaAApi(cambios),
-        "Error al actualizar empresa",
+        tEmpresa("empresa.errorAlActualizarEmpresa"),
     );
 };
 
 export const deleteEmpresa: DeleteEmpresa = async (id) => {
     await RestAPI.delete(
         `${baseUrl}/${id}`,
-        "Error al eliminar empresa",
+        tEmpresa("empresa.errorAlEliminarEmpresa"),
     );
 };
 

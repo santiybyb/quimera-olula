@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Objetivo, Presupuesto } from "../diseño.ts";
 import { claveObjetivo } from "../dominio.ts";
 import { postPresupuesto } from "../infraestructura.ts";
+import { tSuscripcion } from "#/saas_suscripcion/i18n/index.ts";
 
 export interface EstadoPresupuesto {
     presupuesto: Presupuesto | null;
@@ -36,7 +37,7 @@ export const usePresupuesto = (objetivo: Objetivo, activo: boolean, retardoMs = 
                 if (vigente) {
                     setEstado({
                         presupuesto: null, calculando: false,
-                        error: err.descripcion || err.message || "No se ha podido calcular el presupuesto.",
+                        error: err.descripcion || err.message || tSuscripcion("pagina.noSeHaPodidoCalcular"),
                     });
                 }
             }

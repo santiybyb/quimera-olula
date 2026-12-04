@@ -65,10 +65,10 @@ export const CrearArticulo = ({
             onClick={guardar}
             deshabilitado={nuevoArticulo.valido === false}
           >
-            Guardar
+            {t("comun.guardar")}
           </QBoton>
           <QBoton variante="texto" onClick={onCancelar}>
-            Cancelar
+            {t("comun.cancelar")}
           </QBoton>
         </div>
       </>

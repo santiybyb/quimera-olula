@@ -2,17 +2,18 @@ import { MetaModelo } from "@olula/lib/dominio.ts";
 import { motivoNumeroNoValido, motivoTextoNoValido, primerError, sinTexto } from "../comun/dominio.ts";
 import { nombreTarea } from "../tipo_proceso/dominio.ts";
 import { NuevoTiempoTarea, TiempoTarea } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 /** Longitud de la referencia del artículo en pr_costestarea.mtd. */
 export const LONGITUD_ARTICULO_TIEMPO = 22;
 
 export const validarTiempoTarea = (t: NuevoTiempoTarea): string | true =>
     primerError(
-        sinTexto(t.tipoCentroId) ? "El tipo de centro es obligatorio" : null,
-        sinTexto(t.tareaProcesoId) ? "La tarea es obligatoria" : null,
-        motivoTextoNoValido(t.articuloId, "El artículo", LONGITUD_ARTICULO_TIEMPO, false),
-        motivoNumeroNoValido(t.costeInicial, "El tiempo inicial"),
-        motivoNumeroNoValido(t.costeUnidad, "El tiempo por unidad"),
+        sinTexto(t.tipoCentroId) ? tProduccion("tiempo_tarea.tipoCentroObligatorio") : null,
+        sinTexto(t.tareaProcesoId) ? tProduccion("tiempo_tarea.tareaObligatoria") : null,
+        motivoTextoNoValido(t.articuloId, tProduccion("comun.elArticulo"), LONGITUD_ARTICULO_TIEMPO, false),
+        motivoNumeroNoValido(t.costeInicial, tProduccion("tiempo_tarea.elTiempoInicial")),
+        motivoNumeroNoValido(t.costeUnidad, tProduccion("tiempo_tarea.elTiempoPorUnidad")),
     );
 
 const campos = {
@@ -42,4 +43,4 @@ export const tareaDelTiempo = (t: Pick<TiempoTarea, "tipoProcesoId" | "codigoTar
 
 /** "Todos" si el tiempo no es de un artículo concreto. */
 export const articuloDelTiempo = (t: Pick<TiempoTarea, "articuloId" | "articulo">): string =>
-    t.articuloId ? [t.articuloId, t.articulo].filter(Boolean).join(" - ") : "Todos";
+    t.articuloId ? [t.articuloId, t.articulo].filter(Boolean).join(" - ") : tProduccion("tiempo_tarea.todos");

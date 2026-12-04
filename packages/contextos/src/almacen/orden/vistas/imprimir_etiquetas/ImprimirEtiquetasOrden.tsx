@@ -7,6 +7,7 @@ import { usePreferencia } from "@olula/lib/usePreferencia.ts";
 import { useCallback, useContext, useEffect, useState } from "react";
 import { ImpresoraEtiquetas, OrdenAlmacen } from "../../diseño.ts";
 import { getImpresorasEtiquetas, postImprimirEtiquetasOrden } from "../../infraestructura.ts";
+import { useTAlmacen } from "#/almacen/i18n/index.ts";
 
 /**
  * Modal para mandar a una impresora de etiquetas de red (plugin impresion) las
@@ -23,6 +24,7 @@ export const ImprimirEtiquetasOrden = ({
     publicar: EmitirEvento;
     orden: OrdenAlmacen;
 }) => {
+    const t = useTAlmacen();
     const { intentar } = useContext(ContextoError);
     const [impresoras, setImpresoras] = useState<ImpresoraEtiquetas[] | null>(null);
     const [preferida, setPreferida] = usePreferencia("almacen.impresora-etiquetas", "");
@@ -56,16 +58,16 @@ export const ImprimirEtiquetasOrden = ({
     }));
 
     return (
-        <QModal abierto={true} nombre="imprimirEtiquetas" titulo="Imprimir etiquetas de caja" onCerrar={cancelar}>
+        <QModal abierto={true} nombre="imprimirEtiquetas" titulo={t("orden.imprimirEtiquetasDeCaja")} onCerrar={cancelar}>
             {impresoras === null ? (
-                <p>Cargando impresoras…</p>
+                <p>{t("orden.cargandoImpresoras")}</p>
             ) : impresoras.length === 0 ? (
-                <p>No hay ninguna impresora de etiquetas dada de alta.</p>
+                <p>{t("orden.noHayImpresorasDeEtiquetas")}</p>
             ) : (
                 <>
                     <quimera-formulario>
                         <QSelect
-                            label="Impresora"
+                            label={t("orden.impresora")}
                             nombre="impresora"
                             valor={impresora}
                             opciones={opciones}
@@ -74,7 +76,7 @@ export const ImprimirEtiquetasOrden = ({
                     </quimera-formulario>
                     <div className="botones maestro-botones">
                         <QBoton onClick={imprimir} deshabilitado={!impresora}>
-                            Imprimir
+                            {t("orden.imprimir")}
                         </QBoton>
                     </div>
                 </>

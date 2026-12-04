@@ -19,10 +19,13 @@ const leerSaas = (): DatosSaas | null => {
     }
 };
 
+/** Título del index.html (el de SEO de la landing): se mantiene mientras no haya empresa. */
+const TITULO_INICIAL = document.title || "Olula";
+
 export const aplicarPersonalizacion = () => {
     const saas = leerSaas();
     const nombre = saas?.personalizacion?.nombre_comercial || saas?.nombre;
-    document.title = nombre ? `${nombre} · Olula` : "Olula";
+    document.title = nombre ? `${nombre} · Olula` : TITULO_INICIAL;
     const color = saas?.personalizacion?.color_primario;
     if (color) document.documentElement.style.setProperty("--color-primario", color);
     else document.documentElement.style.removeProperty("--color-primario");

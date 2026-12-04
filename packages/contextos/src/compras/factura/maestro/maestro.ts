@@ -1,3 +1,5 @@
+import { accionesEnvioEmailMaestro } from "#/comun/correo/documentos/maestro/dominio.ts";
+import { parteDocumentoCompra } from "#/compras/comun/correo.ts";
 import { Criteria, ProcesarContexto } from "@olula/lib/diseño.ts";
 import { accionesListaActivaEntidades, ProcesarListaActivaEntidades } from "@olula/lib/ListaActivaEntidades.ts";
 import { Factura } from "../diseño.ts";
@@ -37,3 +39,9 @@ export const incluirFacturaCreadaPorId: ProcesarMaestro = async (contexto, paylo
         },
     };
 };
+
+/** Envío por correo de las facturas seleccionadas: un correo por proveedor. */
+export const EnvioEmail = accionesEnvioEmailMaestro<EstadoMaestroFactura, ContextoMaestroFactura, Factura>(
+    (contexto) => contexto.facturas.lista,
+    parteDocumentoCompra,
+);

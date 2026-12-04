@@ -7,6 +7,7 @@ import {
     EstadoFactura, EstadoSuscripcion, ExcepcionLimite, FacturaSuscripcion, LineaCuota, MandatoSepa,
     OrigenModulo, Periodicidad, SuscripcionTenant,
 } from "./diseño.js";
+import { tSaas } from "../../i18n/index.ts";
 
 interface CambioProgramadoApi {
     plan_id: string;
@@ -223,38 +224,38 @@ export const getSuscripcionTenant = async (idTenant: string): Promise<DatosSuscr
     datosSuscripcionDesdeApi(await RestAPI.get<DatosSuscripcionApi>(urlSuscripcion(idTenant)));
 
 export const postSuscripcionTenant = async (idTenant: string, cambio: CambioPlan): Promise<void> => {
-    await RestAPI.query(urlSuscripcion(idTenant), cambioPlanAApi(cambio), "Error al cambiar el plan");
+    await RestAPI.query(urlSuscripcion(idTenant), cambioPlanAApi(cambio), tSaas("suscripcion.errCambiarPlan"));
 };
 
 export const patchSuscripcionTenant = async (idTenant: string, cambios: CambiosSuscripcion): Promise<void> => {
-    await RestAPI.patch(urlSuscripcion(idTenant), cambiosSuscripcionAApi(cambios), "Error al guardar las condiciones");
+    await RestAPI.patch(urlSuscripcion(idTenant), cambiosSuscripcionAApi(cambios), tSaas("suscripcion.errCondiciones"));
 };
 
 export const postEstadoSuscripcion = async (idTenant: string, estado: 'solo_lectura' | 'activa'): Promise<void> => {
-    await RestAPI.query(`${urlSuscripcion(idTenant)}/estado`, { estado }, "Error al cambiar el estado de la suscripción");
+    await RestAPI.query(`${urlSuscripcion(idTenant)}/estado`, { estado }, tSaas("suscripcion.errEstado"));
 };
 
 export const putExcepcionLimite = async (
     idTenant: string, limiteId: string, cuerpo: CuerpoExcepcion
 ): Promise<void> => {
     await sinCuerpo(() => RestAPI.put(
-        `${urls.TENANT}/${idTenant}/limite/${limiteId}`, cuerpo, "Error al guardar la excepción"
+        `${urls.TENANT}/${idTenant}/limite/${limiteId}`, cuerpo, tSaas("suscripcion.errGuardarExcepcion")
     ));
 };
 
 export const deleteExcepcionLimite = async (idTenant: string, limiteId: string): Promise<void> => {
-    await sinCuerpo(() => RestAPI.delete(`${urls.TENANT}/${idTenant}/limite/${limiteId}`, "Error al quitar la excepción"));
+    await sinCuerpo(() => RestAPI.delete(`${urls.TENANT}/${idTenant}/limite/${limiteId}`, tSaas("suscripcion.errQuitarExcepcion")));
 };
 
 export const postEstadoFactura = async (
     idFactura: string, estado: 'pagada' | 'devuelta' | 'anulada'
 ): Promise<void> => {
-    await sinCuerpo(() => RestAPI.query(`${urls.FACTURA}/${idFactura}/estado`, { estado }, "Error al cambiar la factura"));
+    await sinCuerpo(() => RestAPI.query(`${urls.FACTURA}/${idFactura}/estado`, { estado }, tSaas("suscripcion.errFactura")));
 };
 
 export const putDatosFiscales = async (idTenant: string, grupoIvaNegocioId: string): Promise<DatosFiscales> =>
     datosFiscalesDesdeApi(await RestAPI.put(
         `${urls.TENANT}/${idTenant}/datos_fiscales`,
         { grupo_iva_negocio_id: grupoIvaNegocioId },
-        "Error al guardar los datos fiscales"
+        tSaas("suscripcion.errDatosFiscales")
     ) as unknown as DatosFiscalesApi) as DatosFiscales;

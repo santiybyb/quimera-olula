@@ -2,6 +2,7 @@ import { QCheckbox } from "@olula/componentes/atomos/qcheckbox.tsx";
 import { QSelect } from "@olula/componentes/atomos/qselect.tsx";
 import { Cubo, PeticionPivot, POR_ETIQUETA } from "../../diseño.ts";
 import { alternarMedida } from "../../dominio.ts";
+import { useTAnalisis } from "#/analisis/i18n/index.ts";
 
 type OpcionesPivotProps = {
     cubo: Cubo;
@@ -22,9 +23,10 @@ export const OpcionesPivot = ({
     onCambio,
     onAlternarMedidasEnColumnas,
 }: OpcionesPivotProps) => {
+    const t = useTAnalisis();
     const opcionesOrden = [
-        { valor: SIN_ORDEN, descripcion: "Sin orden" },
-        { valor: POR_ETIQUETA, descripcion: "Etiqueta" },
+        { valor: SIN_ORDEN, descripcion: t("cubo.sinOrden") },
+        { valor: POR_ETIQUETA, descripcion: t("cubo.etiqueta") },
         ...cubo.medidas
             .filter((m) => peticion.medidas.includes(m.id))
             .map((m) => ({ valor: m.id, descripcion: m.descripcion })),
@@ -33,7 +35,7 @@ export const OpcionesPivot = ({
     return (
         <div className="analisis-opciones">
             <section>
-                <h3>Medidas</h3>
+                <h3>{t("cubo.medidas")}</h3>
                 {cubo.medidas.map((medida) => (
                     <QCheckbox
                         key={medida.id}
@@ -45,9 +47,9 @@ export const OpcionesPivot = ({
                 ))}
             </section>
             <section>
-                <h3>Orden y límite</h3>
+                <h3>{t("cubo.ordenYLimite")}</h3>
                 <QSelect
-                    label="Ordenar por"
+                    label={t("cubo.ordenarPor")}
                     nombre="orden"
                     valor={peticion.orden?.por ?? SIN_ORDEN}
                     opciones={opcionesOrden}
@@ -61,13 +63,13 @@ export const OpcionesPivot = ({
                     }
                 />
                 <QSelect
-                    label="Sentido"
+                    label={t("cubo.sentido")}
                     nombre="sentido"
                     deshabilitado={!peticion.orden}
                     valor={peticion.orden?.sentido ?? "desc"}
                     opciones={[
-                        { valor: "desc", descripcion: "Descendente" },
-                        { valor: "asc", descripcion: "Ascendente" },
+                        { valor: "desc", descripcion: t("cubo.descendente") },
+                        { valor: "asc", descripcion: t("cubo.ascendente") },
                     ]}
                     onChange={(opcion) =>
                         peticion.orden &&
@@ -75,25 +77,25 @@ export const OpcionesPivot = ({
                     }
                 />
                 <QSelect
-                    label="Mostrar"
+                    label={t("cubo.mostrar")}
                     nombre="top"
                     deshabilitado={peticion.filas.length === 0}
                     valor={peticion.top === null ? TODOS : String(peticion.top)}
                     opciones={[
-                        { valor: TODOS, descripcion: "Todos" },
-                        ...TOPS.map((n) => ({ valor: String(n), descripcion: `Los ${n} primeros` })),
+                        { valor: TODOS, descripcion: t("cubo.todos") },
+                        ...TOPS.map((n) => ({ valor: String(n), descripcion: t("cubo.losNPrimeros", { n }) })),
                     ]}
                     onChange={(opcion) => onCambio({ ...peticion, top: opcion?.valor ? Number(opcion.valor) : null })}
                 />
                 <QCheckbox
                     nombre="excluir-ceros"
-                    label="Excluir ceros"
+                    label={t("cubo.excluirCeros")}
                     valor={peticion.excluirCeros}
                     onChange={() => onCambio({ ...peticion, excluirCeros: !peticion.excluirCeros })}
                 />
                 <QCheckbox
                     nombre="medidas-en-columnas"
-                    label="Medidas en columnas"
+                    label={t("cubo.medidasEnColumnas")}
                     valor={medidasEnColumnas}
                     onChange={onAlternarMedidasEnColumnas}
                 />

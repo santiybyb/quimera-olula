@@ -7,8 +7,10 @@ import { resumenCicloATexto } from "../dominio.js";
 import { TarjetaPasarela } from "../tarjeta/TarjetaPasarela.js";
 import { contextoMaestroPasarelaInicial } from "./maestro.js";
 import { getMaquina } from "./maquina.js";
+import { useTSaas } from "../../i18n/index.ts";
 
 export const PantallaPasarelas = () => {
+    const t = useTSaas();
     const { ctx, emitir } = useMaquina(getMaquina, contextoMaestroPasarelaInicial);
     const { estado, pasarelas, credenciales, mensajes, resumenCiclo } = ctx;
 
@@ -19,11 +21,11 @@ export const PantallaPasarelas = () => {
 
     return (
         <div className="Pasarela">
-            <h2>Pasarelas de cobro</h2>
+            <h2>{t("pasarela.titulo")}</h2>
 
             <div className="maestro-botones">
                 <QBoton variante="borde" onClick={() => emitir("ciclo_solicitado")}>
-                    Pasar el ciclo de cobro ahora
+                    {t("pasarela.pasarCicloAhora")}
                 </QBoton>
             </div>
             {resumenCiclo && <QAviso variante="info">{resumenCicloATexto(resumenCiclo)}</QAviso>}
@@ -31,15 +33,15 @@ export const PantallaPasarelas = () => {
             {pasarelas.map((p) => (
                 <TarjetaPasarela key={p.id} pasarela={p} credenciales={credenciales} mensaje={mensajes[p.id] ?? ""} publicar={emitir} />
             ))}
-            {pasarelas.length === 0 && <p>No hay pasarelas.</p>}
+            {pasarelas.length === 0 && <p>{t("pasarela.sinPasarelas")}</p>}
 
             {estado === "CONFIRMANDO_CICLO" && (
                 <QModalConfirmacion
                     nombre="pasarCicloDeCobro"
                     abierto={true}
-                    titulo="Pasar el ciclo de cobro"
-                    mensaje={"Ejecuta ahora lo mismo que el proceso diario: renovaciones, cobros y cambios de estado de todas las suscripciones.\n¿Continuar?"}
-                    labelAceptar="Pasar ciclo"
+                    titulo={t("pasarela.pasarCiclo")}
+                    mensaje={t("pasarela.confirmarCiclo")}
+                    labelAceptar={t("pasarela.pasarCicloCorto")}
                     onCerrar={() => emitir("ciclo_cancelado")}
                     onAceptar={() => emitir("ciclo_confirmado")}
                 />

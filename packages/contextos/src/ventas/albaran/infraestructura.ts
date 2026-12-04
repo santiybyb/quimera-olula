@@ -26,6 +26,9 @@ import {
   PostLinea,
   QueryNuevaLinea
 } from "./diseño.ts";
+import { DatosEnvioMailDocumento } from "#/comun/correo/documentos/diseño.ts";
+import { getDatosEnvioMailDocumento } from "#/comun/correo/documentos/infraestructura.ts";
+import { tComun } from "#/comun/i18n/index.ts";
 import { getTraza } from "#/comun/componentes/traza/infraestructura.ts";
 import { tVentas } from "../i18n/index.ts";
 
@@ -114,6 +117,10 @@ export const getAlbaran: GetAlbaran = async (id) => {
 
 export const getReportAlbaran: GetReportAlbaran = async (id) =>
   RestAPI.blob(`${baseUrl}/${id}/report`, tVentas("albaran.errores.report"));
+
+/** Datos para enviar el documento por correo (destinatario, plantilla de email…). */
+export const getDatosEnvioMailAlbaran = async (id: string): Promise<DatosEnvioMailDocumento> =>
+    getDatosEnvioMailDocumento(`${baseUrl}/${id}/envio_mail`, tComun("correoDocumentos.albaran.errorDatos"));
 
 export const getAlbaranes: GetAlbaranes = async (
   filtro: Filtro,

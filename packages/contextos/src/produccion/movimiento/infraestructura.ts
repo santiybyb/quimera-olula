@@ -1,5 +1,6 @@
 import { RestAPI } from "@olula/lib/api/rest_api.ts";
 import { GetMovimientosOrden, MovimientoProduccion } from "./diseño.ts";
+import { tProduccion } from "#/produccion/i18n/index.ts";
 
 export interface MovimientoApi {
     id: string | number;
@@ -44,6 +45,6 @@ export const movimientoDesdeApi = (api: MovimientoApi): MovimientoProduccion => 
 
 export const getMovimientosOrden: GetMovimientosOrden = async (ordenId) => {
     const respuesta = await RestAPI.get<{ datos: MovimientoApi[] }>(
-        `/produccion/movimiento/orden/${encodeURIComponent(ordenId)}`, "Error al leer los movimientos de la orden");
+        `/produccion/movimiento/orden/${encodeURIComponent(ordenId)}`, tProduccion("movimiento.errLeer"));
     return (respuesta.datos ?? []).map(movimientoDesdeApi);
 };

@@ -18,7 +18,8 @@ beforeEach(() => {
             setActionHandler: (accion: string, manejador: (() => void) | null) => manejadores.set(accion, manejador),
         },
     });
-    vi.stubGlobal("Audio", vi.fn(() => ({ play, pause, loop: false })));
+    // vitest 4: un mock invocado con `new` necesita una función normal, no una flecha.
+    vi.stubGlobal("Audio", vi.fn(function () { return { play, pause, loop: false }; }));
     vi.stubGlobal("URL", { ...URL, createObjectURL: () => "blob:silencio", revokeObjectURL: vi.fn() });
 });
 

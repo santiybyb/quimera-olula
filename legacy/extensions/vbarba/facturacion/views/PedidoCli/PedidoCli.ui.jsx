@@ -29,6 +29,8 @@ function PedidoCli({ callbackChanged, idPedido, initPedido, useStyles }) {
     {
       generandoAlbaran,
       generandoPedidoProv,
+      albaranGenerado,
+      pedidoProvGenerado,
       lineas,
       logic,
       modalVistaEnviarDocumento,
@@ -115,7 +117,7 @@ function PedidoCli({ callbackChanged, idPedido, initPedido, useStyles }) {
                     <CircularProgress size={30} color="#2676e9" />
                   )
                 }
-                disabled={!editableGenerarPediProv}
+                disabled={!editableGenerarPediProv || generandoPedidoProv || pedidoProvGenerado}
               />
               <QBoxButton
                 id="imprimirPedidoCli"
@@ -133,7 +135,7 @@ function PedidoCli({ callbackChanged, idPedido, initPedido, useStyles }) {
                     <CircularProgress size={30} color="#2676e9" />
                   )
                 }
-                disabled={!editableGenerarPediProv}
+                disabled={!editableGenerarPediProv || generandoAlbaran || albaranGenerado}
               />
               <QBoxButton id="albaranar" title="Albarán parcial" icon="shop" disabled={!editable} onClick={() => (window.location.href = `/ventas/albaranar-pedido/${pedido.data.idPedido}`)} />
               <QBoxButton id="enviarEmail" title="Enviar por email" icon="email" />
@@ -172,7 +174,8 @@ function PedidoCli({ callbackChanged, idPedido, initPedido, useStyles }) {
                 </QSection>
                 {/* <DocDirCliente /> */}
                 <Quimera.Block id="afterDireccion" />
-                <Box display="flex" justifyContent="space-between">
+                {/* Fecha, fecha de salida y totales: en pantallas estrechas (PDA) pasan a la línea siguiente en vez de salirse */}
+                <Box display="flex" justifyContent="space-between" flexWrap="wrap">
                   <DocFecha />
                   <QSection
                     title="Fecha Salida"

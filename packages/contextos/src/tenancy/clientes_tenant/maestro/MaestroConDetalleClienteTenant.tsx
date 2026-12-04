@@ -11,19 +11,21 @@ import { ClienteTenant } from "../diseño.js";
 import { CrearClienteTenant } from "../crear/CrearClienteTenant.js";
 import { DetalleClienteTenant } from "../detalle/DetalleClienteTenant.js";
 import { getMaquina } from "./maquina.js";
+import { tTenancy, useTTenancy } from "#/tenancy/i18n/index.ts";
 
 const metaTablaClienteTenant: MetaTabla<ClienteTenant> = [
-    { id: 'id', cabecera: 'ID' },
-    { id: 'nombre', cabecera: 'Nombre' },
+    { id: 'id', get cabecera() { return tTenancy("cliente.id"); } },
+    { id: 'nombre', get cabecera() { return tTenancy("cliente.nombre"); } },
     {
         id: 'activo',
-        cabecera: 'Activo',
-        render: (c: ClienteTenant) => c.activo ? 'Sí' : 'No',
+        get cabecera() { return tTenancy("cliente.activo"); },
+        render: (c: ClienteTenant) => c.activo ? tTenancy("cliente.si") : tTenancy("cliente.no"),
     },
 ];
 
 export const MaestroConDetalleClienteTenant = () => {
 
+    const t = useTTenancy();
     const criteriaBase = useMemo(() => criteriaDefecto, []);
     const { id, criteria } = getUrlParams();
     const criteriaInicial = criteria.filtro.length > 0 ? criteria : criteriaBase;
@@ -47,7 +49,7 @@ export const MaestroConDetalleClienteTenant = () => {
             <MaestroDetalle<ClienteTenant>
                 Maestro={
                     <>
-                        <h2>Clientes Tenant</h2>
+                        <h2>{t("cliente.clientesTenant")}</h2>
                         <Listado<ClienteTenant>
                             metaTabla={metaTablaClienteTenant}
                             criteria={clientes.criteria}
@@ -58,7 +60,7 @@ export const MaestroConDetalleClienteTenant = () => {
                             renderAcciones={() => (
                                 <div className="maestro-botones">
                                     <QBoton onClick={() => emitir("crear_cliente_solicitado")}>
-                                        Nuevo Cliente
+                                        {t("cliente.nuevoCliente")}
                                     </QBoton>
                                 </div>
                             )}

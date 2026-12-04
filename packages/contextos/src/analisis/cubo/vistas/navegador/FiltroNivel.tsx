@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { CodigoMiembro, Miembro, Nivel } from "../../diseño.ts";
 import { claveCodigo, etiquetaMes, miembroConocido, PAGINA_MIEMBROS } from "../../dominio.ts";
 import { buscarMiembros } from "../../infraestructura.ts";
+import { useTAnalisis } from "#/analisis/i18n/index.ts";
 
 type FiltroNivelProps = {
     cuboId: string;
@@ -18,6 +19,7 @@ type FiltroNivelProps = {
 };
 
 export const FiltroNivel = ({ cuboId, nivel, filtros, seleccion, etiquetas, onAceptar, onCerrar }: FiltroNivelProps) => {
+    const t = useTAnalisis();
     const [buscar, setBuscar] = useState("");
     const [todos, setTodos] = useState(false);
     const [fijados, setFijados] = useState<Miembro[]>(() =>
@@ -108,43 +110,43 @@ export const FiltroNivel = ({ cuboId, nivel, filtros, seleccion, etiquetas, onAc
     const vacio = !cargando && libres.length === 0 && !hayMas;
 
     return (
-        <QModal nombre="filtro-nivel" titulo={`Filtrar ${nivel.descripcion}`} abierto onCerrar={onCerrar}>
+        <QModal nombre="filtro-nivel" titulo={t("cubo.filtrarNivel", { nivel: nivel.descripcion })} abierto onCerrar={onCerrar}>
             <div className="analisis-filtro-nivel">
-                <QInput label="Buscar" nombre="buscar" valor={buscar} onChange={setBuscar} autoFocus />
+                <QInput label={t("cubo.buscar")} nombre="buscar" valor={buscar} onChange={setBuscar} autoFocus />
                 <QCheckbox
                     nombre="mostrar-todos"
-                    label="Mostrar todos, también sin datos con los filtros actuales"
+                    label={t("cubo.mostrarTodosSinDatos")}
                     valor={todos}
                     onChange={() => setTodos(!todos)}
                 />
                 {fijados.length > 0 && (
                     <section className="analisis-filtro-elegidos">
-                        <h3>Elegidos</h3>
+                        <h3>{t("cubo.elegidos")}</h3>
                         {fijados.map(casilla)}
                     </section>
                 )}
                 <section className="analisis-filtro-lista">
                     {libres.map(casilla)}
-                    {vacio && buscar && <p className="analisis-filtro-mas">Ningún valor coincide con la búsqueda.</p>}
+                    {vacio && buscar && <p className="analisis-filtro-mas">{t("cubo.ningunValorCoincide")}</p>}
                     {vacio && !buscar && !todos && (
                         <p className="analisis-filtro-mas">
-                            No hay valores con datos con los filtros actuales.{" "}
+                            {t("cubo.noHayValoresConDatos")}{" "}
                             <QBoton variante="texto" tamaño="pequeño" onClick={() => setTodos(true)}>
-                                Mostrar todos
+                                {t("cubo.mostrarTodos")}
                             </QBoton>
                         </p>
                     )}
                     {hayMas && (
                         <QBoton variante="texto" tamaño="pequeño" deshabilitado={cargando} onClick={cargarMas}>
-                            Cargar más
+                            {t("cubo.cargarMas")}
                         </QBoton>
                     )}
                 </section>
                 <div className="analisis-filtro-botones">
                     <QBoton variante="texto" onClick={() => onAceptar([], {})}>
-                        Quitar filtro
+                        {t("cubo.quitarFiltro")}
                     </QBoton>
-                    <QBoton onClick={aceptar}>Aceptar</QBoton>
+                    <QBoton onClick={aceptar}>{t("cubo.aceptar")}</QBoton>
                 </div>
             </div>
         </QModal>

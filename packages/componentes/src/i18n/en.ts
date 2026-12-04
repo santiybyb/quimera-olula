@@ -111,6 +111,7 @@ export const en: Traduccion<typeof es> = {
         "Ubicaciones": "Locations",
         "Picking fijo": "Fixed picking",
         "Slotting": "Slotting",
+        "Impresoras de etiquetas": "Label printers",
         "Configuración": "Settings",
         // Compras (las que no estaban ya)
         "Compras": "Purchasing",
@@ -136,6 +137,8 @@ export const en: Traduccion<typeof es> = {
         "Informe Cuentas Anuales": "Annual accounts report",
         "Informe Estado de cambios en el patrimonio neto": "Statement of changes in equity report",
         "Regularización de IVA": "VAT settlement",
+        "Modelos": "Tax forms",
+        "Modelo 347": "Form 347",
         // Tesorería
         "Tesorería": "Treasury",
         "Remesas de cobro": "Collection remittances",
@@ -202,6 +205,7 @@ export const en: Traduccion<typeof es> = {
         "Provincias": "Provinces",
         "Zonas geográficas": "Geographical zones",
         "Divisas": "Currencies",
+        "Plantillas de email": "Email templates",
         "Asistente IA": "AI assistant",
         "Chat": "Chat",
         "Memoria del asistente": "Assistant memory",

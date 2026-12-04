@@ -35,6 +35,7 @@ import { LectorCodigo } from "../lector/LectorCodigo.tsx";
 import { ListaTareasTerminal } from "../lista/ListaTareasTerminal.tsx";
 import { TramosTarea } from "../tramos/TramosTarea.tsx";
 import "./TerminalProduccion.css";
+import { tProduccion, useTProduccion } from "#/produccion/i18n/index.ts";
 
 const CLAVE_MANTENER = "olula.produccion.terminal.mantener_operario";
 const CLAVE_LISTA = "olula.produccion.terminal.lista";
@@ -69,6 +70,7 @@ const CONFIG_DEFECTO: ConfigTerminal = {
  * procesada y lista lateral de tareas del centro del puesto.
  */
 export const TerminalProduccion = () => {
+    const t = useTProduccion();
     const navegar = useNavigate();
     const [estado, enviar] = useReducer(transicionTerminal, undefined, () =>
         estadoTerminalInicial(leerLocal(CLAVE_MANTENER) === "true"));
@@ -90,7 +92,7 @@ export const TerminalProduccion = () => {
     useEffect(() => {
         getConfigTerminal()
             .then(setConfig)
-            .catch((e) => enviar({ tipo: "error", texto: `No se puede leer la configuración del Terminal. ${textoError(e)}` }));
+            .catch((e) => enviar({ tipo: "error", texto: tProduccion("terminal.errLeerConfig", { error: textoError(e) }) }));
     }, []);
 
     const enfocar = useCallback(() => {
@@ -141,8 +143,12 @@ export const TerminalProduccion = () => {
             await postIniciarTarea(tarea.id, estado.operario.codigo);
             const despues = await getTareaTerminal(tarea.id).catch(() => null);
             const terminada = despues?.estado === "TERMINADA";
-            const texto = terminada ? "iniciada y terminada" : tarea.estado === "EN PAUSA" ? "reanudada" : "iniciada";
-            enviar({ tipo: "procesada", tarea: { id: tarea.id, descripcion: tarea.descripcion }, texto: `Tarea ${tarea.id} ${texto}` });
+            const texto = terminada
+                ? t("terminal.tareaIniciadaYTerminada", { tarea: tarea.id })
+                : tarea.estado === "EN PAUSA"
+                    ? t("terminal.tareaReanudada", { tarea: tarea.id })
+                    : t("terminal.tareaIniciada", { tarea: tarea.id });
+            enviar({ tipo: "procesada", tarea: { id: tarea.id, descripcion: tarea.descripcion }, texto });
             if (preguntarEtiqueta(tarea, terminada ? "terminada_en_un_paso" : "iniciada")) {
                 setEtiqueta({ id: tarea.id, loteId: tarea.loteId });
             }
@@ -163,7 +169,7 @@ export const TerminalProduccion = () => {
             return ejecutar(estado.tarea);
         }
         if (!codigo) return;
-        if (!estado.operario) return error("Lea primero el código del operario");
+        if (!estado.operario) return error(t("terminal.leaPrimeroOperario"));
         setOcupado(true);
         try {
             const tarea = await getTareaTerminal(codigo);
@@ -171,7 +177,7 @@ export const TerminalProduccion = () => {
             const accion = accionTerminal(tarea, config);
             if (accion.tipo === "ninguna") enviar({ tipo: "aviso", texto: accion.motivo });
         } catch (e) {
-            error((e as { estado?: number }).estado === 404 ? `La tarea ${codigo} no existe` : textoError(e));
+            error((e as { estado?: number }).estado === 404 ? t("terminal.tareaNoExiste", { tarea: codigo }) : textoError(e));
         } finally {
             setCodigoTarea("");
             setOcupado(false);
@@ -179,7 +185,7 @@ export const TerminalProduccion = () => {
     };
 
     const elegirDeLista = (id: string) => {
-        if (!estado.operario) return error("Lea primero el código del operario");
+        if (!estado.operario) return error(t("terminal.leaPrimeroOperario"));
         void leerTarea(id);
     };
 
@@ -198,13 +204,13 @@ export const TerminalProduccion = () => {
         const c = formatearCantidad(cantidad);
         recargar();
         if (envio === "guardar") {
-            enviar({ tipo: "exito", texto: `Tramo de la tarea ${tarea.id} cambiado: ${c}` });
+            enviar({ tipo: "exito", texto: t("terminal.tramoCambiado", { tarea: tarea.id, cantidad: c }) });
             void recargarTarea();
             return;
         }
         const texto = envio === "terminar"
-            ? `Tarea ${tarea.id} terminada (${config.usarTramos ? "tramo de " : ""}${c})`
-            : `Tramo de ${c} declarado. Tarea ${tarea.id} en pausa`;
+            ? t(config.usarTramos ? "terminal.tareaTerminadaTramo" : "terminal.tareaTerminadaCantidad", { tarea: tarea.id, cantidad: c })
+            : t("terminal.tramoDeclaradoEnPausa", { cantidad: c, tarea: tarea.id });
         enviar({ tipo: "procesada", tarea: { id: tarea.id, descripcion: tarea.descripcion }, texto });
         if (preguntarEtiqueta(tarea, envio)) setEtiqueta({ id: tarea.id, loteId: tarea.loteId });
     };
@@ -218,7 +224,7 @@ export const TerminalProduccion = () => {
         setOcupado(true);
         try {
             await postDeshacerTarea(ultima.id);
-            enviar({ tipo: "deshecha", texto: `Tarea ${ultima.id} deshecha` });
+            enviar({ tipo: "deshecha", texto: t("terminal.tareaDeshecha", { tarea: ultima.id }) });
             recargar();
         } catch (e) {
             error(textoError(e));
@@ -266,38 +272,38 @@ export const TerminalProduccion = () => {
     return createPortal(
         <div className="TerminalProduccion" ref={refRaiz} onClick={pulsarFondo}>
             <header className="barra-terminal">
-                <h1>Terminal de producción</h1>
-                <span className="puesto">{centro ? `Puesto: ${centro}` : "Todos los centros"}</span>
-                <span className="modo">{config.usarTramos ? "Con tramos" : "Sin tramos"}</span>
+                <h1>{t("terminal.terminalDeProduccion")}</h1>
+                <span className="puesto">{centro ? t("terminal.puestoN", { centro }) : t("terminal.todosLosCentros")}</span>
+                <span className="modo">{config.usarTramos ? t("terminal.conTramos") : t("terminal.sinTramos")}</span>
                 <div className="botones-barra">
                     {config.permiteDeshacer && estado.ultima && (
                         <button type="button" className="boton-terminal aviso" disabled={ocupado || estado.paso === "consumos"} onClick={() => setDeshaciendo(true)}>
-                            Deshacer {estado.ultima.id}
+                            {t("terminal.deshacerN", { tarea: estado.ultima.id })}
                         </button>
                     )}
-                    <button type="button" className="boton-terminal secundario" aria-pressed={conLista} onClick={alternarLista}>Tareas</button>
-                    <button type="button" className="boton-terminal secundario" aria-pressed={verPuesto} onClick={() => setVerPuesto((v) => !v)}>Puesto</button>
-                    <button type="button" className="boton-terminal secundario" onClick={pantallaCompleta}>Pantalla completa</button>
-                    <button type="button" className="boton-terminal secundario" onClick={() => navegar("/")}>Salir</button>
+                    <button type="button" className="boton-terminal secundario" aria-pressed={conLista} onClick={alternarLista}>{t("terminal.tareas")}</button>
+                    <button type="button" className="boton-terminal secundario" aria-pressed={verPuesto} onClick={() => setVerPuesto((v) => !v)}>{t("terminal.puesto")}</button>
+                    <button type="button" className="boton-terminal secundario" onClick={pantallaCompleta}>{t("terminal.pantallaCompleta")}</button>
+                    <button type="button" className="boton-terminal secundario" onClick={() => navegar("/")}>{t("terminal.salir")}</button>
                 </div>
             </header>
 
             {verPuesto && (
                 <div className="puesto-terminal">
                     <SelectorCentroCoste
-                        label="Centro de coste del puesto"
+                        label={t("terminal.centroDelPuesto")}
                         nombre="centroPuesto"
                         valor={centro}
                         onChange={(opcion) => cambiarCentro(opcion?.valor ?? "")}
                     />
-                    <span className="nota-consumos">Filtra la lista de tareas. Se recuerda en este navegador.</span>
+                    <span className="nota-consumos">{t("terminal.notaPuesto")}</span>
                 </div>
             )}
 
             {estado.mensaje && (
                 <div className={`mensaje-terminal ${estado.mensaje.tipo}`} role={estado.mensaje.tipo === "error" ? "alert" : "status"}>
                     <span>{estado.mensaje.texto}</span>
-                    <button type="button" className="cerrar-mensaje" aria-label="Cerrar el mensaje" onClick={() => enviar({ tipo: "limpiar_mensaje" })}>×</button>
+                    <button type="button" className="cerrar-mensaje" aria-label={t("terminal.cerrarMensaje")} onClick={() => enviar({ tipo: "limpiar_mensaje" })}>×</button>
                 </div>
             )}
 
@@ -319,15 +325,15 @@ export const TerminalProduccion = () => {
                                 <div className="paso-operario">
                                     {estado.operario ? (
                                         <div className="operario-leido">
-                                            <span className="etiqueta-paso">Operario</span>
+                                            <span className="etiqueta-paso">{t("terminal.operario")}</span>
                                             <strong data-operario={estado.operario.codigo}>{estado.operario.codigo} - {estado.operario.nombre}</strong>
-                                            <button type="button" className="boton-terminal secundario pequeno" onClick={limpiar}>Cambiar</button>
+                                            <button type="button" className="boton-terminal secundario pequeno" onClick={limpiar}>{t("terminal.cambiar")}</button>
                                         </div>
                                     ) : (
                                         <LectorCodigo
                                             nombre="operario"
-                                            etiqueta="Operario"
-                                            marcador="Lea su código de operario"
+                                            etiqueta={t("terminal.operario")}
+                                            marcador={t("terminal.leaCodigoOperario")}
                                             inputRef={refOperario}
                                             valor={codigoOperario}
                                             deshabilitado={ocupado}
@@ -344,14 +350,14 @@ export const TerminalProduccion = () => {
                                             checked={estado.mantenerOperario}
                                             onChange={(e) => cambiarMantener(e.target.checked)}
                                         />
-                                        Mantener operario
+                                        {t("terminal.mantenerOperario")}
                                     </label>
                                 </div>
                                 {estado.operario && (
                                     <LectorCodigo
                                         nombre="tarea"
-                                        etiqueta="Tarea"
-                                        marcador={tarea ? `Enter: ${accion?.tipo === "ninguna" ? "—" : accion?.texto} · otra tarea: léala` : "Lea el código de la tarea (TA…)"}
+                                        etiqueta={t("terminal.tarea")}
+                                        marcador={tarea ? t("terminal.marcadorTareaLeida", { accion: accion?.tipo === "ninguna" ? "—" : accion?.texto }) : t("terminal.leaCodigoTarea")}
                                         inputRef={refTarea}
                                         valor={codigoTarea}
                                         deshabilitado={ocupado}
@@ -362,7 +368,7 @@ export const TerminalProduccion = () => {
                                     />
                                 )}
                                 <p className="nota-consumos atajos">
-                                    Atajos: <kbd>/</kbd> limpia operario y tarea · <kbd>*</kbd> escribe «TA» · <kbd>.</kbd> rellena con ceros · <kbd>Enter</kbd> con la tarea leída hace su acción
+                                    {t("terminal.atajos")} <kbd>/</kbd> {t("terminal.atajoLimpiar")} · <kbd>*</kbd> {t("terminal.atajoTA")} · <kbd>.</kbd> {t("terminal.atajoCeros")} · <kbd>Enter</kbd> {t("terminal.atajoEnter")}
                                 </p>
                             </div>
 
@@ -374,17 +380,17 @@ export const TerminalProduccion = () => {
                                         <span className="descripcion-tarea">
                                             {tarea.descripcion || tarea.codigo}
                                             {textoInicialFinal(tarea) ? ` · ${textoInicialFinal(tarea)}` : ""}
-                                            {tarea.terminaEnUnPaso ? " · Un paso" : ""}
+                                            {tarea.terminaEnUnPaso ? ` · ${t("terminal.unPaso")}` : ""}
                                         </span>
                                     </header>
                                     <dl>
-                                        <div><dt>Orden</dt><dd>{tarea.ordenId}</dd></div>
-                                        <div><dt>Lote</dt><dd>{tarea.loteId}</dd></div>
-                                        <div className="ancho"><dt>Artículo</dt><dd>{tarea.articuloId} {tarea.articulo}</dd></div>
-                                        <div><dt>Prevista</dt><dd>{formatearCantidad(tarea.cantidad)}</dd></div>
-                                        <div><dt>Hecha</dt><dd>{formatearCantidad(tarea.cantidadHecha)}</dd></div>
-                                        <div><dt>Pendiente</dt><dd>{formatearCantidad(cantidadPendienteTarea(tarea))}</dd></div>
-                                        {tarea.realizadaPor && <div className="ancho"><dt>Realizada por</dt><dd>{tarea.realizadaPor} {tarea.trabajador}</dd></div>}
+                                        <div><dt>{t("terminal.orden")}</dt><dd>{tarea.ordenId}</dd></div>
+                                        <div><dt>{t("terminal.lote")}</dt><dd>{tarea.loteId}</dd></div>
+                                        <div className="ancho"><dt>{t("terminal.articulo")}</dt><dd>{tarea.articuloId} {tarea.articulo}</dd></div>
+                                        <div><dt>{t("terminal.prevista")}</dt><dd>{formatearCantidad(tarea.cantidad)}</dd></div>
+                                        <div><dt>{t("terminal.hecha")}</dt><dd>{formatearCantidad(tarea.cantidadHecha)}</dd></div>
+                                        <div><dt>{t("terminal.pendiente")}</dt><dd>{formatearCantidad(cantidadPendienteTarea(tarea))}</dd></div>
+                                        {tarea.realizadaPor && <div className="ancho"><dt>{t("terminal.realizadaPor")}</dt><dd>{tarea.realizadaPor} {tarea.trabajador}</dd></div>}
                                     </dl>
                                     {accion && accion.tipo !== "ninguna" && (
                                         <button
@@ -422,13 +428,13 @@ export const TerminalProduccion = () => {
 
             {etiqueta && (
                 <ImprimirEtiquetasLote
-                    titulo="¿Imprimir etiqueta?"
-                    mensaje={`Etiqueta del lote ${etiqueta.loteId || "de la orden"} (tarea ${etiqueta.id}).`}
-                    ayudaCantidad="Cantidad vacía: lo declarado en la tarea."
+                    titulo={t("terminal.imprimirEtiqueta")}
+                    mensaje={etiqueta.loteId ? t("terminal.etiquetaDelLote", { lote: etiqueta.loteId, tarea: etiqueta.id }) : t("terminal.etiquetaDelLoteDeLaOrden", { tarea: etiqueta.id })}
+                    ayudaCantidad={t("terminal.ayudaCantidad")}
                     nombreFichero={nombreEtiquetaTarea(etiqueta.id)}
                     cargar={(opciones) => getEtiquetaTarea(etiqueta.id, opciones)}
                     cerrar={() => setEtiqueta(null)}
-                    labelCancelar="No"
+                    labelCancelar={t("terminal.no")}
                 />
             )}
 
@@ -436,9 +442,9 @@ export const TerminalProduccion = () => {
                 <QModalConfirmacion
                     nombre="deshacerTareaTerminal"
                     abierto={true}
-                    titulo={`Deshacer ${estado.ultima.id}`}
-                    mensaje={`¿Deshacer la última tarea procesada (${estado.ultima.id}${estado.ultima.descripcion ? ` - ${estado.ultima.descripcion}` : ""})? Una tarea terminada vuelve a En curso; una iniciada o en pausa, a Pendiente, y se borran sus tramos y consumos declarados.`}
-                    labelAceptar="Deshacer"
+                    titulo={t("terminal.deshacerN", { tarea: estado.ultima.id })}
+                    mensaje={t("terminal.deshacerUltima", { tarea: `${estado.ultima.id}${estado.ultima.descripcion ? ` - ${estado.ultima.descripcion}` : ""}` })}
+                    labelAceptar={t("terminal.deshacer")}
                     onCerrar={() => setDeshaciendo(false)}
                     onAceptar={deshacer}
                 />

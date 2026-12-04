@@ -1,3 +1,7 @@
+import {
+  BotonEnviarEmailSeleccionados,
+  EnvioEmailMaestro,
+} from "#/comun/correo/documentos/maestro/EnvioEmailMaestro.tsx";
 import { widgetsDocumentoCompra } from "#/compras/comun/dominio.ts";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.ts";
@@ -8,10 +12,11 @@ import { camelASnake } from "@olula/componentes/maestro/maestroFiltros/dominio.t
 import { criteriaDefecto } from "@olula/lib/dominio.ts";
 import { listaActivaEntidadesInicial } from "@olula/lib/ListaActivaEntidades.ts";
 import { getUrlParams, useUrlParams } from "@olula/lib/url-params.ts";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTCompras } from "#/compras/i18n/index.ts";
 import { CrearPedido } from "../crear/CrearPedido.tsx";
 import { DetallePedido } from "../detalle/DetallePedido.tsx";
+import { documentoCorreoPedido } from "../enviar_email/correo.ts";
 import { Pedido } from "../diseño.ts";
 import { AlbaranarPedidos } from "./AlbaranarPedidos.tsx";
 import { albaranadoDirecto } from "../dominio.ts";
@@ -52,9 +57,14 @@ export const MaestroConDetallePedido = () => {
     pedidos: listaActivaEntidadesInicial<Pedido>(id, criteriaInicial),
     seleccionados: [],
     resultado: null,
+    envio: null,
   });
 
-  const { estado, pedidos, seleccionados, resultado } = ctx;
+  // Como en los recibos: el modo multiselección es estado de la vista y los
+  // ids marcados viven en la máquina.
+  const [multiseleccion, setMultiseleccion] = useState(false);
+
+  const { estado, pedidos, seleccionados, resultado, envio } = ctx;
 
   useUrlParams(pedidos.activo, pedidos.criteria);
 
@@ -80,11 +90,20 @@ export const MaestroConDetallePedido = () => {
               seleccionada={pedidos.activo}
               seleccionadas={seleccionados}
               onMultiSeleccion={(ids) => emitir("seleccionados_cambiados", ids)}
+              modoMultiseleccion={multiseleccion}
+              onModoMultiseleccionChanged={setMultiseleccion}
               renderAcciones={() => (
                 <div className="maestro-botones">
                   <QBoton onClick={() => emitir("crear_pedido_solicitado")}>
                     {t("pedido.maestro.nuevo")}
                   </QBoton>
+                  {multiseleccion && (
+                    <BotonEnviarEmailSeleccionados
+                      seleccionados={seleccionados}
+                      documentos={pedidos.lista}
+                      publicar={emitir}
+                    />
+                  )}
                   {albaranadoDirecto() && puedenAlbaranarse(seleccionados, pedidos.lista) && (
                     <QBoton onClick={() => emitir("albaranado_solicitado")}>
                       {t("pedido.maestro.albaranar", { cuantos: seleccionados.length })}
@@ -120,6 +139,13 @@ export const MaestroConDetallePedido = () => {
       {estado === "ALBARAN_CREADO" && resultado && (
         <ResultadoAlbaranado resultado={resultado} publicar={emitir} />
       )}
+
+      <EnvioEmailMaestro
+        documento={documentoCorreoPedido}
+        estado={estado}
+        envio={envio}
+        publicar={emitir}
+      />
     </div>
   );
 };

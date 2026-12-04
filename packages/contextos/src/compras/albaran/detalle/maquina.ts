@@ -29,6 +29,8 @@ export const getMaquina: () => Maquina<EstadoDetalleAlbaran, ContextoDetalleAlba
 
             traza_solicitada: "VIENDO_TRAZA",
 
+            envio_email_solicitado: "ENVIANDO_EMAIL",
+
             albaran_id_cambiado: [cargarContexto],
 
             albaran_guardado: [refrescarAlbaran],
@@ -83,17 +85,25 @@ export const getMaquina: () => Maquina<EstadoDetalleAlbaran, ContextoDetalleAlba
 
         CREANDO_LINEA: {
             linea_creada: [onLineaCreada, "ABIERTO"],
+            // Artículo por lotes: se abre la línea para añadirle lotes y cantidades.
+            linea_por_lotes_creada: [onLineaCreada, "CAMBIANDO_LINEA"],
             alta_de_linea_cancelada: "ABIERTO",
         },
 
         CAMBIANDO_LINEA: {
             linea_cambiada: [onLineaCambiada, "ABIERTO"],
+            // Se ha añadido o quitado un lote: se recarga la línea y se sigue editándola.
+            lotes_de_linea_cambiados: [onLineaCambiada],
             cambio_de_linea_cancelado: "ABIERTO",
         },
 
         BORRANDO_LINEA: {
             linea_borrada: [onLineaBorrada, "ABIERTO"],
             borrado_de_linea_cancelado: "ABIERTO",
+        },
+
+        ENVIANDO_EMAIL: {
+            envio_email_cerrado: "ABIERTO",
         },
 
         VIENDO_TRAZA: {

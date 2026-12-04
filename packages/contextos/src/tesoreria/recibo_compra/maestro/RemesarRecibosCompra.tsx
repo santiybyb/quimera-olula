@@ -9,6 +9,7 @@ import { useCallback, useMemo, useState } from "react";
 import { ReciboCompra } from "../diseño.js";
 import { NuevaRemesaRecibos } from "./diseño.js";
 import { useTTesoreria } from "../../i18n/index.ts";
+import { cuantosRecibos } from "../../comun/recibo.ts";
 
 type FechaPagoForm = { fechaPago: Date };
 
@@ -48,9 +49,7 @@ export const RemesarRecibosCompra = ({
   const [remesar, cancelar] = useForm(remesar_, cancelar_);
 
   const total = recibos.reduce((suma, recibo) => suma + recibo.importe, 0);
-  const cuantos = `${recibos.length} ${
-    recibos.length === 1 ? "recibo" : "recibos"
-  }`;
+  const cuantos = cuantosRecibos(recibos.length);
 
   return (
     <QModal

@@ -3,6 +3,7 @@ import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { DerechoLimite, PlanCatalogo } from "../diseño.ts";
 import { importeEuros, textoCuota, textoEfecto, textoExceso } from "../dominio.ts";
 import { EstadoPresupuesto } from "./presupuesto.ts";
+import { useTSuscripcion } from "#/saas_suscripcion/i18n/index.ts";
 
 export const PresupuestoCambio = ({
     estado, plan, limites, puedeConfirmar, enviando, onConfirmar,
@@ -14,13 +15,14 @@ export const PresupuestoCambio = ({
     enviando: boolean;
     onConfirmar: () => void;
 }) => {
+    const t = useTSuscripcion();
     const { presupuesto: p, calculando, error } = estado;
 
     return (
         <div className="susc-presupuesto" aria-live="polite">
-            <h4>Resumen del cambio</h4>
+            <h4>{t("pagina.resumenCambio")}</h4>
 
-            {calculando && <p className="susc-secundario">Calculando…</p>}
+            {calculando && <p className="susc-secundario">{t("pagina.calculando")}</p>}
 
             {error && !calculando && <QAviso variante="error">{error}</QAviso>}
 
@@ -31,11 +33,11 @@ export const PresupuestoCambio = ({
                             <>
                                 <span className="susc-cuota-actual">{textoCuota(p.cuotaActual)}</span>
                                 <span aria-hidden="true"> → </span>
-                                <span className="susc-sr">pasa a </span>
+                                <span className="susc-sr">{t("pagina.pasaA")}</span>
                             </>
                         )}
                         <strong className="susc-cuota-nueva">{textoCuota(p.cuotaNueva)}</strong>
-                        <span className="susc-secundario"> (sin IVA)</span>
+                        <span className="susc-secundario">{t("pagina.sinIva")}</span>
                     </p>
 
                     <table className="susc-desglose-tabla">
@@ -70,11 +72,11 @@ export const PresupuestoCambio = ({
             )}
 
             {!p && !calculando && !error && (
-                <p className="susc-secundario">Elige otro plan, periodicidad o complementos para ver cuánto costaría.</p>
+                <p className="susc-secundario">{t("pagina.eligeOtroPlan")}</p>
             )}
 
             <QBoton onClick={onConfirmar} deshabilitado={!puedeConfirmar || calculando || enviando}>
-                {enviando ? "Aplicando…" : "Confirmar cambio"}
+                {enviando ? t("pagina.aplicando") : t("pagina.confirmarCambio")}
             </QBoton>
         </div>
     );

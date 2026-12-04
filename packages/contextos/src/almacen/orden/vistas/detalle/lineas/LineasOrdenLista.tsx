@@ -336,7 +336,7 @@ const metaTablaLineasOrden = (orden: OrdenAlmacen, publicar: EmitirEvento): Meta
                 render: (linea: LineaOrdenAlmacen) => <CantidadLinea orden={orden} linea={linea} />,
             },
             ...(sgaActivo && orden.tipo !== "ENTRADA" ? [{
-                id: "ubicacionOrigen" as const, cabecera: "Ubi.Origen",
+                id: "ubicacionOrigen" as const, get cabecera() { return tAlmacen("orden.ubiOrigen"); },
                 enlace: (l: LineaOrdenAlmacen) => urlFicha.ubicacion(l.idUbicacionOrigen),
             }] : []),
             ...(sgaActivo && orden.tipo !== "ENTRADA" ? [{
@@ -344,7 +344,7 @@ const metaTablaLineasOrden = (orden: OrdenAlmacen, publicar: EmitirEvento): Meta
                 enlace: (l: LineaOrdenAlmacen) => urlFicha.caja(l.idCajaOrigen),
             }] : []),
             ...(sgaActivo && orden.tipo !== "SALIDA" ? [{
-                id: "ubicacionDestino" as const, cabecera: "Ubi.Destino",
+                id: "ubicacionDestino" as const, get cabecera() { return tAlmacen("orden.ubiDestino"); },
                 enlace: (l: LineaOrdenAlmacen) => urlFicha.ubicacion(l.idUbicacionDestino),
             }] : []),
             ...(sgaActivo && orden.tipo !== "SALIDA" ? [{

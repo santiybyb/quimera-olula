@@ -17,8 +17,6 @@ import { muestraPreciosArticulo } from "#/ventas/precio_articulo/dominio.ts";
 import { BorrarCliente } from "../borrar/BorrarCliente.tsx";
 import { BajaCliente } from "../dar_de_baja/BajaCliente.tsx";
 import { Cliente } from "../diseño.ts";
-import { apiAgendaCliente } from "../infraestructura.ts";
-import { TabCrmContactos } from "./crm_contactos/TabCrmContactos.tsx";
 import { TabCuentasBanco } from "./cuentas_banco/TabCuentasBanco.tsx";
 import "./DetalleCliente.css";
 import { documentos } from "./documentos/documentos.ts";
@@ -26,6 +24,7 @@ import { TabDocumentos } from "./documentos/TabDocumentos.tsx";
 import { TabDirecciones } from "./direcciones/TabDirecciones.tsx";
 import { clienteVacio, metaCliente } from "./dominio.ts";
 import { getMaquina } from "./maquina.ts";
+import { TabAgenda } from "./TabAgenda.tsx";
 import { TabComercial } from "./TabComercial.tsx";
 import { TabGeneral } from "./TabGeneral.tsx";
 
@@ -151,11 +150,7 @@ export const DetalleCliente = ({
                       <Tab
                         key="tab-5"
                         label={t("cliente.detalle.pestanas.agenda")}
-                        children={
-                          <div className="detalle-cliente-tab-contenido">
-                            <TabCrmContactos entidadId={ctx.cliente.id} api={apiAgendaCliente} />
-                          </div>
-                        }
+                        children={<TabAgenda clienteId={ctx.cliente.id} />}
                       />,
                     ]
                   : []),

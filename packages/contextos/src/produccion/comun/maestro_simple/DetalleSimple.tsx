@@ -8,6 +8,7 @@ import { HookModelo, useModelo } from "@olula/lib/useModelo.ts";
 import { ReactNode, useCallback, useContext, useEffect, useMemo } from "react";
 import { BorrarSimple } from "./BorrarSimple.tsx";
 import { getMaquinaDetalleSimple } from "./maquina_detalle.ts";
+import { useTProduccion } from "#/produccion/i18n/index.ts";
 
 export type PropsCamposDetalle<T extends Entidad> = {
     modelo: HookModelo<T>;
@@ -51,6 +52,7 @@ export const DetalleSimple = <T extends Entidad>({
     mensajeBorrar,
     borrar,
 }: PropsDetalleSimple<T>) => {
+    const t = useTProduccion();
     const { intentar } = useContext(ContextoError);
 
     const getMaquina = useMemo(() => getMaquinaDetalleSimple(getUno, vacia), [getUno, vacia]);
@@ -86,7 +88,7 @@ export const DetalleSimple = <T extends Entidad>({
             <div className={clase}>
                 {borrar && (
                     <div className="maestro-botones">
-                        <QBoton onClick={() => emitir("borrado_solicitado")}>Borrar</QBoton>
+                        <QBoton onClick={() => emitir("borrado_solicitado")}>{t("comun.borrar")}</QBoton>
                     </div>
                 )}
                 {campos({ modelo, entidad: ctx.entidad, recargar: () => emitir("entidad_guardada"), publicar })}
@@ -95,8 +97,8 @@ export const DetalleSimple = <T extends Entidad>({
             {ctx.estado === "BORRANDO" && borrar && (
                 <BorrarSimple
                     publicar={emitir}
-                    titulo={tituloBorrar ?? "Borrar"}
-                    mensaje={mensajeBorrar?.(ctx.entidad) ?? "¿Está seguro de que desea borrarlo?"}
+                    titulo={tituloBorrar ?? t("comun.borrar")}
+                    mensaje={mensajeBorrar?.(ctx.entidad) ?? t("comun.seguroBorrar")}
                     borrar={() => borrar(ctx.entidad.id)}
                 />
             )}

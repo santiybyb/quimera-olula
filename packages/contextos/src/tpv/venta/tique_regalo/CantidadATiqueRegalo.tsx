@@ -1,12 +1,13 @@
 import { LineaParaTiqueRegalo } from "#/tpv/venta/diseño";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
 import { useEffect, useState } from "react";
+import { tTpv } from "#/tpv/i18n/index.ts";
 
 const validacion = (cantidadRaw: string) => {
   const cantidad = parseInt(cantidadRaw);
 
   return isNaN(cantidad) || cantidad < 0
-    ? "Debe tener una cantidad mayor que cero."
+    ? tTpv("comun.cantidadMayorQueCero")
     : "";
 };
 
@@ -40,7 +41,7 @@ export const CantidadATiqueRegalo = (
 
     return (
         <QInput
-            label="A incluir"
+            label={tTpv("venta.aIncluir")}
             nombre="a_tique_regalo"
             valor={valor}
             erroneo={!!estado && estado.length > 0}

@@ -7,6 +7,7 @@ import {
     PostGenerarCalendario,
     ResultadoGeneracion,
 } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 const baseUrl = `/produccion/calendario`;
 
@@ -37,7 +38,7 @@ export const diaCalendarioDesdeApi = (api: DiaCalendarioApi): DiaCalendario => (
 
 export const getCalendarioRango: GetCalendarioRango = async (desde, hasta) => {
     const respuesta = await RestAPI.get<{ datos: DiaCalendarioApi[] }>(
-        `${baseUrl}/rango/${desde}/${hasta}`, "Error al leer el calendario");
+        `${baseUrl}/rango/${desde}/${hasta}`, tProduccion("calendario.errLeer"));
     return respuesta.datos.map(diaCalendarioDesdeApi);
 };
 
@@ -51,8 +52,8 @@ export const postGenerarCalendario: PostGenerarCalendario = async (g) =>
             horario_sabado_id: g.horarioSabadoId || null,
             horario_domingo_id: g.horarioDomingoId || null,
         },
-        "Error al generar el calendario");
+        tProduccion("calendario.errGenerar"));
 
 export const patchDiaCalendario: PatchDiaCalendario = async (fecha, horarioId) => {
-    await RestAPI.patch(`${baseUrl}/${fecha}`, { horario_id: horarioId || null }, "Error al cambiar el día");
+    await RestAPI.patch(`${baseUrl}/${fecha}`, { horario_id: horarioId || null }, tProduccion("calendario.errCambiarDia"));
 };

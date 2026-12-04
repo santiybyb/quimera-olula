@@ -1,0 +1,43 @@
+.AccionesContacto {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.AccionesContacto .accion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--color-texto-primario);
+    text-decoration: none;
+}
+
+.AccionesContacto .accion .icono {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    color: var(--color-primario);
+    background: var(--color-primario-selected);
+}
+
+.AccionesContacto .accion.deshabilitada,
+.AccionesContacto .accion.atenuada {
+    opacity: 0.4;
+}
+
+/* Acción de botón (onClick): mismo aspecto que los enlaces. */
+.AccionesContacto button.accion {
+    border: none;
+    background: none;
+    font: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+
+.AccionesContacto button.accion:disabled {
+    cursor: default;
+}

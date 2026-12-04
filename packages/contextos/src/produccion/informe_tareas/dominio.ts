@@ -2,6 +2,7 @@ import { FichaInforme, PestañaInforme } from "#/comun/informe_documentos/diseñ
 import { fechasIntervalo } from "#/comun/informe_documentos/dominio.ts";
 import { formatearNumero } from "@olula/lib/dominio.ts";
 import { FormatoHoja, GrupoInformeTareas, ResultadoInformeTareas } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 /** Intervalo -> sus fechas (`codintervalo` y `codintervalorealizacion` de Eneboo). */
 export const INTERVALOS_TAREAS: Record<string, [string, string]> = {
@@ -33,7 +34,7 @@ export const fechaCorta = (valor: string): string => {
 
 /** Cabecera de un grupo: el centro (con su tipo) o «Sin centro de coste». */
 export const tituloGrupo = (grupo: Pick<GrupoInformeTareas, "centroId" | "centro" | "tipoCentroId">): string => {
-    if (grupo.centroId === null) return "Sin centro de coste";
+    if (grupo.centroId === null) return tProduccion("informe_tareas.sinCentro");
     const nombre = grupo.centro ? `${grupo.centroId} · ${grupo.centro}` : grupo.centroId;
     return grupo.tipoCentroId ? `${nombre} (${grupo.tipoCentroId})` : nombre;
 };
@@ -47,7 +48,7 @@ export const unidadComun = (filas: { unidad: string }[]): string => {
 /** Línea bajo el título: los criterios y cuántas tareas. */
 export const lineaResultado = (resultado: Pick<ResultadoInformeTareas, "subtitulo" | "totalTareas">): string => {
     const n = resultado.totalTareas;
-    const tareas = `${formatearNumero(n)} ${n === 1 ? "tarea" : "tareas"}`;
+    const tareas = `${formatearNumero(n)} ${n === 1 ? tProduccion("informe_tareas.tarea1") : tProduccion("informe_tareas.tareaN")}`;
     return resultado.subtitulo ? `${resultado.subtitulo} · ${tareas}` : tareas;
 };
 

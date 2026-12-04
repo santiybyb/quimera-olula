@@ -1,6 +1,7 @@
 import { MetaModelo } from "@olula/lib/dominio.ts";
 import { motivoNumeroNoValido, motivoTextoNoValido, primerError } from "../comun/dominio.ts";
 import { NuevoTipoTarea, TipoTarea } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 /** Longitudes de pr_tipostarea.mtd. */
 export const LONGITUD_CODIGO_TIPO_TAREA = 20;
@@ -8,8 +9,8 @@ export const LONGITUD_DESCRIPCION_TIPO_TAREA = 100;
 
 export const validarTipoTarea = (t: Pick<NuevoTipoTarea, "id" | "descripcion" | "tiempoMedio">): string | true =>
     primerError(
-        motivoTextoNoValido(t.id, "El código", LONGITUD_CODIGO_TIPO_TAREA),
-        motivoTextoNoValido(t.descripcion, "La descripción", LONGITUD_DESCRIPCION_TIPO_TAREA),
+        motivoTextoNoValido(t.id, tProduccion("comun.elCodigo"), LONGITUD_CODIGO_TIPO_TAREA),
+        motivoTextoNoValido(t.descripcion, tProduccion("comun.laDescripcion"), LONGITUD_DESCRIPCION_TIPO_TAREA),
         motivoNumeroNoValido(t.tiempoMedio, "El tiempo medio"),
     );
 

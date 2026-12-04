@@ -15,7 +15,8 @@ export const EmitirFactura = ({
 }) => {
     const t = useTVentas();
     const emitir_ = useCallback(async () => {
-        publicar("emision_lista");
+        // Se espera al proceso: mientras tanto el modal tiene bloqueado «Aceptar» (sin el await, un segundo clic lo repetía)
+        await publicar("emision_lista");
     }, [publicar]);
 
     const cancelar_ = useCallback(

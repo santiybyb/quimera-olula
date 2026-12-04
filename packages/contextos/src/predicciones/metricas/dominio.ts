@@ -1,4 +1,5 @@
 import { EstadoMetrica, MetricaCalidad, MetricaFacturacion, MetricaVentas } from "./diseño.ts";
+import { tPredicciones } from "#/predicciones/i18n/index.ts";
 
 export type Tarjeta = {
     titulo: string;
@@ -53,9 +54,9 @@ export const COLORES_ESTADO: Record<EstadoMetrica, string> = {
 };
 
 export const ETIQUETAS_ESTADO: Record<EstadoMetrica, string> = {
-    bueno: "Bueno",
-    aceptable: "Aceptable",
-    malo: "Malo",
+    get bueno() { return tPredicciones("metricas.estados.bueno"); },
+    get aceptable() { return tPredicciones("metricas.estados.aceptable"); },
+    get malo() { return tPredicciones("metricas.estados.malo"); },
 };
 
 export const calcularTarjetas = (metricas: MetricaCalidad[]): Tarjeta[] => {
@@ -69,7 +70,7 @@ export const calcularTarjetas = (metricas: MetricaCalidad[]): Tarjeta[] => {
 
     return [
         {
-            titulo: "Accuracy Media",
+            titulo: tPredicciones("metricas.accuracyMedio"),
             valor: `${accuracyMedia.toFixed(1)}%`,
             icono: "check",
             comparacion: {
@@ -78,19 +79,19 @@ export const calcularTarjetas = (metricas: MetricaCalidad[]): Tarjeta[] => {
             },
         },
         {
-            titulo: "MAE Medio",
+            titulo: tPredicciones("metricas.maeMedio"),
             valor: maeMedia.toFixed(2),
             icono: "grafico_barras",
             comparacion: null,
         },
         {
-            titulo: "RMSE Medio",
+            titulo: tPredicciones("metricas.rmseMedio"),
             valor: rmseMedia.toFixed(2),
             icono: "grafico_barras",
             comparacion: null,
         },
         {
-            titulo: "Datasets",
+            titulo: tPredicciones("metricas.datasets"),
             valor: String(metricas.length),
             icono: "tabla",
             comparacion: null,

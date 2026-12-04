@@ -8,6 +8,7 @@ import { CambiarCliente } from "../../cambiar_cliente/CambiarClienteVentaTpv.tsx
 import { VentaTpv } from "../../diseño.ts";
 import { EstadoVentaTpv } from "../detalle.ts";
 import "./TabCliente.css";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 
 interface TabClienteProps {
   venta: VentaTpv;
@@ -23,6 +24,7 @@ export const TabCliente = ({
   estado,
   publicar = async () => {},
 }: TabClienteProps) => {
+    const t = useTTpv();
 
     const { uiProps, editable } = form;
 
@@ -30,15 +32,15 @@ export const TabCliente = ({
         <div className="TabCliente">
             <quimera-formulario>
                 <CompAgenteTpv 
-                    label='Agente'
+                    label={t("venta.agente")}
                     {...uiProps("idAgente", "agente")}
                     nombre="tpv_venta_agente_id"
                 />
-                <QDate label="Fecha" {...uiProps("fecha")} />
+                <QDate label={t("comun.fecha")} {...uiProps("fecha")} />
  
                 <div id='nombre'>
-                    {`${venta.cliente?.nombre ?? ''} ${venta.cliente?.idFiscal ?? 'Factura Simplificada'}`}
-                    <QBoton texto='Cambiar cliente'
+                    {`${venta.cliente?.nombre ?? ''} ${venta.cliente?.idFiscal ?? t("comun.facturaSimplificada")}`}
+                    <QBoton texto={t("venta.cambiarCliente")}
                         onClick={() => publicar("cambio_cliente_solicitado")}
                         deshabilitado={!editable}
                         tamaño="pequeño"

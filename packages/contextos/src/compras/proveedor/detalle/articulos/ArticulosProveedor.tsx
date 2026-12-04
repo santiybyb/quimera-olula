@@ -6,6 +6,7 @@ import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { ListaActivaEntidades } from "@olula/lib/ListaActivaEntidades.ts";
 import { ArticuloProveedor } from "../../../articulo_proveedor/diseño.ts";
 import { useMemo } from "react";
+import { decimalesCoste } from "#/compras/comun/dominio.ts";
 import { tCompras, useTCompras } from "#/compras/i18n/index.ts";
 
 const metaTablaArticulos = (t = tCompras): MetaTabla<ArticuloProveedor> => [
@@ -37,6 +38,7 @@ const metaTablaArticulos = (t = tCompras): MetaTabla<ArticuloProveedor> => [
     cabecera: t("proveedor.articulos.coste"),
     tipo: "moneda",
     divisa: (p) => p.divisaId,
+    decimales: decimalesCoste(),
   },
   { id: "dto", cabecera: t("proveedor.articulos.dto"), tipo: "numero" },
 ];

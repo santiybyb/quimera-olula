@@ -1,6 +1,7 @@
 import { MetaModelo } from "@olula/lib/dominio.ts";
 import { horaAApi, motivoTextoNoValido, primerError } from "../comun/dominio.ts";
 import { Horario, HorasHorario, NuevoHorario } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 /** Longitudes de pr_horarios.mtd. */
 export const LONGITUD_CODIGO_HORARIO = 8;
@@ -18,13 +19,13 @@ export const motivoHorasNoValidas = (h: HorasHorario): string | null => {
     const sm = minutos(horaAApi(h.horaSalidaManana));
     const et = minutos(horaAApi(h.horaEntradaTarde));
     const st = minutos(horaAApi(h.horaSalidaTarde));
-    if (em !== null && sm === null) return "Falta la hora de salida por la mañana";
-    if (sm !== null && em === null) return "Falta la hora de entrada por la mañana";
-    if (et !== null && st === null) return "Falta la hora de salida por la tarde";
-    if (st !== null && et === null) return "Falta la hora de entrada por la tarde";
-    if (em !== null && sm !== null && sm <= em) return "La salida por la mañana debe ser posterior a la entrada";
-    if (sm !== null && et !== null && et <= sm) return "La entrada por la tarde debe ser posterior a la salida por la mañana";
-    if (et !== null && st !== null && st <= et) return "La salida por la tarde debe ser posterior a la entrada";
+    if (em !== null && sm === null) return tProduccion("horario.faltaSalidaManana");
+    if (sm !== null && em === null) return tProduccion("horario.faltaEntradaManana");
+    if (et !== null && st === null) return tProduccion("horario.faltaSalidaTarde");
+    if (st !== null && et === null) return tProduccion("horario.faltaEntradaTarde");
+    if (em !== null && sm !== null && sm <= em) return tProduccion("horario.salidaMananaPosterior");
+    if (sm !== null && et !== null && et <= sm) return tProduccion("horario.entradaTardePosterior");
+    if (et !== null && st !== null && st <= et) return tProduccion("horario.salidaTardePosterior");
     return null;
 };
 
@@ -40,8 +41,8 @@ export const tiempoHorario = (h: HorasHorario): number => {
 
 export const validarHorario = (h: Pick<NuevoHorario, "id" | "descripcion"> & HorasHorario): string | true =>
     primerError(
-        motivoTextoNoValido(h.id, "El código", LONGITUD_CODIGO_HORARIO),
-        motivoTextoNoValido(h.descripcion, "La descripción", LONGITUD_DESCRIPCION_HORARIO),
+        motivoTextoNoValido(h.id, tProduccion("comun.elCodigo"), LONGITUD_CODIGO_HORARIO),
+        motivoTextoNoValido(h.descripcion, tProduccion("comun.laDescripcion"), LONGITUD_DESCRIPCION_HORARIO),
         motivoHorasNoValidas(h),
     );
 

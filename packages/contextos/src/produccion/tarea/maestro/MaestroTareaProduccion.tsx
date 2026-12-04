@@ -12,6 +12,7 @@ import { TareaProduccion } from "../diseño.ts";
 import { ESTADOS_TAREA, etiquetaEstadoTarea, filtroEstadosTarea, ORDEN_TAREAS_DEFECTO } from "../dominio.ts";
 import { getTarea, getTareas } from "../infraestructura.ts";
 import "./MaestroTareaProduccion.css";
+import { tProduccion, useTProduccion } from "#/produccion/i18n/index.ts";
 
 const texto = (campo: string, operador: "=" | "~" = "~") =>
     (v: unknown) => (v ? [campo, operador, String(v).trim()] as [string, string, string] : null);
@@ -19,15 +20,15 @@ const texto = (campo: string, operador: "=" | "~" = "~") =>
 const metaFiltro: MetaFiltro = {
     estado: {
         id: "estado",
-        label: "Estado",
+        get label() { return tProduccion("tarea.estado"); },
         tipo: "multiseleccion",
         opciones: ESTADOS_TAREA,
         filtro: (valor) => filtroEstadosTarea((valor as string[]) ?? []),
     },
-    orden_id: { id: "orden_id", label: "Orden", tipo: "texto", filtro: texto("orden_id") },
+    orden_id: { id: "orden_id", get label() { return tProduccion("tarea.orden"); }, tipo: "texto", filtro: texto("orden_id") },
     tipo_proceso_id: {
         id: "tipo_proceso_id",
-        label: "Tipo de proceso",
+        get label() { return tProduccion("tarea.tipoDeProceso"); },
         filtro: texto("tipo_proceso_id", "="),
         render: (valor, onChange) => (
             <SelectorTipoProceso valor={(valor as string) ?? ""} onChange={(opcion) => onChange(opcion?.valor ?? "")} />
@@ -35,14 +36,14 @@ const metaFiltro: MetaFiltro = {
     },
     centro_id: {
         id: "centro_id",
-        label: "Centro de coste",
+        get label() { return tProduccion("tarea.centroDeCoste"); },
         filtro: texto("centro_id", "="),
         render: (valor, onChange) => (
             <SelectorCentroCoste valor={(valor as string) ?? ""} onChange={(opcion) => onChange(opcion?.valor ?? "")} />
         ),
     },
-    articulo_id: { id: "articulo_id", label: "Artículo", tipo: "texto", filtro: texto("articulo_id") },
-    lote_id: { id: "lote_id", label: "Lote", tipo: "texto", filtro: texto("lote_id") },
+    articulo_id: { id: "articulo_id", get label() { return tProduccion("tarea.articulo"); }, tipo: "texto", filtro: texto("articulo_id") },
+    lote_id: { id: "lote_id", get label() { return tProduccion("tarea.lote"); }, tipo: "texto", filtro: texto("lote_id") },
 };
 
 /** Las órdenes más recientes primero y, en cada una, sus tareas por orden en el proceso. */
@@ -56,6 +57,7 @@ const consultas = { getUno: getTarea, getLista: getTareas };
  * acción cambia también otras tareas: terminar activa las siguientes) y el detalle.
  */
 export const MaestroTareaProduccion = () => {
+    const t = useTProduccion();
     const [version, setVersion] = useState(0);
     const tras = useCallback((recargar: () => Promise<void>) => async () => {
         await recargar();
@@ -65,7 +67,7 @@ export const MaestroTareaProduccion = () => {
     return (
         <MaestroSimple<TareaProduccion>
             clase="MaestroTareaProduccion"
-            titulo="Tareas de producción"
+            titulo={t("tarea.tareasDeProduccion")}
             metaTabla={(recargar) => columnasTareas({ conOrden: true, trasAccion: tras(recargar) })}
             metaFiltro={metaFiltro}
             consultas={consultas}

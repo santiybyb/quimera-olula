@@ -67,6 +67,7 @@ export const documento: Traduccion<typeof es> = {
         importeComision: "Commission amount",
         cantidadMayorQueCero: "The quantity must be greater than zero.",
         crearBoton: "Create",
+        anadirBoton: "Add",
         cancelar: "Cancel",
         anadirCantidades: "Add quantities",
         lotes: "Batches",

@@ -32,6 +32,14 @@ export interface Albaran extends Entidad {
     observaciones: string | null;
 }
 
+/** Movimiento de stock de una línea (uno por lote en los artículos por lotes). */
+export interface MovimientoLote {
+    id: string;
+    cantidad: number;
+    fecha: string;
+    loteId: string | null;
+}
+
 export interface LineaAlbaran extends Entidad {
     id: string;
     albaranId: string;
@@ -50,6 +58,9 @@ export interface LineaAlbaran extends Entidad {
     tipoIva: number;
     tipoRecargo: number;
     tipoIrpf: number;
+    /** Artículo por lotes: su cantidad es la suma de sus movimientos (no se edita). */
+    porLotes: boolean;
+    movimientos: MovimientoLote[];
 }
 
 export interface NuevoAlbaran extends Modelo {
@@ -85,6 +96,8 @@ export interface NuevaLineaAlbaran extends Modelo {
     tipoIva: number;
     tipoRecargo: number;
     tipoIrpf: number;
+    /** Del artículo elegido: una línea por lotes se crea con cantidad 0 y luego se añaden lotes. */
+    porLotes?: boolean;
 }
 
 export interface ModeloLineaAlbaran extends LineaAlbaran {

@@ -1,8 +1,11 @@
 export type ClienteLista = {
     codigo: string;
     nombre: string;
+    cifNif: string | null;
     activo: boolean;
 };
+
+export type EstadoClienteFiltro = "activos" | "inactivos" | "todos";
 
 export type ContactoLista = {
     codigo: string;

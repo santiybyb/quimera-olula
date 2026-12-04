@@ -188,10 +188,10 @@ const FormAltaPresupuesto = ({
               : !presupuestoRegistrado.valido
           }
         >
-          Guardar
+          {t("comun.guardar")}
         </QBoton>
         <QBoton onClick={cancelar} variante="texto">
-          Cancelar
+          {t("comun.cancelar")}
         </QBoton>
       </div>
     </>

@@ -1,5 +1,6 @@
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { COLORES_SERIE } from "@olula/componentes/tema/colores_graficos.ts";
+import { localeActual } from "@olula/lib/i18n/i18n.ts";
 import {
     Bar,
     BarChart,
@@ -17,6 +18,7 @@ import {
 } from "recharts";
 import { Arbol, Medida, PeticionPivot, TipoGrafico } from "../../diseño.ts";
 import { datosGrafico, graficable } from "../../dominio.ts";
+import { tAnalisis, useTAnalisis } from "#/analisis/i18n/index.ts";
 
 type GraficoProps = {
     arbol: Arbol;
@@ -27,36 +29,37 @@ type GraficoProps = {
 };
 
 const TIPOS: { tipo: TipoGrafico; texto: string }[] = [
-    { tipo: "barras", texto: "Barras" },
-    { tipo: "lineas", texto: "Líneas" },
-    { tipo: "tarta", texto: "Tarta" },
+    { tipo: "barras", get texto() { return tAnalisis("cubo.barras"); } },
+    { tipo: "lineas", get texto() { return tAnalisis("cubo.lineas"); } },
+    { tipo: "tarta", get texto() { return tAnalisis("cubo.tarta"); } },
 ];
 
 const color = (i: number) => COLORES_SERIE[i % COLORES_SERIE.length];
 
 export const Grafico = ({ arbol, medida, peticion, tipo, onTipo }: GraficoProps) => {
+    const t = useTAnalisis();
     if (!graficable(peticion)) {
         return (
             <p className="analisis-vacio">
-                El gráfico necesita un nivel en filas y como mucho uno en columnas.
+                {t("cubo.graficoNoPosible")}
             </p>
         );
     }
 
     const { puntos, series } = datosGrafico(arbol, medida, peticion.columnas.length);
-    const formatear = (valor: unknown) => Number(valor).toLocaleString("es-ES");
+    const formatear = (valor: unknown) => Number(valor).toLocaleString(localeActual());
 
     return (
         <div className="analisis-grafico">
             <div className="analisis-grafico-tipos">
-                {TIPOS.map((t) => (
+                {TIPOS.map((opcion) => (
                     <QBoton
-                        key={t.tipo}
+                        key={opcion.tipo}
                         tamaño="pequeño"
-                        variante={t.tipo === tipo ? "solido" : "borde"}
-                        onClick={() => onTipo(t.tipo)}
+                        variante={opcion.tipo === tipo ? "solido" : "borde"}
+                        onClick={() => onTipo(opcion.tipo)}
                     >
-                        {t.texto}
+                        {opcion.texto}
                     </QBoton>
                 ))}
                 <span className="analisis-carga">{medida.descripcion}</span>

@@ -1,5 +1,6 @@
 import { PrediccionVentasReferencia } from "../dashboard/diseño.ts";
 import { AnalisisStock, EstadoStock, ResumenStockSubfamilia, TarjetaStock } from "./diseño.ts";
+import { tPredicciones } from "#/predicciones/i18n/index.ts";
 
 const calcularEstado = (coberturaSemanas: number): EstadoStock => {
     if (coberturaSemanas < 2) return "critico";
@@ -100,10 +101,10 @@ export const COLORES_ESTADO: Record<EstadoStock, string> = {
 };
 
 export const ETIQUETAS_ESTADO: Record<EstadoStock, string> = {
-    critico: "Crítico",
-    bajo: "Bajo",
-    normal: "Normal",
-    exceso: "Exceso",
+    get critico() { return tPredicciones("stock.estados.critico"); },
+    get bajo() { return tPredicciones("stock.estados.bajo"); },
+    get normal() { return tPredicciones("stock.estados.normal"); },
+    get exceso() { return tPredicciones("stock.estados.exceso"); },
 };
 
 export const calcularTarjetasStock = (analisis: AnalisisStock[]): TarjetaStock[] => {
@@ -116,31 +117,31 @@ export const calcularTarjetasStock = (analisis: AnalisisStock[]): TarjetaStock[]
 
     return [
         {
-            titulo: "Referencias analizadas",
+            titulo: tPredicciones("stock.referenciasAnalizadas"),
             valor: total.toLocaleString(),
             icono: "almacen",
             comparacion: null,
         },
         {
-            titulo: "Cobertura media",
-            valor: `${Math.round(coberturaMedia * 10) / 10} sem.`,
+            titulo: tPredicciones("stock.coberturaMedia"),
+            valor: tPredicciones("stock.semanasCorto", { semanas: Math.round(coberturaMedia * 10) / 10 }),
             icono: "calendario_vacio",
             comparacion: null,
         },
         {
-            titulo: "En riesgo",
+            titulo: tPredicciones("stock.enRiesgo"),
             valor: enRiesgo.toLocaleString(),
             icono: "alerta",
             comparacion: total > 0
-                ? { valor: `${((enRiesgo / total) * 100).toFixed(1)}% del total`, positivo: false }
+                ? { valor: tPredicciones("stock.delTotal", { porcentaje: ((enRiesgo / total) * 100).toFixed(1) }), positivo: false }
                 : null,
         },
         {
-            titulo: "Exceso de stock",
+            titulo: tPredicciones("stock.excesoDeStock"),
             valor: exceso.toLocaleString(),
             icono: "carrito",
             comparacion: total > 0
-                ? { valor: `${((exceso / total) * 100).toFixed(1)}% del total`, positivo: true }
+                ? { valor: tPredicciones("stock.delTotal", { porcentaje: ((exceso / total) * 100).toFixed(1) }), positivo: true }
                 : null,
         },
     ];

@@ -3,6 +3,7 @@ import { getPuntosVentaTpv } from "#/tpv/punto_de_venta/infraestructura.ts";
 import { QSelect, QSelectProps } from "@olula/componentes/index.js";
 import { Criteria } from "@olula/lib/diseño.js";
 import { useEffect, useState } from "react";
+import { tTpv } from "#/tpv/i18n/index.ts";
 
 type OpcionPuntoVenta = {
     valor: string;
@@ -18,7 +19,7 @@ type PuntoVentaProps = Omit<QSelectProps, "opciones" | "label" | "nombre" | "onC
 
 export const PuntoVentaTpv = ({
     nombre = "punto_venta_tpv",
-    label = "Punto de venta",
+    label = tTpv("comun.puntoDeVenta"),
     onChange,
     ...props
 }: PuntoVentaProps) => {

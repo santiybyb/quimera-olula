@@ -14,6 +14,8 @@ import { imprimir_blob } from "@olula/lib/impresion.ts";
 import { useCallback, useContext, useState } from "react";
 import { CantidadATiqueRegalo } from "./CantidadATiqueRegalo.tsx";
 import "./TiqueRegaloVentaTpv.css";
+import { useTTpv } from "#/tpv/i18n/index.ts";
+import { tTpv } from "#/tpv/i18n/index.ts";
 
 export const TiqueRegaloVentaTpv = ({
   venta,
@@ -24,6 +26,7 @@ export const TiqueRegaloVentaTpv = ({
   lineas: LineaFactura[];
   publicar: EmitirEvento;
 }) => {
+  const t = useTTpv();
   const { intentar } = useContext(ContextoError);
 
   const [lineasParaTique, setLineasParaTique] = useState<LineaParaTiqueRegalo[]>(
@@ -62,7 +65,7 @@ export const TiqueRegaloVentaTpv = ({
   return (
     <QModal abierto={true} nombre="mostrar" onCerrar={cancelar}>
       <div className="TiqueRegaloVentaTpv">
-        <h2>{`Tique regalo venta ${venta.codigo}`}</h2>
+        <h2>{t("venta.tituloTiqueRegalo", { codigo: venta.codigo })}</h2>
 
         <ListadoSemiControlado
           metaTabla={getMetaTablaLineas(cambiarCantidadATiqueRegalo)}
@@ -78,11 +81,11 @@ export const TiqueRegaloVentaTpv = ({
 
         <div className="botones maestro-botones ">
           <QBoton
-            texto="Cancelar"
+            texto={t("comun.cancelar")}
             onClick={cancelar}
           />
           <QBoton
-            texto="Generar tique"
+            texto={t("venta.generarTique")}
             deshabilitado={!puedoGenerar}
             onClick={generarTique}
           />
@@ -98,19 +101,19 @@ const getMetaTablaLineas = (
   return [
     {
       id: "linea",
-      cabecera: "Línea",
+      get cabecera() { return tTpv("comun.linea"); },
       render: (linea: LineaParaTiqueRegalo) =>
         `${linea.referencia}: ${linea.descripcion}`,
     },
     {
       id: "cantidad",
-      cabecera: "Cantidad",
+      get cabecera() { return tTpv("comun.cantidad"); },
       tipo: "numero",
     },
     {
       id: "aTiqueRegalo",
       tipo: "numero",
-      cabecera: "A incluir",
+      get cabecera() { return tTpv("venta.aIncluir"); },
       render: (linea: LineaParaTiqueRegalo) => (
         <CantidadATiqueRegalo
           linea={linea}
@@ -118,14 +121,14 @@ const getMetaTablaLineas = (
         />
       ),
     },
-    { id: "pvp_unitario", cabecera: "Precio", tipo: "moneda" },
+    { id: "pvp_unitario", get cabecera() { return tTpv("comun.precio"); }, tipo: "moneda" },
     {
       id: "dto_porcentual",
-      cabecera: "% Dto.",
+      get cabecera() { return tTpv("comun.dtoPorcentual"); },
       tipo: "numero",
       render: (linea: LineaParaTiqueRegalo) =>
         linea.dto_porcentual ? `${linea.dto_porcentual}%` : "",
     },
-    { id: "pvp_total", cabecera: "Total", tipo: "moneda" },
+    { id: "pvp_total", get cabecera() { return tTpv("comun.total"); }, tipo: "moneda" },
   ];
 };

@@ -14,12 +14,14 @@ import { nuevoTenantVacio } from "../dominio.js";
 import { postTenant } from "../infraestructura.js";
 import { metaNuevoTenant, planInicialAlta } from "./crear.js";
 import "./CrearTenant.css";
+import { useTSaas } from "../../i18n/index.ts";
 
 /**
  * Modal de alta de empresa. La empresa se provisiona en segundo plano:
  * el detalle hace polling hasta que sale del estado "provisionando".
  */
 export const CrearTenant = ({ publicar }: { publicar: EmitirEvento }) => {
+    const t = useTSaas();
     const { modelo: tenant, uiProps, valido, set } = useModelo(metaNuevoTenant, nuevoTenantVacio);
 
     // Planes activos del catálogo para elegir el de partida.
@@ -55,29 +57,29 @@ export const CrearTenant = ({ publicar }: { publicar: EmitirEvento }) => {
     const focus = useFocus();
 
     return (
-        <QModal abierto={true} nombre="crearTenant" titulo="Nueva empresa" onCerrar={cancelar}>
+        <QModal abierto={true} nombre="crearTenant" titulo={t("tenant.nuevaEmpresa")} onCerrar={cancelar}>
             <div className="CrearTenant">
                 <quimera-formulario>
-                    <QInput label="Identificador" {...uiProps("id")} ref={focus} />
-                    <QInput label="Nombre" {...uiProps("nombre")} />
-                    <QInput label="NIF" {...uiProps("nif")} />
-                    <QInput label="Email de contacto" {...uiProps("emailContacto")} />
-                    <h4>Usuario administrador</h4>
-                    <QInput label="Nombre" {...uiProps("adminNombre")} />
-                    <QInput label="Email" {...uiProps("adminEmail")} />
-                    <QInput label="Contraseña" {...uiProps("adminContrasena")} tipo="contraseña" />
-                    <h4>Plan</h4>
-                    <QSelect label="Plan" {...uiProps("planId")}
-                        opciones={[{ valor: "", descripcion: "Por defecto (Pro con prueba)" },
+                    <QInput label={t("comun.identificador")} {...uiProps("id")} ref={focus} />
+                    <QInput label={t("comun.nombre")} {...uiProps("nombre")} />
+                    <QInput label={t("tenant.nif")} {...uiProps("nif")} />
+                    <QInput label={t("tenant.emailContacto")} {...uiProps("emailContacto")} />
+                    <h4>{t("tenant.usuarioAdministrador")}</h4>
+                    <QInput label={t("comun.nombre")} {...uiProps("adminNombre")} />
+                    <QInput label={t("tenant.email")} {...uiProps("adminEmail")} />
+                    <QInput label={t("tenant.contrasena")} {...uiProps("adminContrasena")} tipo="contraseña" />
+                    <h4>{t("tenant.plan")}</h4>
+                    <QSelect label={t("tenant.plan")} {...uiProps("planId")}
+                        opciones={[{ valor: "", descripcion: t("tenant.planPorDefecto") },
                         ...planes.map((p) => ({ valor: p.id, descripcion: p.nombre }))]} />
-                    <QSelect label="Periodicidad" {...uiProps("periodicidad")}
-                        opciones={[{ valor: "mensual", descripcion: "Mensual" }, { valor: "anual", descripcion: "Anual" }]} />
-                    <QCheckbox label="Con prueba" {...uiProps("conPrueba")} />
+                    <QSelect label={t("tenant.periodicidad")} {...uiProps("periodicidad")}
+                        opciones={[{ valor: "mensual", descripcion: t("catalogo.mensual") }, { valor: "anual", descripcion: t("catalogo.anual") }]} />
+                    <QCheckbox label={t("tenant.conPrueba")} {...uiProps("conPrueba")} />
                 </quimera-formulario>
 
                 <div className="botones maestro-botones">
                     <QBoton onClick={crear} deshabilitado={!valido}>
-                        Crear
+                        {t("plan.crear")}
                     </QBoton>
                 </div>
             </div>

@@ -1,8 +1,12 @@
 import { distanciaKm } from "../comun/geolocalizacion.ts";
 import { ClienteCampania } from "./diseño.ts";
 import {
+    cambiarFormulario,
     campaniaParaAPI,
     conVentas,
+    criteriosCampania,
+    avisoFaltaContacto,
+    enlaceContacto,
     erroresCampania,
     formularioInicial,
     recomendados,
@@ -32,9 +36,49 @@ describe("formulario de campaña", () => {
         expect(erroresCampania(formularioInicial(HOY))).toEqual(["Indica el nombre de la campaña", "Elige la subfamilia"]);
     });
 
-    test("la venta cruzada siempre es por artículos y la afinidad por subfamilia", () => {
+    test("la venta cruzada siempre es por artículos; la afinidad, por subfamilia o por artículos", () => {
         expect(tipoProductoDe({ ...formularioInicial(HOY), tipo: "ventaCruzada", tipoProducto: "subfamilia" })).toBe("listadearticulos");
-        expect(tipoProductoDe({ ...formularioInicial(HOY), tipo: "captacion", tipoProducto: "listadearticulos" })).toBe("subfamilia");
+        expect(tipoProductoDe({ ...formularioInicial(HOY), tipo: "captacion", tipoProducto: "listadearticulos" })).toBe("listadearticulos");
+        expect(tipoProductoDe({ ...formularioInicial(HOY), tipo: "captacion", tipoProducto: "subfamilia" })).toBe("subfamilia");
+    });
+
+    test("afinidad por artículos manda la lista en modo alguno y el umbral", () => {
+        const formulario = {
+            ...formularioInicial(HOY),
+            tipo: "captacion" as const,
+            tipoProducto: "listadearticulos" as const,
+            nombre: "Afinidad",
+            articulos: [
+                { codigo: "W-PTB", descripcion: "PTB" },
+                { codigo: "W-PTE", descripcion: "PTE" },
+            ],
+        };
+        expect(erroresCampania(formulario)).toEqual([]);
+        expect(campaniaParaAPI(formulario, "A1")).toMatchObject({
+            tipo: "captacion",
+            tipoproducto: "listadearticulos",
+            subfamilia: null,
+            productos: JSON.stringify({ lista_incluidos: { refs: "W-PTB;W-PTE", tipo: "alguno" } }),
+            umbralrecomendacion: 0.7,
+        });
+    });
+
+    test("cambiar el tipo de campaña deja la configuración como nueva, salvo nombre y descripción", () => {
+        const configurado = {
+            ...formularioInicial(HOY),
+            nombre: "Campaña",
+            descripcion: "Presentar PTE",
+            tipoProducto: "listadearticulos" as const,
+            articulos: [{ codigo: "A1", descripcion: "A" }],
+            dias: 200,
+        };
+        expect(cambiarFormulario(configurado, { tipo: "captacion" }, HOY)).toEqual({
+            ...formularioInicial(HOY),
+            tipo: "captacion",
+            nombre: "Campaña",
+            descripcion: "Presentar PTE",
+        });
+        expect(cambiarFormulario(configurado, { tipo: "inactivos", dias: 300 }, HOY)).toMatchObject({ nombre: "Campaña", dias: 300 });
     });
 
     test("el umbral de afinidad tiene que estar entre 0 y 100 %", () => {
@@ -87,12 +131,32 @@ describe("campaniaParaAPI", () => {
 });
 
 describe("detalle de campaña", () => {
-    test("trabajados son los ganados y perdidos; conseguidos, los ganados", () => {
-        expect(totalesCampania([cliente({ estado: "Ganado" }), cliente({ estado: "Perdido" }), cliente()])).toEqual({
-            total: 3,
-            trabajados: 2,
-            ganados: 1,
+    test("trabajados son los ganados y perdidos; conseguidos, los que tienen ventas de la campaña", () => {
+        expect(
+            totalesCampania([cliente({ estado: "Ganado", ventasCampania: 120 }), cliente({ estado: "Ganado" }), cliente({ estado: "Perdido" }), cliente()])
+        ).toEqual({
+            total: 4,
+            trabajados: 3,
+            conseguidos: 1,
         });
+    });
+
+    test("al contactar se abre el teléfono, el correo o WhatsApp; la visita no abre nada fuera", () => {
+        const datos = { telefono: "600 11 22 33", email: "a@b.es" };
+        expect(enlaceContacto("Llamada", datos)).toBe("tel:600112233");
+        expect(enlaceContacto("Email", datos)).toBe("mailto:a@b.es");
+        expect(enlaceContacto("Whatsapp", datos)).toBe("https://wa.me/34600112233");
+        expect(enlaceContacto("Cita", datos)).toBeNull();
+        expect(enlaceContacto("Llamada", { telefono: null, email: null })).toBeNull();
+    });
+
+    test("avisa si falta el teléfono o el email que necesita el contacto", () => {
+        const sinDatos = { telefono: null, email: null };
+        expect(avisoFaltaContacto("Llamada", sinDatos)).toBe("El cliente no tiene teléfono.");
+        expect(avisoFaltaContacto("Whatsapp", sinDatos)).toBe("El cliente no tiene teléfono.");
+        expect(avisoFaltaContacto("Email", sinDatos)).toBe("El cliente no tiene email.");
+        expect(avisoFaltaContacto("Cita", sinDatos)).toBeNull();
+        expect(avisoFaltaContacto("Email", { telefono: null, email: "a@b.es" })).toBeNull();
     });
 
     test("los recomendados son los pendientes ordenados por afinidad", () => {
@@ -106,6 +170,41 @@ describe("detalle de campaña", () => {
 
     test("los resultados solo incluyen clientes con ventas", () => {
         expect(conVentas([cliente({ ventasCampania: 10 }), cliente()]).length).toBe(1);
+    });
+
+    test("los criterios muestran solo los datos de su tipo de campaña", () => {
+        const base = {
+            tipoProducto: "listadearticulos" as const,
+            subfamilia: null,
+            articulos: [{ codigo: "MP10", descripcion: "Mascarilla" }],
+            modoIncluidos: "alguno" as const,
+            excluidos: [{ codigo: "MT00G", descripcion: "MT00G" }],
+            modoExcluidos: "ninguno" as const,
+            dias: null,
+            desde: "2026-11-05",
+            hasta: "2026-11-30",
+            umbral: null,
+        };
+        expect(criteriosCampania("ventaCruzada", base)).toEqual([
+            { etiqueta: "Tipo de campaña", valor: "Venta cruzada" },
+            { etiqueta: "Compras", valor: "Del 05/11/2026 al 30/11/2026" },
+            { etiqueta: "Compran estos artículos", valor: ["Mascarilla (MP10)"] },
+            { etiqueta: "Deben haber comprado", valor: "Alguno de ellos" },
+            { etiqueta: "Y no compran estos artículos", valor: ["MT00G"] },
+            { etiqueta: "Quedan fuera si compraron", valor: "Alguno de ellos" },
+        ]);
+        expect(
+            criteriosCampania("inactivos", { ...base, tipoProducto: "subfamilia", subfamilia: { codigo: "AES", descripcion: "Anestesia" }, dias: 90 })
+        ).toEqual([
+            { etiqueta: "Tipo de campaña", valor: "Clientes inactivos" },
+            { etiqueta: "Días sin comprar", valor: "90" },
+            { etiqueta: "Subfamilia", valor: "Anestesia (AES)" },
+        ]);
+        expect(criteriosCampania("captacion", { ...base, excluidos: [], umbral: 0.7 })).toEqual([
+            { etiqueta: "Tipo de campaña", valor: "Afinidad a un producto" },
+            { etiqueta: "Afinidad mínima", valor: "70 %" },
+            { etiqueta: "Artículos", valor: ["Mascarilla (MP10)"] },
+        ]);
     });
 
     test("la distancia necesita las coordenadas del cliente", () => {

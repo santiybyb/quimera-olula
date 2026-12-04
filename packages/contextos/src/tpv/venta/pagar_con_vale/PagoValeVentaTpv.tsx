@@ -14,6 +14,7 @@ import { useCallback, useContext, useMemo, useState } from "react";
 import { postPago } from "../infraestructura.ts";
 import "./PagoValeVentaTpv.css";
 import { metaNuevoPagoVale, nuevoPagoValeInicial } from "./pagar_con_vale.ts";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 
 export const PagoValeVentaTpv = ({
   publicar,
@@ -22,6 +23,7 @@ export const PagoValeVentaTpv = ({
   publicar: EmitirEvento;
   venta: VentaTpv;
 }) => {
+  const t = useTTpv();
   const pendiente = redondeaMoneda(venta.total - venta.pagado, venta.divisa_id);
 
   const pagoInicial = useMemo(
@@ -84,26 +86,26 @@ export const PagoValeVentaTpv = ({
     <QModal
       abierto={true}
       nombre="mostrar"
-      titulo="Pago con vale"
+      titulo={t("venta.pagoConVale")}
       onCerrar={cancelar}
     >
       <div className="PagoValeVentaTpv">
         {vale && (
           <h3>
-            {`Vale: ${vale.id}. Saldo inicial ${formatearMoneda(vale.saldo_inicial, venta.divisa_id)}. Saldo disponible ${formatearMoneda(vale.saldo_pendiente, venta.divisa_id)}`}
+            {t("venta.infoVale", { id: vale.id, inicial: formatearMoneda(vale.saldo_inicial, venta.divisa_id), disponible: formatearMoneda(vale.saldo_pendiente, venta.divisa_id) })}
           </h3>
         )}
 
         <quimera-formulario>
           <div id="pendiente">
-            {`A pagar: ${formatearMoneda(pendiente, venta.divisa_id)}`}
+            {t("comun.aPagar", { importe: formatearMoneda(pendiente, venta.divisa_id) })}
           </div>
 
-          {vale && <QInput label="Importe" {...uiProps("importe")} />}
+          {vale && <QInput label={t("comun.importe")} {...uiProps("importe")} />}
 
           {!vale && (
             <QInput
-              label="Vale"
+              label={t("venta.vale")}
               nombre="vale_id"
               ref={focus}
               autoFocus
@@ -113,11 +115,11 @@ export const PagoValeVentaTpv = ({
         </quimera-formulario>
 
         <div className="botones maestro-botones ">
-          {vale && <QBoton onClick={limpiar}>Limpiar</QBoton>}
+          {vale && <QBoton onClick={limpiar}>{t("comun.limpiar")}</QBoton>}
         </div>
         <div className="botones maestro-botones ">
           <QBoton onClick={pagar} deshabilitado={!valido}>
-            Pagar
+            {t("comun.pagar")}
           </QBoton>
         </div>
       </div>

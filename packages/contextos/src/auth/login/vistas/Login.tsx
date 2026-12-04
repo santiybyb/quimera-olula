@@ -6,21 +6,27 @@ import { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { BotonLoginPasskey } from "../../passkey/vistas/BotonLoginPasskey.tsx";
 import { EnlaceMagicoPasskey } from "../../passkey/vistas/EnlaceMagicoPasskey.tsx";
-import { login } from "../dominio.ts";
+import { login, mensajeErrorLogin } from "../dominio.ts";
 import { permisosGrupo, whoAmI, whoAmIStorage } from "../infraestructura.ts";
 import estilos from "./Login.module.css";
 import { OlvideMiContrasena } from "./OlvideMiContrasena.tsx";
+import { useTAuth } from "#/auth/i18n/index.ts";
 
 type TipoFormato = "email" | "texto";
 
 export const Login = () => {
+  const t = useTAuth();
   const navigate = useNavigate();
 
   const [mostrarContraseña, setMostrarContraseña] = useState(false);
   const [id, setId] = useState("");
   const [contraseña, setContraseña] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [cargando, setCargando] = useState(false);
 
   const handleLogin = async () => {
+    setError(null);
+    setCargando(true);
     return login(id, contraseña)
       .then(() =>
         whoAmI().then((datosWhoAmI) => {
@@ -28,7 +34,9 @@ export const Login = () => {
           permisosGrupo.actualizar(datosWhoAmI.permisos);
         })
       )
-      .then(() => navigate("/"));
+      .then(() => navigate("/"))
+      .catch((e) => setError(mensajeErrorLogin(e)))
+      .finally(() => setCargando(false));
   };
 
   const { app } = useContext(FactoryCtx);
@@ -41,12 +49,12 @@ export const Login = () => {
     | { pregunta?: string; texto: string; url: string }
     | undefined;
 
-  const label_login = app.Auth.formato_login === "email" ? "Email" : "Usuario";
+  const label_login = app.Auth.formato_login === "email" ? t("login.email") : t("login.usuario");
 
   return (
     <section className={estilos.login}>
       <div className="title">
-        <h1>Iniciar sesión</h1>
+        <h1>{t("login.iniciarSesion")}</h1>
       </div>
       <div className={estilos.loginForm}>
         <quimera-formulario>
@@ -55,19 +63,25 @@ export const Login = () => {
             nombre="id"
             tipo={app.Auth.formato_login as TipoFormato}
             valor={id}
-            onChange={(v) => setId(v)}
+            onChange={(v) => {
+              setId(v);
+              setError(null);
+            }}
             autocompletar='on'
           />
           <QInput
-            label="Contraseña"
+            label={t("login.contrasena")}
             nombre="contraseña"
             tipo={mostrarContraseña ? "texto" : "contraseña"}
             valor={contraseña}
-            onChange={(v) => setContraseña(v)}
+            onChange={(v) => {
+              setContraseña(v);
+              setError(null);
+            }}
           />
           <div>
             <QCheckbox
-              label="Mostrar contraseña"
+              label={t("login.mostrarContrasena")}
               nombre=""
               valor={mostrarContraseña}
               onChange={(valor) => setMostrarContraseña(valor === "true")}
@@ -75,17 +89,22 @@ export const Login = () => {
             />
           </div>
           <div>
-            <QBoton tamaño="mediano" ancho onClick={handleLogin}>
-              Iniciar sesión
+            <QBoton tamaño="mediano" ancho onClick={handleLogin} deshabilitado={cargando}>
+              {t("login.iniciarSesion")}
             </QBoton>
           </div>
+          {error && (
+            <p role="alert" className={estilos.error}>
+              {error}
+            </p>
+          )}
         </quimera-formulario>
         <div style={{ marginTop: "0.0rem" }}>
           <OlvideMiContrasena />
         </div>
 
         <div style={{ textAlign: "center", margin: "1rem 0", color: "var(--color-texto-secundario, #666)" }}>
-          o continúa con
+          {t("login.oContinuaCon")}
         </div>
         <BotonLoginPasskey />
         <div style={{ marginTop: "1rem" }}>

@@ -13,6 +13,7 @@ import {
     PostEtiquetaPruebaImpresora,
     PostImpresora,
 } from "./diseño.ts";
+import { tAlmacen } from "#/almacen/i18n/index.ts";
 
 const baseUrl = `/almacen/impresora`;
 
@@ -98,7 +99,7 @@ export const postImpresora: PostImpresora = async (nueva) => {
     const respuesta = await RestAPI.post<ImpresoraApi>(
         baseUrl,
         nuevaImpresoraAApi(nueva),
-        "Error al crear la impresora",
+        tAlmacen("impresora.errorAlCrearLaImpresora"),
     );
     return respuesta.id;
 };
@@ -107,12 +108,12 @@ export const patchImpresora: PatchImpresora = async (id, cambios) => {
     await RestAPI.patch<CambiosImpresoraApi>(
         `${baseUrl}/${encodeURIComponent(id)}`,
         cambiosImpresoraAApi(cambios),
-        "Error al guardar la impresora",
+        tAlmacen("impresora.errorAlGuardarLaImpresora"),
     );
 };
 
 export const deleteImpresora: DeleteImpresora = async (id) => {
-    await RestAPI.delete(`${baseUrl}/${encodeURIComponent(id)}`, "Error al borrar la impresora");
+    await RestAPI.delete(`${baseUrl}/${encodeURIComponent(id)}`, tAlmacen("impresora.errorAlBorrarLaImpresora"));
 };
 
 export const getEstadoImpresora: GetEstadoImpresora = async (id) => {
@@ -126,6 +127,6 @@ export const postEtiquetaPruebaImpresora: PostEtiquetaPruebaImpresora = async (i
     await RestAPI.post(
         `${baseUrl}/${encodeURIComponent(id)}/prueba`,
         {},
-        "Error al imprimir la etiqueta de prueba",
+        tAlmacen("impresora.errorAlImprimirLaEtiquetaDePrueba"),
     );
 };

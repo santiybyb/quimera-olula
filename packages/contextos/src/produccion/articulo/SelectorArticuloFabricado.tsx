@@ -2,6 +2,7 @@ import { QAutocompletar } from "@olula/componentes/moleculas/qautocompletar.tsx"
 import { FabricacionArticulo } from "./diseño.ts";
 import { criteriaArticulosFabricados } from "./dominio.ts";
 import { getFabricacionArticulos } from "./infraestructura.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 export type OpcionArticuloFabricado = {
     valor: string;
@@ -18,7 +19,7 @@ export const SelectorArticuloFabricado = ({
     valor,
     descripcion = "",
     nombre = "articuloId",
-    label = "Artículo",
+    label = tProduccion("comun.articulo"),
     onChange,
     evaluarCambio,
     soloLectura,
@@ -57,7 +58,7 @@ export const SelectorArticuloFabricado = ({
             soloLectura={soloLectura}
             deshabilitado={deshabilitado}
             autoFocus={autoFocus}
-            placeholder="Código o descripción de un artículo fabricado"
+            placeholder={tProduccion("articulo.placeholder")}
         />
     );
 };

@@ -1,6 +1,7 @@
 import { QEscanerCodigoBarras } from "@olula/componentes/moleculas/qescaner_codigo_barras.tsx";
 import { KeyboardEvent, RefObject, useState } from "react";
 import { ResultadoAtajo } from "../dominio.ts";
+import { useTProduccion } from "#/produccion/i18n/index.ts";
 
 /**
  * Campo de lectura del Terminal: un lector de código de barras HID escribe el código y pulsa
@@ -30,6 +31,7 @@ export const LectorCodigo = ({
     atajo?: (valor: string, tecla: string) => ResultadoAtajo;
     onLimpiar?: () => void;
 }) => {
+    const t = useTProduccion();
     const [camara, setCamara] = useState(false);
 
     const teclear = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -67,10 +69,10 @@ export const LectorCodigo = ({
                     type="button"
                     className="boton-terminal secundario"
                     aria-pressed={camara}
-                    aria-label={`Leer ${etiqueta.toLowerCase()} con la cámara`}
+                    aria-label={t("terminal.leerConCamara", { etiqueta: etiqueta.toLowerCase() })}
                     onClick={() => setCamara((c) => !c)}
                 >
-                    {camara ? "Cerrar cámara" : "Cámara"}
+                    {camara ? t("terminal.cerrarCamara") : t("terminal.camara")}
                 </button>
             </div>
             {camara && (

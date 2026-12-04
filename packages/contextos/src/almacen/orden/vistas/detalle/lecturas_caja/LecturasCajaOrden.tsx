@@ -49,7 +49,7 @@ const ExpansionLecturas = ({ entidad, orden }: { entidad: LecturaCajaOrden; orde
 const metaTablaLecturasCaja: MetaTabla<LecturaCajaOrden> = {
     cols: [
         { id: "lpn", cabecera: "LPN", enlace: (l) => urlFicha.caja(l.idCaja) },
-        { id: "ubicacionDestino", cabecera: "Ubi.Destino", enlace: (l) => urlFicha.ubicacion(l.idUbicacionDestino) },
+        { id: "ubicacionDestino", get cabecera() { return tAlmacen("orden.ubiDestino"); }, enlace: (l) => urlFicha.ubicacion(l.idUbicacionDestino) },
         { id: "cajaDestino", get cabecera() { return tAlmacen("orden.cajaDestino2"); }, enlace: (l) => urlFicha.caja(l.idCajaDestino) },
         { id: "cajaCompleta", get cabecera() { return tAlmacen("orden.cajaCompleta"); } },
         {

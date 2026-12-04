@@ -16,8 +16,11 @@ import { minutosAHorasMinutos } from "../dominio.ts";
 import "./MaestroConDetalleJornada.css";
 import { ContextoMaestroJornadas, metaTablaJornada } from "./diseño.ts";
 import { getMaquina } from "./maquina.ts";
+import { textoEstadoJornada } from "#/rrhh_comun/dominio.ts";
+import { tRrhh, useTRrhh } from "#/rrhh_comun/i18n/index.ts";
 
 export const MaestroConDetalleJornada = () => {
+    const t = useTRrhh();
     const { id, criteria } = getUrlParams();
 
     const contextoInicial: ContextoMaestroJornadas = {
@@ -44,11 +47,11 @@ export const MaestroConDetalleJornada = () => {
             <MaestroDetalle<RegistroJornada>
                 Maestro={
                     <>
-                        <h2>Registro de jornadas — Media: {minutosAHorasMinutos(ctx.mediaMinutos)}</h2>
+                        <h2>{t("jornada.registroDeJornadas", { media: minutosAHorasMinutos(ctx.mediaMinutos) })}</h2>
                         {!esMovil && (
                             <div className="maestro-botones">
                                 <QBoton
-                                    texto={layout === "TARJETA" ? "Ver tabla" : "Ver tarjetas"}
+                                    texto={layout === "TARJETA" ? t("mi_jornada.verTabla") : t("mi_jornada.verTarjetas")}
                                     onClick={cambiarLayout}
                                 />
                             </div>
@@ -65,10 +68,10 @@ export const MaestroConDetalleJornada = () => {
                             renderAcciones={() => (
                                 <div className="maestro-botones">
                                     <QBoton onClick={() => emitir("inicio_de_jornada_solicitado")}>
-                                        Iniciar
+                                        {t("mi_jornada.iniciar")}
                                     </QBoton>
                                     <QBoton onClick={() => emitir("creacion_de_jornada_solicitada")}>
-                                        Nueva jornada
+                                        {t("jornada.nuevaJornada")}
                                     </QBoton>
                                 </div>
                             )}
@@ -94,7 +97,7 @@ const TarjetaJornada = (jornada: RegistroJornada) => (
     <div className="tarjeta-jornada">
         <div className="tarjeta-jornada-principal">
             <span className="tarjeta-jornada-fecha">{formatearFechaDate(jornada.fecha)}</span>
-            <span className="tarjeta-jornada-estado">{jornada.estado}</span>
+            <span className="tarjeta-jornada-estado">{textoEstadoJornada(jornada.estado)}</span>
         </div>
         <div className="tarjeta-jornada-horas">
             <span>{jornada.horaEntrada ?? "—"} → {jornada.horaSalida ?? "—"}</span>
@@ -106,7 +109,7 @@ const TarjetaJornada = (jornada: RegistroJornada) => (
 const metaFiltro: MetaFiltro = {
     fecha: {
         id: "fecha",
-        label: "Mes",
+        get label() { return tRrhh("jornada.mes"); },
         tipo: "mes_año" as TipoInput,
         filtro: (v) => filtroMesAnyoConManual("fecha", v),
     },

@@ -6,6 +6,7 @@ import { ClausulaFiltro, Direccion, Filtro } from "@olula/lib/diseño.ts";
 import { criteriaQuery } from "@olula/lib/infraestructura.ts";
 import { agenteActivo, puntoVentaLocal } from "../comun/infraestructura.ts";
 import { DeleteLinea, DeletePago, DeleteVentaTpv, GetLineasFactura, GetPagosVentaTpv, GetReportVale, GetReportVenta, GetVentasTpv, GetVentaTpv, GetVentaTpvADevolver, LineaFactura, LineaParaTiqueRegalo, PagoVentaTpv, PatchArticuloLinea, PatchCantidadLinea, PatchClienteFactura, PatchDevolverVenta, PatchEmitirVenta, PatchFechaVenta, PatchLinea, PatchVenta, PostEmitirVale, PostLinea, PostLineaPorBarcode, PostPago, PostVentaTpv, QueryNuevaLinea, VentaTpv, VentaTpvADevolver } from "./diseño.ts";
+import { tTpv } from "#/tpv/i18n/index.ts";
 
 const baseUrl = new ApiUrls().VENTA;
 const baseUrlFactura = new Ventas_Urls().FACTURA;
@@ -155,7 +156,7 @@ export const postVenta: PostVentaTpv = async (agenteId?: string) => {
         agente_id: agenteId ?? agenteActivo.obtener()?.id,
         punto_venta_id: puntoVentaLocal.obtener()?.id,
     };
-    return await RestAPI.post(baseUrl, payload, "Error al crear la venta").then((respuesta) => respuesta.id);
+    return await RestAPI.post(baseUrl, payload, tTpv("venta.errorCrear")).then((respuesta) => respuesta.id);
 };
 
 export const patchCambiarCliente: PatchClienteFactura = async (id, cambio) => {
@@ -166,11 +167,11 @@ export const patchCambiarCliente: PatchClienteFactura = async (id, cambio) => {
                 direccion_id: cambio.direccion_id
             }
         }
-    }, "Error al cambiar cliente de la factura");
+    }, tTpv("venta.errorCambiarCliente"));
 };
 
 export const deleteVentaTpv: DeleteVentaTpv = async (id) => {
-    return await RestAPI.delete(`${baseUrl}/${id}`, "Error al borrar la venta");
+    return await RestAPI.delete(`${baseUrl}/${id}`, tTpv("venta.errorBorrar"));
 };
 
 export const patchDevolverVenta: PatchDevolverVenta = async (id, ventaADevolver) => {
@@ -183,7 +184,7 @@ export const patchDevolverVenta: PatchDevolverVenta = async (id, ventaADevolver)
                 id: l.id,
                 cantidad: l.aDevolver * -1
             }))
-    }, "Error al devolver la venta");
+    }, tTpv("venta.errorDevolver"));
 }
 
 export const postEmitirVale: PostEmitirVale = async (venta) => {
@@ -192,7 +193,7 @@ export const postEmitirVale: PostEmitirVale = async (venta) => {
         {
             punto_venta_id: puntoVentaLocal.obtener().id,
         },
-        "Error al emitir el vale"
+        tTpv("venta.errorEmitirVale")
     );
 }
 
@@ -221,7 +222,7 @@ export const postPago: PostPago = async (id, pago) => {
     }
     return await RestAPI.post(`${baseUrl}/${id}/pago`,
         body,
-        "Error al crear pago de venta").then((respuesta) => {
+        tTpv("venta.errorCrearPago")).then((respuesta) => {
             const miRespuesta = respuesta as unknown as { id: string };
             return miRespuesta.id;
         });
@@ -230,7 +231,7 @@ export const postPago: PostPago = async (id, pago) => {
 export const postLinea: PostLinea = async (id, linea) => {
     const lineaApi = peticionNuevaLineaApi(linea);
     const respuesta = await RestAPI.post(`${baseUrl}/${id}/linea`,
-        lineaApi, "Error al crear línea de venta");
+        lineaApi, tTpv("venta.errorCrearLinea"));
     return { id: respuesta.id } as unknown as typeof linea;
     // const miRespuesta = respuesta as unknown as NuevaLineaVentaApiRes[];
     // const lineaActualizada = respuestaNuevaLineaApi(linea, miRespuesta[0]);
@@ -241,7 +242,7 @@ export const queryNuevaLinea: QueryNuevaLinea = async (id, linea) => {
     const lineaApi = peticionNuevaLineaApi(linea);
     const respuesta = await RestAPI.query<NuevaLineaVentaApiReq, NuevaLineaVentaApiRes>(
         `${baseUrl}/${id}/nueva_linea`, lineaApi,
-        "Error al obtener la nueva línea de venta")
+        tTpv("venta.errorObtenerLinea"))
     const lineaActualizada = respuestaNuevaLineaApi(linea, respuesta);
     return lineaActualizada;
 };
@@ -253,7 +254,7 @@ export const postLineaPorBarcode: PostLineaPorBarcode = async (id, linea) => {
     }
     return await RestAPI.post(`${baseUrl}/${id}/linea_por_barcode`,
         body,
-        "Error al crear linea de venta").then((respuesta) => {
+        tTpv("venta.errorCrearLinea")).then((respuesta) => {
             const miRespuesta = respuesta as unknown as { id: string };
             return miRespuesta.id;
         });
@@ -267,7 +268,7 @@ export const patchArticuloLinea: PatchArticuloLinea = async (id, lineaId, refere
             },
         },
     };
-    await RestAPI.patch(`${baseUrl}/${id}/linea/${lineaId}`, payload, "Error al actualizar artículo de la línea de venta TPV");
+    await RestAPI.patch(`${baseUrl}/${id}/linea/${lineaId}`, payload, tTpv("venta.errorArticuloLinea"));
 };
 
 export const patchLinea: PatchLinea = async (id, linea) => {
@@ -282,7 +283,7 @@ export const patchLinea: PatchLinea = async (id, linea) => {
             grupo_iva_producto_id: linea.grupo_iva_producto_id,
         },
     };
-    await RestAPI.patch(`${baseUrl}/${id}/linea/${linea.id}`, payload, "Error al actualizar línea de venta TPV");
+    await RestAPI.patch(`${baseUrl}/${id}/linea/${linea.id}`, payload, tTpv("venta.errorActualizarLinea"));
 };
 
 export const patchCantidadLinea: PatchCantidadLinea = async (id, linea, cantidad) => {
@@ -294,20 +295,20 @@ export const patchCantidadLinea: PatchCantidadLinea = async (id, linea, cantidad
             cantidad: cantidad,
         },
     };
-    await RestAPI.patch(`${baseUrl}/${id}/linea/${linea.id}`, payload, "Error al actualizar cantidad de la línea de venta TPV");
+    await RestAPI.patch(`${baseUrl}/${id}/linea/${linea.id}`, payload, tTpv("venta.errorCantidadLinea"));
 };
 
 export const deleteLinea: DeleteLinea = async (id, lineaId): Promise<void> => {
     await RestAPI.delete(`${baseUrl}/${id}/linea/${lineaId}`,
-        "Error al borrar línea de venta"
+        tTpv("venta.errorBorrarLinea")
     );
 };
 
 export const getReportVenta: GetReportVenta = async (id) =>
-    RestAPI.blob(`${baseUrl}/${id}/report`, "Error al obtener el report de la venta");
+    RestAPI.blob(`${baseUrl}/${id}/report`, tTpv("venta.errorInforme"));
 
 export const getReportVale: GetReportVale = async (id) =>
-    RestAPI.blob(`${baseUrlVale}/${id}/report`, "Error al obtener el report del vale de la venta");
+    RestAPI.blob(`${baseUrlVale}/${id}/report`, tTpv("venta.errorInformeVale"));
 
 export const postReportTiqueRegalo = async (id: string, lineas: LineaParaTiqueRegalo[]): Promise<Blob> =>
     RestAPI.postBlob(
@@ -317,11 +318,11 @@ export const postReportTiqueRegalo = async (id: string, lineas: LineaParaTiqueRe
                 .filter(l => l.aTiqueRegalo > 0)
                 .map(l => ({ linea_id: l.id, cantidad: l.aTiqueRegalo }))
         },
-        "Error al generar el tique regalo"
+        tTpv("venta.errorTiqueRegalo")
     );
 
 export const deletePago: DeletePago = async (id, idPago): Promise<void> => {
-    await RestAPI.delete(`${baseUrl}/${id}/pago/${idPago}`, "Error al borrar pago de factura");
+    await RestAPI.delete(`${baseUrl}/${id}/pago/${idPago}`, tTpv("venta.errorBorrarPago"));
 };
 
 export const patchVenta: PatchVenta = async (id, venta) => {
@@ -341,7 +342,7 @@ export const patchVenta: PatchVenta = async (id, venta) => {
     };
 
     await RestAPI.patch(`${baseUrl}/${id}`, payload,
-        'Error al guardar la venta'
+        tTpv("venta.errorGuardar")
     );
 };
 
@@ -354,17 +355,17 @@ export const patchFechaVenta: PatchFechaVenta = async (id, fecha) => {
     };
 
     await RestAPI.patch(`${baseUrlFactura}/${id}`, payload,
-        'Error al guardar la venta'
+        tTpv("venta.errorGuardar")
     );
 };
 
 export const patchCambiarDescuento = async (id: string, dto_porcentual: number): Promise<void> => {
     await RestAPI.patch(`${baseUrl}/${id}`, {
         por_descuento: dto_porcentual,
-    }, "Error al cambiar descuento de la venta");
+    }, tTpv("venta.errorDescuento"));
 };
 
 export const patchEmitirVenta: PatchEmitirVenta = async (id) => {
-    await RestAPI.patch(`${baseUrlFactura}/${id}/emitir`, {}, "Error al emitir la venta");
+    await RestAPI.patch(`${baseUrlFactura}/${id}/emitir`, {}, tTpv("venta.errorEmitir"));
 };
 

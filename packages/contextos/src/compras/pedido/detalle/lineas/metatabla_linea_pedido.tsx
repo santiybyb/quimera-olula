@@ -2,6 +2,7 @@ import { QIcono } from "@olula/componentes/atomos/qicono.tsx";
 import { MetaTabla } from "@olula/componentes/atomos/qtabla.tsx";
 import { LineaPedido } from "../../diseño.ts";
 import { etiquetaLinea } from "../../dominio.ts";
+import { decimalesCoste } from "#/compras/comun/dominio.ts";
 import { tCompras } from "#/compras/i18n/index.ts";
 
 const porcentaje = (valor: number | null | undefined) => (valor ? `${valor}%` : "");
@@ -37,6 +38,7 @@ export const metaTablaLineaPedido = (divisa?: string, t = tCompras): MetaTabla<L
         cabecera: t("comun.lineas.coste"),
         tipo: "moneda",
         divisa,
+        decimales: decimalesCoste(),
         prioridad: "alta",
     },
     {

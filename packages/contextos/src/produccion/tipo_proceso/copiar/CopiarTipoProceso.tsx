@@ -13,6 +13,7 @@ import {
     metaCopiaTipoProceso,
 } from "../dominio.ts";
 import { copiarTipoProceso } from "../infraestructura.ts";
+import { useTProduccion } from "../../i18n/index.ts";
 
 /**
  * Copia el tipo de proceso con sus tareas (con códigos nuevos) y sus secuencias; los tiempos de
@@ -27,6 +28,7 @@ export const CopiarTipoProceso = ({
     copiado: (id: string) => Promise<void>;
     cerrar: () => void;
 }) => {
+    const t = useTProduccion();
     const { modelo, uiProps, valido } = useModelo(metaCopiaTipoProceso, copiaTipoProcesoVacia);
 
     const copiar = useCallback(async () => {
@@ -38,16 +40,16 @@ export const CopiarTipoProceso = ({
     const focus = useFocus();
 
     return (
-        <QModal abierto={true} nombre="copiarTipoProceso" titulo={`Copiar tipo de proceso ${tipo.id}`} onCerrar={cancelar}>
+        <QModal abierto={true} nombre="copiarTipoProceso" titulo={t("tipo_proceso.copiarTitulo", { id: tipo.id })} onCerrar={cancelar}>
             <div className="CopiarTipoProceso">
                 <quimera-formulario>
-                    <QInput label="Código nuevo" {...uiProps("nuevoId")} maxLength={LONGITUD_CODIGO_TIPO_PROCESO} ref={focus} />
-                    <QInput label="Descripción (vacía: la del original)" {...uiProps("descripcion")}
+                    <QInput label={t("tipo_proceso.codigoNuevo")} {...uiProps("nuevoId")} maxLength={LONGITUD_CODIGO_TIPO_PROCESO} ref={focus} />
+                    <QInput label={t("tipo_proceso.descripcionVaciaOriginal")} {...uiProps("descripcion")}
                         maxLength={LONGITUD_DESCRIPCION_TIPO_PROCESO} />
                 </quimera-formulario>
-                <p>Se copian las tareas y las secuencias; los tiempos de las tareas no.</p>
+                <p>{t("tipo_proceso.notaCopia")}</p>
                 <div className="botones maestro-botones">
-                    <QBoton onClick={aceptar} deshabilitado={!valido}>Copiar</QBoton>
+                    <QBoton onClick={aceptar} deshabilitado={!valido}>{t("tipo_proceso.copiar")}</QBoton>
                 </div>
             </div>
         </QModal>

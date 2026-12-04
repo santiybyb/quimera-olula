@@ -10,6 +10,7 @@ import {
     PatchClienteTenant,
     PostClienteTenant,
 } from "./diseño.js";
+import { tTenancy } from "#/tenancy/i18n/index.ts";
 
 interface ClienteTenantApi {
     id: string;
@@ -74,7 +75,7 @@ export const postClienteTenant: PostClienteTenant = async (nuevo) => {
     const respuesta = await RestAPI.post<NuevoClienteTenantApi>(
         baseUrl,
         nuevoClienteTenantAApi(nuevo),
-        "Error al crear cliente tenant"
+        tTenancy("cliente.errorAlCrear")
     );
     return respuesta.id;
 };
@@ -83,13 +84,13 @@ export const patchClienteTenant: PatchClienteTenant = async (id, cambios) => {
     await RestAPI.patch<CambiosClienteTenantApi>(
         `${baseUrl}/${id}`,
         cambiosClienteTenantAApi(cambios),
-        "Error al actualizar cliente tenant"
+        tTenancy("cliente.errorAlActualizar")
     );
 };
 
 export const deleteClienteTenant: DeleteClienteTenant = async (id) => {
     await RestAPI.delete(
         `${baseUrl}/${id}`,
-        "Error al eliminar cliente tenant"
+        tTenancy("cliente.errorAlEliminar")
     );
 };

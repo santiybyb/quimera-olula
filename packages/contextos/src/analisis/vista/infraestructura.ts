@@ -3,6 +3,7 @@ import { Presentacion } from "../cubo/diseño.ts";
 import { peticionApi, PeticionPivotApi, peticionDesdeApi } from "../cubo/infraestructura.ts";
 import AnalisisUrls from "../comun/urls.ts";
 import { BorrarVista, CambiarVista, CrearVista, GetVista, GetVistas, ResumenVista, Vista } from "./diseño.ts";
+import { tAnalisis } from "#/analisis/i18n/index.ts";
 
 const baseUrl = new AnalisisUrls().VISTA;
 
@@ -51,7 +52,7 @@ export const crearVista: CrearVista = async (vista) => {
             peticion: peticionApi(vista.peticion),
             presentacion: vista.presentacion,
         },
-        "Error al guardar la vista"
+        tAnalisis("vista.errorAlGuardar")
     );
     return String(respuesta.id);
 };
@@ -64,10 +65,10 @@ export const cambiarVista: CambiarVista = async (id, cambios) => {
             ...(cambios.peticion && { peticion: peticionApi(cambios.peticion) }),
             ...(cambios.presentacion && { presentacion: cambios.presentacion }),
         },
-        "Error al guardar la vista"
+        tAnalisis("vista.errorAlGuardar")
     );
 };
 
 export const borrarVista: BorrarVista = async (id) => {
-    await RestAPI.delete(`${baseUrl}/${id}`, "Error al borrar la vista");
+    await RestAPI.delete(`${baseUrl}/${id}`, tAnalisis("vista.errorAlBorrar"));
 };

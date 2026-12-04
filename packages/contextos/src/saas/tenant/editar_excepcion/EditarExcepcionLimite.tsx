@@ -10,6 +10,7 @@ import { useCallback, useState } from "react";
 import { DerechoLimite, ExcepcionLimite, FormExcepcion } from "../suscripcion/diseño.js";
 import { cuerpoExcepcion, excepcionValida, formDeExcepcion, formExcepcionVacio } from "../suscripcion/dominio.js";
 import { putExcepcionLimite } from "../suscripcion/infraestructura.js";
+import { useTSaas } from "../../i18n/index.ts";
 
 /** Alta (excepcion = null) y edición de una excepción de límite: ambas son un PUT. */
 export const EditarExcepcionLimite = ({
@@ -23,6 +24,7 @@ export const EditarExcepcionLimite = ({
     excepcion: ExcepcionLimite | null;
     limites: DerechoLimite[];
 }) => {
+    const t = useTSaas();
     const nueva = excepcion === null;
     const [form, setForm] = useState<FormExcepcion>(() =>
         excepcion ? formDeExcepcion(excepcion) : formExcepcionVacio(limites[0]?.id ?? "")
@@ -41,23 +43,23 @@ export const EditarExcepcionLimite = ({
 
     return (
         <QModal abierto={true} nombre="editarExcepcionLimite"
-            titulo={nueva ? "Nueva excepción de límite" : "Editar excepción de límite"} onCerrar={cancelar}>
+            titulo={nueva ? t("suscripcion.nuevaExcepcion") : t("suscripcion.editarExcepcion")} onCerrar={cancelar}>
             <quimera-formulario>
-                <QSelect label="Límite" nombre="limiteId" valor={form.limiteId} deshabilitado={!nueva}
+                <QSelect label={t("suscripcion.limite")} nombre="limiteId" valor={form.limiteId} deshabilitado={!nueva}
                     opciones={limites.map((l) => ({ valor: l.id, descripcion: l.nombre }))}
                     onChange={(o) => o && setForm({ ...form, limiteId: o.valor })} />
-                <QCheckbox label="Ilimitado" nombre="ilimitado" valor={form.ilimitado}
+                <QCheckbox label={t("plan.ilimitado")} nombre="ilimitado" valor={form.ilimitado}
                     onChange={(v) => setForm({ ...form, ilimitado: v === "true" })} />
-                <QInput label="Valor" nombre="valor" tipo="entero" valor={form.valor} deshabilitado={form.ilimitado}
+                <QInput label={t("suscripcion.valor")} nombre="valor" tipo="entero" valor={form.valor} deshabilitado={form.ilimitado}
                     onChange={(v) => setForm({ ...form, valor: v })} />
-                <QInput label="Motivo (obligatorio)" nombre="motivo" valor={form.motivo}
+                <QInput label={t("suscripcion.motivoObligatorio")} nombre="motivo" valor={form.motivo}
                     onChange={(v) => setForm({ ...form, motivo: v })} />
-                <QDate label="Caduca el (opcional)" nombre="hasta" valor={form.hasta} opcional
+                <QDate label={t("suscripcion.caducaOpcional")} nombre="hasta" valor={form.hasta} opcional
                     onChange={(v) => setForm({ ...form, hasta: v })} />
             </quimera-formulario>
-            <p>La excepción manda sobre el valor del plan.</p>
+            <p>{t("suscripcion.excepcionManda")}</p>
             <div className="botones maestro-botones">
-                <QBoton onClick={guardar} deshabilitado={!excepcionValida(form)}>Guardar</QBoton>
+                <QBoton onClick={guardar} deshabilitado={!excepcionValida(form)}>{t("comun.guardar")}</QBoton>
             </div>
         </QModal>
     );

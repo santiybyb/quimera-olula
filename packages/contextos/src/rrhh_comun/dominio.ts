@@ -1,5 +1,6 @@
 import { MetaModelo } from "@olula/lib/dominio.js";
 import { RegistroJornada } from "./diseño.ts";
+import { tRrhh } from "#/rrhh_comun/i18n/index.ts";
 
 export const registroJornadaVacio: RegistroJornada = {
     id: "",
@@ -32,9 +33,19 @@ const horaSalidaValida = (jornada: RegistroJornada): boolean | string => {
 
     const maximo = horasRelevantes.reduce((a, b) => (b > a ? b : a));
     if (jornada.horaSalida < maximo) {
-        return ERR_HORA_SALIDA_JORNADA;
+        return tRrhh("jornada.errHoraSalidaJornada");
     }
     return true;
+};
+
+/** Texto visible del estado de la jornada; el valor guardado no cambia. */
+export const textoEstadoJornada = (estado: string): string => {
+    switch (estado) {
+        case "BORRADOR": return tRrhh("jornada.estados.borrador");
+        case "APROBADA": return tRrhh("jornada.estados.aprobada");
+        case "ANULADA": return tRrhh("jornada.estados.anulada");
+        default: return estado;
+    }
 };
 
 export const minutosAHorasMinutos = (minutos: number): string => {

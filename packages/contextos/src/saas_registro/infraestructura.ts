@@ -3,6 +3,7 @@ import {
     EstadoRegistro, GetEstadoRegistro, GetPlanesPublicos, NuevoRegistro, PostRegistro, PostVerificar,
     SeleccionPlanRegistro,
 } from "./diseño.ts";
+import { tRegistro } from "#/saas_registro/i18n/index.ts";
 
 /**
  * El registro público vive en el backoffice del SaaS (olula_saas_admin), no en la
@@ -24,8 +25,8 @@ const llamar = async <T>(ruta: string, init?: RequestInit): Promise<T> => {
     if (!respuesta.ok) {
         const texto = await respuesta.text();
         const mensaje = respuesta.status === 429
-            ? "Demasiados intentos. Espera un rato antes de volver a probar."
-            : texto || "No se ha podido completar el registro";
+            ? tRegistro("registro.demasiadosIntentos")
+            : texto || tRegistro("registro.noSeHaPodidoCompletar");
         throw new ErrorRegistro(mensaje, respuesta.status);
     }
     return await respuesta.json() as T;

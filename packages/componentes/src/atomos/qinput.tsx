@@ -25,7 +25,7 @@ const formatearValorNumerico = (
   decimales?: number
 ): string => {
   if (!valor) return "—";
-  if (tipo === "moneda") return formatearMoneda(valor, divisa ?? "EUR");
+  if (tipo === "moneda") return formatearMoneda(valor, divisa ?? "EUR", decimales);
   if (tipo === "entero") return formatearNumero(valor, 0);
   if (tipo === "decimal" || tipo === "numero") return formatearNumero(valor, decimales);
   return valor;

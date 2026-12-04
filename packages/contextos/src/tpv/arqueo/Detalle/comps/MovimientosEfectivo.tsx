@@ -6,6 +6,8 @@ import { useCallback, useState } from "react";
 import { BorrarMovimientoEfectivo } from "../../borrar_movimiento_efectivo/BorrarMovimientoEfectivo.tsx";
 import { ArqueoTpv, MovimientoArqueoTpv } from "../../diseño.ts";
 import { EstadoArqueoTpv } from "../diseño.ts";
+import { useTTpv } from "#/tpv/i18n/index.ts";
+import { tTpv } from "#/tpv/i18n/index.ts";
 
 type BorrarItem = {
   tipo: "borrar";
@@ -109,6 +111,7 @@ export const MovimientosEfectivo = ({
   estado: EstadoArqueoTpv;
   publicar: EmitirEvento;
 }) => {
+  const t = useTTpv();
   const [movimientoActivo, setMovimientoActivo, setSiguienteActivo] =
     useItemActivo({
       entidad: arqueo,
@@ -130,12 +133,12 @@ export const MovimientosEfectivo = ({
   return arqueo.movimientos.length === 0 ? (
     estado !== "CERRADO" && (
       <>
-        <QBoton texto="Movimiento de efectivo" onClick={crear} />
+        <QBoton texto={t("arqueo.movimientoDeEfectivo")} onClick={crear} />
       </>
     )
   ) : (
     <>
-      <h3>Movimientos de efectivo</h3>
+      <h3>{t("arqueo.movimientosDeEfectivo")}</h3>
       <ListadoSemiControlado
         metaTabla={getMetaTablaMovimientosEfectivo()}
         cargando={false}
@@ -147,9 +150,9 @@ export const MovimientosEfectivo = ({
         renderAcciones={() =>
           estado !== "CERRADO" ? (
             <div className="botones maestro-botones ">
-              <QBoton texto="Crear" onClick={crear} />
+              <QBoton texto={t("comun.crear")} onClick={crear} />
               <QBoton
-                texto="Borrar"
+                texto={t("comun.borrar")}
                 deshabilitado={!movimientoActivo}
                 onClick={borrar}
               />
@@ -175,17 +178,17 @@ const getMetaTablaMovimientosEfectivo = () => {
   const meta: MetaTabla<MovimientoArqueoTpv> = [
     {
       id: "fecha",
-      cabecera: "Fecha",
+      cabecera: tTpv("comun.fecha"),
       tipo: "fecha",
     },
     {
       id: "importe",
-      cabecera: "Importe",
+      cabecera: tTpv("comun.importe"),
       tipo: "moneda",
     },
     {
       id: "idAgente",
-      cabecera: "Agente",
+      cabecera: tTpv("comun.agente"),
       render: (movimiento: MovimientoArqueoTpv) =>
         `${movimiento.idAgente} ${movimiento.agente}`,
     },

@@ -353,8 +353,10 @@ export const formatoValorCampoValido = <T extends Modelo>(meta: MetaModelo<T>) =
 
     if (tipoCampo === 'moneda') {
 
+        // Un campo de moneda admite más decimales que su divisa si los declara (un coste
+        // unitario con 4 decimales); nunca menos.
         const divisa = metaCampo?.divisa || 'EUR';
-        const decimales = decimalesPorMoneda(divisa);
+        const decimales = Math.max(decimalesPorMoneda(divisa), metaCampo?.decimales ?? 0);
         return valorDecimalEsValido(String(valor), decimales);
 
     } else if (tipoCampo === 'decimal') {
@@ -730,18 +732,27 @@ export const modeloModificado = <T extends Modelo>(valor_inicial: T, valor: T, m
 //     return Number.isFinite(numero) ? numero : null;
 // }
 
-export const formatearMoneda = (cantidad: number | string, divisa: string): string => {
+/**
+ * Importe con el símbolo de su divisa y sus decimales. Con `decimales` mayor que los de la
+ * divisa (un coste unitario con 4), muestra hasta esos decimales, sin ceros de más: 12,50 € y
+ * 12,3456 €.
+ */
+export const formatearMoneda = (cantidad: number | string, divisa: string, decimales?: number): string => {
     // const numero = aNumeroMoneda(cantidad);
     const numero = Number(cantidad);
     if (isNaN(numero)) return "";
 
     const divisaValida = divisa && divisa.trim() ? divisa.trim().toUpperCase() : "EUR";
     const locale = divisaValida === "EUR" ? "es-ES" : "en-US";
-    return new Intl.NumberFormat(locale, {
+    const opciones: Intl.NumberFormatOptions = {
         style: "currency",
         currency: divisaValida,
         useGrouping: "always",
-    }).format(numero);
+    };
+    if (decimales !== undefined && decimales > decimalesPorMoneda(divisaValida)) {
+        opciones.maximumFractionDigits = decimales;
+    }
+    return new Intl.NumberFormat(locale, opciones).format(numero);
 };
 
 export const formatearNumero = (cantidad: number | string, decimales?: number): string => {

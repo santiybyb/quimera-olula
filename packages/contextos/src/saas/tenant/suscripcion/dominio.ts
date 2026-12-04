@@ -6,13 +6,14 @@ import {
     ExcepcionLimite, FacturaSuscripcion, FormCondiciones, FormExcepcion, OrigenModulo, Periodicidad,
     SuscripcionTenant,
 } from "./diseño.js";
+import { tSaas } from "../../i18n/index.ts";
 
 export const etiquetaEstadoSuscripcion: Record<EstadoSuscripcion, string> = {
-    prueba: "En prueba",
-    activa: "Activa",
-    impagada: "Impagada",
-    solo_lectura: "Solo lectura",
-    finalizada: "Finalizada",
+    get prueba() { return tSaas("suscripcion.enPrueba"); },
+    get activa() { return tSaas("comun.activa"); },
+    get impagada() { return tSaas("suscripcion.impagada"); },
+    get solo_lectura() { return tSaas("suscripcion.soloLectura"); },
+    get finalizada() { return tSaas("suscripcion.finalizada"); },
 };
 
 export const varianteEstadoSuscripcion = (estado: EstadoSuscripcion) => {
@@ -27,9 +28,9 @@ export const varianteEstadoSuscripcion = (estado: EstadoSuscripcion) => {
 
 export const etiquetaOrigenModulo = (origen: OrigenModulo | null): string => {
     switch (origen) {
-        case "plan": return "Plan";
-        case "extra": return "Extra";
-        case "cortesia": return "Cortesía";
+        case "plan": return tSaas("suscripcion.origenPlan");
+        case "extra": return tSaas("suscripcion.origenExtra");
+        case "cortesia": return tSaas("suscripcion.cortesia");
         default: return "";
     }
 };
@@ -37,7 +38,10 @@ export const etiquetaOrigenModulo = (origen: OrigenModulo | null): string => {
 export const varianteOrigenModulo = (origen: OrigenModulo | null) =>
     origen === "plan" ? "exito" : origen === "extra" ? "primario" : origen === "cortesia" ? "advertencia" : "gris";
 
-export const etiquetaPeriodicidad: Record<Periodicidad, string> = { mensual: "Mensual", anual: "Anual" };
+export const etiquetaPeriodicidad: Record<Periodicidad, string> = {
+    get mensual() { return tSaas("catalogo.mensual"); },
+    get anual() { return tSaas("catalogo.anual"); },
+};
 
 export const puedePasarASoloLectura = (s: SuscripcionTenant): boolean =>
     s.estado === "activa" || s.estado === "prueba" || s.estado === "impagada";
@@ -47,11 +51,19 @@ export const puedeReactivarSuscripcion = (s: SuscripcionTenant): boolean =>
 
 export const facturaPendiente = (f: Pick<FacturaSuscripcion, "estado">): boolean => f.estado === "pendiente";
 
+const ESTADOS_FACTURA = ["pendiente", "pagada", "devuelta", "anulada"] as const;
+
+/** Estado de una factura en el idioma de la cuenta; uno desconocido se muestra tal cual. */
+export const etiquetaEstadoFactura = (estado: EstadoFactura): string =>
+    (ESTADOS_FACTURA as readonly string[]).includes(estado)
+        ? tSaas(`suscripcion.${estado as (typeof ESTADOS_FACTURA)[number]}`)
+        : estado;
+
 export const varianteEstadoFactura = (estado: EstadoFactura) =>
     estado === "pagada" ? "exito" : estado === "pendiente" ? "advertencia" : estado === "devuelta" ? "error" : "gris";
 
 /** Límite como texto: «5», o «Ilimitado» si es null. */
-export const textoLimite = (valor: number | null): string => (valor === null ? "Ilimitado" : String(valor));
+export const textoLimite = (valor: number | null): string => (valor === null ? tSaas("plan.ilimitado") : String(valor));
 
 export const textoUsoLimite = (uso: number, valor: number | null): string => `${uso} / ${textoLimite(valor)}`;
 

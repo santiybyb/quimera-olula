@@ -1,14 +1,15 @@
 import { MetaModelo } from "@olula/lib/dominio.ts";
 import { sinTexto } from "#/almacen/comun/dominio.ts";
 import { EstadoImpresora, Impresora, ModoSalida, NuevaImpresora } from "./diseño.ts";
+import { tAlmacen } from "#/almacen/i18n/index.ts";
 
 const LARGO_CODIGO = 20;
 const PUERTO_MAXIMO = 65535;
 
 export const opcionesModoSalida: { valor: ModoSalida; descripcion: string }[] = [
-    { valor: "arrancar", descripcion: "Arrancar (sin cortador)" },
-    { valor: "cortar", descripcion: "Cortar" },
-    { valor: "despegar", descripcion: "Despegar" },
+    { valor: "arrancar", get descripcion() { return tAlmacen("impresora.arrancarSinCortador"); } },
+    { valor: "cortar", get descripcion() { return tAlmacen("impresora.cortar"); } },
+    { valor: "despegar", get descripcion() { return tAlmacen("impresora.despegar"); } },
 ];
 
 type CamposImpresora = Pick<NuevaImpresora,
@@ -17,13 +18,13 @@ type CamposImpresora = Pick<NuevaImpresora,
 
 /** Devuelve `true` si es válida o el mensaje del primer error. */
 export const validarImpresora = (m: CamposImpresora): string | true => {
-    if (sinTexto(m.codigo)) return "El código es obligatorio";
-    if (m.codigo.length > LARGO_CODIGO) return `El código admite como máximo ${LARGO_CODIGO} caracteres`;
-    if (sinTexto(m.host)) return "La dirección (host) es obligatoria";
-    if (!Number.isInteger(m.puerto) || m.puerto < 1 || m.puerto > PUERTO_MAXIMO) return "El puerto debe estar entre 1 y 65535";
-    if (!(m.anchoMm > 0) || !(m.altoMm > 0)) return "El ancho y el alto de la etiqueta deben ser mayores que cero";
-    if (!(m.puntosPorMm > 0)) return "Los puntos por mm deben ser mayores que cero";
-    if (!(m.desplazamientoX >= 0)) return "El desplazamiento no puede ser negativo";
+    if (sinTexto(m.codigo)) return tAlmacen("impresora.elCodigoEsObligatorio");
+    if (m.codigo.length > LARGO_CODIGO) return tAlmacen("impresora.elCodigoAdmiteComoMaximo", { largo: LARGO_CODIGO });
+    if (sinTexto(m.host)) return tAlmacen("impresora.laDireccionEsObligatoria");
+    if (!Number.isInteger(m.puerto) || m.puerto < 1 || m.puerto > PUERTO_MAXIMO) return tAlmacen("impresora.elPuertoDebeEstarEntre");
+    if (!(m.anchoMm > 0) || !(m.altoMm > 0)) return tAlmacen("impresora.anchoYAltoMayoresQueCero");
+    if (!(m.puntosPorMm > 0)) return tAlmacen("impresora.puntosPorMmMayoresQueCero");
+    if (!(m.desplazamientoX >= 0)) return tAlmacen("impresora.desplazamientoNoNegativo");
     return true;
 };
 
@@ -71,13 +72,13 @@ export const tamañoEtiqueta = (i: Pick<Impresora, "anchoMm" | "altoMm">): strin
 export const textoEstadoImpresora = (estado: EstadoImpresora): string => {
     if (estado.lista) {
         return estado.etiquetasEnCola > 0
-            ? `Lista (${estado.etiquetasEnCola} en cola)`
-            : "Lista";
+            ? tAlmacen("impresora.listaConCola", { cantidad: estado.etiquetasEnCola })
+            : tAlmacen("impresora.lista");
     }
     const problemas = [
-        estado.sinPapel && "sin papel",
-        estado.enPausa && "en pausa",
-        estado.cabezalAbierto && "cabezal abierto",
+        estado.sinPapel && tAlmacen("impresora.sinPapel"),
+        estado.enPausa && tAlmacen("impresora.enPausa"),
+        estado.cabezalAbierto && tAlmacen("impresora.cabezalAbierto"),
     ].filter(Boolean);
-    return `No puede imprimir: ${problemas.join(", ")}`;
+    return tAlmacen("impresora.noPuedeImprimir", { problemas: problemas.join(", ") });
 };

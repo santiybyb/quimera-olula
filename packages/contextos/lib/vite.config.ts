@@ -1,4 +1,4 @@
-/// <reference types="vitest" />
+/// <reference types="vitest/config" />
 /// <reference types="vite/client" />
 
 import { mergeConfig } from "vite";
@@ -6,6 +6,6 @@ import config from "../../../vite.config.ts";
 
 export default mergeConfig(config, {
     test: {
-        setupFiles: ["../../setupTests.ts"]
+        setupFiles: ["../../../setupTests.ts"]
     }
 });

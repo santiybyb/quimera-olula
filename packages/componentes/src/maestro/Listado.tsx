@@ -654,12 +654,20 @@ export const Listado = <T extends Entidad>({
           {acciones}
           {onMultiSeleccion && (
             <div className="cambio-modo">
-              <span
-                className={`cambio-modo-icono${multiseleccionInterna ? " activo" : ""}`}
+              <button
+                type="button"
+                className="cambio-densidad cambio-multiseleccion"
                 onClick={toggleModoMultiseleccion}
+                aria-pressed={multiseleccionInterna}
+                aria-label="Selección múltiple"
+                title={
+                  multiseleccionInterna
+                    ? "Desactivar selección múltiple"
+                    : "Activar selección múltiple"
+                }
               >
-                <QIcono nombre="check" tamaño="md" />
-              </span>
+                <QIcono nombre="check" tamaño="sm" />
+              </button>
             </div>
           )}
           {mostrarCambioModoFinal && modoEfectivo && (

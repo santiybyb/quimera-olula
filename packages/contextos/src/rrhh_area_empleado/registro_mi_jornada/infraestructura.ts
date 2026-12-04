@@ -17,6 +17,7 @@ import {
     ReactivacionJornada,
     RegistroJornada,
 } from "./diseño.ts";
+import { tRrhh } from "#/rrhh_comun/i18n/index.ts";
 
 // Tipos API (snake_case)
 interface PausaJornadaApi {
@@ -95,7 +96,7 @@ export const postJornada = async (jornada: Omit<NuevaJornada, 'empleadoId'>): Pr
             hora_salida: jornada.horaSalida,
             observaciones: jornada.observaciones,
         },
-        "Error al crear la jornada"
+        tRrhh("jornada.errorAlCrearLaJornada")
     );
     return respuesta.id as string;
 };
@@ -114,7 +115,7 @@ export const patchJornada: PatchJornada = async (id, cambios: CambiosJornada) =>
                 causa: p.causa,
             })),
         },
-        "Error al modificar la jornada"
+        tRrhh("jornada.errorAlModificarLaJornada")
     );
 };
 
@@ -122,7 +123,7 @@ export const patchAnularJornada: PatchAnularJornada = async (id, anulacion: Anul
     await RestAPI.patch(
         `${baseUrl}/${id}/anular`,
         { motivo: anulacion.motivo },
-        "Error al anular la jornada"
+        tRrhh("jornada.errorAlAnularLaJornada")
     );
 };
 
@@ -133,7 +134,7 @@ export const patchPausarJornada: PatchPausarJornada = async (id, pausa: NuevaPau
             hora_inicio: pausa.horaInicio,
             causa: pausa.causa,
         },
-        "Error al pausar la jornada"
+        tRrhh("mi_jornada.errorAlPausarLaJornada")
     );
 };
 
@@ -141,6 +142,6 @@ export const patchReactivarJornada: PatchReactivarJornada = async (id, reactivac
     await RestAPI.patch(
         `${baseUrl}/${id}/reactivar`,
         { hora_fin: reactivacion.horaFin },
-        "Error al reactivar la jornada"
+        tRrhh("mi_jornada.errorAlReactivarLaJornada")
     );
 };

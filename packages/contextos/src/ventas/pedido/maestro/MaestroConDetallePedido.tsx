@@ -1,3 +1,7 @@
+import {
+  BotonEnviarEmailSeleccionados,
+  EnvioEmailMaestro,
+} from "#/comun/correo/documentos/maestro/EnvioEmailMaestro.tsx";
 import { TarjetaDocumentoVenta } from "#/ventas/comun/componentes/TarjetaDocumentoVenta.tsx";
 import { albaranadoDirecto, widgetsPedido } from "#/ventas/pedido/dominio.ts";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
@@ -13,7 +17,7 @@ import { ClausulaFiltro } from "@olula/lib/diseño.ts";
 import { criteriaDefecto } from "@olula/lib/dominio.js";
 import { listaActivaEntidadesInicial } from "@olula/lib/ListaActivaEntidades.js";
 import { getUrlParams, useUrlParams } from "@olula/lib/url-params.js";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   filtroAgente,
   filtroAlmacen,
@@ -24,18 +28,22 @@ import {
 import { tVentas, useTVentas } from "../../i18n/index.ts";
 import { CrearPedido } from "../crear/CrearPedido.tsx";
 import { DetallePedido } from "../detalle/DetallePedido.tsx";
+import { documentoCorreoPedido } from "../enviar_email/correo.ts";
 import { Pedido } from "../diseño.ts";
 import { AlbaranarPedidos } from "./AlbaranarPedidos.tsx";
+import { FacturarPedidos } from "./FacturarPedidos.tsx";
 import {
   agruparPorCliente,
   estadoServidoPedido,
   etiquetaEstadoPedido,
   todosPuedenAlbaranarse,
+  todosPuedenFacturarse,
 } from "./maestro.ts";
 import "./MaestroConDetallePedido.css";
 import { getMaquina } from "./maquina.ts";
 import { getMetaTablaPedido } from "./metatabla_pedido.tsx";
 import { ResultadoAlbaranado } from "./ResultadoAlbaranado.tsx";
+import { ResultadoFacturado } from "./ResultadoFacturado.tsx";
 
 const SERVIDO_NO = "No";
 const SERVIDO_PARCIAL = "Parcial";
@@ -79,8 +87,14 @@ export const MaestroConDetallePedido = () => {
     pedidos: listaActivaEntidadesInicial<Pedido>(id, criteriaInicial),
     seleccionados: [],
     albaranesCreados: [],
+    facturasCreadas: [],
     fallidos: [],
+    envio: null,
   });
+
+  // Como en los recibos: el modo multiselección es estado de la vista y los
+  // ids marcados viven en la máquina.
+  const [multiseleccion, setMultiseleccion] = useState(false);
 
   useUrlParams(ctx.pedidos.activo, ctx.pedidos.criteria);
 
@@ -114,7 +128,7 @@ export const MaestroConDetallePedido = () => {
             <Listado<Pedido>
               metaTabla={metaTablaPedido}
               metaFiltro={metaFiltroPedido}
-              widgets={widgets}            
+              widgets={widgets}
               pantalla="ventas.pedido"
               tarjeta={(pedido) => (
                 <TarjetaDocumentoVenta
@@ -135,14 +149,38 @@ export const MaestroConDetallePedido = () => {
               seleccionada={ctx.pedidos.activo}
               seleccionadas={ctx.seleccionados}
               onMultiSeleccion={(ids) => emitir("seleccionados_cambiados", ids)}
+              modoMultiseleccion={multiseleccion}
+              onModoMultiseleccionChanged={setMultiseleccion}
               renderAcciones={() => (
                 <div className="maestro-botones">
                   <QBoton onClick={() => emitir("crear_pedido_solicitado")}>
                     {t("pedido.maestro.nuevo")}
                   </QBoton>
-                  {albaranadoDirecto() && todosPuedenAlbaranarse(ctx.seleccionados, ctx.pedidos.lista) && (
-                    <QBoton onClick={() => emitir("albaranado_multiple_solicitado")}>
+                  {multiseleccion && (
+                    <BotonEnviarEmailSeleccionados
+                      seleccionados={ctx.seleccionados}
+                      documentos={ctx.pedidos.lista}
+                      publicar={emitir}
+                    />
+                  )}
+                  {albaranadoDirecto() && todosPuedenAlbaranarse(
+                    ctx.seleccionados,
+                    ctx.pedidos.lista
+                  ) && (
+                    <QBoton
+                      onClick={() => emitir("albaranado_multiple_solicitado")}
+                    >
                       Albaranar ({ctx.seleccionados.length})
+                    </QBoton>
+                  )}
+                  {todosPuedenFacturarse(
+                    ctx.seleccionados,
+                    ctx.pedidos.lista
+                  ) && (
+                    <QBoton
+                      onClick={() => emitir("facturado_multiple_solicitado")}
+                    >
+                      Facturar ({ctx.seleccionados.length})
                     </QBoton>
                   )}
                 </div>
@@ -178,6 +216,18 @@ export const MaestroConDetallePedido = () => {
         />
       )}
 
+      {ctx.estado === "FACTURANDO_PEDIDOS" && (
+        <FacturarPedidos publicar={emitir} pedidos={ctx.seleccionados.length} />
+      )}
+
+      {ctx.estado === "FACTURAS_CREADAS" && (
+        <ResultadoFacturado
+          publicar={emitir}
+          creadas={ctx.facturasCreadas}
+          fallidos={ctx.fallidos}
+        />
+      )}
+
       {ctx.estado === "ALBARANES_CREADOS" && (
         <ResultadoAlbaranado
           publicar={emitir}
@@ -185,6 +235,13 @@ export const MaestroConDetallePedido = () => {
           fallidos={ctx.fallidos}
         />
       )}
+
+      <EnvioEmailMaestro
+        documento={documentoCorreoPedido}
+        estado={ctx.estado}
+        envio={ctx.envio}
+        publicar={emitir}
+      />
     </div>
   );
 };

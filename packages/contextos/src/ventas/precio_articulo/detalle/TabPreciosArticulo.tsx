@@ -7,6 +7,7 @@ import { CrearPrecioArticulo } from "../crear/CrearPrecioArticulo.tsx";
 import { getMaquina } from "./maquina.ts";
 import { PreciosArticuloLista } from "./PreciosArticuloLista.tsx";
 import { contextoInicial } from "./precios_articulo.ts";
+import { useTVentas } from "#/ventas/i18n/index.ts";
 
 /**
  * Pestaña "Precios por artículo" del detalle de cliente: condiciones de
@@ -18,6 +19,7 @@ import { contextoInicial } from "./precios_articulo.ts";
  * la condición ya resuelta.
  */
 export const TabPreciosArticulo = ({ clienteId }: { clienteId: string }) => {
+    const t = useTVentas();
     const { ctx, emitir } = useMaquina(getMaquina, contextoInicial(clienteId));
 
     useEffect(() => {
@@ -30,19 +32,19 @@ export const TabPreciosArticulo = ({ clienteId }: { clienteId: string }) => {
     return (
         <div className="PreciosArticulo">
             <div className="botones maestro-botones">
-                <QBoton onClick={() => emitir("alta_solicitada")}>Nuevo</QBoton>
+                <QBoton onClick={() => emitir("alta_solicitada")}>{t("comun.nuevo")}</QBoton>
                 <QBoton
                     onClick={() => emitir("cambio_solicitado")}
                     deshabilitado={!precios.activo}
                 >
-                    Cambiar
+                    {t("comun.cambiar")}
                 </QBoton>
                 <QBoton
                     onClick={() => emitir("borrado_solicitado")}
                     deshabilitado={!precios.activo}
                     advertencia
                 >
-                    Borrar
+                    {t("comun.borrar")}
                 </QBoton>
             </div>
             <PreciosArticuloLista

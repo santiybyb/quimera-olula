@@ -6,6 +6,7 @@ import { buscarMiembros } from "../../infraestructura.ts";
 import { BotonAccion } from "./BotonAccion.tsx";
 import { ElegirNiveles } from "./ElegirNiveles.tsx";
 import { FiltroNivel } from "./FiltroNivel.tsx";
+import { tAnalisis, useTAnalisis } from "#/analisis/i18n/index.ts";
 
 type PanelEjesProps = {
     cubo: Cubo;
@@ -27,7 +28,7 @@ const FichaNivel = ({ nivel, resumen, onFiltrar, onQuitarFiltro }: FichaNivelPro
         className={`analisis-ficha${resumen ? " con-filtro" : ""}`}
         role="button"
         tabIndex={0}
-        title={`Filtrar ${nivel.descripcion}`}
+        title={tAnalisis("cubo.filtrarNivel", { nivel: nivel.descripcion })}
         onClick={onFiltrar}
         onKeyDown={(evento) => {
             if (evento.key === "Enter" || evento.key === " ") {
@@ -45,8 +46,8 @@ const FichaNivel = ({ nivel, resumen, onFiltrar, onQuitarFiltro }: FichaNivelPro
                 <span title={resumen}>{resumen}</span>
                 <button
                     type="button"
-                    title="Quitar filtro"
-                    aria-label={`Quitar filtro de ${nivel.descripcion}`}
+                    title={tAnalisis("cubo.quitarFiltro")}
+                    aria-label={tAnalisis("cubo.quitarFiltroDe", { nivel: nivel.descripcion })}
                     onClick={(evento) => {
                         evento.stopPropagation();
                         onQuitarFiltro();
@@ -70,7 +71,7 @@ const ZonaEje = ({ titulo, vacia, onElegir, children }: ZonaEjeProps) => (
     <section className="analisis-zona">
         <div className="analisis-zona-cabecera">
             <h3>{titulo}</h3>
-            {onElegir && <BotonAccion icono="editar" texto={`Elegir ${titulo.toLowerCase()}`} soloIcono onClick={onElegir} />}
+            {onElegir && <BotonAccion icono="editar" texto={tAnalisis("cubo.elegirEje", { eje: titulo.toLowerCase() })} soloIcono onClick={onElegir} />}
         </div>
         <div className="analisis-zona-fichas">
             {children}
@@ -80,6 +81,7 @@ const ZonaEje = ({ titulo, vacia, onElegir, children }: ZonaEjeProps) => (
 );
 
 export const PanelEjes = ({ cubo, peticion, onCambio }: PanelEjesProps) => {
+    const t = useTAnalisis();
     const [filtrando, setFiltrando] = useState<Nivel | null>(null);
     const [eligiendo, setEligiendo] = useState<Eje | null>(null);
     const [etiquetas, setEtiquetas] = useState<Etiquetas>({});
@@ -147,28 +149,28 @@ export const PanelEjes = ({ cubo, peticion, onCambio }: PanelEjesProps) => {
         <>
             <div className="analisis-ejes">
                 <ZonaEje
-                    titulo="Filas"
-                    vacia={peticion.filas.length === 0 ? "Sin niveles: solo el total." : undefined}
+                    titulo={t("cubo.filas")}
+                    vacia={peticion.filas.length === 0 ? t("cubo.sinNivelesSoloTotal") : undefined}
                     onElegir={() => setEligiendo("filas")}
                 >
                     {fichasEje(peticion.filas)}
                 </ZonaEje>
                 <ZonaEje
-                    titulo="Columnas"
-                    vacia={peticion.columnas.length === 0 ? "Sin niveles." : undefined}
+                    titulo={t("cubo.columnas")}
+                    vacia={peticion.columnas.length === 0 ? t("cubo.sinNiveles") : undefined}
                     onElegir={() => setEligiendo("columnas")}
                 >
                     {fichasEje(peticion.columnas)}
                 </ZonaEje>
-                <ZonaEje titulo="Otros niveles">{niveles.filter((n) => !enEjes.includes(n.ref)).map(ficha)}</ZonaEje>
+                <ZonaEje titulo={t("cubo.otrosNiveles")}>{niveles.filter((n) => !enEjes.includes(n.ref)).map(ficha)}</ZonaEje>
             </div>
             {eligiendo && (
                 <ElegirNiveles
-                    titulo={eligiendo === "filas" ? "Niveles en filas" : "Niveles en columnas"}
+                    titulo={eligiendo === "filas" ? t("cubo.nivelesEnFilas") : t("cubo.nivelesEnColumnas")}
                     niveles={niveles}
                     elegidos={peticion[eligiendo]}
                     enOtroEje={peticion[eligiendo === "filas" ? "columnas" : "filas"]}
-                    nombreOtroEje={eligiendo === "filas" ? "columnas" : "filas"}
+                    nombreOtroEje={eligiendo === "filas" ? t("cubo.columnasMinus") : t("cubo.filasMinus")}
                     onAceptar={(refs) => {
                         onCambio(asignarEje(peticion, eligiendo, refs));
                         setEligiendo(null);

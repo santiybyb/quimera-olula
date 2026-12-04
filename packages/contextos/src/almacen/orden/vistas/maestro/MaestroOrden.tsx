@@ -14,21 +14,27 @@ import { getUrlParams, useUrlParams } from "@olula/lib/url-params.js";
 import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEstado.tsx";
 import { QTarjetaGenerica } from "@olula/componentes/moleculas/qtarjeta_generica.tsx";
 import { QIcono } from "@olula/componentes/atomos/qicono.tsx";
+import { ContextoError } from "@olula/lib/contexto.ts";
 import { formatearFechaString } from "@olula/lib/dominio.ts";
-import { useEffect, useMemo } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import "./MaestroOrden.css";
-import { ItemOrdenAlmacen } from "../../diseño.ts";
+import { AgenciaEnvio, FuncionAgencia, ItemOrdenAlmacen } from "../../diseño.ts";
 import {
+    agenciasConFunciones,
     ESTADOS_ORDEN_DEFECTO,
     estadosOrdenDesdeFiltro,
     etiquetaEstadoOrden,
     filtroEstadoOrden,
+    hayAgenciasEnvio,
     opcionesEstadoOrden,
     ordenAdquirible,
     usuarioActualId,
 } from "../../dominio.ts";
+import { getAgenciasEnvio } from "../../infraestructura.ts";
+import { MenuAgenciaEnvio } from "../agencias/MenuAgenciaEnvio.tsx";
 import { CrearOrden } from "../crear/CrearOrden.tsx";
 import { DetalleOrden } from "../detalle/DetalleOrden.tsx";
+import { ManifiestoEnvios } from "../manifiesto_envios/ManifiestoEnvios.tsx";
 import { ContextoMaestroOrden, getMaquina } from "./maquina.ts";
 import { tAlmacen, useTAlmacen } from "../../../i18n/index.ts";
 
@@ -147,6 +153,30 @@ export const MaestroOrden = () => {
     const ordenActiva = ctx.ordenes.lista.find((o) => o.id === ctx.ordenes.activo);
     const puedeAdquirir = !!ordenActiva && ordenAdquirible(ordenActiva, usuarioActualId());
 
+    // Agencias de transporte con funciones fuera de una orden: un menú por cada una.
+    const { intentar } = useContext(ContextoError);
+    const [agenciasMenu, setAgenciasMenu] = useState<AgenciaEnvio[]>([]);
+    const [agenciaManifiesto, setAgenciaManifiesto] = useState<AgenciaEnvio | null>(null);
+
+    useEffect(() => {
+        if (!hayAgenciasEnvio()) return;
+        let vigente = true;
+        intentar(async () => {
+            const agencias = await getAgenciasEnvio();
+            if (vigente) setAgenciasMenu(agenciasConFunciones(agencias));
+        });
+        return () => { vigente = false; };
+    }, [intentar]);
+
+    const elegirFuncionAgencia = (agencia: AgenciaEnvio, funcion: FuncionAgencia) => {
+        switch (funcion) {
+            case "manifiesto":
+                setAgenciaManifiesto(agencia);
+                emitir("manifiesto_solicitado");
+                break;
+        }
+    };
+
     return (
         <div className="OrdenAlmacen">
             <MaestroDetalle<ItemOrdenAlmacen>
@@ -175,6 +205,14 @@ export const MaestroOrden = () => {
                                     >
                                         {t("orden.adquirir")}
                                     </QBoton>
+                                    {/* Un menú por agencia de transporte con sus funciones (manifiesto...). */}
+                                    {agenciasMenu.map((agencia) => (
+                                        <MenuAgenciaEnvio
+                                            key={agencia.codigo}
+                                            agencia={agencia}
+                                            onFuncion={(funcion) => elegirFuncionAgencia(agencia, funcion)}
+                                        />
+                                    ))}
                                 </div>
                             )}
                             onSeleccion={(payload) =>
@@ -195,6 +233,9 @@ export const MaestroOrden = () => {
             />
             {ctx.estado === "CREANDO" && (
                 <CrearOrden publicar={emitir} />
+            )}
+            {ctx.estado === "MANIFIESTO" && agenciaManifiesto && (
+                <ManifiestoEnvios publicar={emitir} agencia={agenciaManifiesto} />
             )}
         </div>
     );

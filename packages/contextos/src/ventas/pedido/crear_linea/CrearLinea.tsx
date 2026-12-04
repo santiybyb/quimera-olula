@@ -112,11 +112,11 @@ export const CrearLineaBase = ({ idPedido, publicar }: CrearLineaProps) => {
 
                     {mostrarMas && (
                         <>
-                            <div className="seccion-separador">Descuento</div>
+                            <div className="seccion-separador">{t("comun.seccionDescuento")}</div>
                             <QInput label={t("documento.formLinea.descuento")} {...lineaArticulo.uiProps("dtoPorcentual")} />
                             <QInput label={t("documento.formLinea.dtoLineal")} {...lineaArticulo.uiProps("dtoLineal")} />
 
-                            <div className="seccion-separador">Impuestos</div>
+                            <div className="seccion-separador">{t("comun.seccionImpuestos")}</div>
                             <GrupoIvaProducto {...lineaArticulo.uiProps("idGrupoIvaProducto")} soloLectura={!libre} />
                             <QInput label={t("documento.formLinea.iva")} {...lineaArticulo.uiProps("tipoIva")} soloLectura />
                             <QInput label={t("documento.formLinea.recargo")} {...lineaArticulo.uiProps("tipoRecargo")} soloLectura />
@@ -129,7 +129,7 @@ export const CrearLineaBase = ({ idPedido, publicar }: CrearLineaProps) => {
                 </quimera-formulario>
                 <div className="botones">
                     <QBoton onClick={crear} deshabilitado={!valido}>
-                        Crear
+                        {t("comun.crear")}
                     </QBoton>
                 </div>
             </div>

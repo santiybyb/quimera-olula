@@ -12,16 +12,18 @@ import { DetalleImpresora } from "../detalle/DetalleImpresora.js";
 import { Impresora } from "../diseño.ts";
 import { tamañoEtiqueta } from "../dominio.ts";
 import { getMaquina } from "./maquina.js";
+import { tAlmacen, useTAlmacen } from "#/almacen/i18n/index.ts";
 
 const metaTablaImpresora: MetaTabla<Impresora> = [
-    { id: "codigo", cabecera: "Código" },
-    { id: "descripcion", cabecera: "Descripción" },
-    { id: "host", cabecera: "Dirección" },
-    { id: "anchoMm", cabecera: "Etiqueta", render: (i: Impresora) => tamañoEtiqueta(i) },
+    { id: "codigo", get cabecera() { return tAlmacen("impresora.codigo"); } },
+    { id: "descripcion", get cabecera() { return tAlmacen("impresora.descripcion"); } },
+    { id: "host", get cabecera() { return tAlmacen("impresora.direccion"); } },
+    { id: "anchoMm", get cabecera() { return tAlmacen("impresora.etiqueta"); }, render: (i: Impresora) => tamañoEtiqueta(i) },
 ];
 
 /** Mantenimiento de las impresoras de etiquetas de red (plugin impresion). */
 export const MaestroConDetalleImpresora = () => {
+    const t = useTAlmacen();
     const criteriaBase = useMemo(() => criteriaDefecto, []);
 
     const { id, criteria } = getUrlParams();
@@ -46,7 +48,7 @@ export const MaestroConDetalleImpresora = () => {
             <MaestroDetalle<Impresora>
                 Maestro={
                     <>
-                        <h2>Impresoras de etiquetas</h2>
+                        <h2>{t("impresora.impresorasDeEtiquetas")}</h2>
                         <Listado<Impresora>
                             metaTabla={metaTablaImpresora}
                             criteria={impresoras.criteria}
@@ -58,7 +60,7 @@ export const MaestroConDetalleImpresora = () => {
                             renderAcciones={() => (
                                 <div className="maestro-botones">
                                     <QBoton onClick={() => emitir("crear_impresora_solicitado")}>
-                                        Nueva impresora
+                                        {t("impresora.nuevaImpresora")}
                                     </QBoton>
                                 </div>
                             )}

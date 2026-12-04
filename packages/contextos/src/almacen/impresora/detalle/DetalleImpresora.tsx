@@ -15,6 +15,7 @@ import { patchImpresora } from "../infraestructura.ts";
 import { contextoDetalleImpresoraInicial } from "./detalle.ts";
 import "./DetalleImpresora.css";
 import { getMaquina } from "./maquina.ts";
+import { useTAlmacen } from "#/almacen/i18n/index.ts";
 
 const titulo = (impresora: Impresora) => impresora.codigo;
 
@@ -25,6 +26,7 @@ export const DetalleImpresora = ({
     id?: string;
     publicar?: EmitirEvento;
 }) => {
+    const t = useTAlmacen();
     const { intentar } = useContext(ContextoError);
 
     const { ctx, emitir } = useMaquina(getMaquina, contextoDetalleImpresoraInicial, publicar);
@@ -47,9 +49,9 @@ export const DetalleImpresora = ({
     if (!ctx.impresora.id) return null;
 
     const acciones = [
-        { texto: "Comprobar estado", onClick: () => emitir("estado_solicitado"), principal: true },
-        { texto: "Etiqueta de prueba", onClick: () => emitir("prueba_solicitada") },
-        { texto: "Borrar", onClick: () => emitir("borrado_solicitado"), advertencia: true },
+        { texto: t("impresora.comprobarEstado"), onClick: () => emitir("estado_solicitado"), principal: true },
+        { texto: t("impresora.etiquetaDePrueba"), onClick: () => emitir("prueba_solicitada") },
+        { texto: t("impresora.borrar"), onClick: () => emitir("borrado_solicitado"), advertencia: true },
     ];
 
     const { estadoImpresora } = ctx;
@@ -72,15 +74,15 @@ export const DetalleImpresora = ({
                     </p>
                 )}
                 <quimera-formulario>
-                    <QInput label="Código" {...modelo.uiProps("codigo")} deshabilitado={true} />
-                    <QInput label="Descripción" {...modelo.uiProps("descripcion")} />
-                    <QInput label="Dirección IP o nombre" {...modelo.uiProps("host")} />
-                    <QInput label="Puerto" {...modelo.uiProps("puerto")} />
-                    <QInput label="Ancho etiqueta (mm)" {...modelo.uiProps("anchoMm")} />
-                    <QInput label="Alto etiqueta (mm)" {...modelo.uiProps("altoMm")} />
-                    <QInput label="Puntos por mm" {...modelo.uiProps("puntosPorMm")} />
-                    <QInput label="Desplazamiento X (puntos)" {...modelo.uiProps("desplazamientoX")} />
-                    <QSelect label="Salida" {...modelo.uiProps("modoSalida")} opciones={opcionesModoSalida} />
+                    <QInput label={t("impresora.codigo")} {...modelo.uiProps("codigo")} deshabilitado={true} />
+                    <QInput label={t("impresora.descripcion")} {...modelo.uiProps("descripcion")} />
+                    <QInput label={t("impresora.direccionIpONombre")} {...modelo.uiProps("host")} />
+                    <QInput label={t("impresora.puerto")} {...modelo.uiProps("puerto")} />
+                    <QInput label={t("impresora.anchoEtiquetaMm")} {...modelo.uiProps("anchoMm")} />
+                    <QInput label={t("impresora.altoEtiquetaMm")} {...modelo.uiProps("altoMm")} />
+                    <QInput label={t("impresora.puntosPorMm")} {...modelo.uiProps("puntosPorMm")} />
+                    <QInput label={t("impresora.desplazamientoXPuntos")} {...modelo.uiProps("desplazamientoX")} />
+                    <QSelect label={t("impresora.salida")} {...modelo.uiProps("modoSalida")} opciones={opcionesModoSalida} />
                 </quimera-formulario>
             </div>
 

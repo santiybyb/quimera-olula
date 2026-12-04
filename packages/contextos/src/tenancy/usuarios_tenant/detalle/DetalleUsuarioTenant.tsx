@@ -10,6 +10,7 @@ import { UsuarioTenant } from "../diseño.js";
 import { contextoDetalleUsuarioTenantInicial, guardarUsuario, metaUsuarioTenant } from "./detalle.js";
 import { getMaquina } from "./maquina.js";
 import { TabGeneral } from "./TabGeneral.js";
+import { useTTenancy } from "#/tenancy/i18n/index.ts";
 
 export const DetalleUsuarioTenant = ({
     id,
@@ -19,6 +20,7 @@ export const DetalleUsuarioTenant = ({
     publicar?: EmitirEvento;
 }) => {
 
+    const t = useTTenancy();
     const { ctx, emitir } = useMaquina(
         getMaquina,
         contextoDetalleUsuarioTenantInicial,
@@ -48,7 +50,7 @@ export const DetalleUsuarioTenant = ({
 
     const acciones = [
         {
-            texto: "Borrar",
+            texto: t("usuario.borrar"),
             onClick: () => publicar("borrado_solicitado"),
             advertencia: true,
         },
@@ -67,7 +69,7 @@ export const DetalleUsuarioTenant = ({
                     <QuimeraAcciones acciones={acciones} vertical />
                 </div>
                 <Tabs children={[
-                    <Tab label="General"
+                    <Tab label={t("usuario.general")}
                         key="tab-general"
                         children={
                             <TabGeneral form={formModelo} publicar={emitir} />

@@ -4,8 +4,10 @@ import { useForm } from "@olula/lib/useForm.js";
 import { useCallback } from "react";
 import { LimiteCatalogo } from "../diseño.js";
 import { deleteLimite } from "../infraestructura.js";
+import { useTSaas } from "../../i18n/index.ts";
 
 export const BorrarLimiteCatalogo = ({ publicar, limite }: { publicar: EmitirEvento; limite: LimiteCatalogo }) => {
+    const t = useTSaas();
     const borrar_ = useCallback(
         async () => {
             await deleteLimite(limite.id);
@@ -21,8 +23,8 @@ export const BorrarLimiteCatalogo = ({ publicar, limite }: { publicar: EmitirEve
         <QModalConfirmacion
             nombre="borrarLimiteCatalogo"
             abierto={true}
-            titulo="Borrar límite"
-            mensaje={`¿Seguro que desea borrar el límite "${limite.nombre}"?\nNo se puede si algún plan, módulo o extra lo usa.`}
+            titulo={t("catalogo.borrarLimite")}
+            mensaje={t("catalogo.confirmarBorrarLimite", { nombre: limite.nombre })}
             onCerrar={cancelar}
             onAceptar={borrar}
         />

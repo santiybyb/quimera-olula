@@ -1,6 +1,14 @@
 import { EstadoEtiqueta } from "#/comun/diseño.ts";
-import { FormEtiquetaLote, FormatoEtiquetaLote, Lote, OpcionesEtiquetaLote } from "./diseño.ts";
+import { MetaModelo } from "@olula/lib/dominio.ts";
 import { tAlmacen } from "../i18n/index.ts";
+import {
+    CambiosLote,
+    FormEtiquetaLote,
+    FormatoEtiquetaLote,
+    Lote,
+    NuevoLote,
+    OpcionesEtiquetaLote,
+} from "./diseño.ts";
 
 export const ESTADOS_LOTE = [
     { valor: "PTE", get descripcion() { return tAlmacen("lote.pendiente"); } },
@@ -32,7 +40,59 @@ export const fechaDdMmAaaa = (fecha: string | null | undefined): string => {
 
 export const loteVacio = (): Lote => ({
     id: "", sku: "", articulo: "", caducidad: "", enAlmacen: 0, produccion: null,
+    almacenId: "", fechaDisponible: "",
 });
+
+const LONGITUD_CODIGO_LOTE = 30;
+
+/** Alta: código y artículo por lotes. `true` o el motivo. */
+export const validarNuevoLote = (nuevo: NuevoLote): string | true => {
+    if (!nuevo.id.trim()) return tAlmacen("lote.elCodigoEsObligatorio");
+    if (nuevo.id.trim().length > LONGITUD_CODIGO_LOTE) {
+        return tAlmacen("lote.elCodigoAdmiteComoMaximo", { maximo: LONGITUD_CODIGO_LOTE });
+    }
+    if (!nuevo.sku) return tAlmacen("lote.elArticuloEsObligatorio");
+    if (nuevo.porLotes === false) return tAlmacen("lote.elArticuloNoSeGestionaPorLotes");
+    return true;
+};
+
+/** Constante estable (no función) para el formulario de alta. */
+export const nuevoLoteVacio: NuevoLote = {
+    id: "", sku: "", porLotes: null, caducidad: "", almacenId: "", fechaDisponible: "",
+};
+
+/** Alta del lote (slot `metaNuevoLote` de la factory de almacén: una app puede pedir más). */
+export const metaNuevoLote: MetaModelo<NuevoLote> = {
+    campos: {
+        id: { requerido: true },
+        sku: { requerido: true },
+        caducidad: { requerido: false },
+    },
+    validacion: validarNuevoLote,
+};
+
+/**
+ * Ficha del lote: solo se edita la caducidad (slot `metaLote` de la factory de almacén: una app
+ * puede editar más campos, como el almacén y la fecha disponible en lascunas).
+ */
+export const metaLote = (editable: boolean): MetaModelo<Lote> => ({
+    campos: {
+        caducidad: { requerido: false },
+    },
+    editable: () => editable,
+});
+
+/**
+ * Lo que ha cambiado entre la ficha leída y la editada (vacío si nada). El almacén y la fecha
+ * disponible solo cambian en las apps que los muestran (lascunas).
+ */
+export const cambiosLote = (anterior: Lote, actual: Lote): CambiosLote => {
+    const cambios: CambiosLote = {};
+    if (actual.caducidad !== anterior.caducidad) cambios.caducidad = actual.caducidad;
+    if (actual.almacenId !== anterior.almacenId) cambios.almacenId = actual.almacenId;
+    if (actual.fechaDisponible !== anterior.fechaDisponible) cambios.fechaDisponible = actual.fechaDisponible;
+    return cambios;
+};
 
 /** "Código · artículo". */
 export const tituloLote = (lote: Lote): string =>

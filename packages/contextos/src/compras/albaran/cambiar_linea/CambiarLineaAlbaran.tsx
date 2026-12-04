@@ -1,4 +1,5 @@
 import { ArticuloLinea } from "#/compras/comun/componentes/articulo_linea/ArticuloLinea.tsx";
+import { conDecimalesCoste } from "#/compras/comun/dominio.ts";
 import { GrupoIvaProducto } from "#/ventas/comun/componentes/grupo_iva_producto.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
@@ -11,6 +12,7 @@ import { Albaran, LineaAlbaran } from "../diseño.ts";
 import { lineaDePedido, metaLineaAlbaran, modeloLineaAlbaran } from "../dominio.ts";
 import { patchLineaAlbaran } from "../infraestructura.ts";
 import "./CambiarLineaAlbaran.css";
+import { LotesLineaAlbaran } from "./LotesLineaAlbaran.tsx";
 import { useTCompras } from "#/compras/i18n/index.ts";
 
 export const CambiarLineaAlbaran = ({
@@ -24,12 +26,17 @@ export const CambiarLineaAlbaran = ({
 }) => {
     const t = useTCompras();
     const inicial = useMemo(() => modeloLineaAlbaran(linea), [linea]);
-    const { modelo, uiProps, valido, set } = useModelo(metaLineaAlbaran, inicial);
+    const meta = useMemo(() => conDecimalesCoste(metaLineaAlbaran, "pvpUnitario"), []);
+    const { modelo, uiProps, valido, set } = useModelo(meta, inicial);
+
+    const porLotes = linea.porLotes;
 
     const cambiar_ = useCallback(async () => {
-        await patchLineaAlbaran(albaran.id, linea.id, modelo);
+        // Por lotes, la cantidad es la suma de los lotes: no se manda.
+        const { cantidad: _cantidad, ...sinCantidad } = modelo;
+        await patchLineaAlbaran(albaran.id, linea.id, porLotes ? sinCantidad : modelo);
         publicar("linea_cambiada", linea.id);
-    }, [modelo, albaran.id, linea.id, publicar]);
+    }, [modelo, porLotes, albaran.id, linea.id, publicar]);
 
     const cancelar_ = useCallback(
         () => publicar("cambio_de_linea_cancelado"),
@@ -63,7 +70,7 @@ export const CambiarLineaAlbaran = ({
                         onChange={(cambios) => set({ ...modelo, ...cambios })}
                         bloqueado={lineaDePedido(linea)}
                     />
-                    <QInput label={t("comun.lineas.cantidad")} {...uiProps("cantidad")} />
+                    <QInput label={t("comun.lineas.cantidad")} {...uiProps("cantidad")} soloLectura={porLotes} />
                     <QInput label={t("comun.lineas.costeUnitario")} {...uiProps("pvpUnitario")} />
 
                     <div className="mostrar-mas-fila">
@@ -86,6 +93,7 @@ export const CambiarLineaAlbaran = ({
                         </>
                     )}
                 </quimera-formulario>
+                {porLotes && <LotesLineaAlbaran albaran={albaran} linea={linea} publicar={publicar} />}
                 <div className="botones maestro-botones">
                     <QBoton onClick={cambiar} deshabilitado={!valido}>
                         {t("comun.botones.cambiar")}

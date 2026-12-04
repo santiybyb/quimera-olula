@@ -1,17 +1,38 @@
 import { familiasATexto, familiasDesdeTexto } from "../tratos/dominio.ts";
 import {
     AccionGanar,
+    AccionInicialTrato,
     CambiosTratoAPI,
     DatosDocumento,
     EstadoTrato,
     FechasLicencia,
     FormularioEdicion,
+    PreparacionDocumento,
     TipoDocumentoTrato,
     TratoDetalle,
     TratoDetalleAPI,
 } from "./diseño.ts";
 
+// Código que legacy usa para "sin evento" (el backend lo guarda como nulo).
 export const EVENTO_VENTA_REGULAR = { valor: "ventaregular", descripcion: "Venta regular" };
+
+// El diálogo de presupuesto o pedido arranca con "Venta regular" elegido.
+export const datosDocumentoIniciales: DatosDocumento = {
+    cliente: null,
+    noRegistrado: null,
+    codDireccion: null,
+    regimenIva: null,
+    codEvento: EVENTO_VENTA_REGULAR.valor,
+};
+
+export const SIN_DIRECCION: PreparacionDocumento = { conDireccion: false, direcciones: [], direccionUnica: null, canarias: false };
+
+// Si el cliente solo tiene una dirección de envío viene ya elegida, con el origen si es de Canarias.
+export const datosConDireccionUnica = (datos: DatosDocumento, preparacion: PreparacionDocumento): DatosDocumento => ({
+    ...datos,
+    codDireccion: preparacion.direccionUnica,
+    regimenIva: preparacion.canarias ? "Exportaciones" : null,
+});
 
 export const ORIGENES_MERCANCIA = [
     { valor: "Exportaciones", descripcion: "Península" },
@@ -50,13 +71,24 @@ export const tratoDesdeAPI = (trato: TratoDetalleAPI): TratoDetalle => ({
 export const esTratoFarma = (trato: TratoDetalle, tipoTratoFarma: string | null) =>
     !!tipoTratoFarma && trato.idTipoTrato === tipoTratoFarma;
 
-export const accionGanar = (trato: TratoDetalle, tipoTratoFarma: string | null): AccionGanar => {
+export const esTratoTareaUnica = (trato: TratoDetalle, tipoTratoTareaUnica: string | null) =>
+    !!tipoTratoTareaUnica && trato.idTipoTrato === tipoTratoTareaUnica;
+
+// El trato implícito de una tarea única nunca es farma ni exige pedido: se gana directamente.
+export const accionGanar = (trato: TratoDetalle, tipoTratoFarma: string | null, tipoTratoTareaUnica: string | null = null): AccionGanar => {
+    if (esTratoTareaUnica(trato, tipoTratoTareaUnica)) return "ganar";
     if (esTratoFarma(trato, tipoTratoFarma)) return "licencia";
-    if (!trato.exigirPedido) return "ganar";
+    // Con el pedido ya hecho (asociado, o el trato se reabrió) no se puede crear otro: se gana directamente.
+    if (!trato.exigirPedido || trato.idPedido) return "ganar";
     return trato.idPresupuesto ? "aprobar_presupuesto" : "crear_pedido";
 };
 
-export const textoBotonGanar = (trato: TratoDetalle, tipoTratoFarma: string | null) => {
+const ACCIONES_INICIALES: AccionInicialTrato[] = ["presupuesto", "pedido", "ganar"];
+
+export const accionInicialDesdeTexto = (texto: string | null): AccionInicialTrato | null =>
+    ACCIONES_INICIALES.find((accion) => accion === texto) ?? null;
+
+export const textoBotonGanar = (trato: TratoDetalle, tipoTratoFarma: string | null, tipoTratoTareaUnica: string | null = null) => {
     if (trato.estado === "Ganado") return "Ganado";
     const textos: Record<AccionGanar, string> = {
         ganar: "Ganado",
@@ -64,7 +96,7 @@ export const textoBotonGanar = (trato: TratoDetalle, tipoTratoFarma: string | nu
         aprobar_presupuesto: "Aprobar presupuesto",
         crear_pedido: "Crear pedido",
     };
-    return textos[accionGanar(trato, tipoTratoFarma)];
+    return textos[accionGanar(trato, tipoTratoFarma, tipoTratoTareaUnica)];
 };
 
 export const puedePerder = (trato: TratoDetalle) => !trato.idPedido && !trato.idLicencia;
@@ -120,11 +152,58 @@ export const edicionParaAPI = (formulario: FormularioEdicion): CambiosTratoAPI =
     familias: familiasATexto(formulario.familias),
 });
 
-export const erroresDocumento = (datos: DatosDocumento, conDireccion: boolean) =>
-    [
-        conDireccion && !datos.codDireccion && "Elige la dirección de envío",
+// - La dirección es obligatoria siempre que se pide (legacy dejaba el presupuesto sin ella y el
+//   backend tomaba una de envío cualquiera del cliente; decidido exigirla, 20-11-2026).
+// - Trato sin cliente: el cliente (o, en presupuesto, el nombre de uno no registrado) es obligatorio.
+export const erroresDocumento = (documento: TipoDocumentoTrato, datos: DatosDocumento, conDireccion: boolean, pideCliente = false) => {
+    const noRegistrado = pideCliente && documento === "presupuesto" ? datos.noRegistrado : null;
+    const direccionObligatoria = conDireccion && !noRegistrado;
+    return [
+        pideCliente && !noRegistrado && !datos.cliente && "Elige el cliente",
+        noRegistrado && !noRegistrado.nombre.trim() && "Indica el nombre del cliente",
+        direccionObligatoria && !datos.codDireccion && "Elige la dirección de envío",
         !datos.codEvento && "Elige el evento o venta regular",
     ].filter((e): e is string => !!e);
+};
+
+// Trato sin cliente: legacy usa el alta normal de pedido o presupuesto (no crear_*_trato), con el
+// agente del trato y el usuario como agente de marketing, sin tocar el cliente del trato.
+export const documentoSinClienteParaAPI = (
+    documento: TipoDocumentoTrato,
+    trato: TratoDetalle,
+    datos: DatosDocumento,
+    codAgenteUsuario: string | null,
+    hoy: string
+) => {
+    const agentes = { idtrato: Number(trato.id), codagente: trato.codAgente, codagentemkt: codAgenteUsuario || null };
+    if (documento === "pedido") {
+        return {
+            ...agentes,
+            codcliente: datos.cliente?.valor ?? null,
+            coddir: datos.codDireccion,
+            regimeniva: datos.regimenIva,
+            codevento: datos.codEvento,
+            fechasalida: hoy,
+            sh_ctrlestadoborr: true,
+        };
+    }
+    if (datos.noRegistrado) {
+        return {
+            ...agentes,
+            nombrecliente: datos.noRegistrado.nombre.trim(),
+            direccion: datos.noRegistrado.direccion.trim() || "-",
+            cifnif: "-",
+            sh_codevento: datos.codEvento,
+        };
+    }
+    return {
+        ...agentes,
+        codcliente: datos.cliente?.valor ?? null,
+        coddir: datos.codDireccion,
+        regimeniva: datos.regimenIva,
+        sh_codevento: datos.codEvento,
+    };
+};
 
 export const documentoParaAPI = (
     documento: TipoDocumentoTrato,
@@ -161,3 +240,26 @@ export const licenciaParaAPI = (trato: TratoDetalle, fechas: FechasLicencia) => 
     estado: "Presentada",
     codagente: trato.codAgente,
 });
+
+// Motivo de un error de la API legacy: responde el texto de la excepción (p. ej. la validación del ERP que
+// rechaza un pedido) o, a veces, un JSON con "msg". Una página HTML o un texto vacío no sirven de motivo.
+const motivoErrorLegacy = (error: unknown): string | null => {
+    const descripcion = (error as { descripcion?: unknown } | null)?.descripcion ?? (error instanceof Error ? error.message : null);
+    if (typeof descripcion !== "string") return null;
+    let texto = descripcion.trim();
+    try {
+        const json = JSON.parse(texto) as { msg?: unknown; error?: unknown };
+        const msg = Array.isArray(json.msg) ? json.msg.join(" ") : (json.msg ?? json.error);
+        if (typeof msg === "string") texto = msg.trim();
+    } catch {
+        // No es JSON: es el texto de la excepción.
+    }
+    if (!texto || texto.startsWith("<")) return null;
+    return texto.length > 300 ? `${texto.slice(0, 300)}…` : texto;
+};
+
+export const errorCreandoDocumento = (documento: TipoDocumentoTrato, error: unknown): string => {
+    const nombre = documento === "pedido" ? "el pedido" : "el presupuesto";
+    const motivo = motivoErrorLegacy(error);
+    return motivo ? `No se ha podido crear ${nombre}: ${motivo}` : `No se ha podido crear ${nombre}.`;
+};

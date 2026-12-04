@@ -1,10 +1,14 @@
 import { Maquina } from "@olula/lib/diseño.ts";
+import { maquinaEnvioEmailMaestro } from "#/comun/correo/documentos/maestro/maquina.ts";
 import { ContextoMaestroPedido, EstadoMaestroPedido } from "./diseño.ts";
 import * as maestro from "./maestro.ts";
 
 export const getMaquina: () => Maquina<EstadoMaestroPedido, ContextoMaestroPedido> = () => {
+    const envioEmail = maquinaEnvioEmailMaestro(maestro.EnvioEmail);
+
     return {
         INICIAL: {
+            ...envioEmail.INICIAL,
             pedido_seleccionado: [maestro.Pedidos.activar],
             pedido_deseleccionado: [maestro.Pedidos.desactivar],
 
@@ -37,5 +41,9 @@ export const getMaquina: () => Maquina<EstadoMaestroPedido, ContextoMaestroPedid
 
             pedido_creado: maestro.incluirPedidoCreadoPorId,
         },
+
+        ENVIANDO_EMAIL: envioEmail.ENVIANDO_EMAIL,
+
+        RESUMEN_ENVIO_EMAIL: envioEmail.RESUMEN_ENVIO_EMAIL,
     };
 };

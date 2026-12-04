@@ -6,14 +6,15 @@ import { CamposFabricacion } from "../detalle/CamposFabricacion.tsx";
 import { FabricacionArticulo } from "../diseño.ts";
 import { fabricacionVacia, metaFabricacion } from "../dominio.ts";
 import { getFabricacionArticulo, getFabricacionArticulos, patchFabricacionArticulo } from "../infraestructura.ts";
+import { tProduccion, useTProduccion } from "../../i18n/index.ts";
 
 // Los id de columna son los campos de la API: con ellos se ordena y se filtra.
 const metaTabla: MetaTabla<FabricacionArticulo> = [
-    { id: "id", cabecera: "Artículo", estilo: "secundario", ancho: "20%" },
-    { id: "descripcion", cabecera: "Descripción", estilo: "destacado" },
-    { id: "fabricado", cabecera: "Fabricado", ancho: "12%", render: (a) => siONada(a.fabricado) },
-    { id: "tipo_proceso_id", cabecera: "Tipo de proceso", render: (a) => a.tipoProceso || a.tipoProcesoId },
-    { id: "por_lotes", cabecera: "Por lotes", ancho: "12%", render: (a) => siONada(a.porLotes) },
+    { id: "id", get cabecera() { return tProduccion("comun.articulo"); }, estilo: "secundario", ancho: "20%" },
+    { id: "descripcion", get cabecera() { return tProduccion("comun.descripcion"); }, estilo: "destacado" },
+    { id: "fabricado", get cabecera() { return tProduccion("articulo.fabricado"); }, ancho: "12%", render: (a) => siONada(a.fabricado) },
+    { id: "tipo_proceso_id", get cabecera() { return tProduccion("articulo.tipoDeProceso"); }, render: (a) => a.tipoProceso || a.tipoProcesoId },
+    { id: "por_lotes", get cabecera() { return tProduccion("articulo.porLotes"); }, ancho: "12%", render: (a) => siONada(a.porLotes) },
 ];
 
 const consultas = { getUno: getFabricacionArticulo, getLista: getFabricacionArticulos };
@@ -25,16 +26,18 @@ const guardar = (a: FabricacionArticulo) =>
  * Producción > Fabricación de artículos: si cada artículo se fabrica, con qué tipo de proceso y en
  * qué tarea se consume cada componente. Los artículos y sus componentes se crean en almacén.
  */
-export const MaestroFabricacionArticulo = () => (
+export const MaestroFabricacionArticulo = () => {
+    const t = useTProduccion();
+    return (
     <MaestroSimple<FabricacionArticulo>
         clase="MaestroFabricacionArticulo"
-        titulo="Fabricación de artículos"
+        titulo={t("articulo.titulo")}
         metaTabla={metaTabla}
         consultas={consultas}
         tarjeta={(a) => (
             <div key={a.id}>
                 <div>{a.id} - {a.descripcion}</div>
-                <div>{siONada(a.fabricado) ? `Fabricado · ${a.tipoProceso || a.tipoProcesoId}` : ""}</div>
+                <div>{siONada(a.fabricado) ? t("articulo.fabricadoCon", { proceso: a.tipoProceso || a.tipoProcesoId }) : ""}</div>
             </div>
         )}
         detalle={(id, publicar) => (
@@ -53,4 +56,5 @@ export const MaestroFabricacionArticulo = () => (
             />
         )}
     />
-);
+    );
+};

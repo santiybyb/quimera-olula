@@ -16,6 +16,8 @@ import { Cronometro } from "./Cronometro.tsx";
 import "./DetalleJornada.css";
 import { ContextoDetalleJornada, jornadaVacia, metaJornada } from "./diseño.ts";
 import { getMaquina } from "./maquina.ts";
+import { textoEstadoJornada } from "#/rrhh_comun/dominio.ts";
+import { useTRrhh } from "#/rrhh_comun/i18n/index.ts";
 
 const ESTADOS_PAUSAS = ["BORRADOR", "CREANDO_PAUSA", "EDITANDO_PAUSA", "BORRANDO_PAUSA"];
 
@@ -26,6 +28,7 @@ export const DetalleJornada = ({
     id?: string;
     publicar?: EmitirEvento;
 }) => {
+    const t = useTRrhh();
     const contextoInicial: ContextoDetalleJornada = {
         estado: "INICIAL",
         jornada: jornadaVacia,
@@ -81,7 +84,7 @@ export const DetalleJornada = ({
     const { estado, jornada } = ctx;
 
     const titulo = (j: Entidad) =>
-        `Jornada ${formatearFechaDate(j.fecha as Date)} — ${j.estado as string}`;
+        t("jornada.tituloJornada", { fecha: formatearFechaDate(j.fecha as Date), estado: textoEstadoJornada(j.estado as string) });
 
     return (
         <Detalle
@@ -98,12 +101,12 @@ export const DetalleJornada = ({
                         vertical
                         acciones={[
                             {
-                                texto: "Añadir pausa",
+                                texto: t("jornada.anadirPausa"),
                                 onClick: () => emitir("crear_pausa_solicitado"),
                                 deshabilitado: !(estado === "BORRADOR" && jornada.estadoBorrador === "ACTIVA"),
                             },
                             {
-                                texto: "Anular",
+                                texto: t("jornada.anular"),
                                 advertencia: true,
                                 onClick: () => emitir("anular_solicitado"),
                             },
@@ -124,15 +127,15 @@ export const DetalleJornada = ({
 
                 <quimera-formulario>
                     <QInput
-                        label="Hora de entrada"
+                        label={t("jornada.horaDeEntrada")}
                         {...uiProps("horaEntrada")}
                     />
                     <QInput
-                        label="Hora de salida"
+                        label={t("jornada.horaDeSalida")}
                         {...uiProps("horaSalida")}
                     />
                     <QInput
-                        label="Observaciones"
+                        label={t("jornada.observaciones")}
                         {...uiProps("observaciones")}
                     />
                 </quimera-formulario>
