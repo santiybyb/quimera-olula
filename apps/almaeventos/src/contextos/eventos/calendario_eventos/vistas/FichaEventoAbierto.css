@@ -33,7 +33,7 @@
   gap: 1rem;
   margin-top: 1rem;
   padding-top: 1rem;
-  border-top: 1px solid var(--gris-3);
+  border-top: 1px solid var(--color-borde-sutil);
 }
 
 .ficha-evento .fila-1>* {

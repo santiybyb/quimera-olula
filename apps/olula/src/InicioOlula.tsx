@@ -1,4 +1,5 @@
 import { OlulaIntro } from "@olula/componentes/tema/Olula.jsx";
+import { useTema } from "@olula/lib/tema.ts";
 import { useEffect, useState } from "react";
 import "./InicioOlula.css";
 
@@ -9,6 +10,7 @@ export const InicioOlula = () => {
     () => !sessionStorage.getItem(INTRO_KEY)
   );
   const [saliendo, setSaliendo] = useState(false);
+  const { oscuro } = useTema();
 
   useEffect(() => {
     if (!visible) return;
@@ -33,7 +35,7 @@ export const InicioOlula = () => {
       {/* <FondoInicio /> */}
       {visible && (
         <div className={`intro-overlay${saliendo ? " intro-overlay--saliendo" : ""}`}>
-          <OlulaIntro color="#1a1714" className="" style={{}} />
+          <OlulaIntro color={oscuro ? "#f1f3f5" : "#1a1714"} className="" style={{}} />
         </div>
       )}
     </>

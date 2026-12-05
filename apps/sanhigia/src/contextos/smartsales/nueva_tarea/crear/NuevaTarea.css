@@ -56,8 +56,8 @@
 .NuevaTarea .sugerencias {
     padding: 0.75rem;
     border-radius: 0.75rem;
-    background: var(--azul-0);
-    box-shadow: inset 0 0 0 1px var(--azul-2);
+    background: var(--color-info-suave);
+    box-shadow: inset 0 0 0 1px light-dark(var(--azul-2), color-mix(in srgb, var(--azul-7) 50%, transparent));
 }
 
 .NuevaTarea .sugerencias > header {

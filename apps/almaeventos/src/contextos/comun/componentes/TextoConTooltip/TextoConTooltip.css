@@ -8,8 +8,8 @@
 
 .tooltip-custom {
   position: fixed;
-  background: #333;
-  color: white;
+  background: light-dark(#333, #4d555d);
+  color: light-dark(white, var(--gris-1));
   padding: 8px 12px;
   border-radius: 4px;
   font-size: var(--tamaño-letra-m);

@@ -8,8 +8,8 @@
     gap: var(--espaciado-s, 0.5rem);
     padding: var(--espaciado-s, 0.5rem) var(--espaciado-m, 1rem);
     overflow: auto;
-    background: var(--color-fondo, #fff);
-    color: var(--color-texto-primario, #111);
+    background: var(--color-fondo);
+    color: var(--color-texto-primario);
     font-size: 1.15rem;
 
     h1, h2, h3 {
@@ -22,14 +22,14 @@
         align-items: center;
         gap: var(--espaciado-s, 0.5rem) var(--espaciado-m, 1rem);
         padding-bottom: var(--espaciado-xs, 0.25rem);
-        border-bottom: 1px solid var(--color-borde, #ccc);
+        border-bottom: 1px solid var(--color-borde-sutil);
 
         h1 {
             font-size: 1.4rem;
         }
 
         .puesto, .modo {
-            color: var(--color-texto-secundario, #555);
+            color: var(--color-texto-secundario);
         }
 
         .botones-barra {
@@ -55,10 +55,10 @@
     .boton-terminal {
         min-height: 3.25rem;
         padding: 0 1.25rem;
-        border: 2px solid var(--color-borde-fuerte, #888);
+        border: 2px solid var(--color-borde-fuerte);
         border-radius: var(--redondeo-borde-m, 8px);
-        background: var(--color-superficie, #f6f6f6);
-        color: var(--color-texto-primario, #111);
+        background: var(--color-superficie);
+        color: var(--color-texto-primario);
         font-size: 1.1rem;
         font-weight: 600;
         cursor: pointer;
@@ -69,29 +69,29 @@
         }
 
         &:focus-visible {
-            outline: 3px solid var(--color-primario, #2563eb);
+            outline: 3px solid var(--color-primario);
             outline-offset: 2px;
         }
 
         &.principal {
-            border-color: var(--color-boton, var(--color-primario, #2563eb));
-            background: var(--color-boton, var(--color-primario, #2563eb));
-            color: var(--blanco, #fff);
+            border-color: var(--color-primario);
+            background: var(--color-primario);
+            color: var(--color-texto-sobre-color);
         }
 
         &.aviso {
-            border-color: var(--color-advertencia, #d97706);
-            background: var(--color-advertencia-claro, #fef3c7);
-            color: var(--color-advertencia-oscuro, #92400e);
+            border-color: var(--color-advertencia);
+            background: var(--color-advertencia-claro);
+            color: var(--color-advertencia-oscuro);
         }
 
         &.peligro {
-            border-color: var(--color-error, #dc2626);
-            color: var(--color-error-oscuro, #991b1b);
+            border-color: var(--color-error);
+            color: var(--color-error-oscuro);
         }
 
         &[aria-pressed="true"] {
-            border-color: var(--color-primario, #2563eb);
+            border-color: var(--color-primario);
         }
 
         &.pequeno {
@@ -123,21 +123,21 @@
         }
 
         &.exito {
-            border-color: var(--color-exito, #16a34a);
-            background: var(--color-exito-claro, #dcfce7);
-            color: var(--color-exito-oscuro, #14532d);
+            border-color: var(--color-exito);
+            background: var(--color-exito-claro);
+            color: var(--color-exito-oscuro);
         }
 
         &.error {
-            border-color: var(--color-error, #dc2626);
-            background: var(--color-error-claro, #fee2e2);
-            color: var(--color-error-oscuro, #7f1d1d);
+            border-color: var(--color-error);
+            background: var(--color-error-claro);
+            color: var(--color-error-oscuro);
         }
 
         &.aviso {
-            border-color: var(--color-advertencia, #d97706);
-            background: var(--color-advertencia-claro, #fef3c7);
-            color: var(--color-advertencia-oscuro, #78350f);
+            border-color: var(--color-advertencia);
+            background: var(--color-advertencia-claro);
+            color: var(--color-advertencia-oscuro);
         }
 
         .cerrar-mensaje {
@@ -193,7 +193,7 @@
         font-size: 1.5rem;
 
         .etiqueta-paso {
-            color: var(--color-texto-secundario, #555);
+            color: var(--color-texto-secundario);
             font-size: 1rem;
         }
     }
@@ -230,38 +230,38 @@
         min-width: 0;
         min-height: 3.5rem;
         padding: 0 1rem;
-        border: 2px solid var(--color-borde-fuerte, #888);
+        border: 2px solid var(--color-borde-fuerte);
         border-radius: var(--redondeo-borde-m, 8px);
-        background: var(--color-superficie-elevada, #fff);
+        background: var(--color-superficie-elevada);
         color: inherit;
         font-size: 1.75rem;
         font-family: ui-monospace, monospace;
         letter-spacing: 0.05em;
 
         &:focus {
-            outline: 3px solid var(--color-primario, #2563eb);
-            border-color: var(--color-primario, #2563eb);
+            outline: 3px solid var(--color-primario);
+            border-color: var(--color-primario);
         }
 
         &[aria-invalid="true"] {
-            border-color: var(--color-error, #dc2626);
+            border-color: var(--color-error);
         }
     }
 
     kbd {
         padding: 0 0.3rem;
-        border: 1px solid var(--color-borde, #ccc);
+        border: 1px solid var(--color-borde-sutil);
         border-radius: 4px;
         font-family: ui-monospace, monospace;
     }
 
     .nota-consumos {
-        color: var(--color-texto-secundario, #555);
+        color: var(--color-texto-secundario);
         font-size: 0.95rem;
     }
 
     .error-campo {
-        color: var(--color-error-oscuro, #991b1b);
+        color: var(--color-error-oscuro);
         font-weight: 600;
     }
 
@@ -270,9 +270,9 @@
         flex-direction: column;
         gap: var(--espaciado-s, 0.5rem);
         padding: 1rem 1.25rem;
-        border: 2px solid var(--color-borde, #ccc);
+        border: 2px solid var(--color-borde-sutil);
         border-radius: var(--redondeo-borde-m, 8px);
-        background: var(--color-superficie, #f6f6f6);
+        background: var(--color-superficie);
 
         header {
             display: flex;
@@ -303,7 +303,7 @@
         }
 
         dt {
-            color: var(--color-texto-secundario, #555);
+            color: var(--color-texto-secundario);
             font-size: 0.95rem;
         }
 
@@ -325,13 +325,13 @@
 
         th, td {
             padding: 0.5rem;
-            border-bottom: 1px solid var(--color-borde-tabla, #ddd);
+            border-bottom: 1px solid var(--color-borde-tabla);
             text-align: left;
             vertical-align: top;
         }
 
         th {
-            color: var(--color-texto-secundario, #555);
+            color: var(--color-texto-secundario);
             font-size: 0.95rem;
         }
 
@@ -384,9 +384,9 @@
             width: 8rem;
             min-height: 2.75rem;
             padding: 0 0.5rem;
-            border: 2px solid var(--color-borde-fuerte, #888);
+            border: 2px solid var(--color-borde-fuerte);
             border-radius: var(--redondeo-borde-s, 6px);
-            background: var(--color-superficie-elevada, #fff);
+            background: var(--color-superficie-elevada);
             color: inherit;
             font-size: 1.2rem;
             text-align: right;
@@ -413,24 +413,24 @@
             margin-left: 0.5rem;
             padding: 0 0.4rem;
             border-radius: 4px;
-            background: var(--color-primario-claro, #dbeafe);
+            background: var(--color-primario-claro);
             font-size: 0.85rem;
         }
 
         tr.bajo-minimo td {
-            background: var(--color-advertencia-claro, #fef3c7);
+            background: var(--color-advertencia-claro);
         }
 
         .aviso-minimo {
-            color: var(--color-advertencia-oscuro, #92400e);
+            color: var(--color-advertencia-oscuro);
             font-weight: 600;
             white-space: pre-line;
 
             &.bloque {
                 padding: 0.75rem 1rem;
-                border: 2px solid var(--color-advertencia, #d97706);
+                border: 2px solid var(--color-advertencia);
                 border-radius: var(--redondeo-borde-m, 8px);
-                background: var(--color-advertencia-claro, #fef3c7);
+                background: var(--color-advertencia-claro);
             }
         }
 
@@ -471,15 +471,15 @@
             gap: 0.25rem 0.5rem;
             width: 100%;
             padding: 0.5rem 0.75rem;
-            border: 1px solid var(--color-borde, #ccc);
+            border: 1px solid var(--color-borde-sutil);
             border-radius: var(--redondeo-borde-s, 6px);
-            background: var(--color-superficie, #f6f6f6);
+            background: var(--color-superficie);
             color: inherit;
             text-align: left;
             cursor: pointer;
 
             &.actual {
-                border: 2px solid var(--color-primario, #2563eb);
+                border: 2px solid var(--color-primario);
             }
 
             .codigo-tarea {

@@ -7,7 +7,7 @@
 
 .DetalleEventoCola-estado .etiqueta {
     font-size: var(--tamaño-letra-s, 0.85rem);
-    color: var(--color-texto-secundario, #666);
+    color: var(--color-texto-secundario);
 }
 
 .DetalleEventoCola-texto {
@@ -18,6 +18,6 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     font-size: 0.85rem;
-    background: var(--color-superficie-elevada, #f6f7f8);
+    background: var(--color-superficie-elevada);
     border-radius: 6px;
 }

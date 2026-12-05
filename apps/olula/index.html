@@ -7,6 +7,10 @@
     <link rel="icon" type="image/svg+xml" href="/olula-stacked.svg" />
     <link rel="stylesheet" href="/index.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+        /* Tema guardado (claro/oscuro) antes de pintar; sin él, sigue al sistema. Ver @olula/lib/tema.ts */
+        try { var t = JSON.parse(localStorage.getItem("quimera-preferencias") || "{}").tema; if (t === "claro" || t === "oscuro") document.documentElement.dataset.tema = t; } catch (e) { }
+    </script>
 </head>
 
 <body>

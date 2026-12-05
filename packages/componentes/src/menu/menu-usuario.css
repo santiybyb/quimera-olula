@@ -164,3 +164,55 @@ li[data-salir] {
     opacity: 0;
     cursor: pointer;
 }
+
+/* Selector de tema: tres opciones en un control segmentado, bajo la cabecera del usuario. */
+.menu-usuario-tema {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaciado-xs);
+    padding: var(--espaciado-xs) var(--espaciado-s) var(--espaciado-s);
+    margin-bottom: var(--espaciado-xs);
+    border-bottom: var(--tamaño-borde-s) solid var(--color-menu-borde);
+}
+
+.menu-usuario-tema-titulo {
+    font-size: var(--tamaño-letra-xs);
+    color: var(--color-texto-secundario);
+}
+
+.menu-usuario-tema-opciones {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--redondeo-borde-s);
+    background: var(--color-superficie-sunken);
+
+    button {
+        min-height: 1.75rem;
+        padding: 0 var(--espaciado-xs);
+        border: none;
+        border-radius: var(--redondeo-borde-s);
+        background: transparent;
+        color: var(--color-texto-secundario);
+        font: inherit;
+        font-size: var(--tamaño-letra-xs);
+        cursor: pointer;
+
+        &:hover {
+            color: var(--color-texto-primario);
+        }
+
+        &[aria-checked="true"] {
+            background: var(--color-superficie);
+            color: var(--color-texto-primario);
+            font-weight: var(--grosor-letra-6);
+            box-shadow: var(--sombra-xs);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--color-primario);
+            outline-offset: -2px;
+        }
+    }
+}

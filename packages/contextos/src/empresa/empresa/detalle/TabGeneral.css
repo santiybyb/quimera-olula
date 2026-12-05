@@ -36,13 +36,13 @@
 
     .TabGeneral-direccion-resumen-label {
         font-size: 0.75rem;
-        color: var(--color-texto-secundario, #667085);
+        color: var(--color-texto-secundario);
         font-weight: 500;
     }
 
     .TabGeneral-direccion-resumen-contenido {
         min-height: 2.5rem;
-        border: 1px solid var(--gris-2, #d0d5dd);
+        border: 1px solid var(--color-borde-fuerte);
         border-radius: var(--redondeo-borde-xs, 8px);
         padding: 0.45rem 0.65rem;
         display: flex;

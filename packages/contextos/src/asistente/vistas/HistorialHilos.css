@@ -2,7 +2,7 @@
     padding: 2rem 1.25rem;
     text-align: center;
     font-size: 0.8125rem;
-    color: #9ca3af;
+    color: var(--color-texto-secundario);
 }
 
 .asistente-historial__lista {
@@ -29,18 +29,18 @@
     border-radius: 0.75rem;
     padding: 0.625rem 0.75rem;
     font-size: 0.8125rem;
-    color: #374151;
+    color: var(--color-texto-primario);
     text-align: left;
     cursor: pointer;
 }
 
 .asistente-historial__item:hover {
-    background: #f3f4f6;
+    background: var(--color-superficie-hover);
 }
 
 .asistente-historial__item--activo {
-    background: #dbeafe;
-    color: #1d4ed8;
+    background: var(--color-primario-suave);
+    color: var(--color-primario-texto);
 }
 
 .asistente-historial__titulo {
@@ -59,11 +59,11 @@
     border-radius: 9999px;
     border: none;
     background: transparent;
-    color: #9ca3af;
+    color: var(--color-texto-secundario);
     cursor: pointer;
 }
 
 .asistente-historial__borrar:hover {
-    background: #fef2f2;
-    color: #ef4444;
+    background: var(--color-error-suave);
+    color: var(--color-error-texto);
 }

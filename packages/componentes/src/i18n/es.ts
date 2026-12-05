@@ -12,6 +12,7 @@ export const es = {
         volver: "Volver",
         error: "Error",
     },
+    tema: { titulo: "Tema", auto: "Automático", claro: "Claro", oscuro: "Oscuro" },
     listado: {
         exportar: "Exportar",
         exportando: "Exportando…",

@@ -20,7 +20,7 @@
     /* Vacío y sin dato: gris medio, que se distinga del fondo blanco (y del gris oscuro en modo oscuro) */
     --tono-vacio: var(--color-borde-sutil);
     --tono-parcial: var(--color-primario-claro);
-    --tono-lleno: var(--mg-3, #5f6a72);
+    --tono-lleno: light-dark(var(--mg-3), #7a868f);
     --tono-a: var(--color-exito);
     --tono-b: var(--color-advertencia);
     --tono-c: var(--color-error);
@@ -34,7 +34,7 @@
     --tono-activa: var(--color-exito-claro);
     --tono-parcial-bloqueada: var(--color-advertencia-claro);
     --tono-bloqueada: var(--color-error);
-    --tono-mezcla: var(--color-texto-secundario);
+    --tono-mezcla: light-dark(var(--mg-2), var(--gris-6)); /* lleva texto blanco encima */
     --tono-clase-0: #3b82c4;
     --tono-clase-1: #e07b39;
     --tono-clase-2: #4aa564;
@@ -387,7 +387,7 @@
 
 /* Texto blanco sobre los tonos saturados de más contraste */
 .MapaAlmacen .mapa-ficha:is(.tono-lleno, .tono-mezcla, .tono-c, .tono-bajo-minimo, .tono-bloqueada, .tono-clase-0, .tono-clase-3) {
-    color: #fff;
+    color: var(--color-texto-sobre-color);
 }
 
 /* ─── Paneles: alzado y ubicación ───────────────────────── */
@@ -1072,7 +1072,7 @@
 
     /* Texto blanco sobre los tonos saturados, como .mapa-ficha (sin halo claro alrededor) */
     .mapa-elemento-ficha:is(.tono-lleno, .tono-mezcla, .tono-c, .tono-bajo-minimo, .tono-bloqueada, .tono-clase-0, .tono-clase-3) text {
-        fill: #fff;
+        fill: var(--color-texto-sobre-color);
         stroke: none;
     }
 }

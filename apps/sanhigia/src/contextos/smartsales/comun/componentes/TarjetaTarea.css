@@ -78,23 +78,23 @@
 }
 
 .TarjetaTarea .icono.tipo-cita {
-    color: var(--rosa-9);
-    background: var(--rosa-1);
+    color: light-dark(var(--rosa-9), var(--rosa-3));
+    background: light-dark(var(--rosa-1), color-mix(in srgb, var(--rosa-9) 35%, transparent));
 }
 
 .TarjetaTarea .icono.tipo-llamada {
-    color: var(--azul-9);
-    background: var(--azul-1);
+    color: light-dark(var(--azul-9), var(--azul-3));
+    background: light-dark(var(--azul-1), color-mix(in srgb, var(--azul-9) 35%, transparent));
 }
 
 .TarjetaTarea .icono.tipo-email {
-    color: var(--violeta-9);
-    background: var(--violeta-1);
+    color: light-dark(var(--violeta-9), var(--violeta-3));
+    background: light-dark(var(--violeta-1), color-mix(in srgb, var(--violeta-9) 35%, transparent));
 }
 
 .TarjetaTarea .icono.tipo-whatsapp {
-    color: var(--verde-9);
-    background: var(--verde-1);
+    color: var(--color-exito-texto);
+    background: var(--color-exito-suave);
 }
 
 .TarjetaTarea .distancia {

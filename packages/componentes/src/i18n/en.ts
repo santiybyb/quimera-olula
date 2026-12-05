@@ -14,6 +14,7 @@ export const en: Traduccion<typeof es> = {
         volver: "Back",
         error: "Error",
     },
+    tema: { titulo: "Theme", auto: "Automatic", claro: "Light", oscuro: "Dark" },
     listado: {
         exportar: "Export",
         exportando: "Exporting…",

@@ -9,23 +9,23 @@
     align-items: baseline;
     gap: var(--spacing-md, 1rem);
     padding: 0.4rem var(--spacing-md, 1rem);
-    background: var(--color-surface-subtle, #f5f5f5);
+    background: var(--color-superficie-elevada);
     border-radius: 6px;
-    border: 1px solid var(--color-border, #e0e0e0);
+    border: 1px solid var(--color-borde-sutil);
 
     .DetalleCaja-monoproducto-sku {
         font-weight: 700;
-        color: var(--color-text, #1a1a1a);
+        color: var(--color-texto-primario);
     }
 
     .DetalleCaja-monoproducto-cantidad {
         font-variant-numeric: tabular-nums;
-        color: var(--color-text, #333);
+        color: var(--color-texto-primario);
     }
 
     .DetalleCaja-monoproducto-lote {
         font-size: 0.85em;
-        color: var(--color-text-muted, #666);
+        color: var(--color-texto-secundario);
     }
 }
 
@@ -33,7 +33,7 @@
     padding: var(--spacing-md, 1rem);
 
     .arbol-vacio {
-        color: var(--color-text-muted, #888);
+        color: var(--color-texto-secundario);
         font-style: italic;
     }
 
@@ -43,8 +43,8 @@
 
     .arbol-material {
         border-radius: 6px;
-        background: var(--color-surface-subtle, #f5f5f5);
-        border: 1px solid var(--color-border, #e0e0e0);
+        background: var(--color-superficie-elevada);
+        border: 1px solid var(--color-borde-sutil);
         font-size: 0.9em;
         overflow: hidden;
 
@@ -63,12 +63,12 @@
             }
 
             &:hover {
-                background: var(--color-surface-hover, #eaeaea);
+                background: var(--color-superficie-hover);
             }
         }
 
         &[open] summary {
-            border-bottom: 1px solid var(--color-border, #e0e0e0);
+            border-bottom: 1px solid var(--color-borde-sutil);
         }
     }
 
@@ -79,7 +79,7 @@
         height: 0;
         border-style: solid;
         border-width: 5px 0 5px 8px;
-        border-color: transparent transparent transparent var(--color-text-muted, #999);
+        border-color: transparent transparent transparent var(--color-texto-secundario);
         transition: transform 0.15s ease;
         flex-shrink: 0;
     }
@@ -99,14 +99,14 @@
     .arbol-material-sku {
         font-weight: 700;
         font-size: 0.95em;
-        color: var(--color-text, #1a1a1a);
+        color: var(--color-texto-primario);
         letter-spacing: 0.01em;
         line-height: 1.2;
     }
 
     .arbol-material-descripcion {
         font-size: 0.82em;
-        color: var(--color-text-muted, #666);
+        color: var(--color-texto-secundario);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -126,20 +126,20 @@
         font-weight: 700;
         font-size: 1em;
         font-variant-numeric: tabular-nums;
-        color: var(--color-text, #1a1a1a);
+        color: var(--color-texto-primario);
         line-height: 1.2;
     }
 
     .arbol-material-cantidad-label {
         font-size: 0.75em;
-        color: var(--color-text-muted, #999);
+        color: var(--color-texto-secundario);
         line-height: 1;
         text-transform: lowercase;
     }
 
     .arbol-material-movimientos {
         padding: var(--spacing-xs, 0.25rem) 0;
-        background: var(--color-surface, #fff);
+        background: var(--color-superficie);
     }
 
     /* Fila de movimiento */
@@ -150,15 +150,15 @@
         gap: var(--spacing-sm, 0.5rem);
         padding: 0.25rem 0.6rem;
         font-size: 0.82em;
-        color: var(--color-text-muted, #555);
-        border-bottom: 1px solid var(--color-border, #f0f0f0);
+        color: var(--color-texto-secundario);
+        border-bottom: 1px solid var(--color-borde-sutil);
 
         &:last-child {
             border-bottom: none;
         }
 
         &:hover {
-            background: var(--color-surface-subtle, #fafafa);
+            background: var(--color-superficie-hover);
         }
     }
 
@@ -166,7 +166,7 @@
         text-align: right;
         font-variant-numeric: tabular-nums;
         font-weight: 600;
-        color: var(--color-text, #333);
+        color: var(--color-texto-primario);
     }
 
     .arbol-movimiento-concepto {
@@ -180,7 +180,7 @@
         text-overflow: ellipsis;
         white-space: nowrap;
         font-size: 0.9em;
-        color: var(--color-text-muted, #888);
+        color: var(--color-texto-secundario);
     }
 
     /* Fecha: día y hora como elementos separados */
@@ -194,21 +194,21 @@
     }
 
     .arbol-movimiento-fecha-dia {
-        color: var(--color-text-muted, #555);
+        color: var(--color-texto-secundario);
     }
 
     .arbol-movimiento-fecha-sep {
-        color: var(--color-text-muted, #bbb);
+        color: var(--color-texto-deshabilitado);
         font-size: 0.85em;
     }
 
     .arbol-movimiento-fecha-hora {
         font-weight: 600;
-        color: var(--color-text, #333);
+        color: var(--color-texto-primario);
     }
 
     .arbol-subcaja {
-        border-left: 2px solid var(--color-border, #ddd);
+        border-left: 2px solid var(--color-borde-sutil);
         padding-left: var(--spacing-sm, 0.5rem);
         margin-left: var(--spacing-xs, 0.25rem);
 
@@ -219,7 +219,7 @@
             user-select: none;
 
             &:hover {
-                color: var(--color-primary, #333);
+                color: var(--color-primario-texto);
             }
         }
 

@@ -45,7 +45,7 @@
 .tarjeta-motivo--seleccionada {
     background: var(--color-primario);
     border-color: var(--color-primario);
-    color: var(--color-sobre-primario, #fff);
+    color: var(--color-texto-sobre-color);
     font-weight: 600;
     box-shadow: 0 2px 6px color-mix(in srgb, var(--color-primario) 30%, transparent);
 }

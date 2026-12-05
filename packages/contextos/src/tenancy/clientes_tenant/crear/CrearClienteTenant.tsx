@@ -68,12 +68,12 @@ export const CrearClienteTenant = ({
                 </quimera-formulario>
 
                 <details style={{ marginTop: "0.5rem", fontSize: "0.85em" }}>
-                    <summary style={{ cursor: "pointer", color: "var(--color-primario, #1976d2)" }}>
+                    <summary style={{ cursor: "pointer", color: "var(--color-primario-texto)" }}>
                         {t("cliente.verFormatoCadena")}
                     </summary>
                     <div style={{ position: "relative", marginTop: "0.5rem" }}>
                         <pre style={{
-                            background: "var(--color-fondo-secundario, #f5f5f5)",
+                            background: "var(--color-superficie-sunken)",
                             padding: "0.75rem",
                             borderRadius: "4px",
                             overflowX: "auto",

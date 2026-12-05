@@ -3,6 +3,7 @@ import "./menu-usuario.css";
 import { RestAPI } from "@olula/lib/api/rest_api.ts";
 import { puedeAlguna } from "@olula/lib/dominio.ts";
 import { FactoryCtx } from "@olula/lib/factory_ctx.tsx";
+import { TEMAS, useTema } from "@olula/lib/tema.ts";
 import { ElementoMenu, ElementoMenuPadre } from "@olula/lib/menu.ts";
 import { type ComponentType, useContext, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
@@ -10,7 +11,7 @@ import { QAvatar } from "../atomos/qavatar.tsx";
 import { QIcono } from "../atomos/qicono.tsx";
 import { estaAutentificado } from "../plantilla/autenticacion";
 import { useMenuControl } from "../plantilla/useMenuControl";
-import { nombreMenu, useTComponentes } from "../i18n/textos.ts";
+import { nombreMenu, tComponentes, useTComponentes } from "../i18n/textos.ts";
 import { elementoMiCuenta } from "./mi_cuenta.ts";
 
 // Tipo exportado para que las apps puedan usarlo en sus factories
@@ -81,6 +82,30 @@ const useNombreUsuario = (usuarioId: string): string => {
   }, [usuarioId]);
 
   return nombre || usuarioId;
+};
+
+/** Selector Automático / Claro / Oscuro: un grupo de radios con aspecto de botones. */
+const SelectorTema = () => {
+  const { tema, cambiar } = useTema();
+  const titulo = tComponentes("tema.titulo");
+  return (
+    <div className="menu-usuario-tema" role="radiogroup" aria-label={titulo}>
+      <span className="menu-usuario-tema-titulo">{titulo}</span>
+      <div className="menu-usuario-tema-opciones">
+        {TEMAS.map((opcion) => (
+          <button
+            key={opcion}
+            type="button"
+            role="radio"
+            aria-checked={tema === opcion}
+            onClick={() => cambiar(opcion)}
+          >
+            {tComponentes(`tema.${opcion}`)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 };
 
 /**
@@ -192,6 +217,7 @@ export const MenuUsuarioBase = (props: {
             </div>
           </div>
         )}
+        <SelectorTema />
         <nav>
           <ul>{elementos}</ul>
         </nav>

@@ -60,12 +60,13 @@
 .fondo-inicio {
     display: grid;
     place-items: center;
+    /* Viñeta: en oscuro, centro algo más claro que los bordes */
     background: radial-gradient(circle at center,
-            var(--blanco) 0%,
-            var(--gris-0) 40%,
-            var(--gris-1) 60%,
-            var(--gris-2) 80%,
-            var(--gris-6) 100%);
+            light-dark(var(--blanco), var(--gris-oscuro-elevada)) 0%,
+            light-dark(var(--gris-0), var(--gris-oscuro-superficie)) 40%,
+            light-dark(var(--gris-1), var(--gris-oscuro-superficie)) 60%,
+            light-dark(var(--gris-2), var(--gris-oscuro-fondo)) 80%,
+            light-dark(var(--gris-6), #0c0e10) 100%);
 }
 
 .logo-imagen {

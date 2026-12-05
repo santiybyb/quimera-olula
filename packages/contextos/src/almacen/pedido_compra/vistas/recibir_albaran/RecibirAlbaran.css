@@ -13,13 +13,13 @@
 .recibir-tabla th,
 .recibir-tabla td {
     padding: 0.4rem 0.6rem;
-    border-bottom: 1px solid var(--color-borde, #ddd);
+    border-bottom: 1px solid var(--color-borde-sutil);
     text-align: left;
 }
 
 .recibir-tabla th {
     font-weight: var(--grosor-letra-5);
-    background: var(--color-fondo-cabecera, #f5f5f5);
+    background: var(--color-head-tabla);
 }
 
 .recibir-cantidad {
@@ -28,18 +28,18 @@
 }
 
 .recibir-faltan {
-    color: var(--color-error, #d32f2f);
+    color: var(--color-error);
     font-weight: 600;
 }
 
 .recibir-sobran {
-    color: var(--color-aviso, #f9a825);
+    color: var(--color-advertencia);
     font-weight: 600;
 }
 
 .recibir-lote td {
     font-size: 0.85rem;
-    color: var(--color-texto-secundario, #666);
+    color: var(--color-texto-secundario);
     padding-top: 0.1rem;
     padding-bottom: 0.1rem;
     border-bottom: none;

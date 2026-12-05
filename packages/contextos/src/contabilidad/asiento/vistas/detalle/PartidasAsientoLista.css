@@ -8,7 +8,7 @@
     margin-inline: var(--padding-horizontal);
     padding: 1rem;
     box-sizing: border-box;
-    border: 1px solid #ccc;
+    border: 1px solid var(--color-borde-fuerte);
     border-radius: 8px;
     background-color: var(--color-superficie-elevada);
     margin-bottom: 1rem;
@@ -40,7 +40,7 @@
 
 /* Un asiento descuadrado es un error contable: que se vea. */
 .totales-asiento-item--descuadre {
-    color: var(--color-error, #b3261e);
+    color: var(--color-error);
     font-weight: bold;
 }
 

@@ -53,7 +53,7 @@ quimera-modal[nombre="enviar_correo"] > dialog {
         flex-shrink: 0;
         border-radius: 999px;
         background: var(--color-primario);
-        color: var(--color-primario-texto, var(--blanco));
+        color: var(--color-texto-sobre-color);
         box-shadow: var(--sombra-s);
     }
 

@@ -46,19 +46,19 @@ li:last-child > .TarjetaTrato {
 }
 
 .TarjetaTrato .q-etiqueta.origen-mkt {
-    background: var(--amarillo-2);
+    background: light-dark(var(--amarillo-2), color-mix(in srgb, var(--amarillo-7) 35%, transparent));
     /* --amarillo-9 sobre --amarillo-2 da 2,5; este naranja oscuro, en torno a 6,3. */
-    color: color-mix(in srgb, var(--naranja-9) 70%, black);
+    color: light-dark(color-mix(in srgb, var(--naranja-9) 70%, black), var(--amarillo-3));
 }
 
 .TarjetaTrato .q-etiqueta.origen-farma {
-    background: var(--rosa-2);
-    color: var(--rosa-9);
+    background: light-dark(var(--rosa-2), color-mix(in srgb, var(--rosa-7) 35%, transparent));
+    color: light-dark(var(--rosa-9), var(--rosa-2));
 }
 
 .TarjetaTrato .q-etiqueta.origen-campania {
-    background: var(--violeta-1);
-    color: var(--violeta-9);
+    background: light-dark(var(--violeta-1), color-mix(in srgb, var(--violeta-9) 35%, transparent));
+    color: light-dark(var(--violeta-9), var(--violeta-2));
 }
 
 .TarjetaTrato .lado {

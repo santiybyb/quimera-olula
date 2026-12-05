@@ -41,16 +41,16 @@
     }
 
     &:hover {
-        border-color: var(--color-primario-texto);
+        border-color: var(--color-primario-solido);
     }
 
     &[aria-expanded="true"] {
-        background: var(--color-primario-texto);
-        border-color: var(--color-primario-texto);
-        color: var(--blanco);
+        background: var(--color-primario-solido);
+        border-color: var(--color-primario-solido);
+        color: var(--color-texto-sobre-color);
 
         .filtros-contador {
-            background: var(--blanco);
+            background: var(--color-superficie);
             color: var(--color-primario-texto);
         }
     }
@@ -62,8 +62,8 @@
     padding: 0 0.3rem;
     box-sizing: border-box;
     border-radius: 999px;
-    background: var(--color-primario-texto);
-    color: var(--blanco);
+    background: var(--color-primario-solido);
+    color: var(--color-texto-sobre-color);
     font-size: var(--tamaño-letra-xs);
     line-height: 1.125rem;
     text-align: center;
@@ -94,7 +94,7 @@
     padding: 0 var(--espaciado-xxs) 0 var(--espaciado-s);
     border: var(--tamaño-borde-s) solid var(--color-borde-tabla);
     border-radius: 999px;
-    background: light-dark(#eef4f4, var(--gris-7));
+    background: light-dark(#eef4f4, var(--gris-oscuro-elevada));
     font-size: var(--tamaño-letra-xs);
 
     &:not(:has(button)) {
@@ -126,7 +126,7 @@
         line-height: 1;
 
         &:hover {
-            background: light-dark(#dbe7e7, var(--gris-6));
+            background: light-dark(#dbe7e7, var(--gris-oscuro-hover));
             color: var(--color-texto-primario);
         }
     }
@@ -218,7 +218,7 @@
                 font-weight: var(--grosor-letra-5);
 
                 &:hover {
-                    border-color: var(--color-primario-texto);
+                    border-color: var(--color-primario-solido);
                 }
             }
         }
@@ -271,7 +271,7 @@
         position: fixed;
         inset: 0;
         z-index: 40;
-        background: rgb(28 34 36 / 0.42);
+        background: var(--color-velo);
     }
 
     .filtros-panel {
