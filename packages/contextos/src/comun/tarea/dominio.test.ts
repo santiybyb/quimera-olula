@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { accionesPermitidas, fechaCorta, fechaIso, textoFechaTarea, validarPeriodoTarea } from "./dominio.ts";
+import { accionesPermitidas, fechaCorta, fechaIso, textoFechaTarea, validarFechaFinTarea, validarHoraFinTarea, validarPeriodoTarea } from "./dominio.ts";
 
 describe("tarea: acciones según el estado", () => {
     test("pendiente: todo salvo reabrir (y reclamar si no es de grupo)", () => {
@@ -44,6 +44,15 @@ describe("tarea: fechas", () => {
         expect(validarPeriodoTarea({ ...base, horaInicio: "10:00", horaFin: "09:00" })).not.toBe(true);
         expect(validarPeriodoTarea({ ...base, fechaFin: "2026-12-05", horaInicio: "10:00", horaFin: "09:00" })).toBe(true);
         expect(validarPeriodoTarea({ ...base, horaFin: "09:00" })).not.toBe(true);
+    });
+
+    test("el error de fechas va en la fecha de fin y el de horas en la hora de fin", () => {
+        const base = { fecha: "2026-12-04", fechaFin: "", horaInicio: "10:00", horaFin: "09:00" };
+        const finAnterior = { ...base, fechaFin: "2026-12-03", horaFin: "" };
+        expect(validarFechaFinTarea(finAnterior)).not.toBe(true);
+        expect(validarHoraFinTarea(finAnterior)).toBe(true);
+        expect(validarFechaFinTarea(base)).toBe(true);
+        expect(validarHoraFinTarea(base)).not.toBe(true);
     });
 });
 

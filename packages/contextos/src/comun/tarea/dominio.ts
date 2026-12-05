@@ -79,17 +79,35 @@ export const fechaIso = (valor: unknown): string => {
     return String(valor).slice(0, 10);
 };
 
-/** Validación de fechas y horas: el fin no puede ser anterior al inicio. */
-export const validarPeriodoTarea = (
-    periodo: Pick<Tarea, "fecha" | "fechaFin" | "horaInicio" | "horaFin">,
-): string | true => {
-    const t = { ...periodo, fecha: fechaIso(periodo.fecha), fechaFin: fechaIso(periodo.fechaFin) };
+type PeriodoTarea = Pick<Tarea, "fecha" | "fechaFin" | "horaInicio" | "horaFin">;
+
+const normalizarPeriodo = (periodo: PeriodoTarea) => ({
+    ...periodo,
+    fecha: fechaIso(periodo.fecha),
+    fechaFin: fechaIso(periodo.fechaFin),
+});
+
+/** La fecha de fin necesita fecha de inicio y no puede ser anterior a ella. Va en el campo `fechaFin`. */
+export const validarFechaFinTarea = (periodo: PeriodoTarea): string | true => {
+    const t = normalizarPeriodo(periodo);
     if (t.fechaFin && !t.fecha) return tComun("tarea.errorFinSinInicio");
     if (t.fecha && t.fechaFin && t.fechaFin < t.fecha) return tComun("tarea.errorFinAnterior");
+    return true;
+};
+
+/** La hora de fin necesita hora de inicio y, en el mismo día, no puede ser anterior. Va en el campo `horaFin`. */
+export const validarHoraFinTarea = (periodo: PeriodoTarea): string | true => {
+    const t = normalizarPeriodo(periodo);
     if (t.horaFin && !t.horaInicio) return tComun("tarea.errorHoraFinSinInicio");
     const mismoDia = !t.fechaFin || t.fechaFin === t.fecha;
     if (mismoDia && t.horaInicio && t.horaFin && t.horaFin < t.horaInicio) {
         return tComun("tarea.errorHoraFinAnterior");
     }
     return true;
+};
+
+/** Validación de fechas y horas: el fin no puede ser anterior al inicio. */
+export const validarPeriodoTarea = (periodo: PeriodoTarea): string | true => {
+    const fecha = validarFechaFinTarea(periodo);
+    return fecha === true ? validarHoraFinTarea(periodo) : fecha;
 };

@@ -1,7 +1,7 @@
 import { ProcesarContexto } from "@olula/lib/diseño.ts";
 import { ejecutarListaProcesos, MetaModelo } from "@olula/lib/dominio.ts";
 import { AccionTarea, Tarea } from "../diseño.js";
-import { esAbierta, fechaIso, validarPeriodoTarea } from "../dominio.js";
+import { esAbierta, fechaIso, validarFechaFinTarea, validarHoraFinTarea, validarPeriodoTarea } from "../dominio.js";
 import { getTarea, patchAccionTarea, patchTarea } from "../infraestructura.js";
 import { ContextoDetalleTarea, EstadoDetalleTarea } from "./diseño.js";
 
@@ -19,9 +19,9 @@ export const metaTarea: MetaModelo<Tarea> = {
         descripcion: { requerido: false },
         prioridad: { requerido: true },
         fecha: { requerido: false, tipo: "fecha" },
-        fechaFin: { requerido: false, tipo: "fecha" },
+        fechaFin: { requerido: false, tipo: "fecha", validacion: validarFechaFinTarea },
         horaInicio: { requerido: false, tipo: "hora" },
-        horaFin: { requerido: false, tipo: "hora" },
+        horaFin: { requerido: false, tipo: "hora", validacion: validarHoraFinTarea },
     },
     validacion: validarPeriodoTarea,
     editable: (tarea: Tarea) => esAbierta(tarea),
