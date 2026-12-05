@@ -983,6 +983,8 @@ export const es = {
         errorAlGenerarUbicaciones: "Error al generar ubicaciones",
     },
     pedido_compra: {
+        otroLote: "Otro lote",
+        quitarLote: "Quitar lote",
         codigo: "Código",
         proveedor: "Proveedor",
         fecha: "Fecha",

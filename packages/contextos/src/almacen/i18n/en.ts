@@ -982,6 +982,8 @@ export const en: Traduccion<typeof es> = {
         errorAlGenerarUbicaciones: "Error generating locations",
     },
     pedido_compra: {
+        otroLote: "Another batch",
+        quitarLote: "Remove batch",
         codigo: "Code",
         proveedor: "Supplier",
         fecha: "Date",
