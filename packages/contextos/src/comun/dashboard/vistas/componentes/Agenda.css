@@ -127,6 +127,10 @@
         &[data-vencido] {
             border-left-color: var(--color-error);
             color: var(--color-error-texto);
+
+            a {
+                color: inherit;
+            }
         }
 
         /* Hecha: queda en su fecha prevista, tachada y sin color de prioridad. */

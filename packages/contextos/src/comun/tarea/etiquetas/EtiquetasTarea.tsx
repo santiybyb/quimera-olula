@@ -11,7 +11,7 @@ export const IconoEstadoTarea = ({ estado, tamaño = 12 }: { estado: EstadoTarea
         {estado === "HECHA" ? (
             <>
                 <circle cx="6" cy="6" r="5" fill="currentColor" />
-                <path d="M3.6 6.2 5.3 7.9 8.5 4.4" stroke="#ffffff" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M3.6 6.2 5.3 7.9 8.5 4.4" style={{ stroke: "var(--blanco)" }} fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </>
         ) : (
             <>

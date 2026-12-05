@@ -107,7 +107,9 @@
         text-transform: uppercase;
         padding: var(--espaciado-s);
         border: 1px solid var(--color-borde-fuerte);
-        border-radius: var(--redondeo-borde-s, 6px);
+        border-radius: var(--redondeo-borde-s);
+        background: var(--color-superficie);
+        color: var(--color-texto-primario);
         font: inherit;
     }
 

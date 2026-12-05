@@ -7,11 +7,7 @@
     > span {
         display: inline-flex;
         align-items: center;
-        gap: var(--espaciado-xxs, 4px);
-    }
-
-    > span[data-prioridad="ALTA"] {
-        background: color-mix(in oklab, var(--color-accion) 12%, var(--color-superficie));
+        gap: var(--espaciado-xxs);
     }
 
     > span[data-prioridad="BAJA"] {
@@ -31,7 +27,7 @@
 
 .icono-prioridad-tarea {
     flex: none;
-    stroke: var(--gris-6, #868e96);
+    stroke: var(--gris-6);
     vertical-align: middle;
 
     &[data-prioridad="ALTA"] {
@@ -39,7 +35,7 @@
     }
 
     &[data-prioridad="NORMAL"] {
-        stroke: var(--gris-5, #adb5bd);
+        stroke: var(--gris-5);
     }
 }
 
@@ -51,7 +47,8 @@
     &[data-vencida] {
         padding: 0 var(--espaciado-s);
         border-radius: var(--redondeo-borde-xs);
-        background: var(--color-error-claro);
+        /* error-claro (rojo-4) no da AA con el texto; error-suave sí, y se adapta al modo oscuro */
+        background: var(--color-error-suave);
         color: var(--color-error-texto);
         font-weight: var(--grosor-letra-6);
     }
