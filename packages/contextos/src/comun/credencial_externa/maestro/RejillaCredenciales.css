@@ -45,7 +45,7 @@
     width: 1.1rem;
     height: 1.1rem;
     border-radius: 50%;
-    background: var(--color-exito);
+    background: var(--color-exito-solido);
     color: var(--color-texto-sobre-color);
 }
 

@@ -1,28 +1,32 @@
 quimera-boton {
     box-sizing: border-box;
-    /* Color del botón: el primario de texto (AA) salvo en las variantes semánticas */
-    --color-boton: var(--color-primario-texto);
+    /* --color-boton: relleno con texto blanco encima (sólido, AA en ambos temas).
+       --color-boton-texto: texto y borde de las variantes «texto» y «borde» (AA sobre la superficie). */
+    --color-boton: var(--color-primario-solido);
+    --color-boton-texto: var(--color-primario-texto);
 
     &[destructivo] {
         --color-primario: var(--color-error);
         --color-primario-claro: var(--color-error-claro);
         --color-primario-oscuro: var(--color-error-oscuro);
-        /* El rojo oscuro: con el blanco encima (o como texto) cumple AA */
-        --color-boton: var(--color-error-texto);
+        --color-boton: var(--color-error-solido);
+        --color-boton-texto: var(--color-error-texto);
     }
 
     &[advertencia] {
         --color-primario: var(--color-advertencia);
         --color-primario-claro: var(--color-advertencia-claro);
         --color-primario-oscuro: var(--color-advertencia-oscuro);
-        --color-boton: var(--color-primario);
+        --color-boton: var(--color-advertencia-solido);
+        --color-boton-texto: var(--color-advertencia-texto);
     }
 
     &[exito] {
         --color-primario: var(--color-exito);
         --color-primario-claro: var(--color-exito-claro);
         --color-primario-oscuro: var(--color-exito-oscuro);
-        --color-boton: var(--color-primario);
+        --color-boton: var(--color-exito-solido);
+        --color-boton-texto: var(--color-exito-texto);
     }
 
     &[ancho] {
@@ -38,6 +42,7 @@ quimera-boton {
     &[deshabilitado] {
         --color-primario: var(--color-deshabilitado);
         --color-boton: var(--color-deshabilitado);
+        --color-boton-texto: var(--color-texto-deshabilitado);
 
         :is(button, a) {
             cursor: inherit;
@@ -47,13 +52,13 @@ quimera-boton {
 
     &[variante="texto"] :is(button, a) {
         background-color: transparent;
-        color: var(--color-boton);
+        color: var(--color-boton-texto);
     }
 
     &[variante="borde"] :is(button, a) {
-        color: var(--color-boton);
+        color: var(--color-boton-texto);
         background-color: transparent;
-        border: var(--tamaño-borde-m) solid var(--color-boton);
+        border: var(--tamaño-borde-m) solid var(--color-boton-texto);
     }
 
     &[tamaño="pequeño"] :is(button, a) {

@@ -220,7 +220,7 @@
         /* Solo "Nuevo" va relleno; Editar y Borrar, con borde fino */
         &:not(:has(.qboton-icono[data-icono="crear"])) {
             background: var(--color-superficie);
-            color: var(--color-boton);
+            color: var(--color-boton-texto);
             border: var(--tamaño-borde-s) solid var(--color-borde-sutil);
         }
 

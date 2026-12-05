@@ -58,7 +58,7 @@
 
         &.activo {
             quimera-boton button {
-                background-color: var(--color-exito);
+                background-color: var(--color-exito-solido);
                 color: var(--color-texto-sobre-color);
                 border: 1px solid var(--color-exito);
             }
@@ -91,7 +91,7 @@
 
         &.activo {
             quimera-boton button {
-                background-color: var(--color-error);
+                background-color: var(--color-error-solido);
                 color: var(--color-texto-sobre-color);
                 border: 1px solid var(--color-error);
             }

@@ -151,7 +151,7 @@
 
     &.selector-vista-borrar {
       border-color: var(--color-error-texto);
-      background: var(--color-error-texto);
+      background: var(--color-error-solido);
       color: var(--color-texto-sobre-color);
       font-weight: var(--grosor-letra-5);
     }

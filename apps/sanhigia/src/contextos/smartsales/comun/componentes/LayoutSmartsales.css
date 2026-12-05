@@ -6,9 +6,10 @@
     --color-primario-claro: light-dark(color-mix(in srgb, var(--rojo-sanhigia) 45%, white), color-mix(in srgb, var(--rojo-sanhigia) 45%, transparent));
     --color-primario-hover: color-mix(in srgb, var(--rojo-sanhigia) 85%, black);
     --color-primario-selected: light-dark(color-mix(in srgb, var(--rojo-sanhigia) 12%, white), color-mix(in srgb, var(--rojo-sanhigia) 28%, transparent));
-    /* Los botones (QBoton) usan este color y no --color-primario: sin él salían en el gris azulado del tema.
-       Blanco sobre este rojo: contraste 5,7 (AA). */
-    --color-primario-texto: var(--rojo-sanhigia);
+    /* Relleno de los botones (QBoton) y fondos con texto blanco: blanco sobre este rojo da 5,7 (AA). */
+    --color-primario-solido: var(--rojo-sanhigia);
+    /* Rojo como texto: en oscuro se aclara para leerse sobre gris (AA). */
+    --color-primario-texto: light-dark(var(--rojo-sanhigia), #f07a83);
     --alto-barra: 4.75rem;
     position: relative;
     display: flex;
@@ -110,7 +111,7 @@
     border: none;
     border-radius: 50%;
     color: var(--color-texto-sobre-color);
-    background: var(--color-primario-oscuro);
+    background: var(--color-primario-solido);
     box-shadow: 0 2px 6px rgb(0 0 0 / 25%);
     cursor: pointer;
 }
@@ -187,7 +188,7 @@
    las variantes (destructivo, éxito...). No se toca --color-primario-claro, que usa la barra de progreso. */
 .LayoutSmartsales quimera-boton :is(button, a):hover {
     background-color: light-dark(color-mix(in srgb, var(--color-boton) 12%, white), color-mix(in srgb, var(--color-boton) 22%, transparent));
-    color: var(--color-boton);
+    color: var(--color-boton-texto);
 }
 
 /* Botones de estado con contador (Tratos: Abiertos / Ganados / Perdidos; Clientes: Activos / Inactivos). */
