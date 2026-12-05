@@ -1,3 +1,4 @@
+import { ClausulaFiltro } from "@olula/lib/diseño.ts";
 import { tComun } from "../i18n/index.ts";
 import { AmbitoTarea, EstadoTarea, PrioridadTarea, Tarea, TipoResponsableTarea } from "./diseño.ts";
 
@@ -8,6 +9,37 @@ export const estadosTarea: EstadoTarea[] = ["PENDIENTE", "EN_CURSO", "HECHA", "C
 export const prioridadesTarea: PrioridadTarea[] = ["BAJA", "NORMAL", "ALTA"];
 
 export const tiposResponsableTarea: TipoResponsableTarea[] = ["USUARIO", "GRUPO"];
+
+/** Opciones del filtro multiselector de estado del maestro. */
+export const opcionesEstadoTarea = estadosTarea.map((estado) => ({
+    valor: estado,
+    get descripcion() { return tComun(`tarea.estados.${estado}`); },
+}));
+
+/** Opciones del filtro multiselector de prioridad del maestro. */
+export const opcionesPrioridadTarea = prioridadesTarea.map((prioridad) => ({
+    valor: prioridad,
+    get descripcion() { return tComun(`tarea.prioridades.${prioridad}`); },
+}));
+
+const comoLista = (valor: unknown): string[] =>
+    Array.isArray(valor)
+        ? valor.map(String).filter(Boolean)
+        : typeof valor === "string"
+            ? valor.split(",").map((v) => v.trim()).filter(Boolean)
+            : [];
+
+/** Cláusula `campo in [...]` de un multiselector; sin nada elegido no filtra. */
+export const filtroEnLista = (campo: string) => (valor: unknown): ClausulaFiltro | null => {
+    const elegidos = comoLista(valor);
+    return elegidos.length ? [campo, "in", elegidos as unknown as string] as ClausulaFiltro : null;
+};
+
+/** Lo elegido en un multiselector a partir del filtro (al volver con la URL). */
+export const valoresEnLista = (campo: string) => (filtro: ClausulaFiltro[]): string[] => {
+    const clausula = filtro.find(([c, operador]) => c === campo && operador === "in");
+    return clausula ? comoLista(clausula[2]) : [];
+};
 
 /** Ámbito con el que abre el maestro. */
 export const ambitoPorDefecto: AmbitoTarea = "para_mi";

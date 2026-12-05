@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { accionesPermitidas, fechaCorta, fechaIso, textoFechaTarea, validarFechaFinTarea, validarHoraFinTarea, validarPeriodoTarea } from "./dominio.ts";
+import { accionesPermitidas, filtroEnLista, valoresEnLista, fechaCorta, fechaIso, textoFechaTarea, validarFechaFinTarea, validarHoraFinTarea, validarPeriodoTarea } from "./dominio.ts";
 
 describe("tarea: acciones según el estado", () => {
     test("pendiente: todo salvo reabrir (y reclamar si no es de grupo)", () => {
@@ -72,5 +72,13 @@ describe("tarea: fechas del formulario", () => {
         const periodo = { fecha: new Date(Date.parse("2026-12-09")), fechaFin: new Date(Date.parse("2026-12-09")),
             horaInicio: "10:00", horaFin: "11:30" } as unknown as Parameters<typeof validarPeriodoTarea>[0];
         expect(validarPeriodoTarea(periodo)).toBe(true);
+    });
+
+    test("el multiselector filtra con in y sin nada elegido no filtra", () => {
+        expect(filtroEnLista("estado")(["PENDIENTE", "EN_CURSO"])).toEqual(["estado", "in", ["PENDIENTE", "EN_CURSO"]]);
+        expect(filtroEnLista("estado")([])).toBeNull();
+        expect(filtroEnLista("estado")(undefined)).toBeNull();
+        expect(valoresEnLista("estado")([["estado", "in", "PENDIENTE,HECHA"]] as never)).toEqual(["PENDIENTE", "HECHA"]);
+        expect(valoresEnLista("prioridad")([["estado", "in", ["ALTA"]]] as never)).toEqual([]);
     });
 });

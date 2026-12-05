@@ -3,6 +3,11 @@ import { useMaquina } from "@olula/componentes/hook/useMaquina.ts";
 import { MetaTabla } from "@olula/componentes/index.js";
 import { Listado } from "@olula/componentes/maestro/Listado.js";
 import { MaestroDetalle } from "@olula/componentes/maestro/MaestroDetalle.tsx";
+import {
+    filtroFechas,
+    getMetaFiltroDefecto,
+    MetaFiltro,
+} from "@olula/componentes/maestro/maestroFiltros/MaestroFiltrosActivoControlado.js";
 import { criteriaDefecto } from "@olula/lib/dominio.js";
 import { listaActivaEntidadesInicial } from "@olula/lib/ListaActivaEntidades.js";
 import { getUrlParams, useUrlParams } from "@olula/lib/url-params.js";
@@ -11,7 +16,10 @@ import { tComun, useTComun } from "../../i18n/index.ts";
 import { CrearTarea } from "../crear/CrearTarea.js";
 import { DetalleTarea } from "../detalle/DetalleTarea.js";
 import { Tarea } from "../diseño.js";
-import { ambitoPorDefecto, ambitosTarea, ordenTareasDefecto, textoFechaTarea } from "../dominio.js";
+import {
+    ambitoPorDefecto, ambitosTarea, filtroEnLista, opcionesEstadoTarea, opcionesPrioridadTarea,
+    ordenTareasDefecto, textoFechaTarea, valoresEnLista,
+} from "../dominio.js";
 import "./MaestroConDetalleTarea.css";
 import { getMaquina } from "./maquina.js";
 
@@ -44,6 +52,33 @@ const metaTablaTarea: MetaTabla<Tarea> = [
         render: (t: Tarea) => t.vinculoDescripcion || t.vinculoId,
     },
 ];
+
+/** Los de las columnas, salvo estado y prioridad (multiselectores) y fecha (intervalo). */
+const metaFiltroTarea: MetaFiltro = {
+    ...getMetaFiltroDefecto(metaTablaTarea),
+    estado: {
+        id: "estado",
+        get label() { return tComun("tarea.estado"); },
+        tipo: "multiseleccion",
+        opciones: opcionesEstadoTarea,
+        filtro: filtroEnLista("estado"),
+        fromFiltro: valoresEnLista("estado"),
+    },
+    prioridad: {
+        id: "prioridad",
+        get label() { return tComun("tarea.prioridad"); },
+        tipo: "multiseleccion",
+        opciones: opcionesPrioridadTarea,
+        filtro: filtroEnLista("prioridad"),
+        fromFiltro: valoresEnLista("prioridad"),
+    },
+    fecha: {
+        id: "fecha",
+        get label() { return tComun("tarea.fecha"); },
+        tipo: "intervalo_fechas",
+        filtro: (v) => filtroFechas("fecha", v),
+    },
+};
 
 export const MaestroConDetalleTarea = () => {
 
@@ -89,6 +124,7 @@ export const MaestroConDetalleTarea = () => {
                         </div>
                         <Listado<Tarea>
                             metaTabla={metaTablaTarea}
+                            metaFiltro={metaFiltroTarea}
                             criteria={tareas.criteria}
                             tarjeta={TarjetaTarea}
                             entidades={tareas.lista}
