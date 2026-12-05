@@ -1,6 +1,6 @@
 quimera-tarjeta-resumen {
-    background: var(--color-fondo);
-    border: var(--tamaño-borde-s) solid var(--gris-4);
+    background: var(--color-superficie);
+    border: var(--tamaño-borde-s) solid var(--color-borde-fuerte);
     border-radius: var(--redondeo-borde-m);
     padding: var(--espaciado-l);
     display: flex;
@@ -33,11 +33,11 @@ quimera-tarjeta-resumen {
     }
 
     .comparacion[data-positivo="true"] {
-        color: var(--verde-7);
+        color: var(--color-exito-texto);
     }
 
     .comparacion[data-positivo="false"] {
-        color: var(--rojo-7);
+        color: var(--color-error-texto);
     }
 
     .pie {

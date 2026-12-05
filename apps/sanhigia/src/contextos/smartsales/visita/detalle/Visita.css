@@ -44,8 +44,8 @@
     border-radius: 0.75rem;
     font-size: 0.8rem;
     font-weight: 600;
-    color: var(--naranja-9);
-    background: var(--naranja-1);
+    color: var(--color-advertencia-texto);
+    background: var(--color-advertencia-suave);
 }
 
 .Visita .titulo-tarea {

@@ -16,6 +16,7 @@ import { FactoryTesoreriaOlula } from '#/tesoreria/factory.ts';
 import { FactoryTpvOlula } from '#/tpv/factory.ts';
 import { FactoryVentasOlula } from '#/ventas/factory.ts';
 import { FactoryComponentesOlula } from '@olula/componentes/factory.ts';
+import { AvatarUsuarioMenu } from '#/auth/avatar/AvatarResponsable.tsx';
 import { AsistenteLateralOlula } from './AsistenteLateral.tsx';
 
 // Override propio de esta app, no de la clase base compartida: así cualquier otro
@@ -24,6 +25,8 @@ import { AsistenteLateralOlula } from './AsistenteLateral.tsx';
 class FactoryComponentesOlulaConAsistente extends FactoryComponentesOlula {
     static panel_asistente = AsistenteLateralOlula;
     static cabecera_acciones = SelectorEmpresaActual;
+    // Avatar personalizado del usuario en el menú de la cabecera.
+    static menu_usuario_avatar = AvatarUsuarioMenu;
 }
 
 export class FactoryOlula {

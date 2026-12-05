@@ -43,11 +43,11 @@ export const BotonLoginPasskey = () => {
                         width: "1.25rem",
                         height: "1.25rem",
                         borderRadius: "50%",
-                        border: "1px solid var(--color-texto-secundario, #888)",
+                        border: "1px solid var(--color-texto-secundario)",
                         background: "none",
                         cursor: "pointer",
                         fontSize: "0.7rem",
-                        color: "var(--color-texto-secundario, #888)",
+                        color: "var(--color-texto-secundario)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
@@ -67,8 +67,8 @@ export const BotonLoginPasskey = () => {
                     style={{
                         marginTop: "0.75rem",
                         padding: "0.75rem",
-                        background: "var(--color-fondo-sutil, #f5f7ff)",
-                        border: "1px solid var(--color-borde, #d0d5e8)",
+                        background: "var(--color-info-suave)",
+                        border: "1px solid var(--color-borde-sutil)",
                         borderRadius: "0.375rem",
                         fontSize: "0.8125rem",
                         color: "var(--color-texto-primario)",
@@ -85,7 +85,7 @@ export const BotonLoginPasskey = () => {
                 </div>
             )}
             {estado === "error" && (
-                <p style={{ color: "var(--color-error, red)", marginTop: "0.5rem", fontSize: "0.875rem" }}>
+                <p style={{ color: "var(--color-error-texto)", marginTop: "0.5rem", fontSize: "0.875rem" }}>
                     {t("passkey.noSePudoAutenticar")}
                 </p>
             )}

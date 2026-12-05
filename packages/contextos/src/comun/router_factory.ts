@@ -10,6 +10,7 @@ import { MaestroConDetalleIaMemoria } from "./ia_memoria/maestro/MaestroConDetal
 import { MaestroConDetallePais } from "./pais/maestro/MaestroConDetallePais.tsx";
 import { MaestroConDetallePlantillaEmail } from "./plantilla_email/maestro/MaestroConDetallePlantillaEmail.tsx";
 import { MaestroConDetalleProvincia } from "./provincia/maestro/MaestroConDetalleProvincia.tsx";
+import { MaestroConDetalleTarea } from "./tarea/maestro/MaestroConDetalleTarea.tsx";
 import { MaestroConDetalleIaTareaProgramada } from "./tarea_programada_ia/maestro/MaestroConDetalleIaTareaProgramada.tsx";
 import { MaestroConDetalleZonaGeografica } from "./zona_geografica/maestro/MaestroConDetalleZonaGeografica.tsx";
 
@@ -32,6 +33,7 @@ export class RouterFactoryComunOlula {
                 "comun/divisa": MaestroConDetalleDivisa,
                 "comun/plantilla_email": MaestroConDetallePlantillaEmail,
                 "comun/hitl-cola": PaginaHitlCola,
+                "comun/tarea": MaestroConDetalleTarea,
                 "comun/dashboard": PaginaDashboards,
                 "comun/dashboard/:id": PaginaDashboard,
                 "dashboard/:clave": PaginaDashboardModulo,

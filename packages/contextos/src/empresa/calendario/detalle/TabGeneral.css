@@ -1,0 +1,18 @@
+/* Dentro de .DetalleCalendario: `.TabGeneral` lo usan muchos módulos y "descripcion" tiene otros anchos. */
+.DetalleCalendario .TabGeneral {
+    quimera-input[nombre="descripcion"] {
+        grid-column: span 9;
+    }
+
+    quimera-select[nombre="ambito"] {
+        grid-column: span 3;
+    }
+
+    quimera-autocompletar[nombre="padreId"] {
+        grid-column: span 6;
+    }
+
+    quimera-select[nombre="empresaId"] {
+        grid-column: span 6;
+    }
+}

@@ -1,3 +1,4 @@
+import { Proveedor } from "#/compras/comun/componentes/proveedor.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.ts";
 import { MetaTabla } from "@olula/componentes/index.js";
 import { Listado } from "@olula/componentes/maestro/Listado.js";
@@ -33,6 +34,18 @@ const metaFiltroPedidoCompra: MetaFiltro = {
         tipo: "checkbox",
         filtro: (v) => (v === true || v === "true" || v === "1" ? clausulaPendientes : null),
         fromFiltro: (filtro) => filtro.some(([campo, op]) => campo === "servido" && op === "in"),
+    },
+    proveedor_id: {
+        id: "proveedor_id",
+        get label() { return tAlmacen("pedido_compra.proveedor"); },
+        filtro: (v) => (v ? ["proveedor_id", "=", v as string] : null),
+        render: (valor, onChange) => (
+            <Proveedor
+                valor={(valor as string) ?? ""}
+                opcional
+                onChange={(opcion) => onChange(opcion?.valor ?? "")}
+            />
+        ),
     },
 };
 

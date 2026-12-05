@@ -102,7 +102,7 @@ const TarjetaResumen = ({
     <article className="tarjeta-saldo-resumen">
         <header className="tarjeta-saldo-resumen-cabecera">
             <span className="tarjeta-saldo-resumen-titulo">{titulo}</span>
-            <QIcono nombre={icono} tamaño="sm" color="var(--gris-6)" />
+            <QIcono nombre={icono} tamaño="sm" color="var(--color-texto-secundario)" />
         </header>
         <span className="tarjeta-saldo-resumen-valor">{valor}</span>
     </article>

@@ -25,6 +25,6 @@
 
     tr.fila-subtotal td,
     tr.fila-total td {
-        background-color: var(--gris-1);
+        background-color: var(--color-superficie-hover);
     }
 }

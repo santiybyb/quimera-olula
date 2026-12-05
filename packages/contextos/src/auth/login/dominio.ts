@@ -1,3 +1,4 @@
+import { olvidarAvatares } from '../avatar/useAvatares.ts';
 import { login as loginAPI, logout as logoutAPI, permisosGrupo, refrescarToken as refrescarTokenAPI, tokenAcceso, tokenRefresco, whoAmI, whoAmIStorage } from './infraestructura.ts';
 
 export const login = async (id: string, contraseña: string) => {
@@ -36,6 +37,7 @@ export const logout = async () => {
         tokenAcceso.eliminar();
         tokenRefresco.eliminar();
         permisosGrupo.eliminar();
+        olvidarAvatares();
     });
 }
 

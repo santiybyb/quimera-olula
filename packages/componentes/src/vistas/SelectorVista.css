@@ -23,7 +23,7 @@
   }
 
   &:hover {
-    border-color: var(--color-primario-texto);
+    border-color: var(--color-primario-solido);
   }
 
   &:focus-visible {
@@ -32,14 +32,14 @@
   }
 
   &[aria-expanded="true"] {
-    background: var(--color-primario-texto);
-    border-color: var(--color-primario-texto);
-    color: var(--blanco);
+    background: var(--color-primario-solido);
+    border-color: var(--color-primario-solido);
+    color: var(--color-texto-sobre-color);
   }
 
   /* Una vista con nombre activa se distingue de la de por defecto. */
   &[data-activa]:not([aria-expanded="true"]) {
-    border-color: var(--color-primario-texto);
+    border-color: var(--color-primario-solido);
   }
 }
 
@@ -143,16 +143,16 @@
 
     &[type="submit"] {
       /* Como QBoton: el primario de texto, con blanco encima cumple AA. */
-      border-color: var(--color-primario-texto);
-      background: var(--color-primario-texto);
-      color: var(--blanco);
+      border-color: var(--color-primario-solido);
+      background: var(--color-primario-solido);
+      color: var(--color-texto-sobre-color);
       font-weight: var(--grosor-letra-5);
     }
 
     &.selector-vista-borrar {
       border-color: var(--color-error-texto);
-      background: var(--color-error-texto);
-      color: var(--blanco);
+      background: var(--color-error-solido);
+      color: var(--color-texto-sobre-color);
       font-weight: var(--grosor-letra-5);
     }
 

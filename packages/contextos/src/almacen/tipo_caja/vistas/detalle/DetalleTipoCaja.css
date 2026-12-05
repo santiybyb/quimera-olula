@@ -26,6 +26,6 @@
 
     dt {
         font-weight: bold;
-        color: var(--color-texto-secundario, #666);
+        color: var(--color-texto-secundario);
     }
 }

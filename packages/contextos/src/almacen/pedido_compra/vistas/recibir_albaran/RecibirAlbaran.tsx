@@ -8,7 +8,7 @@ import { QModal } from "@olula/componentes/index.js";
 import { EmitirEvento } from "@olula/lib/diseño.js";
 import { useForm } from "@olula/lib/useForm.js";
 import { useModelo } from "@olula/lib/useModelo.ts";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ValorControl } from "@olula/lib/useModelo.ts";
 import { LineaNuevaEntradaDesdePedido, LineaPedidoCompra } from "../../diseño.ts";
 import { postEntradaDesdePedido } from "../../infraestructura.ts";
@@ -35,31 +35,88 @@ import { tAlmacen, useTAlmacen } from "../../../i18n/index.ts";
 const PRECARGA_MUELLES = { umbral: 10, fijarUnica: true };
 
 // ---------------------------------------------------------------------------
-// Paso 1 — fila de detección (cantidad + lote + caducidad)
+// Paso 1 — una fila por línea (por recibir y recibida) y, si va por lotes, una por lote
 // ---------------------------------------------------------------------------
 
-const FilaDeteccion = ({
+/** Lo recibido de una línea sin lotes: se escribe directamente. */
+const CantidadRecibida = ({
+    detectada,
+    onCambio,
+}: {
+    detectada: LineaEditableEntrada;
+    onCambio: (actualizada: LineaEditableEntrada) => void;
+}) => {
+    const { uiProps } = useModelo(metaLineaEditableEntrada, detectada, async (a) => onCambio(a));
+    return <QInput label="" {...uiProps("cantidad")} />;
+};
+
+const FilaLineaRecepcion = ({
     linea,
-    esPrimera,
-    diferencia,
+    grupo,
+    onCambio,
+}: {
+    linea: LineaPedidoCompra;
+    grupo: LineaEditableEntrada[];
+    onCambio: (actualizada: LineaEditableEntrada) => void;
+}) => {
+    const t = useTAlmacen();
+    const pendiente = linea.cantidad - linea.cantidadRecibida;
+    const recibida = grupo.reduce((s, e) => s + e.cantidad, 0);
+    const diferencia = recibida - pendiente;
+    const claseDiferencia =
+        diferencia < 0 ? "recibir-faltan" : diferencia > 0 ? "recibir-sobran" : "";
+
+    return (
+        <tr className="recibir-fila-linea">
+            <td className="recibir-titulo recibir-sku">{linea.sku}</td>
+            <td className="recibir-titulo">{linea.descripcion}</td>
+            <td className="recibir-cantidad" data-etiqueta={t("pedido_compra.porRecibir")}>{pendiente}</td>
+            <td className="recibir-cantidad recibir-input" data-etiqueta={t("pedido_compra.recibida")}>
+                <span className="recibir-recibida">
+                    {linea.porLotes
+                        ? <span className="recibir-suma">{recibida}</span>
+                        : <CantidadRecibida detectada={grupo[0]} onCambio={onCambio} />}
+                    {diferencia !== 0 && (
+                        <span className={`recibir-diferencia ${claseDiferencia}`}
+                            title={t("pedido_compra.diferencia")}>
+                            {diferencia > 0 ? `+${diferencia}` : diferencia}
+                        </span>
+                    )}
+                </span>
+            </td>
+            <td className="recibir-acciones" />
+        </tr>
+    );
+};
+
+const FilaLoteRecepcion = ({
+    linea,
     detectada,
     onCambio,
     onAgregar,
     onBorrar,
 }: {
     linea: LineaPedidoCompra;
-    esPrimera: boolean;
-    diferencia: number;
     detectada: LineaEditableEntrada;
     onCambio: (actualizada: LineaEditableEntrada) => void;
-    onAgregar?: () => void;
+    onAgregar: () => void;
     onBorrar?: () => void;
 }) => {
+    const t = useTAlmacen();
     const { uiProps } = useModelo(
         metaLineaEditableEntrada,
         detectada,
         async (actualizada) => onCambio(actualizada)
     );
+
+    // Un lote nuevo necesita su caducidad: el foco pasa a ella en cuanto se indica.
+    const refCaducidad = useRef<HTMLInputElement>(null);
+    const [enfocarCaducidad, setEnfocarCaducidad] = useState(false);
+    useEffect(() => {
+        if (!enfocarCaducidad || !refCaducidad.current) return;
+        refCaducidad.current.focus();
+        setEnfocarCaducidad(false);
+    }, [enfocarCaducidad, detectada.lote_id, detectada.lote_registrado]);
 
     const handleLoteChange = useCallback((opcion: TagLoteOpcion | null) => {
         const registrado = opcion !== null && 'sku' in opcion && opcion.sku !== undefined;
@@ -69,55 +126,49 @@ const FilaDeteccion = ({
             caducidad: registrado ? (opcion as TagLoteOpcion).caducidad ?? null : null,
             lote_registrado: registrado,
         });
+        if (opcion && !registrado) setEnfocarCaducidad(true);
     }, [detectada, onCambio]);
 
     const handleCaducidadChange = useCallback((val: string) => {
         onCambio({ ...detectada, caducidad: val || null });
     }, [detectada, onCambio]);
 
-    const t = useTAlmacen();
-    const pendiente = linea.cantidad - linea.cantidadRecibida;
-    const claseDiferencia =
-        diferencia < 0 ? "recibir-faltan" : diferencia > 0 ? "recibir-sobran" : "";
-
     return (
-        <tr className={esPrimera ? undefined : "recibir-fila-extra"}>
-            <td className="recibir-titulo recibir-sku">{esPrimera ? linea.sku : ""}</td>
-            <td className="recibir-titulo">{esPrimera ? linea.descripcion : ""}</td>
-            <td className="recibir-cantidad" data-etiqueta={t("pedido_compra.porRecibir")}>{esPrimera ? pendiente : ""}</td>
-            <td className="recibir-cantidad recibir-input" data-etiqueta={t("pedido_compra.detectado")}>
-                <QInput label="" {...uiProps("cantidad")} />
+        <tr className="recibir-fila-lote">
+            <td colSpan={2} className="recibir-input recibir-celda-lote">
+                <Lote
+                    label={t("pedido_compra.lote")}
+                    valor={detectada.lote_id}
+                    sku={linea.sku}
+                    permitirNuevo={true}
+                    onChange={handleLoteChange}
+                />
             </td>
-            <td className="recibir-cantidad recibir-input" data-etiqueta={t("pedido_compra.lote")}>
-                {linea.porLotes && (
-                    <Lote
-                        label=""
-                        valor={detectada.lote_id}
-                        sku={linea.sku}
-                        permitirNuevo={true}
-                        onChange={handleLoteChange}
-                    />
-                )}
-            </td>
-            <td className="recibir-cantidad recibir-input" data-etiqueta={t("pedido_compra.caducidad")}>
-                {linea.porLotes && detectada.lote_id && (
+            <td className="recibir-input recibir-caducidad">
+                {detectada.lote_id && (
                     detectada.lote_registrado
-                        ? <span className="solo-lectura">{detectada.caducidad ?? "—"}</span>
+                        ? (
+                            <span className="recibir-caducidad-registrada">
+                                <small>{t("pedido_compra.caducidad")}</small>
+                                <span className="solo-lectura">{detectada.caducidad ?? "—"}</span>
+                            </span>
+                        )
                         : <QInput
-                            label=""
+                            label={t("pedido_compra.caducidad")}
                             tipo="fecha"
                             nombre="caducidad"
                             valor={detectada.caducidad ?? ""}
                             onChange={handleCaducidadChange}
+                            ref={refCaducidad}
                           />
                 )}
             </td>
-            <td className={`recibir-cantidad ${esPrimera ? claseDiferencia : ""}`} data-etiqueta={t("pedido_compra.diferencia")}>
-                {esPrimera ? (diferencia > 0 ? `+${diferencia}` : diferencia) : ""}
+            <td className="recibir-cantidad recibir-input recibir-cantidad-lote">
+                <QInput label={t("pedido_compra.cantidad")} {...uiProps("cantidad")} />
             </td>
             <td className="recibir-acciones">
-                {onAgregar && <QBoton onClick={onAgregar}>+</QBoton>}
-                {onBorrar && <QBoton onClick={onBorrar}>-</QBoton>}
+                <QBoton onClick={onAgregar} props={{ "aria-label": t("pedido_compra.otroLote") }}>+</QBoton>
+                {onBorrar && <QBoton variante="borde" onClick={onBorrar} props={{ "aria-label": t("pedido_compra.quitarLote") }}>−</QBoton>}
             </td>
         </tr>
     );
@@ -489,16 +540,13 @@ export const RecibirAlbaran = ({
             <div className="recibir-albaran">
 
                 {paso === 1 && (
-                    <table className="recibir-tabla">
+                    <table className="recibir-tabla recibir-tabla-deteccion">
                         <thead>
                             <tr>
                                 <th>{t("pedido_compra.sku")}</th>
                                 <th>{t("pedido_compra.descripcion")}</th>
                                 <th>{t("pedido_compra.porRecibir")}</th>
-                                <th>{t("pedido_compra.detectado")}</th>
-                                <th>{t("pedido_compra.lote")}</th>
-                                <th>{t("pedido_compra.caducidad")}</th>
-                                <th>{t("pedido_compra.diferencia")}</th>
+                                <th>{t("pedido_compra.recibida")}</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -506,23 +554,25 @@ export const RecibirAlbaran = ({
                             {lineasPedido.flatMap((linea) => {
                                 const grupo = editablesPorLineaId.get(linea.id) ?? [];
                                 if (grupo.length === 0) return [];
-
-                                const pendiente = linea.cantidad - linea.cantidadRecibida;
-                                const totalDetectado = grupo.reduce((s, e) => s + e.cantidad, 0);
-                                const diferencia = totalDetectado - pendiente;
-
-                                return grupo.map((editable, idx) => (
-                                    <FilaDeteccion
+                                const filaLinea = (
+                                    <FilaLineaRecepcion
+                                        key={`linea-${linea.id}`}
+                                        linea={linea}
+                                        grupo={grupo}
+                                        onCambio={actualizarLinea}
+                                    />
+                                );
+                                if (!linea.porLotes) return [filaLinea];
+                                return [filaLinea, ...grupo.map((editable, idx) => (
+                                    <FilaLoteRecepcion
                                         key={editable.rowId}
                                         linea={linea}
-                                        esPrimera={idx === 0}
-                                        diferencia={diferencia}
                                         detectada={editable}
                                         onCambio={actualizarLinea}
-                                        onAgregar={linea.porLotes ? () => agregarLote(linea.id) : undefined}
-                                        onBorrar={linea.porLotes && idx > 0 ? () => borrarLote(editable.rowId) : undefined}
+                                        onAgregar={() => agregarLote(linea.id)}
+                                        onBorrar={idx > 0 ? () => borrarLote(editable.rowId) : undefined}
                                     />
-                                ));
+                                ))];
                             })}
                         </tbody>
                     </table>

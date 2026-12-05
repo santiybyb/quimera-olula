@@ -10,14 +10,14 @@
     width: 3.25rem;
     border-radius: 9999px;
     border: none;
-    background: var(--color-primario, #2563eb);
-    color: #fff;
+    background: var(--color-primario);
+    color: var(--color-texto-sobre-color);
     box-shadow: 0 4px 12px rgba(95, 207, 160, 0.35);
     cursor: pointer;
 }
 
 .asistente-panel__fab:hover {
-    background: var(--color-primario-hover, #1d4ed8);
+    background: var(--color-primario-hover);
 }
 
 .asistente-panel__drawer {
@@ -30,9 +30,9 @@
     height: min(38rem, calc(100vh - 8rem));
     border-radius: 1rem;
     overflow: hidden;
-    background: #fff;
+    background: var(--color-superficie);
     box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--color-borde-sutil);
 }
 
 /* Modo "lateral": <panel-asistente> se monta como hijo real de section[role=main] en
@@ -45,7 +45,7 @@ panel-asistente {
     overflow: hidden;
     white-space: nowrap;
     flex-shrink: 0;
-    background: #fff;
+    background: var(--color-superficie);
     box-shadow: -12px 0 32px rgba(15, 23, 42, 0.12);
     border-left: 1px solid transparent;
     transition: width 0.25s ease-in-out;
@@ -54,7 +54,7 @@ panel-asistente {
 panel-asistente.activo {
     width: min(24rem, 100vw);
     white-space: normal;
-    border-left-color: #e5e7eb;
+    border-left-color: var(--color-borde-sutil);
 }
 
 /* En móvil, el panel como "flex item" que empuja el contenido (igual que

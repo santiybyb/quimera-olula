@@ -53,13 +53,24 @@ export const DetallePedidoCompra = ({
             cerrarDetalle={() => emitir("pedido_deseleccionado", null, true)}
         >
             <div className="DetallePedidoCompra">
-                <dl>
-                    <dt>{t("pedido_compra.codigo")}</dt>
-                    <dd>{ctx.pedido.codigo}</dd>
-                    <dt>{t("pedido_compra.proveedor")}</dt>
-                    <dd>{ctx.pedido.proveedor}</dd>
-                    <dt>{t("pedido_compra.fecha")}</dt>
-                    <dd>{ctx.pedido.fecha.toLocaleDateString()}</dd>
+                <dl className="DetallePedidoCompra__datos">
+                    <div>
+                        <dt>{t("pedido_compra.codigo")}</dt>
+                        <dd>{ctx.pedido.codigo}</dd>
+                    </div>
+                    <div>
+                        <dt>{t("pedido_compra.fecha")}</dt>
+                        <dd>{ctx.pedido.fecha.toLocaleDateString()}</dd>
+                    </div>
+                    <div className="DetallePedidoCompra__proveedor">
+                        <dt>
+                            {t("pedido_compra.proveedor")}
+                            {ctx.pedido.proveedorId && (
+                                <span className="DetallePedidoCompra__codigo-proveedor">{ctx.pedido.proveedorId}</span>
+                            )}
+                        </dt>
+                        <dd>{ctx.pedido.proveedor}</dd>
+                    </div>
                 </dl>
 
                 <div className="botones maestro-botones">

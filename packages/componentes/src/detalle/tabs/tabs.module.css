@@ -81,7 +81,7 @@
 }
 
 .tabHeaderSlider::-webkit-scrollbar-thumb {
-    background: var(--gris-5);
+    background: var(--color-borde-fuerte);
     border-radius: 3px;
 }
 
@@ -151,10 +151,10 @@
     }
 
     .active {
-        background: var(--color-primario-texto) !important;
-        border-color: var(--color-primario-texto) !important;
+        background: var(--color-primario-solido) !important;
+        border-color: var(--color-primario-solido) !important;
         border-bottom-width: var(--tamaño-borde-s) !important;
-        color: var(--blanco) !important;
+        color: var(--color-texto-sobre-color) !important;
         font-weight: var(--grosor-letra-6) !important;
     }
 }

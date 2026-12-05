@@ -8,7 +8,7 @@ export const Perfil = () => {
       <h2>{t("usuario.perfilDeUsuario")}</h2>
       <section style={{ marginTop: "2rem" }}>
         <h3>{t("usuario.passkeys")}</h3>
-        <p style={{ marginBottom: "1rem", color: "var(--color-texto-secundario, #666)" }}>
+        <p style={{ marginBottom: "1rem", color: "var(--color-texto-secundario)" }}>
           {t("usuario.registraUnaPasskey")}
         </p>
         <BotonRegistrarPasskey />

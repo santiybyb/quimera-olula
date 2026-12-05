@@ -13,13 +13,13 @@
 .recibir-tabla th,
 .recibir-tabla td {
     padding: 0.4rem 0.6rem;
-    border-bottom: 1px solid var(--color-borde, #ddd);
+    border-bottom: 1px solid var(--color-borde-sutil);
     text-align: left;
 }
 
 .recibir-tabla th {
     font-weight: var(--grosor-letra-5);
-    background: var(--color-fondo-cabecera, #f5f5f5);
+    background: var(--color-head-tabla);
 }
 
 .recibir-cantidad {
@@ -28,18 +28,18 @@
 }
 
 .recibir-faltan {
-    color: var(--color-error, #d32f2f);
+    color: var(--color-error);
     font-weight: 600;
 }
 
 .recibir-sobran {
-    color: var(--color-aviso, #f9a825);
+    color: var(--color-advertencia);
     font-weight: 600;
 }
 
 .recibir-lote td {
     font-size: 0.85rem;
-    color: var(--color-texto-secundario, #666);
+    color: var(--color-texto-secundario);
     padding-top: 0.1rem;
     padding-bottom: 0.1rem;
     border-bottom: none;
@@ -47,6 +47,45 @@
 
 .recibir-lote-label {
     padding-left: 1.5rem !important;
+}
+
+/* Paso 1: la línea (por recibir / recibida) y, debajo, sus lotes. */
+.recibir-recibida {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espaciado-xs);
+}
+
+.recibir-suma {
+    font-weight: var(--grosor-letra-5);
+}
+
+.recibir-diferencia {
+    font-size: var(--tamaño-letra-xs);
+}
+
+.recibir-tabla tr.recibir-fila-lote td {
+    border-bottom: none;
+    vertical-align: bottom;
+}
+
+.recibir-tabla tr.recibir-fila-lote td.recibir-celda-lote {
+    padding-left: var(--espaciado-l);
+}
+
+.recibir-caducidad-registrada {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaciado-xxs);
+}
+
+.recibir-caducidad-registrada small {
+    font-size: var(--tamaño-letra-xs);
+    color: var(--color-texto-secundario);
+}
+
+.recibir-tabla .recibir-acciones {
+    white-space: nowrap;
 }
 
 .recibir-botones-palet {
@@ -121,6 +160,41 @@
         gap: var(--espaciado-xs);
     }
 
+    /* Paso 1, fila 1: por recibir y recibida, una junto a otra. */
+    .recibir-tabla tr.recibir-fila-linea .recibir-recibida {
+        justify-content: flex-start;
+    }
+
+    /* Paso 1, fila de lote: lote (+ caducidad si es nuevo) + cantidad + botones; lo que no
+       cabe pasa a la fila siguiente. */
+    .recibir-tabla tr.recibir-fila-lote {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: var(--espaciado-s);
+        margin-left: var(--espaciado-s);
+        padding: var(--espaciado-s) 0 var(--espaciado-s) var(--espaciado-m);
+        border-top: 1px dashed var(--color-borde-sutil);
+        border-left: 2px solid var(--color-borde-sutil);
+    }
+
+    .recibir-tabla tr.recibir-fila-lote td.recibir-celda-lote {
+        flex: 2 1 9rem;
+        padding-left: 0;
+    }
+
+    .recibir-tabla tr.recibir-fila-lote td.recibir-caducidad {
+        flex: 1 1 8rem;
+    }
+
+    .recibir-tabla tr.recibir-fila-lote td.recibir-cantidad-lote {
+        flex: 1 1 5rem;
+    }
+
+    .recibir-tabla tr.recibir-fila-lote td.recibir-acciones {
+        flex: 0 0 auto;
+    }
+
     /* Los controles caben en media columna y no desbordan */
     .recibir-tabla td > * {
         min-width: 0;
@@ -129,7 +203,7 @@
 
     /* Objetivos táctiles cómodos (+, -, palés, paletizado) */
     .recibir-tabla quimera-boton button {
-        min-height: 2.5rem;
-        min-width: 2.5rem;
+        min-height: 2.75rem;
+        min-width: 2.75rem;
     }
 }

@@ -8,5 +8,5 @@
 
 .MaestroApiKeys .explicacion,
 .MaestroApiKeys .vacio {
-    color: var(--color-texto-secundario, #666);
+    color: var(--color-texto-secundario);
 }

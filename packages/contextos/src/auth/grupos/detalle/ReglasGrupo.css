@@ -7,17 +7,17 @@
     .AccionesReglas button {
         padding: 0.5rem 1rem;
         font-size: var(--tamaño-letra-m);
-        border: 1px solid var(--blanco);
+        border: 1px solid var(--color-superficie);
         cursor: pointer;
     }
 
     .AccionesReglas button:hover {
-        background-color: var(--gris-2);
+        background-color: var(--color-superficie-hover);
         transition: background-color 0.2s ease;
     }
 
     .AccionesReglas button:active {
-        background-color: var(--gris-3);
+        background-color: var(--color-borde-sutil);
         transition: background-color 0.2s ease;
     }
 

@@ -81,9 +81,9 @@ export const EjemploSeleccionCalendario = () => {
         <div style={{ 
           marginBottom: '20px', 
           padding: '15px', 
-          backgroundColor: seleccionActual.esValida ? '#e8f5e8' : '#ffe8e8',
+          backgroundColor: seleccionActual.esValida ? 'var(--color-exito-suave)' : 'var(--color-error-suave)',
           borderRadius: '8px',
-          border: `1px solid ${seleccionActual.esValida ? '#4caf50' : '#f44336'}`
+          border: `1px solid ${seleccionActual.esValida ? 'var(--color-exito)' : 'var(--color-error)'}`
         }}>
           <h4>🎯 Selección Actual</h4>
           <p><strong>Tipo:</strong> {seleccionActual.tipo}</p>
@@ -95,7 +95,7 @@ export const EjemploSeleccionCalendario = () => {
             <p><strong>Rango:</strong> {seleccionActual.fechaInicio.toLocaleDateString('es-ES')} - {seleccionActual.fechaFin.toLocaleDateString('es-ES')}</p>
           )}
           <p><strong>Estado:</strong> 
-            <span style={{ color: seleccionActual.esValida ? '#4caf50' : '#f44336' }}>
+            <span style={{ color: seleccionActual.esValida ? 'var(--color-exito-texto)' : 'var(--color-error-texto)' }}>
               {seleccionActual.esValida ? ' ✓ Válida' : ` ✗ ${seleccionActual.error || 'Inválida'}`}
             </span>
           </p>
@@ -103,7 +103,7 @@ export const EjemploSeleccionCalendario = () => {
       )}
 
       {/* Casos de uso empresariales */}
-      <div style={{ marginBottom: '20px', fontSize: '0.9rem', color: '#666' }}>
+      <div style={{ marginBottom: '20px', fontSize: '0.9rem', color: 'var(--color-texto-secundario)' }}>
         <strong>💼 Casos de uso empresariales:</strong>
         <ul style={{ marginTop: '5px', paddingLeft: '20px' }}>
           <li><strong>Simple:</strong> Seleccionar fecha de reunión, cita, evento puntual</li>
@@ -132,7 +132,7 @@ export const EjemploSeleccionCalendario = () => {
         renderDato={(evento) => (
           <div style={{ 
             backgroundColor: '#3a86ff', 
-            color: 'white', 
+            color: 'var(--color-texto-sobre-color)', 
             padding: '2px 4px', 
             borderRadius: '3px',
             fontSize: '0.8rem',
@@ -144,7 +144,7 @@ export const EjemploSeleccionCalendario = () => {
       />
 
       {/* Instrucciones */}
-      <div style={{ marginTop: '20px', fontSize: '0.9rem', color: '#666' }}>
+      <div style={{ marginTop: '20px', fontSize: '0.9rem', color: 'var(--color-texto-secundario)' }}>
         <h4>📖 Instrucciones:</h4>
         <ul>
           <li><strong>Simple:</strong> Haz clic en un día para seleccionarlo</li>

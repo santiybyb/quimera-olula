@@ -103,7 +103,7 @@ export const Login = () => {
           <OlvideMiContrasena />
         </div>
 
-        <div style={{ textAlign: "center", margin: "1rem 0", color: "var(--color-texto-secundario, #666)" }}>
+        <div style={{ textAlign: "center", margin: "1rem 0", color: "var(--color-texto-secundario)" }}>
           {t("login.oContinuaCon")}
         </div>
         <BotonLoginPasskey />

@@ -144,15 +144,15 @@ export const EjemploModosMúltiples = () => {
         {/* Modo actual */}
         <div style={{ 
           padding: '15px', 
-          backgroundColor: '#e8f5e8',
+          backgroundColor: 'var(--color-exito-suave)',
           borderRadius: '8px',
-          border: '1px solid #c3e6c3'
+          border: '1px solid var(--color-borde-sutil)'
         }}>
           <h4>📅 Modo Actual</h4>
           <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#27ae60' }}>
             {modoActual.charAt(0).toUpperCase() + modoActual.slice(1)}
           </div>
-          <div style={{ fontSize: '0.9rem', marginTop: '5px', color: '#666' }}>
+          <div style={{ fontSize: '0.9rem', marginTop: '5px', color: 'var(--color-texto-secundario)' }}>
             {estadísticas.rangoActual}
           </div>
         </div>
@@ -160,13 +160,13 @@ export const EjemploModosMúltiples = () => {
         {/* Estadísticas de eventos */}
         <div style={{ 
           padding: '15px', 
-          backgroundColor: '#fff3cd',
+          backgroundColor: 'var(--color-advertencia-suave)',
           borderRadius: '8px',
-          border: '1px solid #ffeaa7'
+          border: '1px solid var(--color-borde-sutil)'
         }}>
           <h4>📊 Estadísticas</h4>
           <div>Total de eventos: <strong>{eventos.length}</strong></div>
-          <div style={{ fontSize: '0.9rem', marginTop: '5px', color: '#666' }}>
+          <div style={{ fontSize: '0.9rem', marginTop: '5px', color: 'var(--color-texto-secundario)' }}>
             Por categoría:
             <div style={{ display: 'flex', gap: '10px', marginTop: '5px', flexWrap: 'wrap' }}>
               {Object.keys(colorPorCategoría).map(cat => (
@@ -181,9 +181,9 @@ export const EjemploModosMúltiples = () => {
         {/* Último cambio */}
         <div style={{ 
           padding: '15px', 
-          backgroundColor: '#f8f9fa',
+          backgroundColor: 'var(--color-superficie-elevada)',
           borderRadius: '8px',
-          border: '1px solid #dee2e6'
+          border: '1px solid var(--color-borde-sutil)'
         }}>
           <h4>🕐 Último Cambio</h4>
           <div style={{ fontSize: '0.9rem', fontFamily: 'monospace' }}>
@@ -237,7 +237,7 @@ export const EjemploModosMúltiples = () => {
         renderDato={(evento) => (
           <div style={{ 
             backgroundColor: colorPorCategoría[evento.categoria],
-            color: 'white', 
+            color: 'var(--color-texto-sobre-color)', 
             padding: '4px 6px', 
             borderRadius: '4px',
             fontSize: '0.75rem',
@@ -270,7 +270,7 @@ export const EjemploModosMúltiples = () => {
       />
 
       {/* Guía de uso */}
-      <div style={{ marginTop: '30px', padding: '20px', backgroundColor: '#f8f9fa', borderRadius: '8px' }}>
+      <div style={{ marginTop: '30px', padding: '20px', backgroundColor: 'var(--color-superficie-elevada)', borderRadius: '8px' }}>
         <h4>📖 Guía de Modos de Vista</h4>
         
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px', marginTop: '15px' }}>
@@ -305,7 +305,7 @@ export const EjemploModosMúltiples = () => {
           </div>
         </div>
 
-        <div style={{ marginTop: '15px', padding: '10px', backgroundColor: '#d1ecf1', borderRadius: '4px', fontSize: '0.9rem' }}>
+        <div style={{ marginTop: '15px', padding: '10px', backgroundColor: 'var(--color-info-suave)', borderRadius: '4px', fontSize: '0.9rem' }}>
           <strong>💡 Consejo:</strong> Usa las teclas <kbd>M</kbd>, <kbd>S</kbd> y <kbd>A</kbd> para cambiar rápidamente entre modos, 
           o haz clic en los botones de la cabecera del calendario.
         </div>

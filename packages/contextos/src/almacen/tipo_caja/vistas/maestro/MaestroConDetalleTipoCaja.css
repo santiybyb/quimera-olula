@@ -14,5 +14,5 @@
 
 .tarjeta-tipo-caja-sku {
     font-size: 0.85em;
-    color: var(--color-texto-secundario, #666);
+    color: var(--color-texto-secundario);
 }

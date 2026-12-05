@@ -1,0 +1,28 @@
+.TabGeneral {
+    quimera-input[nombre="titulo"] {
+        grid-column: span 9;
+    }
+
+    quimera-select[nombre="prioridad"] {
+        grid-column: span 3;
+    }
+
+    quimera-date[nombre="fecha"],
+    quimera-date[nombre="fechaFin"] {
+        grid-column: span 3;
+    }
+
+    quimera-input[nombre="horaInicio"],
+    quimera-input[nombre="horaFin"] {
+        grid-column: span 3;
+    }
+
+    quimera-checkbox[nombre="variosDias"] {
+        grid-column: span 3;
+        align-self: end;
+    }
+
+    quimera-textarea[nombre="descripcion"] {
+        grid-column: span 12;
+    }
+}

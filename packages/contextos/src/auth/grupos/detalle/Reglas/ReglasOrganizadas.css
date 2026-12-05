@@ -9,7 +9,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 0.5rem 0;
-            border-top: 1px solid var(--gris-5);
+            border-top: 1px solid var(--color-borde-fuerte);
             padding-left: 1rem;
 
             &.subRegla {
@@ -46,11 +46,11 @@
 
     .categoria-reglas {
         margin: 1rem 0;
-        border-bottom: 1px solid var(--gris-5);
+        border-bottom: 1px solid var(--color-borde-fuerte);
     }
 
     .categoria-item:nth-child(odd) {
-        background-color: var(--color-deshabilitado);
+        background-color: light-dark(var(--gris-3), var(--gris-oscuro-elevada));
     }
 
     .categoria-item:nth-child(even) {

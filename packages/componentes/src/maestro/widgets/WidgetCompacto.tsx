@@ -63,7 +63,9 @@ const Anillo = ({ puntos, total }: { puntos: PuntoWidget[]; total: number }) => 
               cy="21"
               r="15.915"
               fill="none"
-              stroke={p.clave === "__otros" ? "#c5cbd0" : COLORES_SERIE[i % COLORES_SERIE.length]}
+              stroke={COLORES_SERIE[i % COLORES_SERIE.length]}
+              // «Otros» es neutro y sigue al tema (en style, para que resuelva la variable)
+              style={p.clave === "__otros" ? { stroke: "var(--color-borde-fuerte)" } : undefined}
               strokeWidth="7"
               strokeDasharray={`${fraccion} ${100 - fraccion}`}
               strokeDashoffset={25 - acumulado}

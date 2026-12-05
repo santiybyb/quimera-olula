@@ -111,7 +111,7 @@
 }
 
 .Prospeccion .lista-clientes li.seleccionado .icono {
-    color: var(--blanco, #fff);
+    color: var(--color-texto-sobre-color);
     background: var(--color-primario);
 }
 

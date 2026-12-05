@@ -78,9 +78,9 @@ export const EjemploNavegacionTeclado = () => {
         {/* Última acción */}
         <div style={{ 
           padding: '15px', 
-          backgroundColor: '#f8f9fa',
+          backgroundColor: 'var(--color-superficie-elevada)',
           borderRadius: '8px',
-          border: '1px solid #dee2e6'
+          border: '1px solid var(--color-borde-sutil)'
         }}>
           <h4>🎯 Última Acción</h4>
           <p style={{ margin: 0, fontFamily: 'monospace', fontSize: '0.9rem' }}>
@@ -91,20 +91,20 @@ export const EjemploNavegacionTeclado = () => {
         {/* Atajos disponibles */}
         <div style={{ 
           padding: '15px', 
-          backgroundColor: '#e8f4fd',
+          backgroundColor: 'var(--color-info-suave)',
           borderRadius: '8px',
-          border: '1px solid #bee5eb'
+          border: '1px solid var(--color-borde-sutil)'
         }}>
           <h4>⌨️ Atajos Configurados</h4>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '5px', fontSize: '0.85rem' }}>
-            <span><kbd style={{ backgroundColor: '#fff', padding: '2px 6px', borderRadius: '3px', border: '1px solid #ccc' }}>H</kbd> Ir a Hoy</span>
-            <span><kbd style={{ backgroundColor: '#fff', padding: '2px 6px', borderRadius: '3px', border: '1px solid #ccc' }}>M</kbd> Vista Mes</span>
-            <span><kbd style={{ backgroundColor: '#fff', padding: '2px 6px', borderRadius: '3px', border: '1px solid #ccc' }}>S</kbd> Vista Semana</span>
-            <span><kbd style={{ backgroundColor: '#fff', padding: '2px 6px', borderRadius: '3px', border: '1px solid #ccc' }}>A</kbd> Vista Año</span>
-            <span><kbd style={{ backgroundColor: '#fff', padding: '2px 6px', borderRadius: '3px', border: '1px solid #ccc' }}>R</kbd> Reportes</span>
-            <span><kbd style={{ backgroundColor: '#fff', padding: '2px 6px', borderRadius: '3px', border: '1px solid #ccc' }}>B</kbd> Buscar</span>
-            <span><kbd style={{ backgroundColor: '#fff', padding: '2px 6px', borderRadius: '3px', border: '1px solid #ccc' }}>C</kbd> Config</span>
-            <span><kbd style={{ backgroundColor: '#fff', padding: '2px 6px', borderRadius: '3px', border: '1px solid #ccc' }}>←→</kbd> Navegar</span>
+            <span><kbd style={{ backgroundColor: 'var(--color-superficie)', padding: '2px 6px', borderRadius: '3px', border: '1px solid var(--color-borde-fuerte)' }}>H</kbd> Ir a Hoy</span>
+            <span><kbd style={{ backgroundColor: 'var(--color-superficie)', padding: '2px 6px', borderRadius: '3px', border: '1px solid var(--color-borde-fuerte)' }}>M</kbd> Vista Mes</span>
+            <span><kbd style={{ backgroundColor: 'var(--color-superficie)', padding: '2px 6px', borderRadius: '3px', border: '1px solid var(--color-borde-fuerte)' }}>S</kbd> Vista Semana</span>
+            <span><kbd style={{ backgroundColor: 'var(--color-superficie)', padding: '2px 6px', borderRadius: '3px', border: '1px solid var(--color-borde-fuerte)' }}>A</kbd> Vista Año</span>
+            <span><kbd style={{ backgroundColor: 'var(--color-superficie)', padding: '2px 6px', borderRadius: '3px', border: '1px solid var(--color-borde-fuerte)' }}>R</kbd> Reportes</span>
+            <span><kbd style={{ backgroundColor: 'var(--color-superficie)', padding: '2px 6px', borderRadius: '3px', border: '1px solid var(--color-borde-fuerte)' }}>B</kbd> Buscar</span>
+            <span><kbd style={{ backgroundColor: 'var(--color-superficie)', padding: '2px 6px', borderRadius: '3px', border: '1px solid var(--color-borde-fuerte)' }}>C</kbd> Config</span>
+            <span><kbd style={{ backgroundColor: 'var(--color-superficie)', padding: '2px 6px', borderRadius: '3px', border: '1px solid var(--color-borde-fuerte)' }}>←→</kbd> Navegar</span>
           </div>
         </div>
       </div>
@@ -124,7 +124,7 @@ export const EjemploNavegacionTeclado = () => {
                   width: '40px', 
                   textAlign: 'center', 
                   padding: '4px',
-                  border: '1px solid #ccc',
+                  border: '1px solid var(--color-borde-fuerte)',
                   borderRadius: '4px'
                 }}
                 maxLength={1}
@@ -135,7 +135,7 @@ export const EjemploNavegacionTeclado = () => {
       </div>
 
       {/* Casos de uso empresariales */}
-      <div style={{ marginBottom: '20px', fontSize: '0.9rem', color: '#666' }}>
+      <div style={{ marginBottom: '20px', fontSize: '0.9rem', color: 'var(--color-texto-secundario)' }}>
         <strong>🏢 Casos de uso empresariales:</strong>
         <ul style={{ marginTop: '5px', paddingLeft: '20px' }}>
           <li><strong>Navegación rápida:</strong> Usuarios power pueden navegar sin ratón</li>
@@ -167,7 +167,7 @@ export const EjemploNavegacionTeclado = () => {
           return (
             <div style={{ 
               backgroundColor: colorPorTipo[tarea.tipo],
-              color: 'white', 
+              color: 'var(--color-texto-sobre-color)', 
               padding: '3px 6px', 
               borderRadius: '4px',
               fontSize: '0.8rem',
@@ -184,7 +184,7 @@ export const EjemploNavegacionTeclado = () => {
       />
 
       {/* Instrucciones detalladas */}
-      <div style={{ marginTop: '30px', padding: '20px', backgroundColor: '#f8f9fa', borderRadius: '8px' }}>
+      <div style={{ marginTop: '30px', padding: '20px', backgroundColor: 'var(--color-superficie-elevada)', borderRadius: '8px' }}>
         <h4>📖 Instrucciones de Navegación por Teclado</h4>
         
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px', marginTop: '15px' }}>
@@ -209,7 +209,7 @@ export const EjemploNavegacionTeclado = () => {
           </div>
         </div>
 
-        <div style={{ marginTop: '15px', padding: '10px', backgroundColor: '#d4edda', borderRadius: '4px', fontSize: '0.9rem' }}>
+        <div style={{ marginTop: '15px', padding: '10px', backgroundColor: 'var(--color-exito-suave)', borderRadius: '4px', fontSize: '0.9rem' }}>
           <strong>💡 Consejo:</strong> Este calendario mantiene el foco y permite navegación completa por teclado, 
           ideal para aplicaciones empresariales donde la eficiencia y accesibilidad son críticas.
         </div>

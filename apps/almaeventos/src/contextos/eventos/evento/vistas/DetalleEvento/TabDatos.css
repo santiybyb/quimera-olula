@@ -264,7 +264,7 @@
         grid-template-columns: 1fr 1fr;
         gap: 1rem 0.5rem;
         padding: 1rem 0;
-        border-top: 1px solid var(--gris-3);
+        border-top: 1px solid var(--color-borde-sutil);
         height: auto;
     }
 
@@ -289,6 +289,6 @@
         order: 3;
         margin-top: 1rem;
         padding-top: 1rem;
-        border-top: 1px solid var(--gris-3);
+        border-top: 1px solid var(--color-borde-sutil);
     }
 }

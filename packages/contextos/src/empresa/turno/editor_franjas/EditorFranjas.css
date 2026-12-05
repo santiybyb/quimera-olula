@@ -1,0 +1,94 @@
+.EditorFranjas {
+    display: grid;
+    gap: var(--espaciado-s);
+
+    .EditorFranjas-dia {
+        display: grid;
+        grid-template-columns: 7rem minmax(0, 1fr) auto;
+        align-items: start;
+        gap: var(--espaciado-m);
+        padding-bottom: var(--espaciado-s);
+        border-bottom: var(--tamaño-borde-s) solid var(--color-borde-sutil);
+    }
+
+    .EditorFranjas-nombre-dia {
+        font-weight: var(--grosor-letra-6);
+        color: var(--color-texto-primario);
+        /* Alinea con el texto de los controles de hora (altura de control + borde) */
+        line-height: var(--altura-control);
+    }
+
+    .EditorFranjas-franjas {
+        display: grid;
+        gap: var(--espaciado-xs);
+    }
+
+    .EditorFranjas-franja {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--espaciado-s);
+    }
+
+    .EditorFranjas-vacio {
+        color: var(--color-texto-secundario);
+        line-height: var(--altura-control);
+    }
+
+    /* Mismo aspecto que los campos de formulario (subrayado en reposo, recuadro al enfocar) */
+    .EditorFranjas-franja input[type="time"] {
+        font: inherit;
+        font-size: var(--tamaño-letra-m);
+        color: var(--color-texto-primario);
+        background-color: transparent;
+        min-height: var(--altura-control);
+        padding: var(--espaciado-xxs);
+        border: var(--tamaño-borde-s) solid transparent;
+        border-bottom-color: var(--color-borde-sutil);
+        border-radius: 0;
+        outline: 0;
+        transition: background-color var(--transicion-rapida),
+            border-color var(--transicion-rapida);
+    }
+
+    .EditorFranjas-franja input[type="time"]:focus-visible {
+        background-color: var(--color-fondo-focus);
+        border-color: var(--color-borde-focus);
+        border-radius: var(--redondeo-borde-xs);
+    }
+
+    .EditorFranjas-franja input[type="time"]:disabled {
+        color: var(--color-texto-deshabilitado);
+    }
+
+    /* Marca "+1": acaba al día siguiente */
+    .EditorFranjas-siguiente {
+        font-size: var(--tamaño-letra-xs);
+        font-weight: var(--grosor-letra-6);
+        color: var(--color-texto-primario);
+        padding: 0 var(--espaciado-s);
+        border: var(--tamaño-borde-s) solid var(--color-borde-fuerte);
+        border-radius: var(--redondeo-borde-xs);
+        background: var(--color-superficie-sunken);
+    }
+
+    .EditorFranjas-error {
+        color: var(--color-error-texto);
+        font-size: var(--tamaño-letra-s);
+    }
+}
+
+@media (max-width: 768px) {
+    .EditorFranjas .EditorFranjas-dia {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--espaciado-xs);
+    }
+
+    .EditorFranjas .EditorFranjas-nombre-dia {
+        line-height: var(--altura-linea-normal);
+    }
+
+    .EditorFranjas .EditorFranjas-dia > quimera-boton {
+        justify-self: start;
+    }
+}

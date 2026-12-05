@@ -43,8 +43,8 @@
 }
 
 .metricas-tabla-contenedor {
-    background: var(--color-fondo, #fff);
-    border: 1px solid var(--color-borde, #e0e0e0);
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde-sutil);
     border-radius: 8px;
     padding: 1rem;
     overflow-x: auto;
@@ -59,14 +59,14 @@
 .metricas-tabla th {
     text-align: left;
     padding: 0.75rem 1rem;
-    border-bottom: 2px solid var(--color-borde, #e0e0e0);
+    border-bottom: 2px solid var(--color-borde-sutil);
     font-weight: var(--grosor-letra-5);
     white-space: nowrap;
 }
 
 .metricas-tabla td {
     padding: 0.75rem 1rem;
-    border-bottom: 1px solid var(--color-borde, #e0e0e0);
+    border-bottom: 1px solid var(--color-borde-sutil);
 }
 
 .metricas-tabla tr:last-child td {
@@ -74,7 +74,7 @@
 }
 
 .metricas-tabla tbody tr:hover {
-    background: var(--gris-1, #f5f5f5);
+    background: var(--color-superficie-hover);
 }
 
 .metrica-badge {
@@ -88,18 +88,18 @@
 }
 
 .metrica-badge[data-estado="bueno"] {
-    background: var(--verde-1, #e8f5e9);
-    color: var(--verde-7, #2e7d32);
+    background: var(--color-exito-suave);
+    color: var(--color-exito-texto);
 }
 
 .metrica-badge[data-estado="aceptable"] {
-    background: var(--amarillo-1, #fff8e1);
-    color: var(--amarillo-7, #f57f17);
+    background: var(--color-advertencia-suave);
+    color: var(--color-advertencia-texto);
 }
 
 .metrica-badge[data-estado="malo"] {
-    background: var(--rojo-1, #ffebee);
-    color: var(--rojo-7, #c62828);
+    background: var(--color-error-suave);
+    color: var(--color-error-texto);
 }
 
 .metricas-cargando {
@@ -107,7 +107,7 @@
     align-items: center;
     justify-content: center;
     height: 200px;
-    color: var(--color-texto-secundario, #888);
+    color: var(--color-texto-secundario);
 }
 
 .metricas-sin-acceso {
@@ -117,16 +117,16 @@
     justify-content: center;
     height: 100%;
     gap: 1rem;
-    color: var(--color-texto-secundario, #888);
+    color: var(--color-texto-secundario);
 }
 
 .metricas-sin-acceso h2 {
     font-size: 1.3rem;
-    color: var(--color-texto, #333);
+    color: var(--color-texto-primario);
 }
 
 .metrica-descripcion {
     font-size: 0.75rem;
-    color: var(--color-texto-secundario, #888);
+    color: var(--color-texto-secundario);
     margin-top: 0.15rem;
 }

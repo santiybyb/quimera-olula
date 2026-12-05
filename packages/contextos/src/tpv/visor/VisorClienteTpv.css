@@ -14,8 +14,8 @@
     z-index: 1000;
     box-sizing: border-box;
     padding: var(--visor-espacio);
-    background: var(--color-fondo, #fff);
-    color: var(--color-texto-primario, inherit);
+    background: var(--color-fondo);
+    color: var(--color-texto-primario);
     font-size: var(--visor-texto);
     overflow: hidden;
 
@@ -79,7 +79,7 @@
     .lineas {
         min-height: 0;
         overflow-y: auto;
-        border: 1px solid var(--color-borde, #d4d4d8);
+        border: 1px solid var(--color-borde-sutil);
         background: var(--color-superficie, transparent);
         border-radius: 8px;
 
@@ -93,7 +93,7 @@
             grid-template-columns: minmax(0, 1fr) auto;
             column-gap: var(--visor-espacio);
             padding: calc(var(--visor-espacio) * 0.75) var(--visor-espacio);
-            border-bottom: 1px solid var(--color-borde-sutil, #e4e4e7);
+            border-bottom: 1px solid var(--color-borde-sutil);
         }
 
         li:last-child {
@@ -139,7 +139,7 @@
     .cobro {
         padding: var(--visor-espacio);
         border-radius: 8px;
-        background: var(--color-superficie-sunken, rgba(127, 127, 127, 0.08));
+        background: var(--color-superficie-sunken);
     }
 
     .totales .etiqueta {
@@ -205,13 +205,14 @@
             width: min(100%, 52vh);
             height: auto;
             aspect-ratio: 1;
+            /* El QR necesita fondo blanco para leerse, también en modo oscuro */
             background: #fff;
             border-radius: 8px;
         }
     }
 
     .test {
-        color: var(--color-advertencia, #b45309);
+        color: var(--color-advertencia-texto);
     }
 
     /* Vertical o estrecho: artículos arriba, resumen fijo abajo. */

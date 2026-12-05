@@ -29,19 +29,19 @@
     }
 
     quimera-input[deshabilitado] input {
-        background-color: var(--gris-0);
+        background-color: var(--color-superficie-elevada);
         color: var(--color-texto-secundario);
-        border-bottom-color: var(--gris-2);
+        border-bottom-color: var(--color-borde-tabla);
         border-radius: var(--redondeo-borde-xs);
-        box-shadow: inset 0 0 0 1px var(--gris-1);
+        box-shadow: inset 0 0 0 1px var(--color-superficie-hover);
     }
 
     quimera-select[deshabilitado] select {
-        background-color: var(--gris-0);
+        background-color: var(--color-superficie-elevada);
         color: var(--color-texto-secundario);
-        border-bottom-color: var(--gris-2);
+        border-bottom-color: var(--color-borde-tabla);
         border-radius: var(--redondeo-borde-xs);
-        box-shadow: inset 0 0 0 1px var(--gris-1);
+        box-shadow: inset 0 0 0 1px var(--color-superficie-hover);
     }
 
     quimera-input[deshabilitado] .etiqueta,

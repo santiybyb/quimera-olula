@@ -15,6 +15,7 @@
     img {
         max-width: 100%;
         height: auto;
+        /* El QR necesita fondo blanco para leerse, también en modo oscuro */
         background: #fff;
         border-radius: 8px;
     }

@@ -1,12 +1,12 @@
 .TabVistaPreviaPlan {
     .tarjeta-plan-previa {
         max-width: 360px;
-        border: 1px solid var(--color-borde, #e0e0e0);
+        border: 1px solid var(--color-borde-sutil);
         border-radius: 8px;
         padding: 16px;
         margin-bottom: 16px;
     }
-    .tarjeta-plan-previa.destacado { border-color: var(--color-primario, #2563eb); border-width: 2px; }
+    .tarjeta-plan-previa.destacado { border-color: var(--color-primario); border-width: 2px; }
     .tarjeta-plan-cabecera { display: flex; align-items: center; gap: 8px; }
     .tarjeta-plan-cabecera h3 { margin: 0; }
     .tarjeta-plan-descripcion { opacity: 0.8; }

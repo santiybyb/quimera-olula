@@ -196,7 +196,7 @@ quimera-autocompletar {
         select,
         textarea {
             background-color: var(--color-deshabilitado);
-            color: var(--negro);
+            color: var(--color-texto-primario);
             border-color: transparent;
             border-radius: var(--redondeo-borde-xs);
         }

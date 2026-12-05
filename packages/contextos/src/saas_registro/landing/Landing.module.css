@@ -111,7 +111,7 @@
 
     .botonSecundario {
         border-color: color-mix(in srgb, #ffffff 55%, transparent);
-        color: #ffffff;
+        color: var(--color-texto-sobre-color);
     }
 
     .nota {
@@ -182,7 +182,7 @@
 .botonPrimario {
     background: var(--color-primario);
     border: 1px solid var(--color-primario);
-    color: var(--blanco);
+    color: var(--color-texto-sobre-color);
 }
 
 .botonSecundario {
@@ -239,7 +239,9 @@
    final del taller a medida en el verde de la presentación. */
 .camino {
     --camino-tinta: color-mix(in srgb, var(--mg-4) 45%, #0e1517);
-    --camino-suave: color-mix(in srgb, var(--mg-6) 30%, var(--color-superficie));
+    /* Tinta como texto: en oscuro el verde casi negro no se lee sobre la superficie. */
+    --camino-tinta-texto: light-dark(var(--camino-tinta), var(--mg-6));
+    --camino-suave: light-dark(color-mix(in srgb, var(--mg-6) 30%, var(--color-superficie)), color-mix(in srgb, var(--mg-4) 16%, var(--color-superficie)));
 
     h2 {
         max-width: 44rem;
@@ -298,7 +300,7 @@
     margin-bottom: var(--espaciado-s);
     border-radius: 50%;
     background: var(--camino-tinta);
-    color: #ffffff;
+    color: var(--color-texto-sobre-color);
     box-shadow: 0 0 0 6px var(--color-fondo), 0 10px 24px -10px rgb(0 0 0 / 0.45);
 }
 
@@ -307,7 +309,7 @@
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--mg-4);
+    color: var(--color-primario-oscuro);
 }
 
 .paso .pasoLema {
@@ -394,7 +396,7 @@
         height: 0.75rem;
         border-radius: 50%;
         background: var(--color-superficie);
-        border: 2px solid var(--mg-4);
+        border: 2px solid var(--color-primario);
         box-sizing: border-box;
     }
 
@@ -403,7 +405,7 @@
     }
 
     li:last-child::before {
-        background: var(--mg-4);
+        background: var(--color-primario);
     }
 }
 
@@ -413,7 +415,7 @@
     gap: var(--espaciado-xs);
     margin-bottom: var(--espaciado-m);
     font-weight: 700;
-    color: var(--camino-tinta);
+    color: var(--camino-tinta-texto);
 }
 
 /* Banda del taller a medida: mismo verde oscuro que la presentación. */
@@ -584,7 +586,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: #ffffff;
+    color: var(--color-texto-sobre-color);
     background: color-mix(in srgb, var(--mg-4) 70%, #0e1517);
     padding: var(--espaciado-xs) var(--espaciado-m);
     border-radius: 999px;
@@ -726,7 +728,7 @@
     font-size: var(--tamaño-letra-s);
 
     a {
-        color: #ffffff !important;
+        color: var(--color-texto-sobre-color) !important;
     }
 
     .pieContenido {

@@ -4,7 +4,7 @@
         align-items: center;
         gap: 12px;
         padding: 8px 0;
-        border-bottom: 1px solid var(--color-borde, #e0e0e0);
+        border-bottom: 1px solid var(--color-borde-sutil);
     }
     .modulo-info { flex: 1; }
     .modulo-nombre { font-weight: 600; }

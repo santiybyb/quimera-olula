@@ -4,7 +4,8 @@
     flex-grow: 0;
     /* background-color: var(--color-texto-primario); */
     font-size: 1.5rem;
-    color: var(--color-fondo);
+    /* La cabecera es oscura en ambos temas (--color-fondo-header): sus blancos
+       translúcidos y el verde mg-6 de los enlaces valen para los dos. */
     height: var(--alto-header);
     width: 100%;
     color: #E0E0E0;
@@ -40,7 +41,7 @@
     height: 100%;
 
     quimera-icono {
-        fill: var(--blanco);
+        fill: var(--color-texto-menu);
     }
 }
 
@@ -60,7 +61,7 @@
     border: none;
     border-radius: 9999px;
     background: transparent;
-    color: var(--blanco);
+    color: var(--color-texto-menu);
     opacity: 0.7;
     cursor: pointer;
 
@@ -84,7 +85,7 @@
     cursor: pointer;
 
     quimera-icono {
-        fill: var(--blanco);
+        fill: var(--color-texto-menu);
     }
 }
 
@@ -134,11 +135,11 @@
 
     &:hover {
         background: rgba(255, 255, 255, 0.18);
-        color: var(--blanco);
+        color: var(--color-texto-menu);
     }
 
     &:focus-visible {
-        outline: 2px solid var(--blanco);
+        outline: 2px solid var(--color-texto-menu);
         outline-offset: 2px;
     }
 

@@ -1,7 +1,7 @@
 /* Orbe flotante del modo voz — abajo al centro, por encima de todo (también del
    botón flotante del asistente, que está en la esquina). */
 .asistente-voz {
-    --voz-color: var(--color-primario, #2563eb);
+    --voz-color: var(--color-primario);
     position: fixed;
     left: 50%;
     bottom: 1.25rem;
@@ -72,7 +72,7 @@
     width: 100%;
     height: 100%;
     border-radius: inherit;
-    color: #fff;
+    color: var(--color-texto-sobre-color);
     background: radial-gradient(circle at 30% 30%,
             color-mix(in srgb, var(--voz-color) 60%, #fff),
             var(--voz-color) 70%);
@@ -135,7 +135,7 @@
 }
 
 .asistente-voz--error {
-    --voz-color: #dc2626;
+    --voz-color: var(--color-error);
 }
 
 .asistente-voz__girando {
@@ -153,6 +153,8 @@
     border-radius: 1rem;
     background: rgba(15, 23, 42, 0.92);
     color: #f8fafc;
+    /* Burbuja oscura en ambos temas; en oscuro un borde la separa del fondo */
+    border: 1px solid light-dark(transparent, var(--color-borde-fuerte));
     box-shadow: 0 12px 32px rgba(15, 23, 42, 0.3);
     backdrop-filter: blur(6px);
     animation: asistente-voz-aparecer 160ms ease-out;

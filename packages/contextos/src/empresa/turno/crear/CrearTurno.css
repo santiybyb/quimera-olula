@@ -1,0 +1,22 @@
+.CrearTurno {
+
+    quimera-input[nombre="descripcion"] {
+        grid-column: span 7;
+    }
+
+    quimera-select[nombre="empresaId"] {
+        grid-column: span 5;
+    }
+
+    /* Mismo respiro que deja el formulario antes de los botones */
+    .EditorFranjas {
+        margin-bottom: var(--espaciado-l);
+    }
+}
+
+/* Escritorio: el editor de franjas necesita más ancho que un alta normal */
+@media (min-width: 1025px) {
+    quimera-modal[nombre="crearTurno"] dialog {
+        width: 640px;
+    }
+}

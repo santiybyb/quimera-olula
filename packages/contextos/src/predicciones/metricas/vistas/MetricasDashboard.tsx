@@ -181,7 +181,7 @@ export const MetricasDashboard = () => {
     if (!puede(REGLA)) {
         return (
             <div className="metricas-sin-acceso">
-                <QIcono nombre="candado" tamaño="xl" color="var(--gris-5, #999)" />
+                <QIcono nombre="candado" tamaño="xl" color="var(--color-texto-deshabilitado)" />
                 <h2>{t("metricas.accesoRestringido")}</h2>
                 <p>{t("metricas.sinPermisos")}</p>
             </div>

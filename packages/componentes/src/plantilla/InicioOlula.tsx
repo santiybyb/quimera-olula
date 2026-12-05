@@ -33,7 +33,7 @@ export const InicioOlula = () => {
       {/* <FondoInicio /> */}
       {visible && (
         <div className={`intro-overlay${saliendo ? " intro-overlay--saliendo" : ""}`}>
-          <OlulaIntro color="#1a1714" className="" style={{}} />
+          <OlulaIntro color="currentColor" className="" style={{}} />
         </div>
       )}
     </>

@@ -26,3 +26,81 @@
     height: 4rem;
     font-size: var(--tamaño-letra-l);
 }
+.q-avatar.xxs {
+    width: 1rem;
+    height: 1rem;
+    font-size: 0.4375rem;
+}
+
+.q-avatar.xs {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 0.625rem;
+}
+
+.q-avatar.xl {
+    width: 7rem;
+    height: 7rem;
+    font-size: 2.5rem;
+}
+
+.q-avatar[data-forma="cuadrado"] {
+    border-radius: 21%;
+}
+
+.q-avatar[data-imagen] {
+    overflow: hidden;
+    background: var(--color-superficie-elevada);
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+/* Claro: fondo del tono 1, letra del 9. Oscuro: tinte del 7 sobre la superficie, letra del 1 (AA). */
+.q-avatar[data-tono] {
+    background-color: var(--avatar-fondo);
+    color: var(--avatar-texto);
+}
+
+.q-avatar[data-tono="azul"] {
+    --avatar-fondo: light-dark(var(--azul-1), color-mix(in srgb, var(--azul-7) 40%, var(--gris-oscuro-superficie)));
+    --avatar-texto: light-dark(var(--azul-9), var(--azul-1));
+}
+
+.q-avatar[data-tono="verde_azulado"] {
+    --avatar-fondo: light-dark(var(--verde-azulado-1), color-mix(in srgb, var(--verde-azulado-7) 40%, var(--gris-oscuro-superficie)));
+    --avatar-texto: light-dark(var(--verde-azulado-9), var(--verde-azulado-1));
+}
+
+.q-avatar[data-tono="violeta"] {
+    --avatar-fondo: light-dark(var(--violeta-1), color-mix(in srgb, var(--violeta-7) 40%, var(--gris-oscuro-superficie)));
+    --avatar-texto: light-dark(var(--violeta-9), var(--violeta-1));
+}
+
+.q-avatar[data-tono="rosa"] {
+    --avatar-fondo: light-dark(var(--rosa-1), color-mix(in srgb, var(--rosa-7) 40%, var(--gris-oscuro-superficie)));
+    --avatar-texto: light-dark(var(--rosa-9), var(--rosa-1));
+}
+
+.q-avatar[data-tono="indigo"] {
+    --avatar-fondo: light-dark(var(--indigo-1), color-mix(in srgb, var(--indigo-7) 40%, var(--gris-oscuro-superficie)));
+    --avatar-texto: light-dark(var(--indigo-9), var(--indigo-1));
+}
+
+.q-avatar[data-tono="cian"] {
+    --avatar-fondo: light-dark(var(--cyan-1), color-mix(in srgb, var(--cyan-7) 40%, var(--gris-oscuro-superficie)));
+    --avatar-texto: light-dark(var(--cyan-9), var(--cyan-1));
+}
+
+.q-avatar[data-tono="olula"] {
+    --avatar-fondo: color-mix(in oklab, var(--color-primario) 22%, var(--color-superficie));
+    --avatar-texto: var(--color-primario-texto);
+}
+
+.q-avatar[data-tono="gris"] {
+    --avatar-fondo: light-dark(var(--gris-2), var(--gris-oscuro-hover));
+    --avatar-texto: light-dark(var(--gris-8), var(--gris-2));
+}

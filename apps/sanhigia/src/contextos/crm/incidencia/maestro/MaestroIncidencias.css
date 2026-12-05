@@ -1,6 +1,6 @@
 .q-avatar {
     &.nueva {
-        background-color: var(--rosa-4);
+        background-color: light-dark(var(--rosa-4), color-mix(in srgb, var(--rosa-7) 35%, transparent));
     }
 
     &.pendiente,
@@ -9,7 +9,7 @@
     }
 
     &.asignada {
-        background-color: var(--azul-4);
+        background-color: light-dark(var(--azul-4), color-mix(in srgb, var(--azul-7) 35%, transparent));
     }
 
     &.rechazada {
