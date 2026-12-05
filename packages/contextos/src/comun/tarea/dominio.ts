@@ -89,6 +89,13 @@ export const fechaCorta = (fecha: string): string => {
     return `${d}/${m}/${a}`;
 };
 
+/** Fecha y hora de un instante ISO (`2026-12-10T10:20:00` → `10/12/2026 10:20`). */
+export const fechaHoraCorta = (instante: string): string => {
+    if (!instante) return "";
+    const hora = instante.slice(11, 16);
+    return hora ? `${fechaCorta(instante)} ${hora}` : fechaCorta(instante);
+};
+
 /** La fecha de la tarea como se lee en la lista: un día, un periodo y la hora si la hay. */
 export const textoFechaTarea = (tarea: Pick<Tarea, "fecha" | "fechaFin" | "horaInicio" | "horaFin">): string => {
     if (!tarea.fecha) return "";

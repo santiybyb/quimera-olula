@@ -116,5 +116,16 @@
             border-left-color: var(--color-error);
             color: var(--color-error-texto);
         }
+
+        /* Hecha: queda en su fecha prevista, tachada y sin color de prioridad. */
+        &[data-hecha] {
+            border-left-color: var(--color-borde-fuerte);
+            background: transparent;
+
+            a {
+                color: var(--color-texto-secundario);
+                text-decoration: line-through;
+            }
+        }
     }
 }

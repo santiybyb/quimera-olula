@@ -40,6 +40,8 @@ export interface Tarea extends Entidad {
     vinculoDescripcion: string;
     creadaPor: string;
     creadaEn: string;
+    iniciadaPor: string;
+    iniciadaEn: string;
     hechaPor: string;
     hechaEn: string;
 }

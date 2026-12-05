@@ -57,6 +57,7 @@ export const queryPendientes = (filtro: FiltroPendientes = {}): string => {
     if (filtro.desde) params.set("desde", filtro.desde);
     if (filtro.hasta) params.set("hasta", filtro.hasta);
     if (filtro.origenes && filtro.origenes.length > 0) params.set("origen", filtro.origenes.join(","));
+    if (filtro.conHechas) params.set("con_hechas", "true");
     const q = params.toString();
     return q ? `?${q}` : "";
 };

@@ -34,7 +34,7 @@ export const Agenda = ({ componente }: { componente: ComponenteDashboard }) => {
   const [ancla, setAncla] = useState(hoy);
 
   const { desde, hasta } = rangoAgenda(vista, ancla);
-  const { datos, cargando, error } = usePendientes({ desde, hasta });
+  const { datos, cargando, error } = usePendientes({ desde, hasta, conHechas: true });
   const festivos = useFestivos(componente.opciones.calendario_id, desde, hasta);
   const dias = useMemo(() => diasDelRango(desde, hasta), [desde, hasta]);
 
@@ -132,6 +132,7 @@ export const Agenda = ({ componente }: { componente: ComponenteDashboard }) => {
                       key={p.id}
                       className="agenda-pendiente"
                       data-vencido={estaVencido(p, hoy) || undefined}
+                      data-hecha={p.estado === "hecha" || undefined}
                       data-prioridad={p.prioridad}
                       title={p.titulo}
                     >

@@ -1,4 +1,4 @@
-export type EstadoPendiente = "pendiente" | "en_curso";
+export type EstadoPendiente = "pendiente" | "en_curso" | "hecha";
 
 export type PrioridadPendiente = "baja" | "normal" | "alta";
 
@@ -51,6 +51,8 @@ export type FiltroPendientes = {
     desde?: string;
     hasta?: string;
     origenes?: string[];
+    /** Con rango, también los ya hechos (la agenda los pinta tachados en su fecha prevista). */
+    conHechas?: boolean;
 };
 
 export type GetPendientes = (filtro?: FiltroPendientes) => Promise<RespuestaPendientes>;

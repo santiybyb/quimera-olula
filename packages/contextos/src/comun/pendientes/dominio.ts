@@ -89,6 +89,7 @@ export const moverAncla = (vista: VistaAgenda, ancla: string, sentido: -1 | 1): 
  * `hoy` es YYYY-MM-DD.
  */
 export const estaVencido = (pendiente: Pendiente, hoy: string): boolean => {
+    if (pendiente.estado === "hecha") return false;
     const limite = fechaDe(pendiente.fechaFin ?? pendiente.fecha);
     return limite !== null && limite < hoy;
 };

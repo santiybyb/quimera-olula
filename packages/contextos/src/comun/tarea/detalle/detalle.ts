@@ -45,6 +45,8 @@ export const tareaInicial = (): Tarea => ({
     vinculoDescripcion: '',
     creadaPor: '',
     creadaEn: '',
+    iniciadaPor: '',
+    iniciadaEn: '',
     hechaPor: '',
     hechaEn: '',
 });

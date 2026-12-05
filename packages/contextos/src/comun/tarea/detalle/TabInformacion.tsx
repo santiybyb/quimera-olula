@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { enlaceVinculo } from "../../pendientes/dominio.ts";
 import { useTComun } from "../../i18n/index.ts";
 import { Tarea } from "../diseño.js";
-import { fechaCorta } from "../dominio.js";
+import { fechaCorta, fechaHoraCorta } from "../dominio.js";
 import "./TabInformacion.css";
 
 /** Datos de solo lectura: el vínculo (con enlace si el usuario puede abrirlo) y quién la creó y cerró. */
@@ -29,10 +29,16 @@ export const TabInformacion = ({ tarea }: { tarea: Tarea }) => {
                 </dd>
                 <dt>{t("tarea.creadaPor")}</dt>
                 <dd>{tarea.creadaPor} · {fechaCorta(tarea.creadaEn)}</dd>
+                {tarea.iniciadaPor && (
+                    <>
+                        <dt>{t("tarea.iniciadaPor")}</dt>
+                        <dd>{tarea.iniciadaPor} · {fechaHoraCorta(tarea.iniciadaEn)}</dd>
+                    </>
+                )}
                 {tarea.hechaPor && (
                     <>
                         <dt>{t("tarea.hechaPor")}</dt>
-                        <dd>{tarea.hechaPor} · {fechaCorta(tarea.hechaEn)}</dd>
+                        <dd>{tarea.hechaPor} · {fechaHoraCorta(tarea.hechaEn)}</dd>
                     </>
                 )}
             </dl>

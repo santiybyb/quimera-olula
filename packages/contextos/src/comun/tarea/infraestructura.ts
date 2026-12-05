@@ -36,6 +36,8 @@ interface TareaApi {
     vinculo: { recurso: string; id: string; descripcion: string | null } | null;
     creada_por: string;
     creada_en: string;
+    iniciada_por: string | null;
+    iniciada_en: string | null;
     hecha_por: string | null;
     hecha_en: string | null;
 }
@@ -74,6 +76,8 @@ export const tareaDesdeApi = (api: TareaApi): Tarea => ({
     vinculoDescripcion: api.vinculo?.descripcion ?? "",
     creadaPor: api.creada_por,
     creadaEn: api.creada_en,
+    iniciadaPor: api.iniciada_por ?? "",
+    iniciadaEn: api.iniciada_en ?? "",
     hechaPor: api.hecha_por ?? "",
     hechaEn: api.hecha_en ?? "",
 });

@@ -21,13 +21,13 @@ export const usePendientes = (filtro: FiltroPendientes = {}): Estado<RespuestaPe
         cargando: true,
         error: null,
     });
-    const { desde, hasta } = filtro;
+    const { desde, hasta, conHechas } = filtro;
     const origenes = (filtro.origenes ?? []).join(",");
 
     useEffect(() => {
         let cancelado = false;
         setEstado((previo) => ({ ...previo, cargando: true, error: null }));
-        getPendientes({ desde, hasta, origenes: origenes ? origenes.split(",") : undefined })
+        getPendientes({ desde, hasta, conHechas, origenes: origenes ? origenes.split(",") : undefined })
             .then((datos) => {
                 if (!cancelado) setEstado({ datos, cargando: false, error: null });
             })
@@ -37,7 +37,7 @@ export const usePendientes = (filtro: FiltroPendientes = {}): Estado<RespuestaPe
         return () => {
             cancelado = true;
         };
-    }, [desde, hasta, origenes]);
+    }, [desde, hasta, conHechas, origenes]);
 
     return estado;
 };

@@ -14,6 +14,11 @@
         grid-column: span 3;
     }
 
+    quimera-checkbox[nombre="variosDias"] {
+        grid-column: span 3;
+        align-self: end;
+    }
+
     quimera-textarea[nombre="descripcion"] {
         grid-column: span 12;
     }

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { accionesPermitidas, filtroEnLista, valoresEnLista, fechaCorta, fechaIso, textoFechaTarea, validarFechaFinTarea, validarHoraFinTarea, validarPeriodoTarea } from "./dominio.ts";
+import { accionesPermitidas, fechaHoraCorta, filtroEnLista, valoresEnLista, fechaCorta, fechaIso, textoFechaTarea, validarFechaFinTarea, validarHoraFinTarea, validarPeriodoTarea } from "./dominio.ts";
 
 describe("tarea: acciones según el estado", () => {
     test("pendiente: todo salvo reabrir (y reclamar si no es de grupo)", () => {
@@ -80,5 +80,11 @@ describe("tarea: fechas del formulario", () => {
         expect(filtroEnLista("estado")(undefined)).toBeNull();
         expect(valoresEnLista("estado")([["estado", "in", "PENDIENTE,HECHA"]] as never)).toEqual(["PENDIENTE", "HECHA"]);
         expect(valoresEnLista("prioridad")([["estado", "in", ["ALTA"]]] as never)).toEqual([]);
+    });
+
+    test("fecha y hora de un instante", () => {
+        expect(fechaHoraCorta("2026-12-10T10:20:31.123")).toBe("10/12/2026 10:20");
+        expect(fechaHoraCorta("2026-12-10")).toBe("10/12/2026");
+        expect(fechaHoraCorta("")).toBe("");
     });
 });

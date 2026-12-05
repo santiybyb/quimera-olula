@@ -1,5 +1,4 @@
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
-import { QDate } from "@olula/componentes/atomos/qdate.tsx";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
 import { QSelect } from "@olula/componentes/atomos/qselect.tsx";
 import { QTextArea } from "@olula/componentes/atomos/qtextarea.tsx";
@@ -13,6 +12,7 @@ import { useTComun } from "../../i18n/index.ts";
 import { VinculoTarea } from "../diseño.js";
 import { prioridadesTarea } from "../dominio.js";
 import { postTarea } from "../infraestructura.js";
+import { CamposPeriodoTarea } from "../periodo/CamposPeriodoTarea.tsx";
 import "./CrearTarea.css";
 import { metaNuevaTarea, nuevaTareaVacia } from "./crear.js";
 
@@ -30,7 +30,8 @@ export const CrearTarea = ({
 }) => {
     const t = useTComun();
 
-    const { modelo, uiProps, valido } = useModelo(metaNuevaTarea, nuevaTareaVacia);
+    const form = useModelo(metaNuevaTarea, nuevaTareaVacia);
+    const { modelo, uiProps, valido } = form;
 
     const crear_ = useCallback(
         async () => {
@@ -72,10 +73,7 @@ export const CrearTarea = ({
                             descripcion: t(`tarea.prioridades.${p}`),
                         }))}
                     />
-                    <QDate label={t("tarea.fecha")} {...uiProps("fecha")} />
-                    <QInput label={t("tarea.horaInicio")} {...uiProps("horaInicio")} />
-                    <QDate label={t("tarea.fechaFin")} {...uiProps("fechaFin")} />
-                    <QInput label={t("tarea.horaFin")} {...uiProps("horaFin")} />
+                    <CamposPeriodoTarea form={form} />
                     <QTextArea label={t("tarea.descripcion")} {...uiProps("descripcion")} />
                 </quimera-formulario>
 

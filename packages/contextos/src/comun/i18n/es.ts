@@ -152,6 +152,8 @@ export const es = {
         vinculo: "Vinculada a",
         sinVinculo: "Sin vínculo",
         creadaPor: "Creada por",
+        iniciadaPor: "Empezada por",
+        variosDias: "Varios días",
         hechaPor: "Cerrada por",
         estados: { PENDIENTE: "Pendiente", EN_CURSO: "En curso", HECHA: "Hecha", CANCELADA: "Cancelada" },
         prioridades: { BAJA: "Baja", NORMAL: "Normal", ALTA: "Alta" },

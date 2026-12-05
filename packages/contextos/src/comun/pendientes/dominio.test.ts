@@ -43,6 +43,10 @@ describe("pendientes: vencimiento", () => {
         expect(estaVencido(pendiente({ fecha: "2026-12-05" }), "2026-12-04")).toBe(false);
     });
 
+    test("una hecha nunca está vencida", () => {
+        expect(estaVencido(pendiente({ fecha: "2026-12-03", estado: "hecha" }), "2026-12-04")).toBe(false);
+    });
+
     test("un periodo en curso no está vencido hasta que acaba", () => {
         expect(estaVencido(pendiente({ fecha: "2026-12-01", fechaFin: "2026-12-06" }), "2026-12-04")).toBe(false);
         expect(estaVencido(pendiente({ fecha: "2026-12-01", fechaFin: "2026-12-03" }), "2026-12-04")).toBe(true);
