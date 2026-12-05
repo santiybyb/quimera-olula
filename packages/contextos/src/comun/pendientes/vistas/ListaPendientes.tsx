@@ -1,4 +1,7 @@
+import { AvatarResponsable } from "#/auth/avatar/AvatarResponsable.tsx";
 import { Link } from "react-router";
+import { EtiquetaEstadoTarea, IconoPrioridadTarea } from "../../tarea/etiquetas/EtiquetasTarea.tsx";
+import { prioridadTareaDePendiente, prioridadVisible } from "../../tarea/dominio.ts";
 import { useTComun } from "../../i18n/index.ts";
 import { FuentePendientes, Pendiente } from "../diseño.ts";
 import {
@@ -34,6 +37,12 @@ export const FilaPendiente = ({ pendiente, hoy }: { pendiente: Pendiente; hoy: s
             data-vencido={vencido || undefined}
             data-prioridad={pendiente.prioridad}
         >
+            <AvatarResponsable
+                tipo={pendiente.responsable.tipo}
+                id={pendiente.responsable.id}
+                tamaño="sm"
+            />
+            <div className="fila-pendiente-contenido">
             <span className="fila-pendiente-titulo">
                 {ruta ? <Link to={ruta}>{pendiente.titulo}</Link> : pendiente.titulo}
             </span>
@@ -43,19 +52,18 @@ export const FilaPendiente = ({ pendiente, hoy }: { pendiente: Pendiente; hoy: s
                         {vencido ? `${t("pendientes.vencido")} · ${fecha}` : fecha}
                     </span>
                 )}
-                {pendiente.prioridad !== "normal" && (
-                    <span className="fila-pendiente-prioridad" data-prioridad={pendiente.prioridad}>
-                        {t(`pendientes.prioridades.${pendiente.prioridad}`)}
-                    </span>
+                {prioridadVisible(prioridadTareaDePendiente(pendiente.prioridad), true) && (
+                    <IconoPrioridadTarea
+                        prioridad={prioridadTareaDePendiente(pendiente.prioridad)}
+                        etiqueta={t(`pendientes.prioridades.${pendiente.prioridad}`)}
+                    />
                 )}
                 {esDeGrupo(pendiente) && (
                     <span className="fila-pendiente-grupo" title={pendiente.responsable.id}>
                         {t("pendientes.deGrupo", { grupo: pendiente.responsable.id })}
                     </span>
                 )}
-                {pendiente.estado === "en_curso" && (
-                    <span className="fila-pendiente-estado">{t("pendientes.enCurso")}</span>
-                )}
+                {pendiente.estado === "en_curso" && <EtiquetaEstadoTarea estado="EN_CURSO" />}
                 {enlace &&
                     (enlace.habilitado && enlace.ruta ? (
                         <Link className="fila-pendiente-vinculo" to={enlace.ruta}>
@@ -71,6 +79,7 @@ export const FilaPendiente = ({ pendiente, hoy }: { pendiente: Pendiente; hoy: s
                         </span>
                     ))}
             </span>
+            </div>
         </li>
     );
 };

@@ -1,5 +1,6 @@
 import { ClausulaFiltro } from "@olula/lib/diseño.ts";
 import { tComun } from "../i18n/index.ts";
+import { TonoEstado } from "../diseño.ts";
 import { AmbitoTarea, EstadoTarea, PrioridadTarea, Tarea, TipoResponsableTarea } from "./diseño.ts";
 
 export const ambitosTarea: AmbitoTarea[] = ["para_mi", "creadas_por_mi", "todas"];
@@ -150,3 +151,38 @@ export const validarPeriodoTarea = (periodo: PeriodoTarea): string | true => {
     const fecha = validarFechaFinTarea(periodo);
     return fecha === true ? validarHoraFinTarea(periodo) : fecha;
 };
+
+/**
+ * Vencida: abierta y con la fecha (o la de fin, si es un periodo) ya pasada. `hoy` es YYYY-MM-DD.
+ * «Vencida» no es un estado: se marca en la fecha.
+ */
+export const tareaVencida = (
+    tarea: Pick<Tarea, "estado" | "fecha" | "fechaFin">,
+    hoy: string,
+): boolean => {
+    if (!esAbierta(tarea)) return false;
+    const limite = (tarea.fechaFin || tarea.fecha || "").slice(0, 10);
+    return limite !== "" && limite < hoy;
+};
+
+/** La prioridad normal es la de por defecto: en listas y widgets no se pinta, solo en la ficha. */
+export const prioridadVisible = (prioridad: PrioridadTarea, enLista: boolean): boolean =>
+    !(enLista && prioridad === "NORMAL");
+
+/** Tono de la píldora de estado; la cancelada es la neutra pero solo con contorno. */
+export const tonoEstadoTarea = (estado: EstadoTarea): { tono: TonoEstado; contorno: boolean } => {
+    switch (estado) {
+        case "EN_CURSO": return { tono: "parcial", contorno: false };
+        case "HECHA": return { tono: "completado", contorno: false };
+        case "CANCELADA": return { tono: "borrador", contorno: true };
+        default: return { tono: "borrador", contorno: false };
+    }
+};
+
+/** Del estado de un pendiente (minúsculas) al de la tarea. */
+export const estadoTareaDePendiente = (estado: string): EstadoTarea =>
+    estado === "en_curso" ? "EN_CURSO" : estado === "hecha" ? "HECHA" : "PENDIENTE";
+
+/** De la prioridad de un pendiente (minúsculas) a la de la tarea. */
+export const prioridadTareaDePendiente = (prioridad: string): PrioridadTarea =>
+    prioridad === "alta" ? "ALTA" : prioridad === "baja" ? "BAJA" : "NORMAL";

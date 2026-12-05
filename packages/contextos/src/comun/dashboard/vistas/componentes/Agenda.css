@@ -97,12 +97,24 @@
     }
 
     .agenda-pendiente {
+        display: flex;
+        align-items: center;
+        gap: var(--espaciado-xs);
         overflow: hidden;
-        text-overflow: ellipsis;
         white-space: nowrap;
         padding: 0 var(--espaciado-xxs);
         border-left: 3px solid var(--color-primario);
         background: var(--color-superficie-elevada);
+
+        .agenda-pendiente-texto {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .q-avatar {
+            flex: none;
+        }
 
         a {
             color: var(--color-texto-primario);

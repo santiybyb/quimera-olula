@@ -1,0 +1,126 @@
+.EditorAvatar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaciado-m);
+
+    .editor-avatar-cuerpo {
+        display: flex;
+        gap: var(--espaciado-l);
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .editor-avatar-vista {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--espaciado-s);
+        font-size: var(--tamaño-letra-xs);
+        color: var(--color-texto-secundario);
+    }
+
+    .editor-avatar-controles {
+        display: flex;
+        flex-direction: column;
+        gap: var(--espaciado-m);
+        flex: 1;
+        min-width: 16rem;
+    }
+
+    .editor-avatar-grupo {
+        display: flex;
+        flex-direction: column;
+        gap: var(--espaciado-s);
+
+        > span,
+        > label {
+            font-weight: var(--grosor-letra-6);
+            font-size: var(--tamaño-letra-s);
+        }
+
+        small {
+            color: var(--color-texto-secundario);
+            font-size: var(--tamaño-letra-xs);
+        }
+    }
+
+    .editor-avatar-botones,
+    .editor-avatar-colores,
+    .editor-avatar-previa {
+        display: flex;
+        gap: var(--espaciado-s);
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .editor-avatar-previa {
+        padding-top: var(--espaciado-m);
+        border-top: 1px dashed var(--color-borde-sutil);
+        gap: var(--espaciado-l);
+
+        span.fila {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--espaciado-s);
+            font-size: var(--tamaño-letra-s);
+        }
+    }
+
+    .editor-avatar-color {
+        inline-size: 2rem;
+        block-size: 2rem;
+        padding: 0;
+        border-radius: 50%;
+        border: 1px solid var(--color-borde-fuerte);
+        cursor: pointer;
+        background: var(--avatar-fondo);
+
+        &[aria-pressed="true"] {
+            border: 2px solid var(--color-texto-primario);
+        }
+    }
+
+    .editor-avatar-auto {
+        min-block-size: 2rem;
+        padding: 0 var(--espaciado-m);
+        border-radius: 999px;
+        border: 1px solid var(--color-borde-fuerte);
+        background: var(--color-superficie);
+        color: var(--color-texto-primario);
+        font-weight: var(--grosor-letra-6);
+        font-size: var(--tamaño-letra-xs);
+        cursor: pointer;
+
+        &[aria-pressed="true"] {
+            border: 2px solid var(--color-texto-primario);
+        }
+    }
+
+    .editor-avatar-color:focus-visible,
+    .editor-avatar-auto:focus-visible {
+        outline: 2px solid var(--color-primario);
+        outline-offset: 2px;
+    }
+
+    .editor-avatar-iniciales {
+        inline-size: 4.5rem;
+        text-transform: uppercase;
+        padding: var(--espaciado-s);
+        border: 1px solid var(--color-borde-fuerte);
+        border-radius: var(--redondeo-borde-s, 6px);
+        font: inherit;
+    }
+
+    .editor-avatar-fichero {
+        display: none;
+    }
+}
+/* Los tonos reutilizan las variables del avatar para el fondo de las muestras. */
+.EditorAvatar .editor-avatar-color[data-tono="azul"] { --avatar-fondo: var(--azul-1); }
+.EditorAvatar .editor-avatar-color[data-tono="verde_azulado"] { --avatar-fondo: var(--verde-azulado-1); }
+.EditorAvatar .editor-avatar-color[data-tono="violeta"] { --avatar-fondo: var(--violeta-1); }
+.EditorAvatar .editor-avatar-color[data-tono="rosa"] { --avatar-fondo: var(--rosa-1); }
+.EditorAvatar .editor-avatar-color[data-tono="indigo"] { --avatar-fondo: var(--indigo-1); }
+.EditorAvatar .editor-avatar-color[data-tono="cian"] { --avatar-fondo: var(--cyan-1); }
+.EditorAvatar .editor-avatar-color[data-tono="olula"] { --avatar-fondo: color-mix(in oklab, var(--color-primario) 22%, var(--color-superficie)); }
+.EditorAvatar .editor-avatar-color[data-tono="gris"] { --avatar-fondo: var(--gris-2); }

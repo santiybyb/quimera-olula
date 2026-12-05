@@ -18,8 +18,11 @@ import { DetalleTarea } from "../detalle/DetalleTarea.js";
 import { Tarea } from "../diseño.js";
 import {
     ambitoPorDefecto, ambitosTarea, filtroEnLista, opcionesEstadoTarea, opcionesPrioridadTarea,
-    ordenTareasDefecto, textoFechaTarea, valoresEnLista,
+    ordenTareasDefecto, tareaVencida, textoFechaTarea, valoresEnLista,
 } from "../dominio.js";
+import { ResponsableTarea } from "../etiquetas/ResponsableTarea.tsx";
+import { EtiquetaEstadoTarea, EtiquetaPrioridadTarea, FechaTarea } from "../etiquetas/EtiquetasTarea.tsx";
+import { hoyISO } from "../../pendientes/dominio.ts";
 import "./MaestroConDetalleTarea.css";
 import { getMaquina } from "./maquina.js";
 
@@ -29,22 +32,22 @@ const metaTablaTarea: MetaTabla<Tarea> = [
     {
         id: "estado",
         get cabecera() { return tComun("tarea.estado"); },
-        render: (t: Tarea) => tComun(`tarea.estados.${t.estado}`),
+        render: (t: Tarea) => <EtiquetaEstadoTarea estado={t.estado} />,
     },
     {
         id: "prioridad",
         get cabecera() { return tComun("tarea.prioridad"); },
-        render: (t: Tarea) => tComun(`tarea.prioridades.${t.prioridad}`),
+        render: (t: Tarea) => <EtiquetaPrioridadTarea prioridad={t.prioridad} enLista />,
     },
     {
         id: "responsable_nombre",
         get cabecera() { return tComun("tarea.responsable"); },
-        render: (t: Tarea) => t.responsableNombre,
+        render: (t: Tarea) => <ResponsableTarea tarea={t} />,
     },
     {
         id: "fecha",
         get cabecera() { return tComun("tarea.fecha"); },
-        render: (t: Tarea) => textoFechaTarea(t),
+        render: (t: Tarea) => <FechaTarea texto={textoFechaTarea(t)} vencida={tareaVencida(t, hoyISO())} />,
     },
     {
         id: "vinculo_descripcion",
@@ -160,8 +163,10 @@ const TarjetaTarea = (tarea: Tarea) => {
         <div className="tarjeta-tarea" key={tarea.id}>
             <div className="tarjeta-tarea-titulo">{tarea.titulo}</div>
             <div className="tarjeta-tarea-estado">
-                {tComun(`tarea.estados.${tarea.estado}`)} · {tarea.responsableNombre}
-                {tarea.fecha ? ` · ${textoFechaTarea(tarea)}` : ""}
+                <EtiquetaEstadoTarea estado={tarea.estado} />
+                <EtiquetaPrioridadTarea prioridad={tarea.prioridad} enLista soloIcono />
+                <ResponsableTarea tarea={tarea} />
+                <FechaTarea texto={textoFechaTarea(tarea)} vencida={tareaVencida(tarea, hoyISO())} />
             </div>
         </div>
     );

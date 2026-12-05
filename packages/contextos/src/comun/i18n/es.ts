@@ -156,6 +156,8 @@ export const es = {
         variosDias: "Varios días",
         hechaPor: "Cerrada por",
         estados: { PENDIENTE: "Pendiente", EN_CURSO: "En curso", HECHA: "Hecha", CANCELADA: "Cancelada" },
+        vencida: "Vencida",
+        cualquieraDelGrupo: "cualquiera del grupo",
         prioridades: { BAJA: "Baja", NORMAL: "Normal", ALTA: "Alta" },
         tiposResponsable: { USUARIO: "Usuario", GRUPO: "Grupo" },
         tipoResponsable: "Asignar a",

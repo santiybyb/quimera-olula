@@ -157,6 +157,8 @@ export const en: Traduccion<typeof es> = {
         variosDias: "Several days",
         hechaPor: "Closed by",
         estados: { PENDIENTE: "Pending", EN_CURSO: "In progress", HECHA: "Done", CANCELADA: "Cancelled" },
+        vencida: "Overdue",
+        cualquieraDelGrupo: "anyone in the group",
         prioridades: { BAJA: "Low", NORMAL: "Normal", ALTA: "High" },
         tiposResponsable: { USUARIO: "User", GRUPO: "Group" },
         tipoResponsable: "Assign to",

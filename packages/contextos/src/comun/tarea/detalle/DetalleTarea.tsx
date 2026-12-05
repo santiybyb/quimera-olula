@@ -9,7 +9,10 @@ import { useTComun } from "../../i18n/index.ts";
 import { AsignarTarea } from "../asignar/AsignarTarea.js";
 import { BorrarTarea } from "../borrar/BorrarTarea.js";
 import { Tarea } from "../diseño.js";
-import { accionesPermitidas } from "../dominio.js";
+import { accionesPermitidas, tareaVencida, textoFechaTarea } from "../dominio.js";
+import { EtiquetaEstadoTarea, EtiquetaPrioridadTarea, FechaTarea } from "../etiquetas/EtiquetasTarea.tsx";
+import { ResponsableTarea } from "../etiquetas/ResponsableTarea.tsx";
+import { hoyISO } from "../../pendientes/dominio.ts";
 import { contextoDetalleTareaInicial, guardarTarea, metaTarea } from "./detalle.js";
 import "./DetalleTarea.css";
 import { getMaquina } from "./maquina.js";
@@ -76,8 +79,11 @@ export const DetalleTarea = ({
         >
             <div className="DetalleTarea">
                 <p className="estado-tarea">
-                    {t(`tarea.estados.${tarea.estado}`)} · {t("tarea.responsable")}: {tarea.responsableNombre}
-                    {tarea.responsableTipo === "GRUPO" ? ` (${t("tarea.tiposResponsable.GRUPO")})` : ""}
+                    <EtiquetaEstadoTarea estado={tarea.estado} />
+                    <EtiquetaPrioridadTarea prioridad={tarea.prioridad} />
+                    <span>{t("tarea.responsable")}:</span>
+                    <ResponsableTarea tarea={tarea} tamaño="sm" />
+                    <FechaTarea texto={textoFechaTarea(tarea)} vencida={tareaVencida(tarea, hoyISO())} />
                 </p>
                 <div className="maestro-botones">
                     <QuimeraAcciones acciones={accionesTarea} vertical />

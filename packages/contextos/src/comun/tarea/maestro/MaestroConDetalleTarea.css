@@ -11,7 +11,12 @@
     }
 
     .tarjeta-tarea-estado {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--espaciado-s);
         font-size: var(--tamaño-letra-s);
         color: var(--color-texto-secundario);
     }
+
 }

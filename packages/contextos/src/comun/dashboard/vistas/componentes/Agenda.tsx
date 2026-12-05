@@ -1,3 +1,4 @@
+import { AvatarResponsable } from "#/auth/avatar/AvatarResponsable.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { localeActual } from "@olula/lib/i18n/i18n.ts";
 import { useMemo, useState } from "react";
@@ -136,7 +137,16 @@ export const Agenda = ({ componente }: { componente: ComponenteDashboard }) => {
                       data-prioridad={p.prioridad}
                       title={p.titulo}
                     >
-                      {ruta ? <Link to={ruta}>{texto}</Link> : texto}
+                      <AvatarResponsable
+                        tipo={p.responsable.tipo}
+                        id={p.responsable.id}
+                        nombre={p.responsable.id}
+                        tamaño="xxs"
+                        decorativo
+                      />
+                      <span className="agenda-pendiente-texto">
+                        {ruta ? <Link to={ruta}>{texto}</Link> : texto}
+                      </span>
                     </span>
                   );
                 })}

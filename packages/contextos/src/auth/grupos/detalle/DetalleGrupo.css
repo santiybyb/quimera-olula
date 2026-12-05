@@ -12,4 +12,12 @@
             grid-column: span 9;
         }
     }
+
+    .DetalleGrupo-avatar {
+        padding: 1rem;
+
+        h3 {
+            margin: 0 0 var(--espaciado-s);
+        }
+    }
 }

@@ -1,5 +1,9 @@
 .DetalleTarea {
     .estado-tarea {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--espaciado-s);
         margin: 0 0 var(--espaciado-s);
         font-size: var(--tamaño-letra-s);
         color: var(--color-texto-secundario);
