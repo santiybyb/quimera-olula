@@ -87,13 +87,13 @@
     /* Propios: relleno sólido. El festivo es cuadrado y el especial redondo: la forma
        distingue lo que el color solo no (daltonismo). Texto fijo sobre fondos fijos (AA). */
     .dia.festivo {
-        background: var(--color-error-oscuro);
-        color: var(--blanco);
+        background: var(--color-error-solido);
+        color: var(--color-texto-sobre-color);
         font-weight: var(--grosor-letra-6);
     }
 
     .dia.especial {
-        background: var(--color-advertencia-claro);
+        background: light-dark(var(--naranja-3), var(--naranja-4));
         color: var(--negro);
         border-radius: 999px;
     }

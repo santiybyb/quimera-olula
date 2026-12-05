@@ -21,13 +21,13 @@
 
     &:has(> [data-prioridad="BAJA"]) {
         border-color: transparent;
-        background: var(--gris-2);
+        background: var(--color-superficie-elevada);
     }
 }
 
 .icono-prioridad-tarea {
     flex: none;
-    stroke: var(--gris-6);
+    stroke: var(--color-texto-deshabilitado);
     vertical-align: middle;
 
     &[data-prioridad="ALTA"] {
@@ -35,7 +35,7 @@
     }
 
     &[data-prioridad="NORMAL"] {
-        stroke: var(--gris-5);
+        stroke: var(--color-texto-secundario);
     }
 }
 
