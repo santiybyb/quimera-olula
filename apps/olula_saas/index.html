@@ -62,6 +62,10 @@
         ]
     }
     </script>
+    <script>
+        /* Tema guardado (claro/oscuro) antes de pintar; sin él, sigue al sistema. Ver @olula/lib/tema.ts */
+        try { var t = JSON.parse(localStorage.getItem("quimera-preferencias") || "{}").tema; if (t === "claro" || t === "oscuro") document.documentElement.dataset.tema = t; } catch (e) { }
+    </script>
 </head>
 
 <body>

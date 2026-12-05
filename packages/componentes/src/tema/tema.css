@@ -8,16 +8,28 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
 :root {
+    /* Claro u oscuro según el sistema; `data-tema` en <html> lo fija (ver @olula/lib/tema.ts).
+       Todos los colores de abajo usan light-dark(claro, oscuro), que obedece a color-scheme. */
     color-scheme: light dark;
 
-    --color-fondo: light-dark(var(--blanco), var(--gris-8));
-    --color-fondo-header: light-dark(var(--mg-1), #edededed);
+    /* Grises propios del modo oscuro (neutros, más profundos que gris-9) */
+    --gris-oscuro-fondo: #16191c;
+    --gris-oscuro-superficie: #1e2226;
+    --gris-oscuro-elevada: #272c31;
+    --gris-oscuro-hover: #31373d;
+    --gris-oscuro-borde: #3a4148;
+    --gris-oscuro-borde-fuerte: #4d555d;
 
-    --color-texto-primario: light-dark(var(--mg-1), var(--gris-1));
-    --color-texto-secundario: light-dark(var(--mg-2), var(--gris-3));
-    --color-texto-deshabilitado: light-dark(var(--mg-4), var(--gris-5));
+    --color-fondo: light-dark(var(--blanco), var(--gris-oscuro-superficie));
+    --color-fondo-header: light-dark(var(--mg-1), var(--gris-oscuro-fondo));
 
-    --color-texto-menu: light-dark(var(--blanco), var(--mg-1));
+    --color-texto-primario: light-dark(var(--mg-1), var(--gris-2));
+    --color-texto-secundario: light-dark(var(--mg-2), var(--gris-5));
+    --color-texto-deshabilitado: light-dark(var(--mg-4), var(--gris-6));
+    /* Texto sobre fondos de color fuertes (botón primario, chips sólidos): blanco en ambos */
+    --color-texto-sobre-color: var(--blanco);
+
+    --color-texto-menu: light-dark(var(--blanco), var(--gris-1));
 
     --color-primario: light-dark(var(--mg-4), var(--mg-4));
     --color-error: light-dark(var(--rojo-7), var(--rojo-6));
@@ -25,41 +37,54 @@
     --color-error-texto: light-dark(var(--rojo-9), var(--rojo-4));
     --color-error-suave: light-dark(var(--rojo-1), color-mix(in srgb, var(--rojo-9) 25%, transparent));
     --color-advertencia: light-dark(var(--naranja-7), var(--naranja-6));
+    --color-advertencia-texto: light-dark(var(--naranja-9), var(--naranja-4));
+    --color-advertencia-suave: light-dark(var(--naranja-1), color-mix(in srgb, var(--naranja-9) 25%, transparent));
     --color-exito: light-dark(var(--verde-7), var(--verde-6));
-    --color-deshabilitado: light-dark(var(--gris-3), var(--gris-6));
+    --color-exito-texto: light-dark(var(--verde-9), var(--verde-4));
+    --color-exito-suave: light-dark(var(--verde-1), color-mix(in srgb, var(--verde-9) 25%, transparent));
+    --color-info: light-dark(var(--azul-7), var(--azul-5));
+    --color-info-texto: light-dark(var(--azul-9), var(--azul-3));
+    --color-info-suave: light-dark(var(--azul-0), color-mix(in srgb, var(--azul-9) 25%, transparent));
+    --color-deshabilitado: light-dark(var(--gris-3), var(--gris-7));
 
-    --color-primario-claro: light-dark(var(--mg-6), var(--mg-6));
-    --color-primario-oscuro: light-dark(var(--mg-4), var(--mg-4));
-    --color-primario-hover: light-dark(var(--mg-6), var(--mg-6));
-    --color-primario-selected: light-dark(var(--mg-7), var(--mg-7));
+    /* -claro: fondos suaves; -oscuro: texto/iconos del tono. En oscuro se invierten. */
+    --color-primario-claro: light-dark(var(--mg-6), color-mix(in srgb, var(--mg-4) 30%, transparent));
+    --color-primario-oscuro: light-dark(var(--mg-4), var(--mg-5));
+    --color-primario-hover: light-dark(var(--mg-6), color-mix(in srgb, var(--mg-4) 40%, transparent));
+    --color-primario-selected: light-dark(var(--mg-7), color-mix(in srgb, var(--mg-4) 30%, transparent));
+    --color-primario-suave: light-dark(color-mix(in srgb, var(--mg-6) 35%, var(--blanco)), color-mix(in srgb, var(--mg-4) 18%, transparent));
 
-    --color-error-claro: light-dark(var(--rojo-4), var(--rojo-4));
-    --color-error-oscuro: light-dark(var(--rojo-9), var(--rojo-9));
+    --color-error-claro: light-dark(var(--rojo-4), color-mix(in srgb, var(--rojo-7) 35%, transparent));
+    --color-error-oscuro: light-dark(var(--rojo-9), var(--rojo-3));
 
-    --color-advertencia-claro: light-dark(var(--naranja-3), var(--naranja-3));
-    --color-advertencia-oscuro: light-dark(var(--naranja-9), var(--naranja-9));
+    --color-advertencia-claro: light-dark(var(--naranja-3), color-mix(in srgb, var(--naranja-7) 35%, transparent));
+    --color-advertencia-oscuro: light-dark(var(--naranja-9), var(--naranja-3));
 
-    --color-exito-claro: light-dark(var(--verde-3), var(--verde-3));
-    --color-exito-oscuro: light-dark(var(--verde-9), var(--verde-9));
+    --color-exito-claro: light-dark(var(--verde-3), color-mix(in srgb, var(--verde-7) 35%, transparent));
+    --color-exito-oscuro: light-dark(var(--verde-9), var(--verde-3));
 
-    --color-deshabilitado-claro: light-dark(var(--gris-1), var(--gris-5));
-    --color-deshabilitado-oscuro: light-dark(var(--gris-5), var(--gris-9));
+    --color-deshabilitado-claro: light-dark(var(--gris-1), var(--gris-oscuro-elevada));
+    --color-deshabilitado-oscuro: light-dark(var(--gris-5), var(--gris-6));
 
     /* Superficie */
-    --color-superficie: light-dark(var(--blanco), var(--gris-8));
-    --color-superficie-elevada: light-dark(var(--gris-0), var(--gris-7));
-    --color-superficie-sunken: light-dark(var(--gris-1), var(--gris-9));
+    --color-superficie: light-dark(var(--blanco), var(--gris-oscuro-superficie));
+    --color-superficie-elevada: light-dark(var(--gris-0), var(--gris-oscuro-elevada));
+    --color-superficie-sunken: light-dark(var(--gris-1), var(--gris-oscuro-fondo));
+    /* Fondo al pasar el ratón por filas, opciones, botones planos */
+    --color-superficie-hover: light-dark(var(--gris-1), var(--gris-oscuro-hover));
+    /* Velo bajo modales y paneles */
+    --color-velo: light-dark(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6));
 
     /* Bordes */
-    --color-borde-sutil: light-dark(var(--gris-3), var(--gris-6));
-    --color-borde-fuerte: light-dark(var(--gris-4), var(--gris-5));
+    --color-borde-sutil: light-dark(var(--gris-3), var(--gris-oscuro-borde));
+    --color-borde-fuerte: light-dark(var(--gris-4), var(--gris-oscuro-borde-fuerte));
 
-    /* Sombras */
-    --sombra-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    --sombra-s: 0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.08);
-    --sombra-m: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
-    --sombra-l: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.06);
-    --sombra-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.06);
+    /* Sombras: en oscuro más opacas, para que se distingan sobre fondo oscuro */
+    --sombra-xs: 0 1px 2px 0 light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.3));
+    --sombra-s: 0 1px 3px 0 light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.4)), 0 1px 2px -1px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.4));
+    --sombra-m: 0 4px 6px -1px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.45)), 0 2px 4px -2px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.35));
+    --sombra-l: 0 10px 15px -3px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.5)), 0 4px 6px -4px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.4));
+    --sombra-xl: 0 20px 25px -5px light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.55)), 0 8px 10px -6px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.4));
 
     /* Transiciones */
     --transicion-rapida: 150ms ease;
@@ -69,14 +94,14 @@
     --alto-footer: 2rem;
     --alto-header: 35px;
 
-    --color-head-tabla: light-dark(var(--gris-2), var(--gris-7));
+    --color-head-tabla: light-dark(var(--gris-2), var(--gris-oscuro-elevada));
 
     --font-system-ui: 'Plus Jakarta Sans', var(--font-geometric-humanist);
 
     /* Acción / CTA */
     --color-accion: light-dark(var(--naranja-7), var(--naranja-5));
-    --color-accion-claro: light-dark(var(--naranja-2), var(--naranja-3));
-    --color-accion-oscuro: light-dark(var(--naranja-9), var(--naranja-7));
+    --color-accion-claro: light-dark(var(--naranja-2), color-mix(in srgb, var(--naranja-7) 30%, transparent));
+    --color-accion-oscuro: light-dark(var(--naranja-9), var(--naranja-4));
 
     /* Primario para texto y fondos con texto blanco: contraste AA (≥ 4,5:1) */
     --color-primario-texto: light-dark(#3f5f67, var(--mg-6));
@@ -88,7 +113,7 @@
     --ancho-min-tarjeta: 340px;
     --halo-seleccion: 0 0 0 3px color-mix(in oklab, var(--color-primario) 25%, transparent);
     --alto-fila-tabla: 2.75rem;
-    --color-borde-tabla: light-dark(var(--gris-2), var(--gris-7));
+    --color-borde-tabla: light-dark(var(--gris-2), var(--gris-oscuro-borde));
 
     --width-menu: 275px;
 
@@ -102,6 +127,14 @@
     --padding-horizontal: 1rem;
     --padding-vertical: 1rem;
     --gap-formulario: 1rem;
+}
+
+:root[data-tema="claro"] {
+    color-scheme: light;
+}
+
+:root[data-tema="oscuro"] {
+    color-scheme: dark;
 }
 
 @media (max-width: 768px) {
