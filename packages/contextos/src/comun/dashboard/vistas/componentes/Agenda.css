@@ -14,9 +14,12 @@
 
     .agenda-titulo {
         flex: 1;
-        text-transform: capitalize;
         font-weight: 600;
         font-size: var(--tamaño-letra-s);
+
+        &::first-letter {
+            text-transform: uppercase;
+        }
     }
 
     .agenda-vistas {
@@ -30,7 +33,8 @@
         overflow: auto;
         display: grid;
         grid-template-columns: repeat(7, minmax(0, 1fr));
-        grid-auto-rows: minmax(3.5rem, auto);
+        grid-template-rows: auto;
+        grid-auto-rows: minmax(3.5rem, 1fr);
         gap: 1px;
         background: var(--color-borde-sutil);
         border: 1px solid var(--color-borde-sutil);

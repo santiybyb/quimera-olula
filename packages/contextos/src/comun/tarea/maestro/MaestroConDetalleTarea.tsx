@@ -41,7 +41,7 @@ const metaTablaTarea: MetaTabla<Tarea> = [
     {
         id: "vinculo_descripcion",
         get cabecera() { return tComun("tarea.vinculo"); },
-        render: (t: Tarea) => t.vinculoDescripcion,
+        render: (t: Tarea) => t.vinculoDescripcion || t.vinculoId,
     },
 ];
 

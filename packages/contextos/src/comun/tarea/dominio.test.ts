@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { accionesPermitidas, fechaCorta, textoFechaTarea, validarPeriodoTarea } from "./dominio.ts";
+import { accionesPermitidas, fechaCorta, fechaIso, textoFechaTarea, validarPeriodoTarea } from "./dominio.ts";
 
 describe("tarea: acciones según el estado", () => {
     test("pendiente: todo salvo reabrir (y reclamar si no es de grupo)", () => {
@@ -44,5 +44,24 @@ describe("tarea: fechas", () => {
         expect(validarPeriodoTarea({ ...base, horaInicio: "10:00", horaFin: "09:00" })).not.toBe(true);
         expect(validarPeriodoTarea({ ...base, fechaFin: "2026-12-05", horaInicio: "10:00", horaFin: "09:00" })).toBe(true);
         expect(validarPeriodoTarea({ ...base, horaFin: "09:00" })).not.toBe(true);
+    });
+});
+
+describe("tarea: fechas del formulario", () => {
+    test("un Date del selector de fecha se envía como AAAA-MM-DD", () => {
+        expect(fechaIso(new Date(Date.parse("2026-12-09")))).toBe("2026-12-09");
+    });
+
+    test("una fecha ISO o una fecha-hora se queda en el día; vacío o null da ''", () => {
+        expect(fechaIso("2026-12-09")).toBe("2026-12-09");
+        expect(fechaIso("2026-12-09T10:00:00")).toBe("2026-12-09");
+        expect(fechaIso("")).toBe("");
+        expect(fechaIso(null)).toBe("");
+    });
+
+    test("valida el periodo aunque las fechas lleguen como Date", () => {
+        const periodo = { fecha: new Date(Date.parse("2026-12-09")), fechaFin: new Date(Date.parse("2026-12-09")),
+            horaInicio: "10:00", horaFin: "11:30" } as unknown as Parameters<typeof validarPeriodoTarea>[0];
+        expect(validarPeriodoTarea(periodo)).toBe(true);
     });
 });

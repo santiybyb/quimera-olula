@@ -86,7 +86,7 @@ export const DetalleProyecto = ({
                     vinculo={{
                         recurso: RECURSO_PROYECTO,
                         id: proyecto.id,
-                        descripcion: proyecto.nombreCompleto,
+                        descripcion: proyecto.nombreCompleto || proyecto.nombre,
                     }}
                 />
             )}

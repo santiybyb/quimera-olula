@@ -3,6 +3,7 @@ import { Criteria, ClausulaFiltro } from "@olula/lib/diseño.ts";
 import { criteriaDefecto } from "@olula/lib/dominio.ts";
 import { criteriaAQueryString } from "@olula/lib/infraestructura.ts";
 import ComunUrls from "../urls.ts";
+import { fechaIso } from "./dominio.ts";
 import {
     CambiosTarea,
     DeleteTarea,
@@ -81,8 +82,8 @@ export const nuevaTareaAApi = (n: NuevaTarea, vinculo?: { recurso: string; id: s
     titulo: n.titulo,
     descripcion: n.descripcion || null,
     prioridad: n.prioridad,
-    fecha: n.fecha || null,
-    fecha_fin: n.fechaFin || null,
+    fecha: fechaIso(n.fecha) || null,
+    fecha_fin: fechaIso(n.fechaFin) || null,
     hora_inicio: n.horaInicio || null,
     hora_fin: n.horaFin || null,
     ...(vinculo
@@ -95,8 +96,8 @@ export const cambiosTareaAApi = (c: CambiosTarea): CambiosTareaApi => {
     if (c.titulo !== undefined) cambios.titulo = c.titulo;
     if (c.descripcion !== undefined) cambios.descripcion = c.descripcion || null;
     if (c.prioridad !== undefined) cambios.prioridad = c.prioridad;
-    if (c.fecha !== undefined) cambios.fecha = c.fecha || null;
-    if (c.fechaFin !== undefined) cambios.fecha_fin = c.fechaFin || null;
+    if (c.fecha !== undefined) cambios.fecha = fechaIso(c.fecha) || null;
+    if (c.fechaFin !== undefined) cambios.fecha_fin = fechaIso(c.fechaFin) || null;
     if (c.horaInicio !== undefined) cambios.hora_inicio = c.horaInicio || null;
     if (c.horaFin !== undefined) cambios.hora_fin = c.horaFin || null;
     return cambios;

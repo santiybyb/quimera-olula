@@ -1,7 +1,7 @@
 import { ProcesarContexto } from "@olula/lib/diseño.ts";
 import { ejecutarListaProcesos, MetaModelo } from "@olula/lib/dominio.ts";
 import { AccionTarea, Tarea } from "../diseño.js";
-import { esAbierta, validarPeriodoTarea } from "../dominio.js";
+import { esAbierta, fechaIso, validarPeriodoTarea } from "../dominio.js";
 import { getTarea, patchAccionTarea, patchTarea } from "../infraestructura.js";
 import { ContextoDetalleTarea, EstadoDetalleTarea } from "./diseño.js";
 
@@ -18,8 +18,8 @@ export const metaTarea: MetaModelo<Tarea> = {
         titulo: { requerido: true, minimo: 3 },
         descripcion: { requerido: false },
         prioridad: { requerido: true },
-        fecha: { requerido: false },
-        fechaFin: { requerido: false },
+        fecha: { requerido: false, tipo: "fecha" },
+        fechaFin: { requerido: false, tipo: "fecha" },
         horaInicio: { requerido: false, tipo: "hora" },
         horaFin: { requerido: false, tipo: "hora" },
     },
@@ -76,16 +76,16 @@ export const guardarTarea = async (
     if (tarea.titulo !== actual.titulo ||
         n(tarea.descripcion) !== actual.descripcion ||
         tarea.prioridad !== actual.prioridad ||
-        n(tarea.fecha) !== actual.fecha ||
-        n(tarea.fechaFin) !== actual.fechaFin ||
+        fechaIso(tarea.fecha) !== actual.fecha ||
+        fechaIso(tarea.fechaFin) !== actual.fechaFin ||
         n(tarea.horaInicio) !== actual.horaInicio ||
         n(tarea.horaFin) !== actual.horaFin) {
         await patchTarea(tarea.id, {
             titulo: tarea.titulo,
             descripcion: n(tarea.descripcion),
             prioridad: tarea.prioridad,
-            fecha: n(tarea.fecha),
-            fechaFin: n(tarea.fechaFin),
+            fecha: fechaIso(tarea.fecha),
+            fechaFin: fechaIso(tarea.fechaFin),
             horaInicio: n(tarea.horaInicio),
             horaFin: n(tarea.horaFin),
         });

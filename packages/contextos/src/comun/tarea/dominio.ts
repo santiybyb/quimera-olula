@@ -69,10 +69,21 @@ export const textoFechaTarea = (tarea: Pick<Tarea, "fecha" | "fechaFin" | "horaI
     return `${dia}${horas}`;
 };
 
+/**
+ * La fecha en ISO (`AAAA-MM-DD`) o "". Los campos `tipo: "fecha"` del formulario guardan un `Date`
+ * aunque el modelo los declare `string`; los que vienen de la API son ya ISO.
+ */
+export const fechaIso = (valor: unknown): string => {
+    if (!valor) return "";
+    if (valor instanceof Date) return isNaN(valor.getTime()) ? "" : valor.toISOString().slice(0, 10);
+    return String(valor).slice(0, 10);
+};
+
 /** Validación de fechas y horas: el fin no puede ser anterior al inicio. */
 export const validarPeriodoTarea = (
-    t: Pick<Tarea, "fecha" | "fechaFin" | "horaInicio" | "horaFin">,
+    periodo: Pick<Tarea, "fecha" | "fechaFin" | "horaInicio" | "horaFin">,
 ): string | true => {
+    const t = { ...periodo, fecha: fechaIso(periodo.fecha), fechaFin: fechaIso(periodo.fechaFin) };
     if (t.fechaFin && !t.fecha) return tComun("tarea.errorFinSinInicio");
     if (t.fecha && t.fechaFin && t.fechaFin < t.fecha) return tComun("tarea.errorFinAnterior");
     if (t.horaFin && !t.horaInicio) return tComun("tarea.errorHoraFinSinInicio");
