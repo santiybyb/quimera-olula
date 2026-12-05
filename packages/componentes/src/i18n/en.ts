@@ -213,6 +213,7 @@ export const en: Traduccion<typeof es> = {
         "Flujos de trabajo": "Workflows",
         "Tareas programadas": "Scheduled tasks",
         "Bandeja de tareas": "Task inbox",
+        "Tareas": "Tasks",
         "Producción": "Production",
         "Órdenes de producción": "Production orders",
         "Generar órdenes de producción": "Generate production orders",

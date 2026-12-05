@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { Grupo } from "../diseño.ts";
 import { grupoVacio, metaGrupo } from "../dominio.ts";
 import { patchGrupo } from "../infraestructura.ts";
+import { EditorAvatar } from "../../avatar/EditorAvatar.tsx";
 import { ReglasGrupo } from "./ReglasGrupo.tsx";
 import "./DetalleGrupo.css";
 import { useTAuth } from "#/auth/i18n/index.ts";
@@ -55,6 +56,14 @@ export const DetalleGrupo = ({
                     </div>
                 )}
             </div>
+            <section className="DetalleGrupo-avatar">
+                <h3>{t("avatar.titulo")}</h3>
+                <EditorAvatar
+                    tipo="grupo"
+                    id={grupoSeleccionado.id}
+                    nombre={grupoSeleccionado.nombre || grupoSeleccionado.id}
+                />
+            </section>
             <ReglasGrupo grupoSeleccionado={grupoSeleccionado} />
         </div>
     );

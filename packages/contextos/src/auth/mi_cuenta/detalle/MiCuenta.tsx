@@ -21,6 +21,7 @@ import {
     tipoAutenticacionDesde,
 } from "../dominio.ts";
 import { getMiCuenta, guardarMiCuenta } from "../infraestructura.ts";
+import { EditorAvatar } from "../../avatar/EditorAvatar.tsx";
 import "./MiCuenta.css";
 
 /**
@@ -72,6 +73,10 @@ const TabGeneral = ({ cuenta, onIdioma }: {
                 <h3>{t("miCuenta.datos")}</h3>
                 <QInput label={t("miCuenta.nombre")} nombre="nombre" valor={cuenta.nombre} deshabilitado />
                 <QInput label={t("miCuenta.email")} nombre="email" valor={cuenta.email ?? ""} deshabilitado />
+            </section>
+            <section className="grupo-config">
+                <h3>{t("avatar.titulo")}</h3>
+                <EditorAvatar tipo="usuario" id={cuenta.id} nombre={cuenta.nombre || cuenta.id} />
             </section>
             <section className="grupo-config">
                 <h3>{t("miCuenta.preferencias")}</h3>

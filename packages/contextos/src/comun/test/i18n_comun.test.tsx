@@ -26,9 +26,11 @@ describe("Comunes en español e inglés", () => {
         // El grupo es la clave en español: no cambia con el idioma.
         expect(CATALOGO[0].grupo).toBe("Indicadores");
         expect(DASHBOARDS_POR_DEFECTO.inicio.nombre).toBe("Home");
-        expect(DASHBOARDS_POR_DEFECTO.inicio.componentes[0].titulo).toBe("Invoiced this month");
+        const facturado = () => DASHBOARDS_POR_DEFECTO.inicio.componentes.find((c) => c.id === "facturado_mes");
+        expect(facturado()?.titulo).toBe("Invoiced this month");
+        expect(DASHBOARDS_POR_DEFECTO.inicio.componentes.find((c) => c.id === "pendientes")?.titulo).toBe("Pending");
         await cambiarIdioma("es");
-        expect(DASHBOARDS_POR_DEFECTO.inicio.componentes[0].titulo).toBe("Facturado este mes");
+        expect(facturado()?.titulo).toBe("Facturado este mes");
     });
 
     test("frecuencia de una tarea programada", async () => {

@@ -5,7 +5,7 @@ import { puedeAlguna } from "@olula/lib/dominio.ts";
 import { FactoryCtx } from "@olula/lib/factory_ctx.tsx";
 import { TEMAS, useTema } from "@olula/lib/tema.ts";
 import { ElementoMenu, ElementoMenuPadre } from "@olula/lib/menu.ts";
-import { useContext, useEffect, useRef, useState } from "react";
+import { type ComponentType, useContext, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { QAvatar } from "../atomos/qavatar.tsx";
 import { QIcono } from "../atomos/qicono.tsx";
@@ -108,10 +108,18 @@ const SelectorTema = () => {
   );
 };
 
+/**
+ * Avatar del usuario en la cabecera del menú. Lo aporta la app (`Componentes.menu_usuario_avatar`)
+ * porque el avatar personalizado vive en `@olula/ctx`, que este paquete no puede importar.
+ */
+export type AvatarMenuUsuario = ComponentType<{ usuarioId: string; nombre: string }>;
+
 export const MenuUsuarioBase = (props: {
   elementos?: MenuUsuarioElementos;
   procesarElementos?: ProcesoElementosFn;
+  Avatar?: AvatarMenuUsuario;
 }) => {
+  const { Avatar } = props;
   const { menuAbierto, cerrarMenu } = useMenuControl();
   // «Mi cuenta», «Cerrar sesión»… en el idioma activo (repinta al cambiarlo).
   useTComponentes();
@@ -196,7 +204,11 @@ export const MenuUsuarioBase = (props: {
       <aside id="menu-usuario" ref={refPanel} aria-label={usuario || undefined}>
         {usuario && (
           <div className="menu-usuario-cabecera">
-            <QAvatar nombre={usuario} tamaño="md" />
+            {Avatar ? (
+              <Avatar usuarioId={usuarioId} nombre={usuario} />
+            ) : (
+              <QAvatar nombre={usuario} tamaño="md" decorativo />
+            )}
             <div className="menu-usuario-identidad">
               <span className="menu-usuario-nombre">{usuario}</span>
               {usuarioId && usuarioId !== usuario && (
@@ -223,8 +235,13 @@ export const MenuUsuario = () => {
     | ProcesoElementosFn
     | undefined;
 
+  const Avatar = app.Componentes?.menu_usuario_avatar as
+    | AvatarMenuUsuario
+    | undefined;
+
   return (
     <MenuUsuarioBase
+      Avatar={Avatar}
       elementos={elementos}
       procesarElementos={procesarElementos}
     />

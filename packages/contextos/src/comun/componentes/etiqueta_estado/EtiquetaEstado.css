@@ -32,6 +32,18 @@
     &[data-tono="error"] {
         --tono-estado: var(--color-error-oscuro);
     }
+
+    /* Con icono delante */
+    &:has(> svg) {
+        gap: var(--espaciado-xs);
+        padding-inline-start: var(--espaciado-xs);
+    }
+
+    /* Solo contorno: ya no cuenta (p. ej. tarea cancelada) */
+    &[data-contorno] {
+        background: transparent;
+        border: 1px solid var(--color-borde-sutil);
+    }
 }
 
 /* Junto a otra etiqueta (p. ej. "Abono") */

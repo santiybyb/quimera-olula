@@ -28,6 +28,7 @@ import {
   sinDatos,
 } from "../dominio.ts";
 import { DIMENSIONES_GEOGRAFICAS } from "../geografia.ts";
+import { SelectorCalendario } from "../../../empresa/calendario/componentes/SelectorCalendario.tsx";
 import { useRecursos } from "../useRecursos.ts";
 import { Componente } from "./componentes/Componente.tsx";
 import "./ConfigurarComponente.css";
@@ -135,6 +136,29 @@ export const ConfigurarComponente = ({
               nombre="texto_componente"
               valor={borrador.opciones.texto ?? ""}
               onChange={(texto) => cambiar({ opciones: { ...borrador.opciones, texto } })}
+            />
+          )}
+
+          {borrador.tipo === "pendientes" && (
+            <QCheckbox
+              label={t("pendientes.agruparPorOrigen")}
+              nombre="agrupar_componente"
+              valor={borrador.opciones.agrupar === true}
+              onChange={(valor) =>
+                cambiar({ opciones: { ...borrador.opciones, agrupar: valor === "true" } })
+              }
+            />
+          )}
+
+          {borrador.tipo === "agenda" && (
+            <SelectorCalendario
+              label={t("agendaPendientes.calendarioFestivos")}
+              nombre="calendario_componente"
+              valor={borrador.opciones.calendario_id ?? ""}
+              onChange={(opcion) => {
+                const { calendario_id: _anterior, ...resto } = borrador.opciones;
+                cambiar({ opciones: opcion ? { ...resto, calendario_id: opcion.valor } : resto });
+              }}
             />
           )}
 

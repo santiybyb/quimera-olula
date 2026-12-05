@@ -27,6 +27,7 @@ export interface EmpresaApi {
     forma_pago_id: string | null;
     divisa_id: string | null;
     almacen_id: string | null;
+    calendario_id: string | null;
 }
 
 export interface NuevaEmpresaApi {
@@ -95,6 +96,7 @@ export const empresaDesdeApi = (api: EmpresaApi): Empresa => ({
     formaPagoId: api.forma_pago_id ?? "",
     divisaId: api.divisa_id ?? "",
     almacenId: api.almacen_id ?? "",
+    calendarioId: api.calendario_id ?? "",
 
     tipoVia: api.direccion?.tipo_via ?? "",
     nombreVia: api.direccion?.nombre_via ?? "",
@@ -140,6 +142,7 @@ const cambiosEmpresaAApi = (e: CambiosEmpresa): CambiosEmpresaApi => {
     if (e.formaPagoId !== undefined) cambios["forma_pago_id"] = e.formaPagoId;
     if (e.divisaId !== undefined) cambios["divisa_id"] = e.divisaId;
     if (e.almacenId !== undefined) cambios["almacen_id"] = e.almacenId;
+    if (e.calendarioId !== undefined) cambios["calendario_id"] = e.calendarioId || null;
 
     // Si viene algún campo de dirección, se reconstruye el objeto completo.
     // El auto-guardado envía el modelo entero, por lo que todos estarán presentes.
