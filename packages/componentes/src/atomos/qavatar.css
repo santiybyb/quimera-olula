@@ -26,3 +26,81 @@
     height: 4rem;
     font-size: var(--tamaño-letra-l);
 }
+.q-avatar.xxs {
+    width: 1rem;
+    height: 1rem;
+    font-size: 0.4375rem;
+}
+
+.q-avatar.xs {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 0.625rem;
+}
+
+.q-avatar.xl {
+    width: 7rem;
+    height: 7rem;
+    font-size: 2.5rem;
+}
+
+.q-avatar[data-forma="cuadrado"] {
+    border-radius: 21%;
+}
+
+.q-avatar[data-imagen] {
+    overflow: hidden;
+    background: var(--gris-2);
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+/* Fondo del tono 1, letra del 9 (contraste AA). */
+.q-avatar[data-tono] {
+    background-color: var(--avatar-fondo);
+    color: var(--avatar-texto);
+}
+
+.q-avatar[data-tono="azul"] {
+    --avatar-fondo: var(--azul-1);
+    --avatar-texto: var(--azul-9);
+}
+
+.q-avatar[data-tono="verde_azulado"] {
+    --avatar-fondo: var(--verde-azulado-1);
+    --avatar-texto: var(--verde-azulado-9);
+}
+
+.q-avatar[data-tono="violeta"] {
+    --avatar-fondo: var(--violeta-1);
+    --avatar-texto: var(--violeta-9);
+}
+
+.q-avatar[data-tono="rosa"] {
+    --avatar-fondo: var(--rosa-1);
+    --avatar-texto: var(--rosa-9);
+}
+
+.q-avatar[data-tono="indigo"] {
+    --avatar-fondo: var(--indigo-1);
+    --avatar-texto: var(--indigo-9);
+}
+
+.q-avatar[data-tono="cian"] {
+    --avatar-fondo: var(--cyan-1);
+    --avatar-texto: var(--cyan-9);
+}
+
+.q-avatar[data-tono="olula"] {
+    --avatar-fondo: color-mix(in oklab, var(--color-primario) 22%, var(--color-superficie));
+    --avatar-texto: var(--color-primario-texto);
+}
+
+.q-avatar[data-tono="gris"] {
+    --avatar-fondo: var(--gris-2);
+    --avatar-texto: var(--gris-8);
+}

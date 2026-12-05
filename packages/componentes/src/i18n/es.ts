@@ -211,6 +211,7 @@ export const es = {
         "Flujos de trabajo": "Flujos de trabajo",
         "Tareas programadas": "Tareas programadas",
         "Bandeja de tareas": "Bandeja de tareas",
+        "Tareas": "Tareas",
         "Producción": "Producción",
         "Órdenes de producción": "Órdenes de producción",
         "Generar órdenes de producción": "Generar órdenes de producción",

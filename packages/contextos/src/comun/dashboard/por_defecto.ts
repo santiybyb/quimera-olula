@@ -38,6 +38,18 @@ const enMoneda = (c: ComponenteDashboard): ComponenteDashboard => ({
   opciones: { ...c.opciones, formato: "moneda" },
 });
 
+/** Alto (en medias filas) de la franja de pendientes y agenda de la Inicio. */
+const ALTO_PENDIENTES = 12;
+
+/** Los que no piden datos a /comun/agregado: se piden ellos solos a /comun/pendientes. */
+const pendientesYAgenda = (): ComponenteDashboard[] => [
+  { id: "pendientes", tipo: "pendientes", titulo: tComun("dashboard.pendientes"), x: 0, y: 0, w: 6, h: ALTO_PENDIENTES, consultas: [], opciones: {} },
+  { id: "agenda", tipo: "agenda", titulo: tComun("dashboard.agenda"), x: 6, y: 0, w: 6, h: ALTO_PENDIENTES, consultas: [], opciones: {} },
+];
+
+const bajar = (componentes: ComponenteDashboard[], filas: number): ComponenteDashboard[] =>
+  componentes.map((c) => ({ ...c, y: c.y + filas }));
+
 const facturadoMes = (recurso: string, titulo: string, x: number) =>
   componente("facturado_mes", "tarjeta", titulo, [x, 0, 3, 2], {
     recurso,
@@ -76,6 +88,8 @@ export const DASHBOARDS_POR_DEFECTO: Record<string, DashboardPorDefecto> = {
   inicio: {
     get nombre() { return tComun("dashboard.inicio"); },
     get componentes(): ComponenteDashboard[] { return [
+      ...pendientesYAgenda(),
+      ...bajar([
       facturadoMes("ventas.factura", tComun("dashboard.facturadoEsteMes"), 0),
       componente("pedidos_pendientes", "tarjeta", tComun("dashboard.pedidosPendientesDeServir"), [3, 0, 3, 2], {
         recurso: "ventas.pedido",
@@ -107,6 +121,7 @@ export const DASHBOARDS_POR_DEFECTO: Record<string, DashboardPorDefecto> = {
         limite: 8,
       }),
       mapaVentas(18),
+      ], ALTO_PENDIENTES),
     ]; },
   },
 

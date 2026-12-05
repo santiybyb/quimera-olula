@@ -223,3 +223,20 @@ export const getTurnosCalendario: GetTurnosCalendario = async (criteria) => {
         "Error al obtener turnos",
     );
 };
+
+/**
+ * Festivos y días especiales de un calendario (con la herencia resuelta) entre dos fechas
+ * (YYYY-MM-DD): lo que superpone la agenda del dashboard.
+ */
+export const getFestivosCalendario = async (
+    id: string,
+    desde: string,
+    hasta: string,
+): Promise<DiaCalendario[]> => {
+    const query = new URLSearchParams({ desde, hasta }).toString();
+    return await RestAPI.getLista<DiaCalendario, DiaCalendarioApi>(
+        `${baseUrl}/${id}/festivos?${query}`,
+        diaCalendarioDesdeApi,
+        "Error al obtener festivos",
+    );
+};

@@ -23,7 +23,10 @@ describe("dashboards por defecto", () => {
   test("solo muestra lo que el usuario puede ver", () => {
     const inicio = DASHBOARDS_POR_DEFECTO.inicio;
     const soloVentas = componentesVisibles(inicio.componentes, ["ventas.factura", "ventas.pedido"]);
+    // Pendientes y agenda no consultan datos agregados: salen siempre.
     expect(soloVentas.map((c) => c.id)).toEqual([
+      "pendientes",
+      "agenda",
       "facturado_mes",
       "pedidos_pendientes",
       "evolucion",
@@ -33,6 +36,16 @@ describe("dashboards por defecto", () => {
     ]);
     const texto = { ...inicio.componentes[0], id: "nota", tipo: "texto" as const, consultas: [] };
     expect(componentesVisibles([texto], [])).toEqual([texto]);
+  });
+
+  test("la Inicio lleva pendientes y agenda arriba, sin consultas", () => {
+    const { componentes } = DASHBOARDS_POR_DEFECTO.inicio;
+    const pendientes = componentes.find((c) => c.tipo === "pendientes");
+    const agenda = componentes.find((c) => c.tipo === "agenda");
+    expect([pendientes?.y, agenda?.y]).toEqual([0, 0]);
+    expect([pendientes?.consultas, agenda?.consultas]).toEqual([[], []]);
+    const debajo = componentes.filter((c) => c !== pendientes && c !== agenda);
+    debajo.forEach((c) => expect(c.y).toBeGreaterThanOrEqual((pendientes?.h ?? 0)));
   });
 
   test("sin versión del usuario: el de código, sin id y propio (se puede personalizar)", () => {
