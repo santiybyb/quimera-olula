@@ -5,7 +5,7 @@
     height: 100vh;
     display: grid;
     place-items: center;
-    background-color: #ffffff;
+    background-color: var(--color-fondo);
     z-index: 9999;
     opacity: 1;
     overflow: hidden;

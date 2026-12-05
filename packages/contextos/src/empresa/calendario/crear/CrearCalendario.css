@@ -1,0 +1,23 @@
+.CrearCalendario {
+    quimera-input[nombre="descripcion"] {
+        grid-column: span 12;
+    }
+
+    quimera-select[nombre="ambito"] {
+        grid-column: span 6;
+    }
+
+    quimera-autocompletar[nombre="padreId"] {
+        grid-column: span 6;
+    }
+
+    quimera-autocompletar[nombre="empresaId"] {
+        grid-column: span 12;
+    }
+}
+
+@media (min-width: 1025px) {
+    quimera-modal[nombre="crearCalendario"] dialog {
+        width: 520px;
+    }
+}

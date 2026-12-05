@@ -31,7 +31,7 @@
     }
 
     .aviso-listado {
-        color: var(--color-error, #b00020);
+        color: var(--color-error);
     }
 
     .criterios {

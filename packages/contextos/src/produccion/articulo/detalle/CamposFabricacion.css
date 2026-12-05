@@ -23,12 +23,12 @@
 
     .nota,
     .motivo-fabricacion {
-        color: var(--color-texto-secundario, #666);
+        color: var(--color-texto-secundario);
         font-size: 0.9em;
     }
 
     .motivo-fabricacion {
-        color: var(--color-error, #b00020);
+        color: var(--color-error);
     }
 
     .ComponentesFabricacion {

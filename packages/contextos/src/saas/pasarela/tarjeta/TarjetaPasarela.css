@@ -1,5 +1,5 @@
 .TarjetaPasarela {
-    border: 1px solid var(--color-borde, #e0e0e0);
+    border: 1px solid var(--color-borde-sutil);
     border-radius: 8px;
     padding: 16px;
     margin-bottom: 16px;

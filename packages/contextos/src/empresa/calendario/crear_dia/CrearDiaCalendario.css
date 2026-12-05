@@ -1,0 +1,23 @@
+.CrearDiaCalendario {
+    quimera-date[nombre="fecha"] {
+        grid-column: span 5;
+    }
+
+    quimera-select[nombre="tipo"] {
+        grid-column: span 7;
+    }
+
+    quimera-input[nombre="descripcion"] {
+        grid-column: span 12;
+    }
+
+    quimera-autocompletar[nombre="turnoId"] {
+        grid-column: span 12;
+    }
+}
+
+@media (min-width: 1025px) {
+    quimera-modal[nombre="crearDiaCalendario"] dialog {
+        width: 480px;
+    }
+}

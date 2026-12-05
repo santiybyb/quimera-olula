@@ -48,9 +48,9 @@ export const evaluarSesgo = (valor: number): EstadoMetrica => {
 };
 
 export const COLORES_ESTADO: Record<EstadoMetrica, string> = {
-    bueno: "var(--verde-7, #2e7d32)",
-    aceptable: "var(--amarillo-7, #f57f17)",
-    malo: "var(--rojo-7, #c62828)",
+    bueno: "var(--color-exito-texto)",
+    aceptable: "var(--color-advertencia-texto)",
+    malo: "var(--color-error-texto)",
 };
 
 export const ETIQUETAS_ESTADO: Record<EstadoMetrica, string> = {

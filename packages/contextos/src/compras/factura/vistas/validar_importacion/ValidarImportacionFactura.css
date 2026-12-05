@@ -26,9 +26,9 @@
     .VisorFichero {
         min-height: 0;
         display: flex;
-        border: 1px solid #ddd;
+        border: 1px solid var(--color-borde-sutil);
         border-radius: 4px;
-        background: #f5f5f5;
+        background: var(--color-superficie-sunken);
 
         iframe {
             flex: 1;
@@ -46,7 +46,7 @@
 
         .visor-mensaje {
             margin: auto;
-            color: #666;
+            color: var(--color-texto-secundario);
         }
     }
 
@@ -95,8 +95,8 @@
     .aviso {
         padding: 0.5rem 0.75rem;
         border-radius: 4px;
-        background: #fff4e0;
-        border: 1px solid #e0a030;
+        background: var(--color-advertencia-suave);
+        border: 1px solid var(--color-advertencia);
     }
 
     .tabla-lineas {
@@ -108,7 +108,7 @@
             padding: 4px 6px;
             text-align: left;
             vertical-align: top;
-            border-bottom: 1px solid #ddd;
+            border-bottom: 1px solid var(--color-borde-sutil);
         }
 
         col.col-articulo { width: 32%; }
@@ -171,7 +171,7 @@
 
             .etiqueta {
                 font-size: 0.8em;
-                color: #666;
+                color: var(--color-texto-secundario);
             }
 
             .valor {
@@ -180,7 +180,7 @@
             }
 
             &.destacado .valor {
-                color: #a05000;
+                color: var(--color-advertencia-texto);
                 font-weight: 600;
             }
         }
@@ -192,8 +192,8 @@
         padding: 1px 6px;
         border-radius: 8px;
         font-size: 0.8em;
-        background: #fde8e8;
-        border: 1px solid #d66;
+        background: var(--color-error-suave);
+        border: 1px solid var(--color-error);
     }
 
     .albaranes {
@@ -211,7 +211,7 @@
     .motivos {
         margin: 0;
         padding-left: 1.2rem;
-        color: #a05000;
+        color: var(--color-advertencia-texto);
         font-size: 0.9em;
     }
 }
@@ -229,7 +229,7 @@
     }
 
     dt {
-        color: #666;
+        color: var(--color-texto-secundario);
     }
 
     dd {
@@ -250,7 +250,7 @@
         padding: 0.5rem 0.75rem;
         list-style: none;
         border-radius: 4px;
-        background: #fff4e0;
-        border: 1px solid #e0a030;
+        background: var(--color-advertencia-suave);
+        border: 1px solid var(--color-advertencia);
     }
 }

@@ -130,9 +130,9 @@
     /* Selección múltiple: mismo botón, activo en color primario (cambia el contenido) */
     .cambio-multiseleccion[aria-pressed="true"],
     .cambio-multiseleccion[aria-pressed="true"]:hover {
-        background: var(--color-primario-texto);
-        border-color: var(--color-primario-texto);
-        color: var(--blanco);
+        background: var(--color-primario-solido);
+        border-color: var(--color-primario-solido);
+        color: var(--color-texto-sobre-color);
     }
 }
 
@@ -220,7 +220,7 @@
         /* Solo "Nuevo" va relleno; Editar y Borrar, con borde fino */
         &:not(:has(.qboton-icono[data-icono="crear"])) {
             background: var(--color-superficie);
-            color: var(--color-boton);
+            color: var(--color-boton-texto);
             border: var(--tamaño-borde-s) solid var(--color-borde-sutil);
         }
 

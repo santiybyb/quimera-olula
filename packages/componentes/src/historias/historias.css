@@ -43,19 +43,19 @@ qhistorias-historia {
             justify-content: center;
             align-items: center;
 
-            background-color: var(--color-fondo);
-            box-shadow: var(--gris-5) 0px 0px 4px 1px;
+            background-color: var(--color-superficie);
+            box-shadow: var(--color-borde-fuerte) 0px 0px 4px 1px;
             border-radius: 4px 4px 0px 0px;
             padding: 30px 20px;
         }
 
         quimera-boton:has(button[type="submit"]) {
-            --color-primario: light-dark(var(--gris-3), var(--gris-9));
-            --color-primario-claro: light-dark(var(--gris-4), var(--gris-7));
+            --color-primario: light-dark(var(--gris-3), var(--gris-oscuro-hover));
+            --color-primario-claro: light-dark(var(--gris-4), var(--gris-oscuro-borde-fuerte));
             --color-primario-oscuro: var(--color-texto-primario);
             --color-boton: var(--color-primario);
             --redondeo-borde-xs: 0px;
-            --blanco: var(--color-texto-primario);
+            --color-texto-sobre-color: var(--color-texto-primario);
 
             position: absolute;
             bottom: 0;
@@ -70,7 +70,8 @@ qhistorias-historia {
             }
 
             pre {
-                background-color: var(--gris-9);
+                /* Bloque de código: oscuro en ambos temas */
+                background-color: light-dark(var(--gris-9), var(--gris-oscuro-fondo));
                 color: var(--gris-1);
                 padding: 1rem;
                 border-radius: 0px 0px 4px 4px;

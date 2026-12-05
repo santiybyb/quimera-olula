@@ -2,9 +2,9 @@
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
-    border: 1px solid #dbeafe;
+    border: 1px solid var(--color-primario-suave);
     border-radius: 0.75rem;
-    background: linear-gradient(135deg, #eff6ff 0%, #ffffff 65%);
+    background: linear-gradient(135deg, var(--color-primario-suave) 0%, var(--color-superficie) 65%);
     padding: 1rem;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
@@ -17,8 +17,8 @@
     height: 2.25rem;
     width: 2.25rem;
     border-radius: 9999px;
-    background: var(--color-primario, #2563eb);
-    color: #fff;
+    background: var(--color-primario);
+    color: var(--color-texto-sobre-color);
 }
 
 .asistente-metrica__cuerpo {
@@ -30,7 +30,7 @@
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.01em;
-    color: #4b5563;
+    color: var(--color-texto-secundario);
     overflow-wrap: break-word;
 }
 
@@ -39,13 +39,13 @@
     font-size: 1.625rem;
     font-weight: 700;
     line-height: 1.15;
-    color: var(--color-primario, #2563eb);
+    color: var(--color-primario-oscuro);
     overflow-wrap: break-word;
 }
 
 .asistente-metrica__detalle {
     margin: 0.25rem 0 0;
     font-size: 0.75rem;
-    color: #6b7280;
+    color: var(--color-texto-secundario);
     overflow-wrap: break-word;
 }

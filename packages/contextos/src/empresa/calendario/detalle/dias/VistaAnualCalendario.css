@@ -1,0 +1,162 @@
+.VistaAnualCalendario {
+    .cabecera-anio {
+        display: flex;
+        align-items: flex-end;
+        gap: var(--espaciado-s);
+        margin-bottom: var(--espaciado-m);
+    }
+
+    .cabecera-anio quimera-select {
+        width: 8rem;
+    }
+
+    /* 12 meses: 1 columna en estrecho, 2-3 en el detalle a media pantalla, 4 con mucho ancho */
+    .meses {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+        gap: var(--espaciado-m) var(--espaciado-l);
+    }
+
+    .mes {
+        min-width: 0;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        table-layout: fixed;
+    }
+
+    caption {
+        text-align: left;
+        text-transform: capitalize;
+        font-size: var(--tamaño-letra-s);
+        font-weight: var(--grosor-letra-6);
+        color: var(--color-texto-primario);
+        padding-bottom: var(--espaciado-xxs);
+    }
+
+    th {
+        font-size: var(--tamaño-letra-xs);
+        font-weight: var(--grosor-letra-4);
+        color: var(--color-texto-secundario);
+    }
+
+    td {
+        padding: 1px;
+        text-align: center;
+    }
+
+    .dia {
+        width: 100%;
+        min-height: 1.75rem;
+        padding: 0;
+        font: inherit;
+        font-size: var(--tamaño-letra-s);
+        line-height: 1;
+        border: var(--tamaño-borde-s) solid transparent;
+        border-radius: var(--redondeo-borde-xs);
+        background: transparent;
+        color: var(--color-texto-primario);
+        cursor: pointer;
+    }
+
+    .dia:hover {
+        border-color: var(--color-borde-fuerte);
+        background: var(--color-superficie-sunken);
+    }
+
+    .dia:focus-visible {
+        outline: 2px solid var(--color-primario);
+        outline-offset: 1px;
+    }
+
+    /* No laborables de la semana: texto secundario sobre fondo hundido. Si además son
+       festivo o especial conservan su relleno, algo menos saturado (no se usa opacity:
+       bajaría el contraste del número). */
+    .dia.no-laborable {
+        color: var(--color-texto-secundario);
+        background: var(--color-superficie-sunken);
+    }
+
+    .dia.no-laborable.festivo,
+    .dia.no-laborable.especial {
+        filter: saturate(0.6);
+    }
+
+    /* Propios: relleno sólido. El festivo es cuadrado y el especial redondo: la forma
+       distingue lo que el color solo no (daltonismo). Texto fijo sobre fondos fijos (AA). */
+    .dia.festivo {
+        background: var(--color-error-solido);
+        color: var(--color-texto-sobre-color);
+        font-weight: var(--grosor-letra-6);
+    }
+
+    .dia.especial {
+        background: light-dark(var(--naranja-3), var(--naranja-4));
+        color: var(--negro);
+        border-radius: 999px;
+    }
+
+    .dia.festivo:hover,
+    .dia.especial:hover {
+        border-color: var(--color-texto-primario);
+    }
+
+    /* Heredados: mismo color pero solo contorno discontinuo, para distinguirlos de los propios */
+    .dia.heredado {
+        background: transparent;
+        border: var(--tamaño-borde-s) dashed currentColor;
+    }
+
+    .dia.heredado.festivo {
+        color: var(--color-error-texto);
+    }
+
+    .dia.heredado.especial {
+        color: light-dark(var(--naranja-9), var(--naranja-3));
+    }
+
+    .leyenda {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--espaciado-s) var(--espaciado-l);
+        margin-top: var(--espaciado-m);
+        list-style: none;
+        font-size: var(--tamaño-letra-s);
+        color: var(--color-texto-secundario);
+    }
+
+    .leyenda li {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--espaciado-xs);
+    }
+
+    .leyenda .muestra {
+        display: inline-block;
+        flex: none;
+        width: 1rem;
+        height: 1rem;
+        border: var(--tamaño-borde-s) solid transparent;
+        border-radius: var(--redondeo-borde-xs);
+    }
+
+    .leyenda .festivo {
+        background: var(--color-error-oscuro);
+    }
+
+    .leyenda .especial {
+        background: var(--color-advertencia-claro);
+        border-radius: 999px;
+    }
+
+    .leyenda .heredado {
+        border: var(--tamaño-borde-s) dashed var(--color-texto-secundario);
+    }
+
+    .leyenda .no-laborable {
+        background: var(--color-superficie-sunken);
+        border-color: var(--color-borde-fuerte);
+    }
+}

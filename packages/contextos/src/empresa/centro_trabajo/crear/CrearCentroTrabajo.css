@@ -1,0 +1,40 @@
+.CrearCentroTrabajo {
+
+    quimera-input[nombre="descripcion"] {
+        grid-column: span 12;
+    }
+
+    quimera-select[nombre="empresaId"] {
+        grid-column: span 6;
+    }
+
+    quimera-select[nombre="calendarioId"] {
+        grid-column: span 6;
+    }
+
+    quimera-input[nombre="nombreVia"] {
+        grid-column: span 12;
+    }
+
+    quimera-input[nombre="codPostal"] {
+        grid-column: span 3;
+    }
+
+    quimera-input[nombre="ciudad"] {
+        grid-column: span 5;
+    }
+
+    quimera-input[nombre="provincia"] {
+        grid-column: span 4;
+    }
+
+    quimera-autocompletar[nombre="paisId"] {
+        grid-column: span 12;
+    }
+}
+
+@media (min-width: 1025px) {
+    quimera-modal[nombre="crearCentroTrabajo"] dialog {
+        width: 520px;
+    }
+}

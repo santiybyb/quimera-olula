@@ -39,28 +39,38 @@
         --tienda-radio-boton: 6px;
         --tienda-radio-distintivo: 999px;
 
-        --tienda-sombra-elevada: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
-        --tienda-sombra-cajon: -12px 0 40px rgb(0 0 0 / 0.12);
+        --tienda-sombra-elevada: 0 1px 2px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.3)), 0 8px 24px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.4));
+        --tienda-sombra-cajon: -12px 0 40px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.5));
 
         --tienda-ratio-foto: 4 / 5;
 
-        --tienda-color-fondo: var(--tienda-neutro-50);
-        --tienda-color-superficie: var(--tienda-neutro-0);
-        --tienda-color-superficie-hundida: var(--tienda-neutro-100);
-        --tienda-color-texto: var(--tienda-neutro-900);
-        --tienda-color-texto-suave: var(--tienda-neutro-500);
-        --tienda-color-borde: var(--tienda-neutro-100);
-        --tienda-color-borde-fuerte: var(--tienda-neutro-300);
-        --tienda-color-accion: var(--tienda-marca-500);
-        --tienda-color-accion-hover: var(--tienda-marca-600);
-        --tienda-color-accion-texto: var(--tienda-neutro-0);
-        --tienda-color-precio: var(--tienda-neutro-900);
-        --tienda-color-oferta: var(--tienda-realce-500);
-        --tienda-color-exito: var(--tienda-exito-500);
-        --tienda-color-error: #b3261e;
-        --tienda-color-aviso-fondo: var(--tienda-neutro-900);
-        --tienda-color-aviso-texto: var(--tienda-neutro-0);
-        --tienda-color-distintivo-fondo: var(--tienda-neutro-0);
-        --tienda-color-distintivo-texto: var(--tienda-neutro-900);
+        /* Semánticos con light-dark(): la marca es monocroma (negro sobre crudo); en oscuro
+           se invierte (crudo sobre casi negro) sin cambiar de carácter. */
+        --tienda-oscuro-fondo: #141412;
+        --tienda-oscuro-superficie: #1c1c1a;
+        --tienda-oscuro-hundida: #262623;
+        --tienda-oscuro-borde: #34342f;
+        --tienda-oscuro-borde-fuerte: #4a4a44;
+        --tienda-oscuro-texto: #ecebe6;
+        --tienda-oscuro-texto-suave: #a3a39c;
+
+        --tienda-color-fondo: light-dark(var(--tienda-neutro-50), var(--tienda-oscuro-fondo));
+        --tienda-color-superficie: light-dark(var(--tienda-neutro-0), var(--tienda-oscuro-superficie));
+        --tienda-color-superficie-hundida: light-dark(var(--tienda-neutro-100), var(--tienda-oscuro-hundida));
+        --tienda-color-texto: light-dark(var(--tienda-neutro-900), var(--tienda-oscuro-texto));
+        --tienda-color-texto-suave: light-dark(var(--tienda-neutro-500), var(--tienda-oscuro-texto-suave));
+        --tienda-color-borde: light-dark(var(--tienda-neutro-100), var(--tienda-oscuro-borde));
+        --tienda-color-borde-fuerte: light-dark(var(--tienda-neutro-300), var(--tienda-oscuro-borde-fuerte));
+        --tienda-color-accion: light-dark(var(--tienda-marca-500), var(--tienda-oscuro-texto));
+        --tienda-color-accion-hover: light-dark(var(--tienda-marca-600), var(--tienda-neutro-0));
+        --tienda-color-accion-texto: light-dark(var(--tienda-neutro-0), var(--tienda-neutro-900));
+        --tienda-color-precio: light-dark(var(--tienda-neutro-900), var(--tienda-oscuro-texto));
+        --tienda-color-oferta: light-dark(var(--tienda-realce-500), #e2775b);
+        --tienda-color-exito: light-dark(var(--tienda-exito-500), #5fb383);
+        --tienda-color-error: light-dark(#b3261e, #f2847b);
+        --tienda-color-aviso-fondo: light-dark(var(--tienda-neutro-900), var(--tienda-oscuro-hundida));
+        --tienda-color-aviso-texto: light-dark(var(--tienda-neutro-0), var(--tienda-oscuro-texto));
+        --tienda-color-distintivo-fondo: light-dark(var(--tienda-neutro-0), var(--tienda-oscuro-superficie));
+        --tienda-color-distintivo-texto: light-dark(var(--tienda-neutro-900), var(--tienda-oscuro-texto));
     }
 }

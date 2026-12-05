@@ -40,6 +40,8 @@ export const CATALOGO: DefinicionTipoComponente[] = [
   { tipo: "avisos", get nombre() { return tComun("dashboard.avisos"); }, get descripcion() { return tComun("dashboard.umbralesQuePidenAtencion"); }, grupo: "Otros", w: 6, h: 6, disponible: false },
   { tipo: "pregunta_ia", get nombre() { return tComun("dashboard.preguntaALaIa"); }, get descripcion() { return tComun("dashboard.describeLoQueQuieresVer"); }, grupo: "Otros", w: 6, h: 8, disponible: true },
   { tipo: "accesos", get nombre() { return tComun("dashboard.accesosRapidos"); }, get descripcion() { return tComun("dashboard.enlacesAPantallas"); }, grupo: "Otros", w: 6, h: 4, disponible: false },
+  { tipo: "pendientes", get nombre() { return tComun("dashboard.pendientes"); }, get descripcion() { return tComun("dashboard.loQueEsperaAlUsuarioDe"); }, grupo: "Datos", w: 6, h: 10, disponible: true },
+  { tipo: "agenda", get nombre() { return tComun("dashboard.agenda"); }, get descripcion() { return tComun("dashboard.pendientesConFechaPorSemanaO"); }, grupo: "Datos", w: 6, h: 12, disponible: true },
   { tipo: "texto", get nombre() { return tComun("dashboard.texto"); }, get descripcion() { return tComun("dashboard.unaNotaLibre"); }, grupo: "Otros", w: 4, h: 4, disponible: true },
 ];
 
@@ -47,7 +49,8 @@ export const definicionTipo = (tipo: TipoComponente): DefinicionTipoComponente =
   CATALOGO.find((d) => d.tipo === tipo) as DefinicionTipoComponente;
 
 /** Los que no consultan datos (sin consultas ni permisos). */
-export const sinDatos = (tipo: TipoComponente) => tipo === "texto" || tipo === "accesos";
+export const sinDatos = (tipo: TipoComponente) =>
+  tipo === "texto" || tipo === "accesos" || tipo === "pendientes" || tipo === "agenda";
 
 // ---------------------------------------------------------------------------
 // Consultas

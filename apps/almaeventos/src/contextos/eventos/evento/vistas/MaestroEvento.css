@@ -7,7 +7,7 @@
 }
 
 .accion-campo:hover {
-  background-color: rgba(0, 0, 0, 0.05);
+  background-color: var(--color-superficie-hover);
   border-radius: 50%;
   width: 24px;
   height: 24px;
@@ -19,11 +19,11 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 1px solid #ccc;
+  border: 1px solid var(--color-borde-fuerte);
 }
 
 .enlace-detalle {
-  color: #1976d2;
+  color: var(--color-info-texto);
   cursor: pointer;
   /* text-decoration: underline; */
   display: block;

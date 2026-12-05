@@ -1,0 +1,25 @@
+.CopiarDiasCalendario {
+    quimera-input[nombre="anioOrigen"] {
+        grid-column: span 6;
+    }
+
+    quimera-input[nombre="anioDestino"] {
+        grid-column: span 6;
+    }
+
+    .aviso-festivos-moviles {
+        margin: 0 0 var(--espaciado-m);
+        overflow-wrap: break-word;
+    }
+
+    /* Tras copiar no hay formulario: el aviso hace de cuerpo, con el mismo respiro antes de los botones */
+    .aviso-festivos-moviles:last-of-type {
+        margin-bottom: var(--espaciado-l);
+    }
+}
+
+@media (min-width: 1025px) {
+    quimera-modal[nombre="copiarDiasCalendario"] dialog {
+        width: 440px;
+    }
+}

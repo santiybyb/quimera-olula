@@ -1,6 +1,6 @@
 .TabHistorial {
     details {
-        border-bottom: 1px solid var(--color-borde, #e0e0e0);
+        border-bottom: 1px solid var(--color-borde-sutil);
         padding: 8px 0;
     }
     summary { cursor: pointer; display: flex; gap: 12px; align-items: center; }
@@ -12,8 +12,8 @@
         overflow: auto;
     }
     .provision-error {
-        color: #b00020;
-        background: #fdecea;
+        color: var(--color-error-texto);
+        background: var(--color-error-suave);
         padding: 8px;
         border-radius: 4px;
         margin-top: 8px;

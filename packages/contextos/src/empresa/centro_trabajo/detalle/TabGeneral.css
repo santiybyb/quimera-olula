@@ -1,0 +1,49 @@
+/* Dentro de .DetalleCentroTrabajo: `.TabGeneral` lo usan muchos módulos y "descripcion" tiene otros anchos. */
+.DetalleCentroTrabajo .TabGeneral {
+
+    quimera-input[nombre="descripcion"] {
+        grid-column: span 12;
+    }
+
+    quimera-select[nombre="empresaId"] {
+        grid-column: span 6;
+    }
+
+    quimera-select[nombre="calendarioId"] {
+        grid-column: span 6;
+    }
+
+    quimera-input[nombre="calendarioEfectivo"] {
+        grid-column: span 12;
+    }
+
+    .TabGeneral-direccion-resumen {
+        grid-column: 1 / -1;
+        display: grid;
+        gap: var(--espaciado-xs);
+    }
+
+    .TabGeneral-direccion-resumen-label {
+        font-size: var(--tamaño-letra-s);
+        padding-left: var(--espaciado-xxs);
+        color: var(--color-texto-secundario);
+    }
+
+    .TabGeneral-direccion-resumen-contenido {
+        min-height: var(--altura-control);
+        border: var(--tamaño-borde-s) solid var(--color-borde-sutil);
+        border-radius: var(--redondeo-borde-xs);
+        padding: var(--espaciado-xxs) var(--espaciado-s);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--espaciado-m);
+    }
+
+    .TabGeneral-direccion-resumen-contenido span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}

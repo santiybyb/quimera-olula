@@ -24,7 +24,7 @@
 }
 
 .q-avatar.tarjeta-doc-avatar:is(.estado-cerrado, .estado-parcial, .estado-pendiente) {
-  color: #fff;
+  color: var(--color-texto-sobre-color);
 }
 
 .q-avatar.tarjeta-doc-avatar.estado-cerrado {
@@ -32,11 +32,12 @@
 }
 
 .q-avatar.tarjeta-doc-avatar.estado-parcial {
-  background-color: var(--color-advertencia-oscuro);
+  /* Fondo sólido con texto blanco: los -oscuro se aclaran en modo oscuro */
+  background-color: var(--color-advertencia-solido);
 }
 
 .q-avatar.tarjeta-doc-avatar.estado-pendiente {
-  background-color: var(--color-exito-oscuro);
+  background-color: var(--color-exito-solido);
 }
 
 .tarjeta-doc-importes {

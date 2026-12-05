@@ -28,11 +28,11 @@ export const pedidoVentaVacio: PedidoVenta = {
 };
 
 export const ESTILO_DISPONIBILIDAD: Record<DisponibilidadPedido, { label: string; color: string }> = {
-    total:          { get label() { return tAlmacen("pedido_venta.total"); },        color: '#22c55e' },
-    parcial:        { get label() { return tAlmacen("pedido_venta.parcial"); },      color: '#f59e0b' },
-    sin_stock:      { get label() { return tAlmacen("pedido_venta.sinStock"); },    color: '#ef4444' },
-    en_salida:      { get label() { return tAlmacen("pedido_venta.enSalida"); },    color: '#3b82f6' },
-    parcial_salida: { get label() { return tAlmacen("pedido_venta.parcSalida"); }, color: '#8b5cf6' },
+    total:          { get label() { return tAlmacen("pedido_venta.total"); },        color: 'var(--color-exito-texto)' },
+    parcial:        { get label() { return tAlmacen("pedido_venta.parcial"); },      color: 'var(--color-advertencia-texto)' },
+    sin_stock:      { get label() { return tAlmacen("pedido_venta.sinStock"); },    color: 'var(--color-error-texto)' },
+    en_salida:      { get label() { return tAlmacen("pedido_venta.enSalida"); },    color: 'var(--color-info-texto)' },
+    parcial_salida: { get label() { return tAlmacen("pedido_venta.parcSalida"); }, color: 'light-dark(#7c3aed, #a78bfa)' },
 };
 
 export const ETIQUETA_POSICION: Record<PosicionCompetidor, string> = {

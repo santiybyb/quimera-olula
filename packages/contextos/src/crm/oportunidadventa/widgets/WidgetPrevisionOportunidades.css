@@ -47,14 +47,14 @@
 .widget-prevision-oportunidades__barra-fondo {
     height: 0.65rem;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--color-principal, #2e76d0) 16%, #ffffff);
+    background: color-mix(in srgb, var(--color-principal, #2e76d0) 16%, var(--color-superficie));
     overflow: hidden;
 }
 
 .widget-prevision-oportunidades__barra-valor {
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, var(--color-principal, #2e76d0), color-mix(in srgb, var(--color-principal, #2e76d0) 70%, #ffffff));
+    background: linear-gradient(90deg, var(--color-principal, #2e76d0), color-mix(in srgb, var(--color-principal, #2e76d0) 70%, var(--color-superficie)));
 }
 
 .widget-prevision-oportunidades__importe {

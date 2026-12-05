@@ -13,10 +13,10 @@
         margin: 2px 0 0;
         padding: var(--espaciado-xs, 4px) 0;
         list-style: none;
-        background: var(--color-fondo, #fff);
+        background: var(--color-superficie);
         border: 1px solid var(--color-borde-sutil);
         border-radius: 4px;
-        box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
+        box-shadow: var(--sombra-m);
         white-space: nowrap;
 
         button {
@@ -32,7 +32,7 @@
 
             &:hover,
             &:focus-visible {
-                background: var(--color-fondo-secundario, #f2f2f2);
+                background: var(--color-superficie-hover);
             }
         }
     }

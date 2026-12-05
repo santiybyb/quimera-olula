@@ -90,7 +90,7 @@ export const Login = () => {
           style={{
             textAlign: "center",
             margin: "1rem 0",
-            color: "var(--color-texto-secundario, #666)",
+            color: "var(--color-texto-secundario)",
           }}
         >
           o continúa con

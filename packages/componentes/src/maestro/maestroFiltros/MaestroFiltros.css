@@ -30,7 +30,7 @@ etiquetas-filtro {
         min-width: 100px;
         display: flex;
         justify-content: space-between;
-        color: var(--color-fondo);
+        color: var(--color-texto-sobre-color);
         font-weight: var(--grosor-letra-4);
         border-radius: var(--redondeo-borde-s);
         padding: var(--espaciado-xxs) var(--espaciado-xs);
@@ -63,7 +63,7 @@ etiquetas-filtro {
             position: absolute;
             right: 2px;
             top: -2px;
-            fill: var(--blanco);
+            fill: var(--color-texto-sobre-color);
         }
 
     }

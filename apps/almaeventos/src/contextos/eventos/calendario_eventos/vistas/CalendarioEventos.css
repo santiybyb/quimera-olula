@@ -1,10 +1,10 @@
 .evento-item {
   max-height: 3em;
-  background-color: white;
+  background-color: var(--color-superficie);
   border-left: 3px solid var(--color-primario);
-  border-top: 1px solid var(--gris-3);
-  border-right: 1px solid var(--gris-3);
-  border-bottom: 1px solid var(--gris-3);
+  border-top: 1px solid var(--color-borde-sutil);
+  border-right: 1px solid var(--color-borde-sutil);
+  border-bottom: 1px solid var(--color-borde-sutil);
   border-radius: 3px;
   padding: 4px 6px;
   cursor: pointer;
@@ -12,17 +12,17 @@
 }
 
 .evento-item:hover {
-  background-color: var(--gris-1);
+  background-color: var(--color-superficie-hover);
 }
 
 /* Estilos para eventos en días seleccionados */
 .calendario-dia.seleccionada .evento-item {
   max-height: 3em;
-  background-color: white;
-  border-left: 3px solid var(--gris-5);
-  border-top: 1px solid var(--gris-3);
-  border-right: 1px solid var(--gris-3);
-  border-bottom: 1px solid var(--gris-3);
+  background-color: var(--color-superficie);
+  border-left: 3px solid light-dark(var(--gris-5), #4d555d);
+  border-top: 1px solid var(--color-borde-sutil);
+  border-right: 1px solid var(--color-borde-sutil);
+  border-bottom: 1px solid var(--color-borde-sutil);
   border-radius: 3px;
   padding: 4px 6px;
   cursor: pointer;
@@ -30,7 +30,7 @@
 }
 
 .calendario-dia.seleccionada .evento-item:hover {
-  background-color: rgba(255, 255, 255, 0.95) !important;
+  background-color: var(--color-superficie) !important;
   transform: translateY(-1px);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }

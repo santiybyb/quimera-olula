@@ -5,7 +5,7 @@ quimera-cargando {
     display: grid;
     place-items: center;
     backdrop-filter: blur(3px);
-    background: rgba(0, 0, 0, 0.15);
+    background: var(--color-velo-suave);
     animation: backdropIn var(--transicion-normal) ease-out;
 }
 
@@ -46,6 +46,6 @@ quimera-cargando p {
     }
     to {
         backdrop-filter: blur(3px);
-        background: rgba(0, 0, 0, 0.15);
+        background: var(--color-velo-suave);
     }
 }

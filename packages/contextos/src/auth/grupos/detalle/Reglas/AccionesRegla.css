@@ -1,4 +1,9 @@
 .AccionesRegla {
+    /* Gris de los botones de regla: medio en claro, algo más claro en oscuro para contrastar */
+    --color-regla-neutro: light-dark(var(--gris-6), var(--gris-5));
+    --color-regla-hover: light-dark(var(--gris-4), var(--gris-7));
+    --color-regla-nulo: light-dark(var(--gris-6), var(--gris-7));
+
     display: flex;
     justify-content: flex-start;
     flex-direction: row-reverse;
@@ -7,7 +12,7 @@
     quimera-boton {
 
         quimera-icono {
-            fill: var(--gris-7);
+            fill: var(--color-texto-secundario);
 
             box-icon {
                 width: 40px;
@@ -17,21 +22,21 @@
         }
 
         button {
-            border: 1px solid var(--gris-6);
+            border: 1px solid var(--color-regla-neutro);
             border-radius: 15px;
             padding: 2px 2px;
             font-size: var(--tamaño-letra-m);
             cursor: pointer;
-            color: var(--gris-6);
+            color: var(--color-regla-neutro);
             transition: background-color 0.3s, transform 0.3s, border-color 0.3s;
         }
     }
 
     quimera-boton button:hover {
-        background-color: var(--gris-4) !important;
+        background-color: var(--color-regla-hover) !important;
         transition: background-color 0.2s ease;
-        color: var(--blanco);
-        border-color: var(--gris-6);
+        color: var(--color-texto-sobre-color);
+        border-color: var(--color-regla-neutro);
     }
 
     .boton-permitir {
@@ -43,23 +48,23 @@
 
         &.BordeActivo {
             quimera-boton button {
-                border: 1px solid var(--verde-6);
+                border: 1px solid var(--color-exito);
             }
 
             quimera-icono {
-                fill: var(--verde-6);
+                fill: var(--color-exito);
             }
         }
 
         &.activo {
             quimera-boton button {
-                background-color: var(--verde-6);
-                color: var(--blanco);
-                border: 1px solid var(--verde-6);
+                background-color: var(--color-exito-solido);
+                color: var(--color-texto-sobre-color);
+                border: 1px solid var(--color-exito);
             }
 
             quimera-icono {
-                fill: var(--blanco);
+                fill: var(--color-texto-sobre-color);
             }
         }
     }
@@ -76,23 +81,23 @@
 
         &.BordeActivo {
             quimera-boton button {
-                border: 1px solid var(--rojo-8);
+                border: 1px solid var(--color-error);
             }
 
             quimera-icono {
-                fill: var(--rojo-8);
+                fill: var(--color-error);
             }
         }
 
         &.activo {
             quimera-boton button {
-                background-color: var(--rojo-8);
-                color: var(--blanco);
-                border: 1px solid var(--rojo-8);
+                background-color: var(--color-error-solido);
+                color: var(--color-texto-sobre-color);
+                border: 1px solid var(--color-error);
             }
 
             quimera-icono {
-                fill: var(--blanco);
+                fill: var(--color-texto-sobre-color);
             }
         }
     }
@@ -105,29 +110,29 @@
 
         &.activo {
             quimera-boton button {
-                background-color: var(--gris-6);
-                color: var(--blanco);
-                border: 1px solid var(--gris-6);
+                background-color: var(--color-regla-nulo);
+                color: var(--color-texto-sobre-color);
+                border: 1px solid var(--color-regla-nulo);
             }
 
             quimera-icono {
-                fill: var(--blanco);
+                fill: var(--color-texto-sobre-color);
             }
         }
     }
 
     /* 
     .boton-nulo.activo.accion~.boton-cancelar {
-        border: 1px solid var(--rojo-8);
+        border: 1px solid var(--color-error);
     } */
 
     /* .boton-nulo.activo:not(.accion)~.boton-permitir {
         quimera-boton button {
-            border: 1px solid var(--verde-6);
+            border: 1px solid var(--color-exito);
         }
 
         quimera-icono {
-            fill: var(--verde-6);
+            fill: var(--color-exito);
         }
     } */
 

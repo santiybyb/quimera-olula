@@ -6,7 +6,7 @@
 }
 
 .ComunicacionesResumen__enlace {
-    color: var(--color-primary, #0b57d0);
+    color: light-dark(#0b57d0, #8ab4f8);
     font-weight: 600;
     text-decoration: underline;
 }

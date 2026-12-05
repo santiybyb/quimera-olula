@@ -34,8 +34,8 @@
     gap: 0.75rem;
     padding: 0.75rem 1rem;
     border-radius: 0.5rem;
-    color: var(--blanco, #fff);
-    background: var(--color-primario-oscuro);
+    color: var(--color-texto-sobre-color);
+    background: var(--color-primario-solido);
     text-decoration: none;
 }
 
