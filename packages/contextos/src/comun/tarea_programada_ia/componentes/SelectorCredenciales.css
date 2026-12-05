@@ -9,6 +9,6 @@
 }
 
 .SelectorCredenciales-vacio {
-    color: var(--color-texto-secundario, #666);
+    color: var(--color-texto-secundario);
     font-style: italic;
 }

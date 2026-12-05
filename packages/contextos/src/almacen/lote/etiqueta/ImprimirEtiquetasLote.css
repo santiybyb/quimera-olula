@@ -5,12 +5,12 @@ quimera-modal[nombre="imprimirEtiquetasLote"] {
     }
 
     .nota-etiqueta {
-        color: var(--color-texto-secundario, #666);
+        color: var(--color-texto-secundario);
         font-size: 0.9em;
         margin: var(--espacio-xs, 0.25rem) 0;
     }
 
     .nota-etiqueta.aviso {
-        color: var(--color-error, #b00020);
+        color: var(--color-error);
     }
 }

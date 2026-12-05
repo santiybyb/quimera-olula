@@ -10,10 +10,10 @@
 }
 
 .TabLineasPedidoVenta .accion-icono:hover {
-  background: var(--color-superficie, #f0f0f0);
+  background: var(--color-superficie-hover);
 }
 
 .TabLineasPedidoVenta .accion-icono:focus-visible {
-  outline: 2px solid var(--color-primario, #1570ef);
+  outline: 2px solid var(--color-primario);
   outline-offset: 2px;
 }

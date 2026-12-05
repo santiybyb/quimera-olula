@@ -6,7 +6,7 @@
 }
 
 .DetallePedidoTienda-grupo {
-    border: 1px solid var(--color-borde, #ddd);
+    border: 1px solid var(--color-borde-sutil);
     border-radius: 8px;
     padding: var(--espaciado-s) var(--espaciado-m);
 
@@ -53,11 +53,11 @@
     }
 
     tbody tr {
-        border-top: 1px solid var(--color-borde, #eee);
+        border-top: 1px solid var(--color-borde-sutil);
     }
 
     tfoot tr:first-child {
-        border-top: 2px solid var(--color-borde, #ddd);
+        border-top: 2px solid var(--color-borde-sutil);
     }
 }
 

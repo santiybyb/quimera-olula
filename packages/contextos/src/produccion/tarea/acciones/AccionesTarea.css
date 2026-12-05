@@ -11,6 +11,6 @@
 
     .inicial-final {
         font-weight: normal;
-        color: var(--color-texto-secundario, #666);
+        color: var(--color-texto-secundario);
     }
 }

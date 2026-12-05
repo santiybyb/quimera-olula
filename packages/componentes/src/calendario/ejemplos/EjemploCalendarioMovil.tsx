@@ -188,7 +188,7 @@ export const EjemploCalendarioMovil = () => {
       padding: esPantallaMinima ? '8px' : '16px',
       maxWidth: '100%',
       margin: '0 auto',
-      backgroundColor: '#f8f9fa',
+      backgroundColor: 'var(--color-superficie-elevada)',
       minHeight: '100vh',
       fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
     }}>
@@ -196,7 +196,7 @@ export const EjemploCalendarioMovil = () => {
         fontSize: esPantallaMinima ? '1.1rem' : '1.3rem',
         marginBottom: '16px',
         textAlign: 'center',
-        color: '#333'
+        color: 'var(--color-texto-primario)'
       }}>
         📱 Calendario Móvil
       </h2>
@@ -210,16 +210,16 @@ export const EjemploCalendarioMovil = () => {
       }}>
         <div style={{
           padding: '8px',
-          backgroundColor: 'white',
+          backgroundColor: 'var(--color-superficie)',
           borderRadius: '6px',
-          border: '1px solid #dee2e6',
+          border: '1px solid var(--color-borde-sutil)',
           textAlign: 'center',
           fontSize: '0.75rem'
         }}>
           <div style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>
             {tamañoPantalla.width}×{tamañoPantalla.height}
           </div>
-          <div style={{ color: '#666' }}>
+          <div style={{ color: 'var(--color-texto-secundario)' }}>
             {esPantallaMinima ? '📱 Mini' : 
              esPantallaPequeña ? '📱 Móvil' : 
              esTablet ? '📟 Tablet' : '💻 Desktop'}
@@ -228,30 +228,30 @@ export const EjemploCalendarioMovil = () => {
 
         <div style={{
           padding: '8px',
-          backgroundColor: 'white',
+          backgroundColor: 'var(--color-superficie)',
           borderRadius: '6px',
-          border: '1px solid #dee2e6',
+          border: '1px solid var(--color-borde-sutil)',
           textAlign: 'center',
           fontSize: '0.75rem'
         }}>
           <div style={{ fontWeight: 'bold' }}>
             {orientacion === 'vertical' ? '📱 Vertical' : '📱 Horizontal'}
           </div>
-          <div style={{ color: '#666' }}>Orientación</div>
+          <div style={{ color: 'var(--color-texto-secundario)' }}>Orientación</div>
         </div>
 
         <div style={{
           padding: '8px',
-          backgroundColor: 'white',
+          backgroundColor: 'var(--color-superficie)',
           borderRadius: '6px',
-          border: '1px solid #dee2e6',
+          border: '1px solid var(--color-borde-sutil)',
           textAlign: 'center',
           fontSize: '0.75rem'
         }}>
           <div style={{ fontWeight: 'bold' }}>
             {configMovil.maxDatosVisibles}
           </div>
-          <div style={{ color: '#666' }}>Máx eventos</div>
+          <div style={{ color: 'var(--color-texto-secundario)' }}>Máx eventos</div>
         </div>
       </div>
 
@@ -264,9 +264,9 @@ export const EjemploCalendarioMovil = () => {
       }}>
         <div style={{
           padding: '12px',
-          backgroundColor: 'white',
+          backgroundColor: 'var(--color-superficie)',
           borderRadius: '8px',
-          border: '1px solid #dee2e6',
+          border: '1px solid var(--color-borde-sutil)',
           flex: esPantallaPequeña ? '1 1 100%' : '1'
         }}>
           <h4 style={{ margin: '0 0 8px 0', fontSize: '0.85rem' }}>⚙️ Opciones</h4>
@@ -311,10 +311,10 @@ export const EjemploCalendarioMovil = () => {
 
       {/* ✅ CORRECCIÓN: Calendario con contenedor móvil y modo una mano INTERNO */}
       <div style={{
-        backgroundColor: 'white',
+        backgroundColor: 'var(--color-superficie)',
         borderRadius: '10px',
         overflow: 'hidden',
-        border: '1px solid #dee2e6',
+        border: '1px solid var(--color-borde-sutil)',
         position: 'relative', // ✅ Para posicionar el footer interno
         // ✅ CORRECCIÓN: Padding bottom solo si modo una mano está activo
         paddingBottom: modoUnaMano ? '60px' : '0'
@@ -340,7 +340,7 @@ export const EjemploCalendarioMovil = () => {
             return (
               <div style={{
                 backgroundColor: coloresPorTipo[actividad.tipo],
-                color: 'white',
+                color: 'var(--color-texto-sobre-color)',
                 padding: esPantallaMinima ? '2px 4px' : '3px 6px',
                 borderRadius: '4px',
                 fontSize: esPantallaMinima ? '0.65rem' : '0.7rem',
@@ -364,7 +364,7 @@ export const EjemploCalendarioMovil = () => {
                     height: '6px',
                     backgroundColor: '#FF3B30',
                     borderRadius: '50%',
-                    border: '1px solid white'
+                    border: '1px solid var(--color-superficie)'
                   }} />
                 )}
 
@@ -419,8 +419,8 @@ export const EjemploCalendarioMovil = () => {
             bottom: 0,
             left: 0,
             right: 0,
-            backgroundColor: '#f8f9fa',
-            borderTop: '1px solid #dee2e6',
+            backgroundColor: 'var(--color-superficie-elevada)',
+            borderTop: '1px solid var(--color-borde-sutil)',
             padding: '8px 12px',
             display: 'flex',
             justifyContent: 'space-around',
@@ -431,7 +431,7 @@ export const EjemploCalendarioMovil = () => {
             <button style={{
               padding: '8px',
               backgroundColor: '#007AFF',
-              color: 'white',
+              color: 'var(--color-texto-sobre-color)',
               border: 'none',
               borderRadius: '50%',
               fontSize: '1rem',
@@ -448,7 +448,7 @@ export const EjemploCalendarioMovil = () => {
             <button style={{
               padding: '8px',
               backgroundColor: '#34C759',
-              color: 'white',
+              color: 'var(--color-texto-sobre-color)',
               border: 'none',
               borderRadius: '50%',
               fontSize: '1rem',
@@ -465,7 +465,7 @@ export const EjemploCalendarioMovil = () => {
             <button style={{
               padding: '8px',
               backgroundColor: '#007AFF',
-              color: 'white',
+              color: 'var(--color-texto-sobre-color)',
               border: 'none',
               borderRadius: '50%',
               fontSize: '1rem',
@@ -486,9 +486,9 @@ export const EjemploCalendarioMovil = () => {
       <div style={{ 
         marginTop: '16px',
         padding: '12px',
-        backgroundColor: 'white',
+        backgroundColor: 'var(--color-superficie)',
         borderRadius: '8px',
-        border: '1px solid #dee2e6'
+        border: '1px solid var(--color-borde-sutil)'
       }}>
         <h4 style={{ margin: '0 0 12px 0', fontSize: '0.85rem' }}>📊 Actividades</h4>
         <div style={{ 
@@ -511,7 +511,7 @@ export const EjemploCalendarioMovil = () => {
                 <div style={{ 
                   fontSize: '0.65rem', 
                   textTransform: 'capitalize',
-                  color: '#666'
+                  color: 'var(--color-texto-secundario)'
                 }}>
                   {tipo}s
                 </div>
@@ -525,9 +525,9 @@ export const EjemploCalendarioMovil = () => {
       <div style={{
         marginTop: '20px',
         padding: '16px',
-        backgroundColor: '#e8f5e8',
+        backgroundColor: 'var(--color-exito-suave)',
         borderRadius: '8px',
-        border: '1px solid #c3e6c3'
+        border: '1px solid var(--color-borde-sutil)'
       }}>
         <h4 style={{ margin: '0 0 12px 0', fontSize: '0.9rem' }}>💡 Características Móvil</h4>
         <ul style={{ 

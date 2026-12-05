@@ -5,7 +5,7 @@
 
 
     quimera-icono {
-        fill: var(--blanco);
+        fill: var(--color-texto-menu);
     }
 }
 
@@ -21,7 +21,7 @@
     height: 18px;
     padding: 0 4px;
     border-radius: 8px;
-    background-color: var(--color-error, #d32f2f);
+    background-color: var(--color-error);
     color: #ccc;
     font-size: 12px;
     font-weight: 700;

@@ -306,7 +306,7 @@ export const EjemploCargaInfinita = () => {
           return (
             <div style={{ 
               backgroundColor: colorPorPrioridad[tarea.prioridad],
-              color: 'white', 
+              color: 'var(--color-texto-sobre-color)', 
               padding: '4px 8px', 
               borderRadius: '4px',
               fontSize: '0.75rem',
@@ -360,7 +360,7 @@ export const EjemploCargaInfinita = () => {
         }}
       />
 
-<div style={{ marginTop: '30px', padding: '20px', backgroundColor: '#f8f9fa', borderRadius: '8px' }}>
+<div style={{ marginTop: '30px', padding: '20px', backgroundColor: 'var(--color-superficie-elevada)', borderRadius: '8px' }}>
         <h4>📖 Guía: Implementación de Carga Infinita</h4>
         
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '25px', marginTop: '20px' }}>
@@ -413,14 +413,14 @@ export const EjemploCargaInfinita = () => {
         <div style={{ marginTop: '25px' }}>
           <h5>💻 Código de Ejemplo</h5>
           <div style={{ 
-            backgroundColor: '#f1f3f4', 
+            backgroundColor: 'var(--color-superficie-elevada)', 
             padding: '15px', 
             borderRadius: '6px', 
             fontFamily: 'monospace', 
             fontSize: '0.85rem',
             overflowX: 'auto'
           }}>
-            <div style={{ color: '#0066cc', marginBottom: '10px' }}>// Configuración del calendario con carga infinita</div>
+            <div style={{ color: 'var(--color-info-texto)', marginBottom: '10px' }}>// Configuración del calendario con carga infinita</div>
             <div>{`<Calendario`}</div>
             <div>{`  datos={tareas}`}</div>
             <div>{`  cargando={cargando}`}</div>
@@ -434,37 +434,37 @@ export const EjemploCargaInfinita = () => {
         </div>
 
         {/* Métricas en tiempo real */}
-        <div style={{ marginTop: '20px', padding: '15px', backgroundColor: '#e8f5e8', borderRadius: '6px' }}>
+        <div style={{ marginTop: '20px', padding: '15px', backgroundColor: 'var(--color-exito-suave)', borderRadius: '6px' }}>
           <h5>📈 Métricas en Tiempo Real</h5>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '15px', marginTop: '10px' }}>
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#27ae60' }}>
                 {estadisticas.totalCargadas}
               </div>
-              <div style={{ fontSize: '0.8rem', color: '#666' }}>Tareas Cargadas</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--color-texto-secundario)' }}>Tareas Cargadas</div>
             </div>
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#3498db' }}>
                 {rangosCargados.length}
               </div>
-              <div style={{ fontSize: '0.8rem', color: '#666' }}>Rangos en Cache</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--color-texto-secundario)' }}>Rangos en Cache</div>
             </div>
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#e74c3c' }}>
                 {estadisticas.peticionesCarga}
               </div>
-              <div style={{ fontSize: '0.8rem', color: '#666' }}>Peticiones API</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--color-texto-secundario)' }}>Peticiones API</div>
             </div>
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: cargando ? '#f39c12' : '#95a5a6' }}>
                 {cargando ? '⏳' : '💤'}
               </div>
-              <div style={{ fontSize: '0.8rem', color: '#666' }}>Estado</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--color-texto-secundario)' }}>Estado</div>
             </div>
           </div>
         </div>
 
-        <div style={{ marginTop: '15px', padding: '10px', backgroundColor: '#d1ecf1', borderRadius: '4px', fontSize: '0.9rem' }}>
+        <div style={{ marginTop: '15px', padding: '10px', backgroundColor: 'var(--color-info-suave)', borderRadius: '4px', fontSize: '0.9rem' }}>
           <strong>💡 Tip de Performance:</strong> Navega rápidamente usando las flechas ←→ o las teclas H (hoy), 
           M (mes) para ver cómo se cargan los datos dinámicamente. Los rangos ya visitados se mantienen en cache 
           para navegación instantánea.

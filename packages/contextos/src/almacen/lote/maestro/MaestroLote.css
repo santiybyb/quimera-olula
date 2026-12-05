@@ -1,6 +1,6 @@
 .MaestroLote {
     .nota-lote {
-        color: var(--color-texto-secundario, #666);
+        color: var(--color-texto-secundario);
         font-size: 0.9em;
         align-self: center;
     }
@@ -23,7 +23,7 @@
     }
 
     .nota-lote {
-        color: var(--color-texto-secundario, #666);
+        color: var(--color-texto-secundario);
         font-size: 0.9em;
         margin: var(--espacio-xs, 0.25rem) 0;
     }
@@ -49,7 +49,7 @@
 
         .etiqueta-campo {
             font-size: var(--tamaño-letra-xs, 0.8em);
-            color: var(--color-texto-secundario, #666);
+            color: var(--color-texto-secundario);
         }
 
         .etiqueta-estado {

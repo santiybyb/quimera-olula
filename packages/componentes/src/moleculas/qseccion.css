@@ -1,5 +1,5 @@
 .qseccion {
-  border: 2px solid var(--color-borde, #ddd);
+  border: 2px solid var(--color-borde-fuerte);
   border-radius: 0.25rem;
   padding: 0.5rem;
   box-sizing: border-box;
@@ -13,20 +13,20 @@
 
 .qseccion--inactiva:hover,
 .qseccion--inactiva:focus-visible {
-  border-color: var(--color-primario, #4a90d9);
+  border-color: var(--color-primario);
   outline: none;
 }
 
 /* ── Estado activo: borde de énfasis ──────────────────────────────────── */
 .qseccion--activa {
-  border-color: var(--color-primario, #4a90d9);
+  border-color: var(--color-primario);
   cursor: default;
 }
 
 /* ── Solo lectura: borde suave, sin interacción ───────────────────────── */
 .qseccion--solo-lectura {
   cursor: default;
-  border-color: var(--color-borde-suave, #eee);
+  border-color: var(--color-borde-sutil);
 }
 
 /* ── Etiqueta de categoría (overline) ─────────────────────────────────── */
@@ -35,7 +35,7 @@
   font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--color-texto-suave, #888);
+  color: var(--color-texto-secundario);
   margin-bottom: 0.25rem;
   /* La etiqueta no debe recibir el cursor de la sección inactiva */
   pointer-events: none;

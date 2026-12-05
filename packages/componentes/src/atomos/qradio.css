@@ -79,7 +79,7 @@ quimera-radio {
         .radio-opcion span {
             background-color: var(--color-deshabilitado);
             border-color: transparent;
-            color: var(--negro);
+            color: var(--color-texto-primario);
         }
     }
 

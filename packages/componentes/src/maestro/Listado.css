@@ -130,9 +130,9 @@
     /* Selección múltiple: mismo botón, activo en color primario (cambia el contenido) */
     .cambio-multiseleccion[aria-pressed="true"],
     .cambio-multiseleccion[aria-pressed="true"]:hover {
-        background: var(--color-primario-texto);
-        border-color: var(--color-primario-texto);
-        color: var(--blanco);
+        background: var(--color-primario-solido);
+        border-color: var(--color-primario-solido);
+        color: var(--color-texto-sobre-color);
     }
 }
 

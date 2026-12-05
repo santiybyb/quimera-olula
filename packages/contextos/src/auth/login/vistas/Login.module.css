@@ -25,9 +25,9 @@
     }
 
     h1 {
-        background: var(--color-texto-primario);
+        background: var(--color-fondo-header);
         padding: var(--espaciado-m);
-        color: var(--blanco);
+        color: var(--color-texto-menu);
         text-align: center;
     }
 }

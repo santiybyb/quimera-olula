@@ -30,5 +30,5 @@
 
 .SelectorPeriodo .trimestres button[aria-pressed="true"] {
     background: var(--color-primario);
-    color: var(--blanco, #fff);
+    color: var(--color-texto-sobre-color);
 }

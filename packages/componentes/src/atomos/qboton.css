@@ -84,7 +84,7 @@ quimera-boton {
         font-family: var(--font-system-ui);
 
         background-color: var(--color-boton);
-        color: var(--blanco);
+        color: var(--color-texto-sobre-color);
 
         border: var(--tamaño-borde-m) solid transparent;
         border-radius: var(--redondeo-borde-xs);

@@ -74,6 +74,11 @@
     --color-superficie-hover: light-dark(var(--gris-1), var(--gris-oscuro-hover));
     /* Velo bajo modales y paneles */
     --color-velo: light-dark(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6));
+    /* Velo ligero (modal y carga sobre contenido que debe seguir viéndose) */
+    --color-velo-suave: light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.5));
+    /* Barra de desplazamiento */
+    --color-scroll-pulgar: light-dark(#bdbdbd, var(--gris-oscuro-borde-fuerte));
+    --color-scroll-pista: light-dark(#e0e0e0, var(--gris-oscuro-fondo));
 
     /* Bordes */
     --color-borde-sutil: light-dark(var(--gris-3), var(--gris-oscuro-borde));
@@ -105,6 +110,13 @@
 
     /* Primario para texto y fondos con texto blanco: contraste AA (≥ 4,5:1) */
     --color-primario-texto: light-dark(#3f5f67, var(--mg-6));
+    /* Primario de fondo con texto blanco encima (chips y botones activos): AA en ambos temas */
+    --color-primario-solido: light-dark(#3f5f67, #4a6f78);
+    /* Estados de fondo con texto blanco encima (avatares, insignias sólidas) */
+    --color-error-solido: light-dark(var(--rojo-9), var(--rojo-8));
+    --color-advertencia-solido: light-dark(var(--naranja-9), var(--naranja-8));
+    --color-exito-solido: light-dark(var(--verde-9), var(--verde-8));
+    --color-info-solido: light-dark(var(--azul-9), var(--azul-8));
 
     /* Maestros: fondo del listado, tarjetas y tabla */
     --color-fondo-maestro: var(--color-superficie-sunken);

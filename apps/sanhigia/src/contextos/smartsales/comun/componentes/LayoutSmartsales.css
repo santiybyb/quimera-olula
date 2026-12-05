@@ -1,10 +1,11 @@
 .LayoutSmartsales {
     --rojo-sanhigia: #c8202f;
     --color-primario: var(--rojo-sanhigia);
-    --color-primario-oscuro: var(--rojo-sanhigia);
-    --color-primario-claro: color-mix(in srgb, var(--rojo-sanhigia) 45%, white);
+    /* Rojo de marca Sanhigia: sólido igual en ambos temas; en oscuro el tono de texto se aclara para leerse sobre gris. */
+    --color-primario-oscuro: light-dark(var(--rojo-sanhigia), #e04a56);
+    --color-primario-claro: light-dark(color-mix(in srgb, var(--rojo-sanhigia) 45%, white), color-mix(in srgb, var(--rojo-sanhigia) 45%, transparent));
     --color-primario-hover: color-mix(in srgb, var(--rojo-sanhigia) 85%, black);
-    --color-primario-selected: color-mix(in srgb, var(--rojo-sanhigia) 12%, white);
+    --color-primario-selected: light-dark(color-mix(in srgb, var(--rojo-sanhigia) 12%, white), color-mix(in srgb, var(--rojo-sanhigia) 28%, transparent));
     /* Los botones (QBoton) usan este color y no --color-primario: sin él salían en el gris azulado del tema.
        Blanco sobre este rojo: contraste 5,7 (AA). */
     --color-primario-texto: var(--rojo-sanhigia);
@@ -60,7 +61,7 @@
 
 .LayoutSmartsales .pestañas button[aria-selected="true"] {
     background: var(--color-primario);
-    color: var(--blanco, #fff);
+    color: var(--color-texto-sobre-color);
     font-weight: 600;
 }
 
@@ -108,7 +109,7 @@
     padding: 0;
     border: none;
     border-radius: 50%;
-    color: var(--blanco, #fff);
+    color: var(--color-texto-sobre-color);
     background: var(--color-primario-oscuro);
     box-shadow: 0 2px 6px rgb(0 0 0 / 25%);
     cursor: pointer;
@@ -121,7 +122,7 @@
     align-items: end;
     justify-content: center;
     padding-bottom: calc(var(--alto-barra) + 1rem);
-    background: rgb(0 0 0 / 30%);
+    background: light-dark(rgb(0 0 0 / 30%), rgb(0 0 0 / 60%));
     z-index: 1;
 }
 
@@ -185,7 +186,7 @@
    da poco contraste con el rojo (2,5). Tinte suave del color del botón y texto de ese color, también en
    las variantes (destructivo, éxito...). No se toca --color-primario-claro, que usa la barra de progreso. */
 .LayoutSmartsales quimera-boton :is(button, a):hover {
-    background-color: color-mix(in srgb, var(--color-boton) 12%, white);
+    background-color: light-dark(color-mix(in srgb, var(--color-boton) 12%, white), color-mix(in srgb, var(--color-boton) 22%, transparent));
     color: var(--color-boton);
 }
 

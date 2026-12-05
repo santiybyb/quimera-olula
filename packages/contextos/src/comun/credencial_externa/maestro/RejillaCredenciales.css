@@ -46,7 +46,7 @@
     height: 1.1rem;
     border-radius: 50%;
     background: var(--color-exito);
-    color: var(--blanco);
+    color: var(--color-texto-sobre-color);
 }
 
 .TileCredencial-nombre {

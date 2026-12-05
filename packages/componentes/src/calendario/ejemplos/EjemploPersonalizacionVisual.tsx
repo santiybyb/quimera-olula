@@ -277,7 +277,7 @@ export const EjemploPersonalizacionVisual = () => {
       backgroundColor: colorBase,
       borderLeft: `4px solid ${colorPrioridad}`,
       borderBottom: `2px solid ${colorDepartamento}`,
-      color: 'white',
+      color: 'var(--color-texto-sobre-color)',
       padding: '4px 8px',
       margin: '2px 0',
       borderRadius: efectosVisuales.bordesRedondeados ? '6px' : '2px',
@@ -343,7 +343,7 @@ export const EjemploPersonalizacionVisual = () => {
                 style={{
                   padding: '8px 12px',
                   backgroundColor: key === temaActivo ? tema.colores.meeting : 'transparent',
-                  color: key === temaActivo ? 'white' : temaActual.texto,
+                  color: key === temaActivo ? 'var(--color-texto-sobre-color)' : temaActual.texto,
                   border: `1px solid ${temaActual.bordes}`,
                   borderRadius: '6px',
                   cursor: 'pointer',
@@ -373,7 +373,7 @@ export const EjemploPersonalizacionVisual = () => {
                 style={{
                   padding: '6px 12px',
                   backgroundColor: densidad === densidadDatos ? temaActual.colores.task : 'transparent',
-                  color: densidad === densidadDatos ? 'white' : temaActual.texto,
+                  color: densidad === densidadDatos ? 'var(--color-texto-sobre-color)' : temaActual.texto,
                   border: `1px solid ${temaActual.bordes}`,
                   borderRadius: '4px',
                   cursor: 'pointer',

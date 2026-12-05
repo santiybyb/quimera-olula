@@ -3,16 +3,17 @@
 :root {
     font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
 
-    --color-fondo-header: #072146;
-    --color-texto-primario: #072146;
+    /* Marca El Ganso (azul marino): en oscuro, cabecera marino más profundo y texto claro */
+    --color-fondo-header: light-dark(#072146, #0a1628);
+    --color-texto-primario: light-dark(#072146, var(--gris-2));
     /* --color-deshabilitado: #072146; */
-    --color-texto: white;
-    --color-button-primary: #3f51b5;
-    --color-button-secondary: #f50057;
-    --sincro-green-color: green;
+    --color-texto: var(--color-texto-sobre-color);
+    --color-button-primary: light-dark(#3f51b5, #9fa8da);
+    --color-button-secondary: light-dark(#f50057, #ff4f8b);
+    --sincro-green-color: light-dark(green, #4caf50);
     --sincro-yellow-color: #ffcc00;
-    --action-button-active: black;
-    --action-button-inactive: rgba(0, 0, 0, 0.54);
+    --action-button-active: light-dark(black, var(--gris-1));
+    --action-button-inactive: light-dark(rgba(0, 0, 0, 0.54), rgba(255, 255, 255, 0.6));
     --alto-header: 60px;
 }
 
@@ -22,7 +23,7 @@
     height: 100vh;
     scroll-behavior: smooth;
     scrollbar-width: auto;
-    scrollbar-color: #bdbdbd #e0e0e0;
+    scrollbar-color: var(--color-scroll-pulgar) var(--color-scroll-pista);
     font-family: "Roboto", "Helvetica", "Arial", sans-serif;
 }
 
@@ -57,7 +58,7 @@ body .MuiButton-colorSecondary {
 }
 
 body .controlHorario .MuiButton-colorPrimary {
-    color: black;
+    color: var(--action-button-active);
 }
 
 body .MuiGrid-root {

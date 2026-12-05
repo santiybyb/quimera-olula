@@ -49,12 +49,12 @@
 .q-pasos__paso.completado .q-pasos__circulo {
     background-color: var(--color-primario);
     border-color: var(--color-primario);
-    color: var(--blanco);
+    color: var(--color-texto-sobre-color);
 }
 
 .q-pasos__paso.activo .q-pasos__circulo {
     background-color: var(--color-primario);
     border-color: var(--color-primario);
-    color: var(--blanco);
+    color: var(--color-texto-sobre-color);
     box-shadow: 0 0 0 3px var(--color-primario-claro);
 }

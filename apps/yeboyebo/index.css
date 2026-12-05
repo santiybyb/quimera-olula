@@ -10,5 +10,5 @@
     height: 100vh;
     scroll-behavior: smooth;
     scrollbar-width: auto;
-    scrollbar-color: #bdbdbd #e0e0e0;
+    scrollbar-color: var(--color-scroll-pulgar) var(--color-scroll-pista);
 }
