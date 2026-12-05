@@ -74,7 +74,7 @@ Si la spec es puramente estructural (añadir una columna, mapear un campo de API
 
 Usa el agente **quimera-tester** pasándole:
 - El contexto técnico del módulo (desde la memoria)
-- El ID de la spec (para nombrar los tests con el patrón `{id_guiones_bajos}_{descripcion}`)
+- El ID de la spec (el `describe` empieza por el ID y sigue con el texto de la spec: `describe("[jornada-crear-01] Texto de la spec", …)`)
 - Si es una spec de transición de máquina, el mapeo directo desde la spec:
 
 | Campo en la spec         | En el test                                         |
@@ -90,10 +90,10 @@ Solo merecen test de transición los eventos que ejecutan un **procesador async*
 
 ### Verificar rojo
 
-Ejecuta los tests para confirmar que fallan:
+Ejecuta los tests para confirmar que fallan (sin `--` antes de la ruta: con `--` vitest ignora la ruta y `--run` y se queda en watch):
 
 ```bash
-pnpm run --filter @olula/ctx test -- src/{contexto}/{modulo}/test/ --run
+pnpm run --filter @olula/ctx test src/{contexto}/{modulo}/test/ --run
 ```
 
 ### Fase verde — Implementación
@@ -108,16 +108,18 @@ Usa el agente **quimera-coder** pasándole:
 Si se escribieron tests, ejecuta:
 
 ```bash
-pnpm run --filter @olula/ctx test -- src/{contexto}/{modulo}/test/ --run
+pnpm run --filter @olula/ctx test src/{contexto}/{modulo}/test/ --run
 ```
 
 Confirma que todos los tests pasan. Si alguno falla, itera con **quimera-coder**.
 
-Ejecuta también el type-check para detectar regresiones de tipos:
+Pasa también lint, type-check y tests del paquete, como el CI (`.github/workflows/testeo.yml` lanza `pnpm run ci`):
 
 ```bash
-pnpm type-check
+pnpm run --filter @olula/ctx ci
 ```
+
+Si se han tocado interfaces de `packages/contextos` que usan las apps, o la app del módulo, pasa también su `ci` (`pnpm run --filter @olula/<app> ci`) o el `pnpm run ci` completo.
 
 ### Marcar la spec como hecha
 
@@ -208,5 +210,5 @@ stateDiagram-v2
 
 Los IDs tienen la forma `[{sección}-{nn}]` y **nunca cambian** aunque el texto evolucione. Son el enlace permanente entre la spec y sus tests.
 
-Los tests se nombran siguiendo la convención: `{id_con_guiones_bajos}_{descripcion_corta}`.
-Ejemplo: spec `[jornada-crear-01]` → test `jornada_crear_01_hora_fin_no_puede_ser_anterior`.
+El `describe` de los tests empieza por el ID seguido del texto de la spec, así se localiza con `grep "\[jornada-crear-01\]"`.
+Ejemplo: spec `[jornada-crear-01]` → `describe("[jornada-crear-01] La hora fin de la jornada no puede ser anterior a la hora de inicio", …)`.

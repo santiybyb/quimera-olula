@@ -1,15 +1,16 @@
 # Arquitectura Quimera Olula
 
-## Convención 4 ficheros por dominio
+## Estructura de módulo
 
-Cada módulo de negocio en `packages/contextos/src/<dominio>/` sigue esta estructura:
+Cada módulo de negocio en `packages/contextos/src/<contexto>/<modulo>/` sigue esta estructura
+(código de referencia: `packages/contextos/src/_plantilla/modulo/`):
 
 | Fichero | Propósito |
 |---|---|
 | `diseño.ts` | Interfaces TypeScript y firmas de tipos de funciones |
 | `dominio.ts` | Lógica de negocio, funciones puras, entidades vacías |
 | `infraestructura.ts` | Llamadas API con `RestAPI` — mapeo snake_case ↔ camelCase |
-| `vistas/` o componentes `.tsx` | Componentes React |
+| `maestro/`, `detalle/`, `crear/`, `borrar_linea/`… | Una carpeta por pantalla u operación con sus componentes `.tsx`. Sin carpeta `vistas/` (algunos módulos antiguos aún la tienen; no la copies) |
 
 ## Módulos de ventas paralelos
 
@@ -154,7 +155,7 @@ export const MiComponente = <T extends Venta>({ modeloVenta, publicar }: Props<T
 ## Alias de imports en packages/contextos
 
 - `#/` → `packages/contextos/src/`
-- `@olula/lib/...` → `packages/lib/src/...`
+- `@olula/lib/...` → `packages/contextos/lib/src/...`
 - `@olula/componentes/...` → `packages/componentes/src/...`
 
 ## HookModelo<T>
@@ -176,8 +177,8 @@ interface ClienteVenta { cliente_id: string | null; nombre_cliente: string; ... 
 
 ## Componentes UI disponibles
 
-- `QModal` — modal dialog (`abierto`, `nombre`, `onCerrar`)
-- `QBoton` — botón (`onClick`, `deshabilitado`)
+- `QModal` — modal dialog (`abierto`, `nombre`, `titulo`, `onCerrar`)
+- `QBoton` — botón (`onClick`, `deshabilitado`, `variante`, `tamaño`, `destructivo`)
 - `QInput` — input de texto/número (`label`, `nombre`, `valor`, `onChange`, `deshabilitado`)
 - `QCheckbox` — checkbox
 - `quimera-formulario` — web component contenedor de formulario

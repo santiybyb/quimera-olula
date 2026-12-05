@@ -3,7 +3,7 @@
 ## Comando de tests
 
 ```bash
-pnpm run --filter @olula/ctx test -- src/rrhh/registro_jornada/test/ --run
+pnpm run --filter @olula/ctx test src/rrhh/registro_jornada/test/ --run
 ```
 
 ## Ficheros clave
@@ -68,6 +68,5 @@ Dos intervalos `[a, b]` y `[c, d]` se solapan si `a < d AND c < b`. Para interva
 | `[jornada-aprobar-01]` | `test/dominio.test.ts` | `puedeAprobarse` |
 | `[maestro-01]` | `test/dominio.test.ts` | `minutosAHorasMinutos` |
 | `[maestro-02]` | `test/dominio.test.ts` | `todasPuedenAprobarse` |
-| `[maestro-03]` (v1) | `test/maquina.test.ts` | transición `APROBANDO_JORNADAS` → `INICIAL` vía `jornadas_aprobadas` |
-| `[maestro-03]` (v2) | — | estructural, sin test (transición string pura + modal con estado React interno) |
+| `[maestro-03]` | — | sin test (no existe `test/maquina.test.ts`): transición `APROBANDO_JORNADAS` → `INICIAL` vía `jornadas_aprobadas` / `aprobarJornadas`, y la variante estructural (transición string pura + modal con estado React interno) |
 | `[detalle-01]` | — | estructural, sin test |

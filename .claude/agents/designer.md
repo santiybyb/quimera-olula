@@ -23,6 +23,11 @@ Cuando revises archivos:
 
 Céntrate en el código existente del proyecto. No inventes convenciones que no estén presentes en el codebase.
 
+Convenciones de maquetación del proyecto (no las contradigas con recomendaciones genéricas):
+- `<quimera-formulario>` es un grid de 12 columnas; los campos se posicionan con `grid-column: span N` sobre selectores de atributo (`quimera-input[nombre="campo"]`), con alcance en la clase del contenedor. Referencia comentada: `packages/contextos/src/_plantilla/modulo/detalle/TabGeneral.css`. Más detalle en la sección "LAYOUT DE FORMULARIOS" de `.claude/agents/quimera-coder.md`.
+- Acciones del detalle con `<QuimeraAcciones acciones={...} vertical />`; `Listado` con `modoInicial`, no `modo` (ver `_plantilla/modulo/`).
+- Un CSS por componente (`NombreComponente.css`) importado en su TSX.
+
 ## QModal y selectores CSS en Quimera Olula
 
 El componente `QModal` de `@olula/componentes` renderiza el siguiente DOM:
@@ -46,7 +51,9 @@ quimera-modal[nombre="nombreDelModal"] quimera-formulario {
 }
 ```
 
-**NO usar** selectores de clase basados en el nombre del componente React (como `.AnularJornada`), porque `QModal` no acepta `className` ni añade ninguna clase CSS al DOM. El único identificador disponible es el atributo `nombre`.
+**NO usar** selectores de clase basados en el nombre del componente React (como `.AnularJornada`) si el componente no pinta un elemento con esa clase: `QModal` no acepta `className` ni añade ninguna clase CSS al DOM. El identificador que siempre existe es el atributo `nombre`.
+
+La otra opción válida es la de la plantilla (`_plantilla/modulo/crear/CrearModulo.tsx`): envolver el contenido del modal en `<div className="CrearModulo">` y usar `.CrearModulo quimera-formulario`. Antes de proponer un selector, comprueba en el TSX qué elementos y clases existen de verdad.
 
 **Contraste con componentes de Detalle:** Los componentes de tipo `Detalle` (como `DetalleJornada`) sí usan `<div className="DetalleJornada">` como wrapper, por eso en esos casos funciona el selector `.DetalleJornada quimera-formulario`. Pero los componentes que renderizan directamente `<QModal>` no tienen ese wrapper.
 
