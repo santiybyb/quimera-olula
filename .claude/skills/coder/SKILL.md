@@ -2,11 +2,11 @@
 name: coder
 description: >
   Especialista en programar funcionalidades para el proyecto Quimera Olula (monorepo pnpm React/TypeScript ERP).
-  Conoce la arquitectura DDD de 4 ficheros (diseño.ts, dominio.ts, infraestructura.ts, vistas/),
-  las máquinas de estado con useMaquina, los patrones ProcesarContexto y pipeline,
-  las llamadas REST con RestAPI, y los componentes UI (QModal, QBoton, QInput).
+  Conoce la estructura de módulo de packages/contextos (diseño.ts, dominio.ts, infraestructura.ts y una
+  carpeta por pantalla u operación, según _plantilla/modulo/), las máquinas de estado con useMaquina,
+  los patrones ProcesarContexto y pipeline, las llamadas REST con RestAPI, y los componentes UI (QModal, QBoton, QInput).
   Úsalo cuando el usuario pida implementar nuevas funcionalidades, estados, modales, llamadas a API,
-  o modificaciones que afecten a los módulos de ventas (pedido, presupuesto, albarán, factura, tpv/venta).
+  y sobre todo cambios transversales a los módulos de ventas paralelos (pedido, presupuesto, albarán, factura, tpv/venta).
 ---
 
 # Coder — Quimera Olula
@@ -14,8 +14,12 @@ description: >
 ## Arquitectura
 
 Leer [references/arquitectura.md](references/arquitectura.md) antes de escribir código.
-Contiene: convención 4 ficheros, máquinas de estado, ProcesarContexto, patrones PATCH,
-componentes modales, HookModelo, genéricos con T extends Venta, y alias de imports.
+Contiene: estructura de módulo, módulos de ventas paralelos, máquinas de estado, ProcesarContexto,
+patrones PATCH, componentes modales, HookModelo, genéricos con T extends Venta, y alias de imports.
+
+Las reglas generales (plantilla canónica, máquinas, formularios, infraestructura, CSS grid, naming)
+están en `.claude/agents/quimera-coder.md`, y el código de referencia en
+`packages/contextos/src/_plantilla/modulo/` (y `_con_lineas/`): léelos antes de crear un módulo o modal.
 
 ## Flujo de trabajo
 
@@ -49,8 +53,10 @@ NUEVO_ESTADO: {
 
 ### 4. Verificación
 
-Después de implementar, ejecutar:
+Después de implementar, ejecutar lo mismo que el CI (`.github/workflows/testeo.yml`):
 ```bash
-pnpm type-check
+pnpm run --filter @olula/ctx ci   # lint + type-check + tests de packages/contextos
+pnpm run ci                       # todo el monorepo: un cambio en diseño.ts puede romper apps
 ```
-Si hay errores en apps que consumen `@olula/ctx` (symlink a `packages/contextos`), revisar si algún cambio de interfaz en `diseño.ts` rompe el contrato esperado por esas apps.
+Si hay errores en apps que consumen `@olula/ctx` (`packages/contextos`), revisar si algún cambio de interfaz en `diseño.ts` rompe el contrato esperado por esas apps.
+Si se ha tocado `pnpm-lock.yaml`, regenerarlo con `pnpm install` y comprobar `pnpm install --frozen-lockfile`.

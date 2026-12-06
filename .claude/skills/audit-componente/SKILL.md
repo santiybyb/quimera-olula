@@ -283,8 +283,8 @@ custom elements (`<quimera-xxx>`) sin semántica implícita:
 | Ruta | Comando |
 |---|---|
 | `packages/componentes/**` | `pnpm --filter @olula/componentes run lint` / `run type-check` |
-| `packages/contextos/**` | `pnpm --filter @olula/ctx run lint` / `run type-check` |
-| `packages/lib/**` | `pnpm --filter @olula/lib run lint` / `run type-check` |
+| `packages/contextos/lib/**` | `pnpm --filter @olula/lib run lint` / `run type-check` |
+| `packages/contextos/**` (resto) | `pnpm --filter @olula/ctx run lint` / `run type-check` |
 | `apps/<app>/**` | `pnpm --filter @olula/<app> run lint` / `run type-check` (p.ej. `@olula/sanhigia`) |
 
 La configuración de ESLint (`eslint.config.js` en la raíz) trata `react-refresh/only-export-components`

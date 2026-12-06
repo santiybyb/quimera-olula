@@ -4,7 +4,7 @@
 
 ```bash
 (cd packages/contextos && npx vitest run src/tienda_online/ src/auth/test/)
-# OJO: `pnpm run --filter @olula/ctx test -- <ruta> --run` ignora la ruta y lanza la suite entera
+# OJO: con `--` (`pnpm run --filter @olula/ctx test -- <ruta> --run`) vitest ignora la ruta y lanza la suite entera; sin `--` funciona
 pnpm run --filter @olula/tienda_online type-check
 pnpm run --filter @olula/olula type-check   # el cambio del middleware afecta a todas las apps
 ```
