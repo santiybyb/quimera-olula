@@ -3,7 +3,7 @@
 //
 // Orden (doc sga_ergonomia.md, punto 2), sin subniveles: comunes; operación (órdenes, pedidos,
 // reposición); consulta (stock, cajas, mapa); organización (zonas, ubicaciones, picking fijo,
-// slotting); y la configuración (tipos y clases) en una sola entrada con pestañas.
+// slotting); y la configuración (tipos, clases e impresoras) en una sola entrada con pestañas.
 export const menuAlmacen = {
     "Almacén": { icono: "menu_almacen", area: "Operaciones" },
     "Almacén/Resumen": { url: "/dashboard/almacen" },
@@ -48,18 +48,12 @@ export const menuAlmacen = {
     "Almacén/Ubicaciones": { url: "/almacen/ubicaciones", regla: "almacen.ubicacion", plugin: "sga" },
     "Almacén/Picking fijo": { url: "/almacen/picking_fijo", regla: "almacen.picking_fijo", plugin: "sga" },
     "Almacén/Slotting": { url: "/almacen/slotting", regla: "almacen.picking_fijo", plugin: "sga" },
-    // Configuración: tipos de ubicación, tipos de caja y clases de almacenamiento.
+    // Configuración: tipos de ubicación, tipos de caja, clases de almacenamiento e impresoras de
+    // etiquetas (esta última pestaña, solo con el plugin impresion activo).
     "Almacén/Configuración": {
-        alias: ["tipos de ubicación", "tipos de caja", "clases de almacenamiento"],
+        alias: ["tipos de ubicación", "tipos de caja", "clases de almacenamiento", "impresoras", "etiquetadoras", "zpl"],
         url: "/almacen/configuracion",
         regla: "almacen.tipo_ubicacion",
         plugin: "sga",
-    },
-    // Impresoras de etiquetas de red: solo con el plugin impresion activo.
-    "Almacén/Impresoras de etiquetas": {
-        alias: ["impresoras", "etiquetadoras", "zpl"],
-        url: "/almacen/impresoras",
-        regla: "almacen.impresora",
-        plugin: "impresion",
     },
 };

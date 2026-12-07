@@ -195,6 +195,7 @@ export const en: Traduccion<typeof es> = {
         tiposDeUbicacion: "Location types",
         tiposDeCaja: "Box types",
         clasesDeAlmacenamiento: "Storage classes",
+        impresorasDeEtiquetas: "Label printers",
         configuracionDelAlmacen: "Warehouse settings",
     },
     familia: {

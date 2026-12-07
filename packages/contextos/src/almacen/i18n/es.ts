@@ -196,6 +196,7 @@ export const es = {
         tiposDeUbicacion: "Tipos de ubicación",
         tiposDeCaja: "Tipos de caja",
         clasesDeAlmacenamiento: "Clases de almacenamiento",
+        impresorasDeEtiquetas: "Impresoras de etiquetas",
         configuracionDelAlmacen: "Configuración del almacén",
     },
     familia: {
