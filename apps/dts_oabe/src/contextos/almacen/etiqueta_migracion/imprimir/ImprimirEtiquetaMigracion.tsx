@@ -16,7 +16,7 @@ import "#/comun/estilos/pagina_proceso.css";
 import "./ImprimirEtiquetaMigracion.css";
 
 /**
- * Etiqueta provisional del material que entra en el almacén, para pasarlo al SGA: un GS1
+ * Etiqueta del material que entra en el almacén, para pasarlo al SGA: un GS1
  * DataMatrix con referencia, lote, caducidad, cantidad y caja, y aparte el QR y el código de la
  * caja. La manda a una impresora de etiquetas de red (ZPL), como las etiquetas de caja de las
  * órdenes, y recuerda la última impresora elegida. Cada copia es un bulto con su propio LPN, que el
@@ -95,7 +95,7 @@ export const ImprimirEtiquetaMigracion = () => {
         <div className="ImprimirEtiquetaMigracion PaginaProceso">
             <h2>Etiquetas de migración a SGA</h2>
             <p className="nota-etiqueta-migracion">
-                Etiqueta provisional GS1-128 para identificar el material al pasar al SGA. No crea lotes ni
+                Etiqueta GS1 DataMatrix para identificar el material al pasar al SGA. No crea lotes ni
                 movimientos de stock. El lote se pide aunque el artículo no vaya por lotes; vacío, es stock
                 general.
             </p>

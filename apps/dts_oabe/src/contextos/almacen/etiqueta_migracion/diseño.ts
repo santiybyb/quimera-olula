@@ -1,6 +1,6 @@
 import { Modelo } from "@olula/lib/diseño.ts";
 
-/** Formulario de la etiqueta provisional GS1-128 para la migración a SGA. */
+/** Formulario de la etiqueta GS1 DataMatrix para la migración a SGA. */
 export interface FormEtiquetaMigracion extends Modelo {
     /** Al vaciar un campo de texto, el formulario lo deja en `null`. */
     articuloId: string | null;
