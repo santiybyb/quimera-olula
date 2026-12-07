@@ -23,9 +23,20 @@
         quimera-input[nombre="copias"] {
             grid-column: 7 / span 6;
         }
+
+        quimera-select[nombre="impresora"] {
+            grid-column: 1 / span 12;
+        }
     }
 
     .botones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--espaciado-s);
         margin-block: var(--espaciado-s) var(--espaciado-m);
+    }
+
+    .aviso-etiqueta-migracion:empty {
+        display: none;
     }
 }

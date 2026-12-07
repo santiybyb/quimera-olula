@@ -17,8 +17,8 @@ export const formEtiquetaMigracionVacio = (): FormEtiquetaMigracion => ({
 });
 
 /** `true` o el motivo por el que GS1 no admite el lote (vacío vale: stock general). */
-export const validarLote = (lote: string): string | true => {
-    const valor = lote.trim();
+export const validarLote = (lote: string | null): string | true => {
+    const valor = (lote ?? "").trim();
     if (valor.length > MAX_LOTE) return `El lote tiene ${valor.length} caracteres; GS1 admite ${MAX_LOTE}`;
     if (!CARACTERES_GS1.test(valor)) return "El lote lleva caracteres que GS1 no admite (espacios, acentos...)";
     return true;
@@ -28,7 +28,7 @@ export const metaEtiquetaMigracion: MetaModelo<FormEtiquetaMigracion> = {
     campos: {
         articuloId: {
             requerido: true,
-            validacion: (m) => stringNoVacio(m.articuloId),
+            validacion: (m) => stringNoVacio(m.articuloId ?? ""),
         },
         lote: {
             validacion: (m) => validarLote(m.lote),
@@ -48,11 +48,25 @@ export const metaEtiquetaMigracion: MetaModelo<FormEtiquetaMigracion> = {
     },
 };
 
+/**
+ * La caducidad en `AAAA-MM-DD`, o null. El campo `tipo: "fecha"` del formulario guarda un `Date`
+ * aunque el modelo lo declare `string`: se toma su día local, no el UTC, para no adelantarlo.
+ */
+export const caducidadIso = (valor: unknown): string | null => {
+    if (!valor) return null;
+    if (valor instanceof Date) {
+        if (isNaN(valor.getTime())) return null;
+        const dosCifras = (n: number) => String(n).padStart(2, "0");
+        return `${valor.getFullYear()}-${dosCifras(valor.getMonth() + 1)}-${dosCifras(valor.getDate())}`;
+    }
+    return String(valor).slice(0, 10);
+};
+
 export const opcionesDesdeForm = (form: FormEtiquetaMigracion): OpcionesEtiquetaMigracion => ({
-    articuloId: form.articuloId,
+    articuloId: form.articuloId ?? "",
     cantidad: form.cantidad ?? 0,
-    lote: form.lote.trim() || null,
-    caducidad: form.caducidad || null,
+    lote: (form.lote ?? "").trim() || null,
+    caducidad: caducidadIso(form.caducidad),
     copias: form.copias ?? 1,
 });
 
@@ -68,3 +82,9 @@ export const queryEtiquetaMigracion = (opciones: OpcionesEtiquetaMigracion): str
 };
 
 export const nombreEtiquetaMigracion = (articuloId: string): string => `etiqueta-migracion-${articuloId}.pdf`;
+
+/** Lo que se dice tras imprimir: la caja reservada, o la primera y la última. */
+export const avisoImpresion = (cajas: string[], impresora: string): string =>
+    cajas.length === 1
+        ? `Enviada a ${impresora} la etiqueta de la caja ${cajas[0]}.`
+        : `Enviadas a ${impresora} ${cajas.length} etiquetas: cajas ${cajas[0]} a ${cajas[cajas.length - 1]}.`;
