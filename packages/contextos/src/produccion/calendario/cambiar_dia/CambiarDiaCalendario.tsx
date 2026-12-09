@@ -6,6 +6,7 @@ import { SelectorHorario } from "../../horario/SelectorHorario.tsx";
 import { fechaDdMmAaaa } from "../../comun/dominio.ts";
 import { DiaCalendario } from "../diseño.ts";
 import { patchDiaCalendario } from "../infraestructura.ts";
+import { useTProduccion } from "../../i18n/index.ts";
 
 /** Cambiar el horario de un día del calendario; sin horario, el día pasa a no laborable. */
 export const CambiarDiaCalendario = ({
@@ -17,6 +18,7 @@ export const CambiarDiaCalendario = ({
     onCambiado: () => void;
     onCancelar: () => void;
 }) => {
+    const t = useTProduccion();
     const [horarioId, setHorarioId] = useState(dia.horarioId);
 
     const cambiar_ = useCallback(async () => {
@@ -36,7 +38,7 @@ export const CambiarDiaCalendario = ({
             <div className="CambiarDiaCalendario">
                 <quimera-formulario>
                     <SelectorHorario
-                        label="Horario (vacío: no laborable)"
+                        label={t("calendario.horarioVacio")}
                         opcional
                         valor={horarioId}
                         descripcionActual={dia.horario}
@@ -44,7 +46,7 @@ export const CambiarDiaCalendario = ({
                     />
                 </quimera-formulario>
                 <div className="botones maestro-botones">
-                    <QBoton onClick={aceptar}>Aceptar</QBoton>
+                    <QBoton onClick={aceptar}>{t("comun.aceptar")}</QBoton>
                 </div>
             </div>
         </QModal>

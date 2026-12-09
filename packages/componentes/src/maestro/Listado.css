@@ -51,6 +51,7 @@
         align-self: center;
     }
 
+
     .cambio-modo-icono {
         cursor: pointer;
         display: inline-flex;
@@ -164,6 +165,14 @@
             outline-offset: 2px;
         }
     }
+
+    /* Selección múltiple: mismo botón, activo en color primario (cambia el contenido) */
+    .cambio-multiseleccion[aria-pressed="true"],
+    .cambio-multiseleccion[aria-pressed="true"]:hover {
+        background: var(--color-primario-solido);
+        border-color: var(--color-primario-solido);
+        color: var(--color-texto-sobre-color);
+    }
 }
 
 /* Solo en el maestro: evita que el listado quede a altura 0 cuando hay bloques
@@ -250,7 +259,7 @@
         /* Solo "Nuevo" va relleno; Editar y Borrar, con borde fino */
         &:not(:has(.qboton-icono[data-icono="crear"])) {
             background: var(--color-superficie);
-            color: var(--color-boton);
+            color: var(--color-boton-texto);
             border: var(--tamaño-borde-s) solid var(--color-borde-sutil);
         }
 

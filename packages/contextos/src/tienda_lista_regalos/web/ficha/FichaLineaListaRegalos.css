@@ -1,0 +1,7 @@
+@layer tienda.paginas {
+    @media (max-width: 860px) {
+        .FichaLineaListaRegalos:not(:has(.ficha-barra-movil)) {
+            padding-bottom: 0;
+        }
+    }
+}

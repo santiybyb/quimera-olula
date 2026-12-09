@@ -1,6 +1,6 @@
 import { Maquina } from "@olula/lib/diseño.ts";
 import { publicar } from "@olula/lib/dominio.ts";
-import { anularUltimoPago, cambiarRecibo, cargarContexto, devolverRecibo, pagarRecibo } from "./detalle.js";
+import { anularUltimoPago, cambiarRecibo, cargarContexto, desagruparRecibo, devolverRecibo, pagarRecibo } from "./detalle.js";
 import { ContextoDetalleReciboCompra, EstadoDetalleReciboCompra } from "./diseño.js";
 
 export const getMaquina: () => Maquina<EstadoDetalleReciboCompra, ContextoDetalleReciboCompra> = () => {
@@ -32,6 +32,14 @@ export const getMaquina: () => Maquina<EstadoDetalleReciboCompra, ContextoDetall
             cambio_recibo_solicitado: 'CAMBIANDO',
 
             anulacion_pago_solicitada: 'ANULANDO_PAGO',
+
+            desagrupado_solicitado: 'DESAGRUPANDO',
+        },
+
+        DESAGRUPANDO: {
+            desagrupado_confirmado: [desagruparRecibo],
+
+            desagrupado_cancelado: 'ABIERTO',
         },
 
         ORDENANDO_PAGO: {

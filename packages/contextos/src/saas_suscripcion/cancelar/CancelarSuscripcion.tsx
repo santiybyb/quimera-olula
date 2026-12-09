@@ -4,6 +4,7 @@ import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { useState } from "react";
 import { EstadoPaginaSuscripcion, Suscripcion } from "../diseño.ts";
 import { fechaCorta, puedeCancelar, puedeReanudar } from "../dominio.ts";
+import { useTSuscripcion } from "#/saas_suscripcion/i18n/index.ts";
 
 /**
  * Cancelar (al final del periodo) o reanudar. La confirmación va en la propia página:
@@ -16,6 +17,7 @@ export const CancelarSuscripcion = ({
     estado: EstadoPaginaSuscripcion;
     publicar: EmitirEvento;
 }) => {
+    const t = useTSuscripcion();
     const [ocupado, setOcupado] = useState(false);
     const ejecutar = async (evento: string) => {
         setOcupado(true);
@@ -30,29 +32,23 @@ export const CancelarSuscripcion = ({
 
     return (
         <section className="susc-seccion" aria-labelledby="susc-cancelar">
-            <h3 id="susc-cancelar">Cancelar suscripción</h3>
+            <h3 id="susc-cancelar">{t("pagina.cancelarSuscripcion")}</h3>
 
             {puedeReanudar(suscripcion) && (
                 <>
-                    <p>
-                        Tu suscripción está cancelada y terminará el {fechaCorta(suscripcion.finPeriodo)}.
-                        Si cambias de idea, puedes reanudarla y seguirá renovándose con normalidad.
-                    </p>
+                    <p>{t("pagina.canceladaTermina", { fecha: fechaCorta(suscripcion.finPeriodo) })}</p>
                     <QBoton onClick={() => ejecutar("reanudacion_solicitada")} deshabilitado={estado !== "ABIERTA" || ocupado}>
-                        Reanudar suscripción
+                        {t("pagina.reanudarSuscripcion")}
                     </QBoton>
                 </>
             )}
 
             {puedeCancelar(suscripcion) && estado !== "CONFIRMANDO_CANCELACION" && (
                 <>
-                    <p>
-                        Al cancelar no se te cobrará más, y seguirás teniendo acceso hasta el final del periodo
-                        ({fechaCorta(suscripcion.finPeriodo)}).
-                    </p>
+                    <p>{t("pagina.alCancelar", { fecha: fechaCorta(suscripcion.finPeriodo) })}</p>
                     <QBoton variante="borde" destructivo onClick={() => ejecutar("cancelacion_solicitada")}
                         deshabilitado={estado !== "ABIERTA" || ocupado}>
-                        Cancelar suscripción
+                        {t("pagina.cancelarSuscripcion")}
                     </QBoton>
                 </>
             )}
@@ -60,16 +56,13 @@ export const CancelarSuscripcion = ({
             {puedeCancelar(suscripcion) && estado === "CONFIRMANDO_CANCELACION" && (
                 <QAviso variante="advertencia">
                     <div>
-                        <p>
-                            ¿Seguro que quieres cancelar? Tu suscripción terminará el {fechaCorta(suscripcion.finPeriodo)}
-                            {" "}y no se renovará. Podrás reanudarla hasta esa fecha.
-                        </p>
+                        <p>{t("pagina.seguroCancelar", { fecha: fechaCorta(suscripcion.finPeriodo) })}</p>
                         <div className="susc-acciones">
                             <QBoton destructivo onClick={() => ejecutar("cancelacion_confirmada")} deshabilitado={ocupado}>
-                                Sí, cancelar al final del periodo
+                                {t("pagina.siCancelar")}
                             </QBoton>
                             <QBoton variante="borde" onClick={() => ejecutar("cancelacion_abandonada")} deshabilitado={ocupado}>
-                                No, mantener mi suscripción
+                                {t("pagina.noMantener")}
                             </QBoton>
                         </div>
                     </div>

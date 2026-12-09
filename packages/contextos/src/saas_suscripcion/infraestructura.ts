@@ -7,6 +7,7 @@ import {
     Presupuesto, RespuestaRecomendador, ResultadoCambio, ResultadoPago, Suscripcion,
 } from "./diseño.ts";
 import { normalizarObjetivo } from "./dominio.ts";
+import { tSuscripcion } from "#/saas_suscripcion/i18n/index.ts";
 
 const URL_MI_SUSCRIPCION = "/saas/mi_suscripcion";
 const URL_CATALOGO = "/saas/catalogo";
@@ -210,19 +211,19 @@ export const presupuestoDesdeApi = (p: PresupuestoApi): Presupuesto => ({
 // ---------------------------------------------------------------- llamadas
 
 export const getMiSuscripcion: GetMiSuscripcion = async () =>
-    miSuscripcionDesdeApi(await RestAPI.get<MiSuscripcionApi>(URL_MI_SUSCRIPCION, "Error al cargar la suscripción"));
+    miSuscripcionDesdeApi(await RestAPI.get<MiSuscripcionApi>(URL_MI_SUSCRIPCION, tSuscripcion("comun.errorCargarSuscripcion")));
 
 export const getCatalogo: GetCatalogo = async () =>
-    catalogoDesdeApi(await RestAPI.get<CatalogoApi>(URL_CATALOGO, "Error al cargar los planes"));
+    catalogoDesdeApi(await RestAPI.get<CatalogoApi>(URL_CATALOGO, tSuscripcion("comun.errorCargarPlanes")));
 
 export const postPresupuesto: PostPresupuesto = async (objetivo) =>
     presupuestoDesdeApi(await RestAPI.query<{ objetivo: ObjetivoApi }, PresupuestoApi>(
-        `${URL_MI_SUSCRIPCION}/presupuesto`, { objetivo: objetivoAApi(objetivo) }, "Error al calcular el presupuesto"));
+        `${URL_MI_SUSCRIPCION}/presupuesto`, { objetivo: objetivoAApi(objetivo) }, tSuscripcion("comun.errorCalcularPresupuesto")));
 
 export const postCambiar: PostCambiar = async (objetivo): Promise<ResultadoCambio> => {
     const r = await RestAPI.query<{ objetivo: ObjetivoApi }, {
         suscripcion: SuscripcionApi; presupuesto: PresupuestoApi; requiere_pago: boolean;
-    }>(`${URL_MI_SUSCRIPCION}/cambiar`, { objetivo: objetivoAApi(objetivo) }, "Error al cambiar de plan");
+    }>(`${URL_MI_SUSCRIPCION}/cambiar`, { objetivo: objetivoAApi(objetivo) }, tSuscripcion("comun.errorCambiarPlan"));
     return {
         suscripcion: suscripcionDesdeApi(r.suscripcion),
         presupuesto: presupuestoDesdeApi(r.presupuesto),
@@ -233,25 +234,25 @@ export const postCambiar: PostCambiar = async (objetivo): Promise<ResultadoCambi
 export const postPagar: PostPagar = async (urlOk, urlCancelado): Promise<ResultadoPago> => {
     const r = await RestAPI.query<{ url_ok: string; url_cancelado: string }, {
         url: string | null; pasarela_id: string; necesita_mandato: boolean;
-    }>(`${URL_MI_SUSCRIPCION}/pagar`, { url_ok: urlOk, url_cancelado: urlCancelado }, "Error al iniciar el pago");
+    }>(`${URL_MI_SUSCRIPCION}/pagar`, { url_ok: urlOk, url_cancelado: urlCancelado }, tSuscripcion("comun.errorIniciarPago"));
     return { url: r.url, pasarelaId: r.pasarela_id, necesitaMandato: r.necesita_mandato };
 };
 
 export const postMandatoSepa: PostMandatoSepa = async (mandato) => {
     await RestAPI.query(`${URL_MI_SUSCRIPCION}/mandato_sepa`,
         { titular: mandato.titular.trim(), iban: normalizarIban(mandato.iban) },
-        "Error al guardar la domiciliación");
+        tSuscripcion("comun.errorGuardarDomiciliacion"));
 };
 
 export const postPortal: PostPortal = async (urlVuelta) => {
     const r = await RestAPI.query<{ url_vuelta: string }, { url: string | null }>(
-        `${URL_MI_SUSCRIPCION}/portal`, { url_vuelta: urlVuelta }, "Error al abrir el portal de pagos");
+        `${URL_MI_SUSCRIPCION}/portal`, { url_vuelta: urlVuelta }, tSuscripcion("comun.errorAbrirPortal"));
     return r.url;
 };
 
 export const postCancelar: PostCancelar = async (cancelar) => {
     await RestAPI.query(`${URL_MI_SUSCRIPCION}/cancelar`, { cancelar },
-        cancelar ? "Error al cancelar la suscripción" : "Error al reanudar la suscripción");
+        cancelar ? tSuscripcion("comun.errorCancelar") : tSuscripcion("comun.errorReanudar"));
 };
 
 interface RespuestaRecomendadorApi {
@@ -266,4 +267,4 @@ export const recomendacionesDesdeApi = (r: RespuestaRecomendadorApi): RespuestaR
 
 export const postRecomendar: PostRecomendar = async (necesidad) =>
     recomendacionesDesdeApi(await RestAPI.query<{ necesidad: string }, RespuestaRecomendadorApi>(
-        `${URL_MI_SUSCRIPCION}/recomendar`, { necesidad }, "No se han podido recomendar módulos"));
+        `${URL_MI_SUSCRIPCION}/recomendar`, { necesidad }, tSuscripcion("comun.errorRecomendar")));

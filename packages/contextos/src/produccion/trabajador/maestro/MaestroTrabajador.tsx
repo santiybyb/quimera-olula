@@ -24,13 +24,14 @@ import {
     postTrabajador,
 } from "../infraestructura.ts";
 import "./MaestroTrabajador.css";
+import { tProduccion, useTProduccion } from "../../i18n/index.ts";
 
 // Los id de columna son los campos de la API: con ellos se ordena y se filtra.
 const metaTabla: MetaTabla<Trabajador> = [
-    { id: "id", cabecera: "Código", estilo: "secundario" },
-    { id: "nombre", cabecera: "Nombre", estilo: "destacado" },
-    { id: "seccion", cabecera: "Sección principal", render: (t) => t.seccion || t.seccionId },
-    { id: "de_baja", cabecera: "De baja", render: (t) => (comoBooleano(t.deBaja) ? "Sí" : "") },
+    { id: "id", get cabecera() { return tProduccion("comun.codigo"); }, estilo: "secundario" },
+    { id: "nombre", get cabecera() { return tProduccion("comun.nombre"); }, estilo: "destacado" },
+    { id: "seccion", get cabecera() { return tProduccion("trabajador.seccionPrincipal"); }, render: (t) => t.seccion || t.seccionId },
+    { id: "de_baja", get cabecera() { return tProduccion("trabajador.deBaja"); }, render: (t) => (comoBooleano(t.deBaja) ? tProduccion("comun.si") : "") },
 ];
 
 const consultas = { getUno: getTrabajador, getLista: getTrabajadores };
@@ -39,33 +40,35 @@ const guardar = (t: Trabajador) =>
     patchTrabajador(t.id, { nombre: t.nombre, seccionId: t.seccionId, deBaja: t.deBaja });
 
 /** Producción > Trabajadores (pr_trabajadores y sus secciones, pr_seccionestrab). */
-export const MaestroTrabajador = () => (
+export const MaestroTrabajador = () => {
+    const t = useTProduccion();
+    return (
     <MaestroSimple<Trabajador>
         clase="MaestroTrabajador"
-        titulo="Trabajadores"
-        textoNuevo="Nuevo trabajador"
+        titulo={t("trabajador.titulo")}
+        textoNuevo={t("trabajador.nuevo")}
         metaTabla={metaTabla}
         consultas={consultas}
-        tarjeta={(t) => (
-            <div key={t.id}>
-                <div>{t.id} - {t.nombre}</div>
-                <div>{t.seccion}{comoBooleano(t.deBaja) ? " (de baja)" : ""}</div>
+        tarjeta={(x) => (
+            <div key={x.id}>
+                <div>{x.id} - {x.nombre}</div>
+                <div>{x.seccion}{comoBooleano(x.deBaja) ? t("trabajador.deBajaParentesis") : ""}</div>
             </div>
         )}
         crear={(publicar) => (
             <CrearSimple
                 publicar={publicar}
                 nombre="crearTrabajador"
-                titulo="Nuevo trabajador"
+                titulo={t("trabajador.nuevo")}
                 clase="CrearTrabajador FormTrabajador"
                 meta={metaNuevoTrabajador}
                 vacio={nuevoTrabajadorVacio}
                 crear={postTrabajador}
                 campos={({ uiProps }, focus) => (
                     <>
-                        <QInput label="Código" {...uiProps("id")} maxLength={LONGITUD_CODIGO_TRABAJADOR} ref={focus} />
-                        <QInput label="Nombre" {...uiProps("nombre")} maxLength={LONGITUD_NOMBRE_TRABAJADOR} />
-                        <SelectorSeccion label="Sección principal" {...uiProps("seccionId")} />
+                        <QInput label={t("comun.codigo")} {...uiProps("id")} maxLength={LONGITUD_CODIGO_TRABAJADOR} ref={focus} />
+                        <QInput label={t("comun.nombre")} {...uiProps("nombre")} maxLength={LONGITUD_NOMBRE_TRABAJADOR} />
+                        <SelectorSeccion label={t("trabajador.seccionPrincipal")} {...uiProps("seccionId")} />
                     </>
                 )}
             />
@@ -79,19 +82,18 @@ export const MaestroTrabajador = () => (
                 guardar={guardar}
                 vacia={trabajadorVacio}
                 meta={metaTrabajador}
-                titulo={(t) => `${t.id} - ${t.nombre}`}
-                tituloBorrar="Borrar trabajador"
-                mensajeBorrar={(t) =>
-                    `¿Está seguro de que desea borrar el trabajador "${t.id}"? Si tiene tiempos de tareas no se puede borrar: márquelo de baja.`}
+                titulo={(x) => `${x.id} - ${x.nombre}`}
+                tituloBorrar={t("trabajador.borrar")}
+                mensajeBorrar={(x) => t("trabajador.confirmarBorrar", { id: x.id })}
                 borrar={deleteTrabajador}
                 campos={({ modelo, entidad, recargar }) => (
                     <>
                         <quimera-formulario>
-                            <QInput label="Código" nombre="id" valor={entidad.id} soloLectura />
-                            <QInput label="Nombre" {...modelo.uiProps("nombre")} maxLength={LONGITUD_NOMBRE_TRABAJADOR} />
-                            <SelectorSeccion label="Sección principal" {...modelo.uiProps("seccionId")}
+                            <QInput label={t("comun.codigo")} nombre="id" valor={entidad.id} soloLectura />
+                            <QInput label={t("comun.nombre")} {...modelo.uiProps("nombre")} maxLength={LONGITUD_NOMBRE_TRABAJADOR} />
+                            <SelectorSeccion label={t("trabajador.seccionPrincipal")} {...modelo.uiProps("seccionId")}
                                 descripcionActual={entidad.seccion} />
-                            <QCheckbox label="De baja" {...modelo.uiProps("deBaja")} />
+                            <QCheckbox label={t("trabajador.deBaja")} {...modelo.uiProps("deBaja")} />
                         </quimera-formulario>
                         <SeccionesTrabajador trabajador={entidad} recargar={recargar} />
                     </>
@@ -99,4 +101,5 @@ export const MaestroTrabajador = () => (
             />
         )}
     />
-);
+    );
+};

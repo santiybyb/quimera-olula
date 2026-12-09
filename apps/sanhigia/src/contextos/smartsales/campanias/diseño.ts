@@ -72,6 +72,8 @@ export type CampaniaLista = {
     totales: number;
     ganados: number;
     perdidos: number;
+    // Clientes con pedidos de productos de la campaña desde su alta.
+    conseguidos: number;
 };
 
 export type CampaniaListaAPI = {
@@ -83,6 +85,7 @@ export type CampaniaListaAPI = {
     totales: number;
     ganados: number;
     perdidos: number;
+    conseguidos?: number;
 };
 
 export type ClienteCampania = {
@@ -113,12 +116,41 @@ export type ClienteCampaniaAPI = {
     ventascampania: number;
 };
 
+// Criterios con los que se eligieron los clientes de la campaña.
+export type ConfiguracionCampania = {
+    tipoProducto: TipoProductoCampania;
+    subfamilia: ProductoCampania | null;
+    articulos: ProductoCampania[];
+    modoIncluidos: "alguno" | "todos" | null;
+    excluidos: ProductoCampania[];
+    modoExcluidos: "ninguno" | "alguno" | null;
+    dias: number | null;
+    desde: string | null;
+    hasta: string | null;
+    umbral: number | null;
+};
+
+export type ConfiguracionCampaniaAPI = {
+    tipoproducto: TipoProductoCampania;
+    subfamilia: ProductoCampania | null;
+    articulos: ProductoCampania[];
+    modoincluidos: "alguno" | "todos" | null;
+    excluidos: ProductoCampania[];
+    modoexcluidos: "ninguno" | "alguno" | null;
+    diasdesdeultimacompra: number | null;
+    fechainicioultimacompra: string | null;
+    fechafinultimacompra: string | null;
+    umbralrecomendacion: number | null;
+};
+
 export type ResumenCampania = {
     id: string;
     nombre: string;
     descripcion: string | null;
     tipo: TipoCampania;
     fechaAlta: string | null;
+    codAgente: string | null;
+    configuracion: ConfiguracionCampania | null;
     clientes: ClienteCampania[];
 };
 
@@ -128,5 +160,16 @@ export type ResumenCampaniaAPI = {
     descripcion: string | null;
     tipo: TipoCampania;
     fechaalta: string | null;
+    codagente?: string | null;
+    configuracion?: ConfiguracionCampaniaAPI | null;
     clientes: ClienteCampaniaAPI[];
 };
+
+// "Contactar" a un cliente desde su campaña: el tipo de la tarea que se crea en curso.
+export type TipoContacto = "Llamada" | "Email" | "Whatsapp" | "Cita";
+
+export type TareaEnCurso = { id: string; titulo: string; tipo: string };
+
+export type DatosContacto = { telefono: string | null; email: string | null };
+
+export type ContactoCreado = DatosContacto & { idTarea: string };

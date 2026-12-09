@@ -8,11 +8,11 @@ describe("app tecmaq", () => {
     const grupos = menu.map((e) => e.nombre);
 
     test("hereda de olula sólo los módulos de tecmaq", () => {
-        for (const g of ["Inicio", "Ventas", "Almacén", "Compras", "Fiscalidad", "Empresa",
-            "Tablas generales", "Administración"]) {
+        for (const g of ["Inicio", "Ventas", "Almacén", "Compras", "Contabilidad", "Fiscalidad",
+            "Tesorería", "Empresa", "Tablas generales", "Administración"]) {
             expect(grupos).toContain(g);
         }
-        for (const g of ["Contabilidad", "Tesorería", "Asistente IA", "Dashboards", "CRM", "TPV",
+        for (const g of ["Asistente IA", "Dashboards", "CRM", "TPV",
             "RRHH", "Recursos humanos", "Proyectos", "Predicciones"]) {
             expect(grupos).not.toContain(g);
         }
@@ -20,7 +20,8 @@ describe("app tecmaq", () => {
 
     test("tiene las rutas de sus módulos", () => {
         expect(Object.keys(new RouterFactoryTecmaq())).toEqual([
-            "Inicio", "Auth", "Ventas", "Almacen", "Compras", "Fiscal", "Empresa", "Comun",
+            "Inicio", "Auth", "Ventas", "Almacen", "Compras", "Contabilidad", "Fiscal", "Tesoreria", "Empresa",
+            "Comun",
         ]);
     });
 });

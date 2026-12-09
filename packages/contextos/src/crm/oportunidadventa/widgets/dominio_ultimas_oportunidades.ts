@@ -5,6 +5,7 @@ import {
 } from "../../widgets/comun.ts";
 import { OportunidadVenta } from "../diseño.ts";
 import { obtenerIdsEstadosTerminales } from "../dominio.ts";
+import { filtroResponsablePorDefecto } from "#/crm/comun/componentes/filtro_responsable.tsx";
 import { getEstadosOportunidadVenta, getOportunidadesVenta } from "../infraestructura.ts";
 
 export type ModeloWidgetUltimasOportunidades = {
@@ -61,8 +62,8 @@ export const cargarModeloWidgetUltimasOportunidades = async (): Promise<ModeloWi
     );
     const idsTerminales = obtenerIdsEstadosTerminales(estados);
 
-    const filtro: ClausulaFiltro[] = [];
-    const filtroApi: ClausulaFiltro[] = [];
+    const filtro: ClausulaFiltro[] = [...filtroResponsablePorDefecto()];
+    const filtroApi: ClausulaFiltro[] = [...filtroResponsablePorDefecto()];
 
     if (idsTerminales.length > 0) {
         filtro.push(["estado_id", "!in", idsTerminales.join(",")] as ClausulaFiltro);

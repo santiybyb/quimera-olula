@@ -1,7 +1,9 @@
+import { QIcono } from "@olula/componentes/atomos/qicono.tsx";
 import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { CategoriaReglas } from "../../diseño.ts";
 import { AccionesCategoria } from "./Acciones.tsx";
 import { ReglaItem } from "./ReglaItem.tsx";
+import { tAuth } from "#/auth/i18n/index.ts";
 
 export const Categoria = ({
   categoria,
@@ -31,7 +33,12 @@ export const Categoria = ({
           : undefined
       }
     >
-      <h3>{categoria.descripcion}</h3>
+      <h3>
+        {categoria.reglas.length > 0 && (
+          <QIcono nombre="derecha" tamaño="sm" />
+        )}
+        {categoria.descripcion}
+      </h3>
       {categoria.reglas.length === 0 && (
         <AccionesCategoria
           categoria={categoria}
@@ -44,7 +51,7 @@ export const Categoria = ({
     {estaAbierta && (
       <div className="Categoria">
         {categoria.reglas.length === 0 && (
-          <div className="sin-reglas">No hay reglas en esta categoría</div>
+          <div className="sin-reglas">{tAuth("grupos.noHayReglasEnEstaCategoria")}</div>
         )}
         {categoria.reglas.map((regla) => (
           <ReglaItem

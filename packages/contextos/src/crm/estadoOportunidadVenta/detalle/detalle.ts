@@ -1,5 +1,5 @@
 import { ProcesarContexto } from "@olula/lib/diseño.js";
-import { ejecutarListaProcesos, MetaModelo, stringNoVacio } from "@olula/lib/dominio.js";
+import { ejecutarListaProcesos, MetaModelo, stringNoVacio, puede } from "@olula/lib/dominio.js";
 import { pipe } from "@olula/lib/funcional.js";
 import { EstadoOportunidad } from "../diseño.ts";
 import { getEstadoOportunidad, marcarPorDefectoEstadoOportunidad, patchEstadoOportunidad } from "../infraestructura.ts";
@@ -14,6 +14,7 @@ export const estadoOportunidadVacio: EstadoOportunidad = {
 };
 
 export const metaEstadoOportunidad: MetaModelo<EstadoOportunidad> = {
+    editable: () => puede("crm.estado_oportunidad_venta.cambiar"),
     campos: {
         id: { requerido: true },
         estadobase: { requerido: true, tipo: "selector" },

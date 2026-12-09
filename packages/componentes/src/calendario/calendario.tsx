@@ -284,13 +284,14 @@ export function Calendario<T extends DatoBase>({
 
       {mostrarPlayground && (
         <div
+          data-playground-calendario
           style={{
             position: "fixed",
             top: 0,
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: "rgba(0, 0, 0, 0.5)",
+            backgroundColor: "var(--color-velo)",
             zIndex: 9999,
             display: "flex",
             alignItems: esMovil ? "flex-start" : "center", // ✅ Tablets también usan flex-start
@@ -302,7 +303,7 @@ export function Calendario<T extends DatoBase>({
         >
           <div
             style={{
-              backgroundColor: "white",
+              backgroundColor: "var(--color-superficie)",
               borderRadius: esMovil ? "0" : "12px", // ✅ Sin bordes redondeados en tablet tampoco
               width: esMovil ? "100vw" : "95vw",
               height: esMovil ? "100vh" : "90vh", // ✅ Altura completa en tablet también

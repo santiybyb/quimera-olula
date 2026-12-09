@@ -1,4 +1,5 @@
 import { ArticuloLinea } from "#/compras/comun/componentes/articulo_linea/ArticuloLinea.tsx";
+import { conDecimalesCoste } from "#/compras/comun/dominio.ts";
 import { GrupoIvaProducto } from "#/ventas/comun/componentes/grupo_iva_producto.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
@@ -28,7 +29,8 @@ export const CambiarLineaPedido = ({
 }) => {
   const t = useTCompras();
   const inicial = useMemo(() => modeloLineaPedido(linea), [linea]);
-  const { modelo, uiProps, valido, set } = useModelo(metaLineaPedido, inicial);
+  const meta = useMemo(() => conDecimalesCoste(metaLineaPedido, "pvpUnitario"), []);
+  const { modelo, uiProps, valido, set } = useModelo(meta, inicial);
 
   const cambiar_ = useCallback(async () => {
     await patchLineaPedido(pedido.id, linea.id, modelo);

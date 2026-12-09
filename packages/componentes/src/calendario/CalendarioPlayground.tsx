@@ -153,7 +153,7 @@ export const CalendarioPlayground: React.FC<CalendarioPlaygroundProps> = ({
       style={{
         overflow: "hidden",
         maxHeight: "100vh",
-        backgroundColor: "#f8f9fa",
+        backgroundColor: "var(--color-superficie-elevada)",
         fontFamily: "system-ui, sans-serif",
         display: "flex",
         flexDirection: "column",
@@ -162,8 +162,8 @@ export const CalendarioPlayground: React.FC<CalendarioPlaygroundProps> = ({
       {/* ✅ HEADER CON BOTÓN CERRAR INTEGRADO */}
       <header
         style={{
-          backgroundColor: "white",
-          borderBottom: "1px solid #dee2e6",
+          backgroundColor: "var(--color-superficie)",
+          borderBottom: "1px solid var(--color-borde-sutil)",
           padding: esMovilReal ? "12px 0" : esTabletReal ? "16px 0" : "20px 0",
           // flexShrink: 0,
           // zIndex: 100,
@@ -198,7 +198,7 @@ export const CalendarioPlayground: React.FC<CalendarioPlaygroundProps> = ({
                 <h1
                   style={{
                     margin: 0,
-                    color: "#2c3e50",
+                    color: "var(--color-texto-primario)",
                     display: "flex",
                     alignItems: "center",
                     gap: "8px",
@@ -216,7 +216,7 @@ export const CalendarioPlayground: React.FC<CalendarioPlaygroundProps> = ({
                   <p
                     style={{
                       margin: "5px 0 0 0",
-                      color: "#6c757d",
+                      color: "var(--color-texto-secundario)",
                       fontSize: "1rem",
                     }}
                   >
@@ -245,7 +245,7 @@ export const CalendarioPlayground: React.FC<CalendarioPlaygroundProps> = ({
                     >
                       {ejemplos.length}
                     </div>
-                    <div style={{ color: "#6c757d" }}>Ejemplos</div>
+                    <div style={{ color: "var(--color-texto-secundario)" }}>Ejemplos</div>
                   </div>
                   <div style={{ textAlign: "center" }}>
                     <div
@@ -257,7 +257,7 @@ export const CalendarioPlayground: React.FC<CalendarioPlaygroundProps> = ({
                     >
                       {Object.keys(categorias).length}
                     </div>
-                    <div style={{ color: "#6c757d" }}>Categorías</div>
+                    <div style={{ color: "var(--color-texto-secundario)" }}>Categorías</div>
                   </div>
                 </div>
               )}
@@ -291,9 +291,9 @@ export const CalendarioPlayground: React.FC<CalendarioPlaygroundProps> = ({
                   onClick={onCerrar}
                   style={{
                     padding: "8px",
-                    backgroundColor: "#f8f9fa",
-                    color: "#333",
-                    border: "1px solid #dee2e6",
+                    backgroundColor: "var(--color-superficie-elevada)",
+                    color: "var(--color-texto-primario)",
+                    border: "1px solid var(--color-borde-sutil)",
                     borderRadius: "50%",
                     fontSize: "1.1rem",
                     cursor: "pointer",
@@ -330,8 +330,8 @@ export const CalendarioPlayground: React.FC<CalendarioPlaygroundProps> = ({
           <aside
             style={{
               width: "350px",
-              backgroundColor: "white",
-              borderRight: "1px solid #dee2e6",
+              backgroundColor: "var(--color-superficie)",
+              borderRight: "1px solid var(--color-borde-sutil)",
               overflowY: "auto",
               flexShrink: 0,
               display: "flex",
@@ -370,7 +370,7 @@ export const CalendarioPlayground: React.FC<CalendarioPlaygroundProps> = ({
                   width: esMovilReal ? "100vw" : "95vw",
                   height: esMovilReal ? "100vh" : "90vh",
                   maxWidth: esMovilReal ? "none" : "1400px",
-                  backgroundColor: "white",
+                  backgroundColor: "var(--color-superficie)",
                   borderRadius: esMovilReal ? "0" : "12px",
                   overflowY: "auto",
                   zIndex: 10001,
@@ -414,7 +414,7 @@ export const CalendarioPlayground: React.FC<CalendarioPlaygroundProps> = ({
           {EjemploComponente ? (
             <div
               style={{
-                backgroundColor: "white",
+                backgroundColor: "var(--color-superficie)",
                 margin: esDesktop ? "20px" : "15px",
                 borderRadius: "12px",
                 boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
@@ -428,7 +428,7 @@ export const CalendarioPlayground: React.FC<CalendarioPlaygroundProps> = ({
               <div
                 style={{
                   padding: esMovilReal ? "15px" : "20px",
-                  borderBottom: "1px solid #dee2e6",
+                  borderBottom: "1px solid var(--color-borde-sutil)",
                   backgroundColor: `${
                     categorias[ejemploSeleccionado!.categoria].color
                   }15`,
@@ -445,7 +445,7 @@ export const CalendarioPlayground: React.FC<CalendarioPlaygroundProps> = ({
                     <h2
                       style={{
                         margin: "0 0 4px 0",
-                        color: "#2c3e50",
+                        color: "var(--color-texto-primario)",
                         fontSize: esMovilReal
                           ? "1.1rem"
                           : esTabletReal
@@ -459,7 +459,7 @@ export const CalendarioPlayground: React.FC<CalendarioPlaygroundProps> = ({
                       <p
                         style={{
                           margin: 0,
-                          color: "#6c757d",
+                          color: "var(--color-texto-secundario)",
                           fontSize: esTabletReal ? "0.95rem" : "1.05rem",
                         }}
                       >
@@ -484,12 +484,12 @@ export const CalendarioPlayground: React.FC<CalendarioPlaygroundProps> = ({
             // Estado inicial
             <div
               style={{
-                backgroundColor: "white",
+                backgroundColor: "var(--color-superficie)",
                 margin: esDesktop ? "20px" : "15px",
                 borderRadius: "12px",
                 padding: esMovilReal ? "30px 20px" : "40px",
                 textAlign: "center",
-                color: "#6c757d",
+                color: "var(--color-texto-secundario)",
                 boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
               }}
             >
@@ -563,7 +563,7 @@ const SidebarContent: React.FC<{
         <h3
           style={{
             margin: 0,
-            color: "#2c3e50",
+            color: "var(--color-texto-primario)",
             fontSize: esMovilReal ? "1.2rem" : "1.3rem",
           }}
         >
@@ -576,9 +576,9 @@ const SidebarContent: React.FC<{
             onClick={onCerrar}
             style={{
               padding: "8px",
-              backgroundColor: "#f8f9fa",
-              color: "#333",
-              border: "1px solid #dee2e6",
+              backgroundColor: "var(--color-superficie-elevada)",
+              color: "var(--color-texto-primario)",
+              border: "1px solid var(--color-borde-sutil)",
               borderRadius: "50%",
               fontSize: "1.1rem",
               cursor: "pointer",
@@ -619,15 +619,15 @@ const SidebarContent: React.FC<{
           style={{
             width: "100%",
             padding: esMovilReal ? "12px 14px" : "12px 14px", // ✅ Padding uniforme y generoso
-            border: "1px solid #dee2e6",
+            border: "1px solid var(--color-borde-sutil)",
             borderRadius: "8px",
             fontSize: esMovilReal ? "1rem" : "1rem", // ✅ Tamaño uniforme
             outline: "none",
             transition: "border-color 0.2s ease",
             boxSizing: "border-box",
           }}
-          onFocus={(e) => (e.target.style.borderColor = "#3a86ff")}
-          onBlur={(e) => (e.target.style.borderColor = "#dee2e6")}
+          onFocus={(e) => (e.target.style.borderColor = "var(--color-primario)")}
+          onBlur={(e) => (e.target.style.borderColor = "var(--color-borde-sutil)")}
         />
 
         {/* Filtro por categoría */}
@@ -637,7 +637,7 @@ const SidebarContent: React.FC<{
           style={{
             width: "100%",
             padding: esMovilReal ? "12px 14px" : "12px 14px", // ✅ Padding uniforme
-            border: "1px solid #dee2e6",
+            border: "1px solid var(--color-borde-sutil)",
             borderRadius: "8px",
             fontSize: esMovilReal ? "1rem" : "1rem", // ✅ Tamaño uniforme
             outline: "none",
@@ -671,7 +671,7 @@ const SidebarContent: React.FC<{
           <div
             style={{
               textAlign: "center",
-              color: "#6c757d",
+              color: "var(--color-texto-secundario)",
               padding: "40px 20px",
               fontSize: esMovilReal ? "1rem" : "1rem", // ✅ Tamaño uniforme
             }}
@@ -697,7 +697,7 @@ const SidebarContent: React.FC<{
                 backgroundColor:
                   ejemploActivo === ejemplo.id
                     ? `${categorias[ejemplo.categoria].color}15`
-                    : "#f8f9fa",
+                    : "var(--color-superficie-elevada)",
                 transition: "all 0.2s ease",
                 position: "relative",
               }}
@@ -712,7 +712,7 @@ const SidebarContent: React.FC<{
               }}
               onMouseLeave={(e) => {
                 if (ejemploActivo !== ejemplo.id) {
-                  e.currentTarget.style.backgroundColor = "#f8f9fa";
+                  e.currentTarget.style.backgroundColor = "var(--color-superficie-elevada)";
                   e.currentTarget.style.transform = "translateY(0)";
                   e.currentTarget.style.boxShadow = "none";
                 }
@@ -725,7 +725,7 @@ const SidebarContent: React.FC<{
                     top: "-8px",
                     right: "-8px",
                     backgroundColor: "#ffc107",
-                    color: "white",
+                    color: "var(--color-texto-sobre-color)",
                     borderRadius: "50%",
                     width: "26px", // ✅ Un poco más grande
                     height: "26px",
@@ -764,7 +764,7 @@ const SidebarContent: React.FC<{
                   <h4
                     style={{
                       margin: "0 0 8px 0", // ✅ Más margen
-                      color: "#2c3e50",
+                      color: "var(--color-texto-primario)",
                       fontSize: esMovilReal ? "1rem" : "1.05rem", // ✅ Texto un poco más grande
                       fontWeight: "bold",
                     }}
@@ -774,7 +774,7 @@ const SidebarContent: React.FC<{
                   <p
                     style={{
                       margin: "0 0 12px 0", // ✅ Más margen
-                      color: "#6c757d",
+                      color: "var(--color-texto-secundario)",
                       fontSize: esMovilReal ? "0.85rem" : "0.9rem", // ✅ Texto un poco más grande
                       lineHeight: "1.5", // ✅ Mejor interlineado
                       ...(esMovilReal && {
@@ -800,7 +800,7 @@ const SidebarContent: React.FC<{
                     <span
                       style={{
                         backgroundColor: categorias[ejemplo.categoria].color,
-                        color: "white",
+                        color: "var(--color-texto-sobre-color)",
                         padding: "4px 10px", // ✅ Más padding
                         borderRadius: "14px", // ✅ Más redondeado
                         fontSize: esMovilReal ? "0.75rem" : "0.8rem", // ✅ Texto un poco más grande
@@ -830,8 +830,8 @@ const SidebarContent: React.FC<{
                         <span
                           key={tag}
                           style={{
-                            backgroundColor: "#e9ecef",
-                            color: "#495057",
+                            backgroundColor: "var(--color-superficie-hover)",
+                            color: "var(--color-texto-primario)",
                             fontSize: "0.75rem", // ✅ Un poco más grande
                             padding: "3px 7px", // ✅ Más padding
                             borderRadius: "5px", // ✅ Más redondeado

@@ -16,6 +16,7 @@ import { getMaquina } from "./maquina.ts";
 import { PedidoCompetidor } from "../vistas/pedido_competidor/PedidoCompetidor.tsx";
 import { CompetidoresLinea } from "./competidores/CompetidoresLinea.tsx";
 import { TabLineas } from "./TabLineas.tsx";
+import { OrdenesDePedido } from "../../comun/componentes/OrdenesDePedido.tsx";
 import { useTAlmacen } from "../../i18n/index.ts";
 
 export const DetallePedidoVenta = ({
@@ -77,6 +78,8 @@ export const DetallePedidoVenta = ({
                         <QInput label={t("pedido_venta.observaciones")} nombre="observaciones" valor={ctx.pedido.observaciones} soloLectura />
                     )}
                 </quimera-formulario>
+
+                <OrdenesDePedido campo="pedido_venta_id" pedidoId={ctx.pedido.id} />
 
                 <Tabs children={[
                     <Tab

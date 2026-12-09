@@ -24,6 +24,7 @@ import {
 } from "./dominio.ts";
 import { getMaquina } from "./maquina.ts";
 import { TabAlmacenaje } from "./TabAlmacenaje.tsx";
+import { TabStockArticulo } from "./stock/TabStockArticulo.tsx";
 import { TabGeneral } from "./TabGeneral.tsx";
 import { useTAlmacen } from "../../i18n/index.ts";
 
@@ -106,6 +107,13 @@ export const DetalleArticulo = ({
               label={t("articulo.general")}
               children={<TabGeneral form={form} articulo={articulo} publicar={emitir}/>}
             />,
+            puede("almacen.stock") && (
+              <Tab
+                key="tab-stock"
+                label="Stock"
+                children={<TabStockArticulo articuloId={articulo.id} />}
+              />
+            ),
             plugin("sga") === "activo" && (
               <Tab
                 key="tab-almacenaje"

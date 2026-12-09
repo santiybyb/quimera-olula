@@ -16,17 +16,19 @@ import {
     nuevoTipoProcesoVacio,
     TIPOS_PRODUCCION,
     tipoProcesoVacio,
+    textoTipoProduccion,
     UNIDADES,
 } from "../dominio.ts";
 import { deleteTipoProceso, getTipoProceso, getTiposProceso, patchTipoProceso, postTipoProceso } from "../infraestructura.ts";
 import "./MaestroTipoProceso.css";
+import { tProduccion, useTProduccion } from "../../i18n/index.ts";
 
 const metaTabla: MetaTabla<TipoProceso> = [
-    { id: "id", cabecera: "Código", estilo: "secundario", ancho: "18%" },
-    { id: "descripcion", cabecera: "Descripción", estilo: "destacado" },
-    { id: "tipo_produccion", cabecera: "Producción", render: (t) => t.tipoProduccion },
-    { id: "fabricacion", cabecera: "Fabricación", render: (t) => siONada(t.fabricacion) },
-    { id: "secuencial", cabecera: "Secuencial", render: (t) => siONada(t.secuencial) },
+    { id: "id", get cabecera() { return tProduccion("comun.codigo"); }, estilo: "secundario", ancho: "18%" },
+    { id: "descripcion", get cabecera() { return tProduccion("comun.descripcion"); }, estilo: "destacado" },
+    { id: "tipo_produccion", get cabecera() { return tProduccion("tipo_proceso.produccion"); }, render: (t) => textoTipoProduccion(t.tipoProduccion) },
+    { id: "fabricacion", get cabecera() { return tProduccion("tipo_proceso.fabricacion"); }, render: (t) => siONada(t.fabricacion) },
+    { id: "secuencial", get cabecera() { return tProduccion("tipo_proceso.secuencial"); }, render: (t) => siONada(t.secuencial) },
 ];
 
 const consultas = { getUno: getTipoProceso, getLista: getTiposProceso };
@@ -38,36 +40,38 @@ const guardar = (t: TipoProceso) =>
     });
 
 /** Producción > Tipos de proceso (pr_tiposproceso con sus tareas y secuencias). */
-export const MaestroTipoProceso = () => (
+export const MaestroTipoProceso = () => {
+    const t = useTProduccion();
+    return (
     <MaestroSimple<TipoProceso>
         clase="MaestroTipoProceso"
-        titulo="Tipos de proceso"
-        textoNuevo="Nuevo tipo de proceso"
+        titulo={t("tipo_proceso.titulo")}
+        textoNuevo={t("tipo_proceso.nuevo")}
         metaTabla={metaTabla}
         consultas={consultas}
-        tarjeta={(t) => (
-            <div key={t.id}>
-                <div>{t.id} - {t.descripcion}</div>
-                <div>{t.tipoProduccion}{siONada(t.secuencial) ? " · secuencial" : ""}</div>
+        tarjeta={(x) => (
+            <div key={x.id}>
+                <div>{x.id} - {x.descripcion}</div>
+                <div>{textoTipoProduccion(x.tipoProduccion)}{siONada(x.secuencial) ? t("tipo_proceso.secuencialMinus") : ""}</div>
             </div>
         )}
         crear={(publicar) => (
             <CrearSimple
                 publicar={publicar}
                 nombre="crearTipoProceso"
-                titulo="Nuevo tipo de proceso"
+                titulo={t("tipo_proceso.nuevo")}
                 clase="CrearTipoProceso FormTipoProceso"
                 meta={metaNuevoTipoProceso}
                 vacio={nuevoTipoProcesoVacio}
                 crear={postTipoProceso}
                 campos={({ uiProps }, focus) => (
                     <>
-                        <QInput label="Código" {...uiProps("id")} maxLength={LONGITUD_CODIGO_TIPO_PROCESO} ref={focus} />
-                        <QInput label="Descripción" {...uiProps("descripcion")} maxLength={LONGITUD_DESCRIPCION_TIPO_PROCESO} />
-                        <QSelect label="Unidad" {...uiProps("unidad")} opciones={UNIDADES} />
-                        <QSelect label="Tipo de producción" {...uiProps("tipoProduccion")} opciones={TIPOS_PRODUCCION} />
-                        <QCheckbox label="Fabricación" {...uiProps("fabricacion")} />
-                        <QCheckbox label="Secuencial" {...uiProps("secuencial")} />
+                        <QInput label={t("comun.codigo")} {...uiProps("id")} maxLength={LONGITUD_CODIGO_TIPO_PROCESO} ref={focus} />
+                        <QInput label={t("comun.descripcion")} {...uiProps("descripcion")} maxLength={LONGITUD_DESCRIPCION_TIPO_PROCESO} />
+                        <QSelect label={t("tipo_proceso.unidad")} {...uiProps("unidad")} opciones={UNIDADES} />
+                        <QSelect label={t("tipo_proceso.tipoDeProduccion")} {...uiProps("tipoProduccion")} opciones={TIPOS_PRODUCCION} />
+                        <QCheckbox label={t("tipo_proceso.fabricacion")} {...uiProps("fabricacion")} />
+                        <QCheckbox label={t("tipo_proceso.secuencial")} {...uiProps("secuencial")} />
                     </>
                 )}
             />
@@ -81,13 +85,13 @@ export const MaestroTipoProceso = () => (
                 guardar={guardar}
                 vacia={tipoProcesoVacio}
                 meta={metaTipoProceso}
-                titulo={(t) => `${t.id} - ${t.descripcion}`}
-                tituloBorrar="Borrar tipo de proceso"
-                mensajeBorrar={(t) =>
-                    `¿Está seguro de que desea borrar el tipo de proceso "${t.id}" con sus tareas y secuencias? No se puede si tiene procesos o artículos.`}
+                titulo={(x) => `${x.id} - ${x.descripcion}`}
+                tituloBorrar={t("tipo_proceso.borrar")}
+                mensajeBorrar={(x) => t("tipo_proceso.confirmarBorrar", { id: x.id })}
                 borrar={deleteTipoProceso}
                 campos={(props) => <CamposTipoProceso {...props} />}
             />
         )}
     />
-);
+    );
+};

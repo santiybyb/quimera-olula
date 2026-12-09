@@ -129,6 +129,10 @@ export const en: Traduccion<typeof es> = {
     contacto: {
         borrarContacto: "Delete contact",
         estaSeguroDeQueDeseaBorrar: "Are you sure you want to delete this contact?",
+        activo: "Active",
+        activos: "Active",
+        inactivos: "Inactive",
+        todos: "All",
         nuevoContacto: "New contact",
         nombre: "Name",
         email: "Email",
@@ -351,5 +355,12 @@ export const en: Traduccion<typeof es> = {
         priorizadasPorVencimientoYUrgenciaComerc: "Prioritised by due date and commercial urgency",
         noHayOportunidadesUrgentesAhoraMismo: "No urgent opportunities right now",
         verTodas: "View all",
+    },
+    responsable: {
+        responsable: "Owner",
+        mios: "Mine",
+        otros: "Others'",
+        todos: "All",
+        agente: "Agent",
     },
 };

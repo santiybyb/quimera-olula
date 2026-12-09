@@ -6,6 +6,7 @@ import {
 } from "#/asistente/dominio.ts";
 import { A2uiClientAction, ConsultaIa, EventoStreamIa, HiloIa, MensajesHiloIa, RespuestaIa } from "#/asistente/diseño.ts";
 import { empresaActual } from "#/valores/empresaActual.ts";
+import { tAsistente } from "#/asistente/i18n/index.ts";
 
 const BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
 const URL_IA = "/comun/ia";
@@ -42,7 +43,7 @@ export const consultarIa = async (consulta: ConsultaIa): Promise<RespuestaIa> =>
     const raw = (await RestAPI.post(
         URL_IA,
         consultaAApi(consulta),
-        "Error al consultar el asistente"
+        tAsistente("chat.errorAlConsultar")
     )) as unknown as Record<string, unknown>;
     return normalizarRespuestaIa(raw);
 };
@@ -64,7 +65,7 @@ export async function* consultarIaStream(
     if (!res.ok) {
         // Los límites del plan (409 `[limite:...]`, 402 `[solo_lectura]`...) llegan como texto.
         const texto = typeof res.text === "function" ? await res.text().catch(() => "") : "";
-        throw new Error(analizarErrorLimite(texto) ? texto : `Error del servidor: ${res.status}`);
+        throw new Error(analizarErrorLimite(texto) ? texto : tAsistente("chat.errorDelServidor", { estado: res.status }));
     }
 
     const reader = res.body!.getReader();
@@ -94,7 +95,7 @@ export async function* consultarIaStream(
 export const listarHilos = async (): Promise<HiloIa[]> => {
     const raw = (await RestAPI.get<{ hilos: Record<string, unknown>[] }>(
         URL_IA_HILOS,
-        "Error al listar las conversaciones"
+        tAsistente("chat.errorAlListarConversaciones")
     ));
     return raw.hilos.map(hiloDesdeApi);
 };
@@ -102,20 +103,20 @@ export const listarHilos = async (): Promise<HiloIa[]> => {
 export const obtenerMensajesHilo = async (threadId: string): Promise<MensajesHiloIa> => {
     const raw = (await RestAPI.get<Record<string, unknown>>(
         `${URL_IA_HILOS}/${threadId}/mensajes`,
-        "Error al recuperar la conversación"
+        tAsistente("chat.errorAlRecuperarConversacion")
     ));
     return mensajesHiloDesdeApi(raw);
 };
 
 export const borrarHilo = async (threadId: string): Promise<void> => {
-    await RestAPI.delete(`${URL_IA_HILOS}/${threadId}`, "Error al borrar la conversación");
+    await RestAPI.delete(`${URL_IA_HILOS}/${threadId}`, tAsistente("chat.errorAlBorrarConversacion"));
 };
 
 /** Bytes de un adjunto ya persistido de un hilo — vía RestAPI.blob (mismo mecanismo que
  * ya usa la descarga del PDF de factura) porque un <audio src>/<a href> normal no puede
  * llevar la cabecera Authorization. */
 export const obtenerAdjuntoHilo = (threadId: string, adjuntoId: string): Promise<Blob> =>
-    RestAPI.blob(`${URL_IA_HILOS}/${threadId}/adjuntos/${adjuntoId}`, "Error al recuperar el adjunto");
+    RestAPI.blob(`${URL_IA_HILOS}/${threadId}/adjuntos/${adjuntoId}`, tAsistente("chat.errorAlRecuperarAdjunto"));
 
 export const enviarAccionA2ui = async (
     accion: A2uiClientAction,
@@ -124,7 +125,7 @@ export const enviarAccionA2ui = async (
     const raw = (await RestAPI.post(
         URL_IA_ACCION,
         { version: "v0.9", action: accion, thread_id: threadId, empresa_id: empresaActual() },
-        "Error al enviar la acción"
+        tAsistente("chat.errorAlEnviarAccion")
     )) as unknown as Record<string, unknown>;
     return normalizarRespuestaIa(raw);
 };

@@ -1,4 +1,5 @@
 import { formatearMoneda } from "@olula/lib/dominio.ts";
+import { useTema } from "@olula/lib/tema.ts";
 import {
     Area,
     Bar,
@@ -19,20 +20,39 @@ import {
     transformarDatosMensual,
     transformarDatosSemanal,
 } from "../dominio.ts";
+import { useTPredicciones } from "#/predicciones/i18n/index.ts";
+
+// El área del límite inferior tapa la banda de confianza con el color de fondo del gráfico
+// (.dashboard-grafico usa --color-fondo); en SVG hace falta el valor resuelto.
+const useColoresGrafico = () => {
+    const { oscuro } = useTema();
+    return {
+        fondo: oscuro ? "#1e2226" : "#ffffff",
+        rejilla: oscuro ? "#3a4148" : "#cccccc",
+    };
+};
+
+const estiloTooltip = {
+    background: "var(--color-superficie)",
+    borderColor: "var(--color-borde-sutil)",
+    color: "var(--color-texto-primario)",
+};
 
 type GraficoMensualProps = {
     datos: PrediccionFacturacion[];
 };
 
 export const GraficoMensual = ({ datos }: GraficoMensualProps) => {
+    const t = useTPredicciones();
+    const colores = useColoresGrafico();
     const { datosGrafico, series } = transformarDatosMensual(datos);
     return (
         <ResponsiveContainer width="100%" height={400}>
             <ComposedChart data={datosGrafico}>
-                <CartesianGrid strokeDasharray="3 3" />
+                <CartesianGrid strokeDasharray="3 3" stroke={colores.rejilla} />
                 <XAxis dataKey="etiqueta" />
                 <YAxis tickFormatter={(v: number) => `${(v / 1000).toFixed(0)}k`} />
-                <Tooltip formatter={(valor) => formatearMoneda(Number(valor), "EUR")} />
+                <Tooltip contentStyle={estiloTooltip} formatter={(valor) => formatearMoneda(Number(valor), "EUR")} />
                 <Legend />
 
                 {series.filter((s) => s.tienePrediccion).map((s) => (
@@ -52,7 +72,7 @@ export const GraficoMensual = ({ datos }: GraficoMensualProps) => {
                         key={`limInf_${s.año}`}
                         type="monotone"
                         dataKey={`limInf_${s.año}`}
-                        fill="#ffffff"
+                        fill={colores.fondo}
                         fillOpacity={1}
                         stroke="none"
                         legendType="none"
@@ -64,7 +84,7 @@ export const GraficoMensual = ({ datos }: GraficoMensualProps) => {
                         key={`real_${s.año}`}
                         type="monotone"
                         dataKey={`real_${s.año}`}
-                        name={`Real ${s.año}`}
+                        name={t("dashboard.realAño", { año: s.año })}
                         stroke={s.color}
                         strokeWidth={2}
                         dot={{ r: 3 }}
@@ -76,7 +96,7 @@ export const GraficoMensual = ({ datos }: GraficoMensualProps) => {
                         key={`pred_${s.año}`}
                         type="monotone"
                         dataKey={`pred_${s.año}`}
-                        name={`Predicción ${s.año}`}
+                        name={t("dashboard.prediccionAño", { año: s.año })}
                         stroke={s.color}
                         strokeWidth={2}
                         strokeDasharray="5 5"
@@ -94,14 +114,16 @@ type GraficoSemanalProps = {
 };
 
 export const GraficoSemanal = ({ datos }: GraficoSemanalProps) => {
+    const t = useTPredicciones();
+    const colores = useColoresGrafico();
     const { datosGrafico, tieneReal, tienePrediccion } = transformarDatosSemanal(datos);
     return (
         <ResponsiveContainer width="100%" height={400}>
             <ComposedChart data={datosGrafico}>
-                <CartesianGrid strokeDasharray="3 3" />
+                <CartesianGrid strokeDasharray="3 3" stroke={colores.rejilla} />
                 <XAxis dataKey="etiqueta" interval={3} />
                 <YAxis tickFormatter={(v: number) => `${(v / 1000).toFixed(0)}k`} />
-                <Tooltip formatter={(valor) => formatearMoneda(Number(valor), "EUR")} />
+                <Tooltip contentStyle={estiloTooltip} formatter={(valor) => formatearMoneda(Number(valor), "EUR")} />
                 <Legend />
 
                 {tienePrediccion && (
@@ -119,7 +141,7 @@ export const GraficoSemanal = ({ datos }: GraficoSemanalProps) => {
                     <Area
                         type="monotone"
                         dataKey="limInf"
-                        fill="#ffffff"
+                        fill={colores.fondo}
                         fillOpacity={1}
                         stroke="none"
                         legendType="none"
@@ -130,7 +152,7 @@ export const GraficoSemanal = ({ datos }: GraficoSemanalProps) => {
                     <Line
                         type="monotone"
                         dataKey="real"
-                        name="Real"
+                        name={t("dashboard.real")}
                         stroke={COLOR_SEMANAL_REAL}
                         strokeWidth={2}
                         dot={{ r: 2 }}
@@ -141,7 +163,7 @@ export const GraficoSemanal = ({ datos }: GraficoSemanalProps) => {
                     <Line
                         type="monotone"
                         dataKey="prediccion"
-                        name="Predicción"
+                        name={t("dashboard.prediccion")}
                         stroke={COLOR_SEMANAL_PRED}
                         strokeWidth={2}
                         strokeDasharray="5 5"
@@ -159,11 +181,13 @@ type GraficoSubfamiliaProps = {
 };
 
 export const GraficoSubfamilia = ({ datos }: GraficoSubfamiliaProps) => {
+    const t = useTPredicciones();
+    const colores = useColoresGrafico();
     const datosOrdenados = [...datos].sort((a, b) => b.ventasPrediccion - a.ventasPrediccion).slice(0, 10);
     return (
         <ResponsiveContainer width="100%" height={400}>
             <BarChart data={datosOrdenados}>
-                <CartesianGrid strokeDasharray="3 3" />
+                <CartesianGrid strokeDasharray="3 3" stroke={colores.rejilla} />
                 <XAxis
                     dataKey="subfamilia"
                     interval={0}
@@ -173,8 +197,8 @@ export const GraficoSubfamilia = ({ datos }: GraficoSubfamiliaProps) => {
                     tick={{ fontSize: 11 }}
                 />
                 <YAxis tickFormatter={(v: number) => v.toLocaleString()} />
-                <Tooltip formatter={(valor) => Math.round(Number(valor)).toLocaleString()} />
-                <Bar dataKey="ventasPrediccion" name="Predicción" fill="#8884d8" radius={[4, 4, 0, 0]} />
+                <Tooltip contentStyle={estiloTooltip} formatter={(valor) => Math.round(Number(valor)).toLocaleString()} />
+                <Bar dataKey="ventasPrediccion" name={t("dashboard.prediccion")} fill="#8884d8" radius={[4, 4, 0, 0]} />
             </BarChart>
         </ResponsiveContainer>
     );

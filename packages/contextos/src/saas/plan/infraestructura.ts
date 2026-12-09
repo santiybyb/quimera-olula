@@ -2,6 +2,7 @@ import { RestAPI } from "@olula/lib/api/rest_api.ts";
 import ApiUrls from "../comun/urls.js";
 import { sinCuerpo } from "../comun/infraestructura.js";
 import { ModoMcp, ModoModulo, Plan, PlanLimite, PlanModulo, Precio } from "./diseño.js";
+import { tSaas } from "../i18n/index.ts";
 
 export interface PrecioApi { mensual: string; anual: string }
 
@@ -95,18 +96,18 @@ export const planAApi = (p: Plan): Omit<PlanApi, "id" | "avisos"> => ({
 export const putPlan = async (plan: Plan): Promise<Plan> => {
     // RestAPI.put se tipa como void, pero la API responde con el plan en JSON.
     const respuesta = await RestAPI.put(
-        `${baseUrl}/${plan.id}`, planAApi(plan), "Error al guardar el plan"
+        `${baseUrl}/${plan.id}`, planAApi(plan), tSaas("plan.errGuardar")
     ) as unknown as PlanApi;
     return planDesdeApi(respuesta);
 };
 
 export const postArchivarPlan = async (id: string, activo: boolean): Promise<Plan> => {
     const respuesta = await RestAPI.query<{ activo: boolean }, PlanApi>(
-        `${baseUrl}/${id}/archivar`, { activo }, "Error al cambiar el estado del plan"
+        `${baseUrl}/${id}/archivar`, { activo }, tSaas("plan.errEstado")
     );
     return planDesdeApi(respuesta);
 };
 
 export const deletePlan = async (id: string): Promise<void> => {
-    await sinCuerpo(() => RestAPI.delete(`${baseUrl}/${id}`, "Error al borrar el plan"));
+    await sinCuerpo(() => RestAPI.delete(`${baseUrl}/${id}`, tSaas("plan.errBorrar")));
 };

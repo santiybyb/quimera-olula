@@ -20,6 +20,7 @@ import {
 } from "../dominio.ts";
 import { getConsumosTarea, getLoteTerminal, patchTramo, postDeclarar } from "../infraestructura.ts";
 import { LectorCodigo } from "../lector/LectorCodigo.tsx";
+import { useTProduccion } from "#/produccion/i18n/index.ts";
 
 type Envio = "pausar" | "terminar" | "guardar";
 
@@ -46,6 +47,7 @@ export const ConsumosTramo = ({
     onError: (texto: string) => void;
     onCancelar: () => void;
 }) => {
+    const t = useTProduccion();
     const [consumos, setConsumos] = useState<ConsumosTarea | null>(null);
     const [cantidad, setCantidad] = useState("");
     const [lineas, setLineas] = useState<LineaConsumo[]>([]);
@@ -103,7 +105,7 @@ export const ConsumosTramo = ({
             if (!resultado.ok) onError(resultado.motivo);
             else setLineas(resultado.lineas);
         } catch (e) {
-            onError((e as { estado?: number }).estado === 404 ? `El lote ${cod} no existe` : textoError(e));
+            onError((e as { estado?: number }).estado === 404 ? t("terminal.loteNoExiste", { lote: cod }) : textoError(e));
         }
         setCodigoLote("");
         refLote.current?.focus();
@@ -132,30 +134,30 @@ export const ConsumosTramo = ({
         }
     };
 
-    if (!consumos) return <div className="ConsumosTramo cargando">Cargando consumos de {tarea.id}…</div>;
+    if (!consumos) return <div className="ConsumosTramo cargando">{t("terminal.cargandoConsumos", { tarea: tarea.id })}</div>;
 
     const avisoMinimo = validacion.bajoMinimo.length
-        ? `Por debajo del mínimo sin cerrar (el servidor lo rechazará):\n${validacion.bajoMinimo.join("\n")}`
+        ? `${t("terminal.avisoMinimo")}\n${validacion.bajoMinimo.join("\n")}`
         : "";
 
     return (
-        <section className="ConsumosTramo" aria-label="Consumos del tramo">
+        <section className="ConsumosTramo" aria-label={t("terminal.consumosDelTramo")}>
             <header className="cabecera-consumos">
                 <h2>
-                    {editando ? `Editar tramo de ${tarea.id}` : config.usarTramos ? `Declarar tramo de ${tarea.id}` : `Declarar y terminar ${tarea.id}`}
+                    {editando ? t("terminal.editarTramoDe", { tarea: tarea.id }) : config.usarTramos ? t("terminal.declararTramoDe", { tarea: tarea.id }) : t("terminal.declararYTerminarN", { tarea: tarea.id })}
                 </h2>
                 <div className="datos-consumos">
-                    <span>Orden <strong>{consumos.ordenId}</strong></span>
-                    <span>Lote <strong>{consumos.loteId}</strong></span>
-                    <span>Artículo <strong>{consumos.articuloId}</strong> {consumos.articulo}</span>
-                    <span>Prevista <strong>{formatearCantidad(consumos.cantidadPrevista)}</strong></span>
-                    <span>Hecha <strong>{formatearCantidad(consumos.cantidadHecha)}</strong></span>
-                    <span>Pendiente <strong>{formatearCantidad(consumos.cantidadPendiente)}</strong></span>
+                    <span>{t("terminal.orden")} <strong>{consumos.ordenId}</strong></span>
+                    <span>{t("terminal.lote")} <strong>{consumos.loteId}</strong></span>
+                    <span>{t("terminal.articulo")} <strong>{consumos.articuloId}</strong> {consumos.articulo}</span>
+                    <span>{t("terminal.prevista")} <strong>{formatearCantidad(consumos.cantidadPrevista)}</strong></span>
+                    <span>{t("terminal.hecha")} <strong>{formatearCantidad(consumos.cantidadHecha)}</strong></span>
+                    <span>{t("terminal.pendiente")} <strong>{formatearCantidad(consumos.cantidadPendiente)}</strong></span>
                 </div>
             </header>
 
             <div className="fila-cantidad">
-                <label htmlFor="cantidad-tramo">Cantidad a fabricar{config.usarTramos ? " en este tramo" : ""}</label>
+                <label htmlFor="cantidad-tramo">{config.usarTramos ? t("terminal.cantidadAFabricarTramo") : t("terminal.cantidadAFabricar")}</label>
                 <input
                     id="cantidad-tramo"
                     ref={refCantidad}
@@ -172,8 +174,8 @@ export const ConsumosTramo = ({
                     }}
                 />
                 <span className="nota-consumos">
-                    {config.decimales} decimales
-                    {config.maximoTramo !== null ? ` · máximo ${formatearCantidad(config.maximoTramo)}` : ""}
+                    {t("terminal.nDecimales", { n: config.decimales })}
+                    {config.maximoTramo !== null ? ` · ${t("terminal.maximo", { maximo: formatearCantidad(config.maximoTramo) })}` : ""}
                 </span>
                 {motivoCantidad && <span className="error-campo" role="alert">{motivoCantidad}</span>}
             </div>
@@ -181,8 +183,8 @@ export const ConsumosTramo = ({
             {conLotes && (
                 <LectorCodigo
                     nombre="lote"
-                    etiqueta="Lote de componente"
-                    marcador="Lea el código del lote"
+                    etiqueta={t("terminal.loteDeComponente")}
+                    marcador={t("terminal.leaCodigoLote")}
                     inputRef={refLote}
                     valor={codigoLote}
                     onChange={setCodigoLote}
@@ -194,13 +196,13 @@ export const ConsumosTramo = ({
             <table className="tabla-consumos">
                 <thead>
                     <tr>
-                        <th>Componente</th>
-                        <th className="numero">Por unidad</th>
-                        <th className="numero">Previsto tramo</th>
-                        <th className="numero">Consumido</th>
-                        <th className="numero">Pendiente lote</th>
-                        <th>En este tramo</th>
-                        <th>Cerrar</th>
+                        <th>{t("terminal.componente")}</th>
+                        <th className="numero">{t("terminal.porUnidad")}</th>
+                        <th className="numero">{t("terminal.previstoTramo")}</th>
+                        <th className="numero">{t("terminal.consumido")}</th>
+                        <th className="numero">{t("terminal.pendienteLote")}</th>
+                        <th>{t("terminal.enEsteTramo")}</th>
+                        <th>{t("terminal.cerrar")}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -211,7 +213,7 @@ export const ConsumosTramo = ({
                             <tr key={c.componenteId} data-componente={c.componenteId} className={bajo ? "bajo-minimo" : undefined}>
                                 <td>
                                     <strong>{c.articuloId}</strong> {c.descripcion}
-                                    {c.porLotes && <span className="marca-lotes">por lotes</span>}
+                                    {c.porLotes && <span className="marca-lotes">{t("terminal.porLotes")}</span>}
                                 </td>
                                 <td className="numero">{formatearCantidad(c.cantidadUnidad)}</td>
                                 <td className="numero">{formatearCantidad(previstoTramo(numero, c))}</td>
@@ -220,14 +222,14 @@ export const ConsumosTramo = ({
                                 <td>
                                     {c.porLotes ? (
                                         <div className="lotes-linea">
-                                            {linea.lotes.length === 0 && <span className="nota-consumos">Sin lotes leídos</span>}
+                                            {linea.lotes.length === 0 && <span className="nota-consumos">{t("terminal.sinLotesLeidos")}</span>}
                                             {linea.lotes.map((lote, j) => (
                                                 <div className="lote-leido" key={lote.loteId} data-lote={lote.loteId}>
                                                     <span>{lote.loteId}</span>
                                                     <input
                                                         className="cantidad-linea"
                                                         inputMode="decimal"
-                                                        aria-label={`Cantidad del lote ${lote.loteId}`}
+                                                        aria-label={t("terminal.cantidadDelLote", { lote: lote.loteId })}
                                                         value={lote.cantidad}
                                                         onChange={(e) => cambiarLinea(i, (l) => ({
                                                             ...l,
@@ -237,39 +239,39 @@ export const ConsumosTramo = ({
                                                     <button
                                                         type="button"
                                                         className="boton-terminal peligro pequeno"
-                                                        aria-label={`Quitar el lote ${lote.loteId}`}
+                                                        aria-label={t("terminal.quitarElLote", { lote: lote.loteId })}
                                                         onClick={() => cambiarLinea(i, (l) => ({ ...l, lotes: l.lotes.filter((_, k) => k !== j) }))}
                                                     >
-                                                        Quitar
+                                                        {t("terminal.quitar")}
                                                     </button>
                                                 </div>
                                             ))}
                                             {linea.lotes.length > 1 && (
-                                                <span className="nota-consumos">Total {formatearCantidad(consumoLinea(linea, numero))}</span>
+                                                <span className="nota-consumos">{t("terminal.totalN", { total: formatearCantidad(consumoLinea(linea, numero)) })}</span>
                                             )}
                                         </div>
                                     ) : (
                                         <input
                                             className="cantidad-linea"
                                             inputMode="decimal"
-                                            aria-label={`Consumo de ${c.articuloId}`}
+                                            aria-label={t("terminal.consumoDe", { articulo: c.articuloId })}
                                             value={linea.cantidad ?? textoCantidad(previstoTramo(numero, c))}
                                             onChange={(e) => cambiarLinea(i, (l) => ({ ...l, cantidad: e.target.value }))}
                                         />
                                     )}
-                                    {bajo && <div className="aviso-minimo">Por debajo del {formatearCantidad(c.minimo)} %</div>}
+                                    {bajo && <div className="aviso-minimo">{t("terminal.porDebajoDel", { minimo: formatearCantidad(c.minimo) })}</div>}
                                 </td>
                                 <td>
                                     {c.puedeCerrar ? (
                                         <input
                                             type="checkbox"
                                             className="casilla-terminal"
-                                            aria-label={`Cerrar ${c.articuloId}`}
+                                            aria-label={t("terminal.cerrarN", { articulo: c.articuloId })}
                                             checked={linea.cerrado}
                                             onChange={(e) => cambiarLinea(i, (l) => ({ ...l, cerrado: e.target.checked }))}
                                         />
                                     ) : (
-                                        <span className="nota-consumos" title="El operario no puede cerrar esta línea">—</span>
+                                        <span className="nota-consumos" title={t("terminal.operarioNoPuedeCerrar")}>—</span>
                                     )}
                                 </td>
                             </tr>
@@ -277,7 +279,7 @@ export const ConsumosTramo = ({
                     })}
                     {lineas.length === 0 && (
                         <tr>
-                            <td colSpan={7} className="nota-consumos">Esta tarea no consume componentes</td>
+                            <td colSpan={7} className="nota-consumos">{t("terminal.sinComponentes")}</td>
                         </tr>
                     )}
                 </tbody>
@@ -288,21 +290,21 @@ export const ConsumosTramo = ({
 
             <div className="botones-consumos">
                 <button type="button" className="boton-terminal secundario" disabled={enviando} onClick={onCancelar}>
-                    Cancelar
+                    {t("terminal.cancelar")}
                 </button>
                 {editando ? (
                     <button type="button" className="boton-terminal principal" disabled={enviando} onClick={() => pedir("guardar")}>
-                        Guardar tramo
+                        {t("terminal.guardarTramo")}
                     </button>
                 ) : (
                     <>
                         {config.usarTramos && (
                             <button type="button" className="boton-terminal aviso" disabled={enviando} onClick={() => pedir("pausar")}>
-                                Pausar
+                                {t("terminal.pausar")}
                             </button>
                         )}
                         <button type="button" className="boton-terminal principal" disabled={enviando} onClick={() => pedir("terminar")}>
-                            Terminar
+                            {t("terminal.terminar")}
                         </button>
                     </>
                 )}
@@ -312,13 +314,13 @@ export const ConsumosTramo = ({
                 <QModalConfirmacion
                     nombre="confirmarConsumosTerminal"
                     abierto={true}
-                    titulo={confirmando === "terminar" ? "Terminar la tarea" : "Consumos por debajo del mínimo"}
+                    titulo={confirmando === "terminar" ? t("terminal.terminarLaTarea") : t("terminal.consumosBajoMinimo")}
                     mensaje={[
-                        confirmando === "terminar" ? "¿Desea terminar la tarea?" : "",
+                        confirmando === "terminar" ? t("terminal.deseaTerminar") : "",
                         avisoMinimo,
                     ].filter(Boolean).join("\n\n")}
-                    labelAceptar={confirmando === "terminar" ? "Terminar" : "Enviar igualmente"}
-                    labelCancelar={confirmando === "terminar" ? "No" : "Revisar"}
+                    labelAceptar={confirmando === "terminar" ? t("terminal.terminar") : t("terminal.enviarIgualmente")}
+                    labelCancelar={confirmando === "terminar" ? t("terminal.no") : t("terminal.revisar")}
                     onCerrar={() => setConfirmando(null)}
                     onAceptar={() => enviar(confirmando)}
                 />

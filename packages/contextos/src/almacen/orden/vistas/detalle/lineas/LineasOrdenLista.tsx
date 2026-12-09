@@ -1,3 +1,4 @@
+import { ValorConEnlace } from "@olula/componentes/atomos/qenlace_ficha.tsx";
 import { urlFicha } from "#/almacen/comun/fichas.ts";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QEtiqueta } from "@olula/componentes/atomos/qetiqueta.tsx";
@@ -8,10 +9,9 @@ import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { criteriaDefecto, plugin } from "@olula/lib/dominio.js";
 import { ContextoError } from "@olula/lib/contexto.ts";
 import { useContext } from "react";
-import { Link } from "react-router";
 import { LecturaLineaOrden, LineaOrdenAlmacen, OrdenAlmacen } from "../../../diseño.ts";
 import { deleteLecturaOrden } from "../../../infraestructura.ts";
-import { pedidoUnicoDeOrden, sobranteLinea, textoCambioPedido } from "../../../dominio.ts";
+import { ordenNoEsMia, pedidoUnicoDeOrden, sobranteLinea, textoCambioPedido } from "../../../dominio.ts";
 import { definicionDeLinea, tieneFaseDrop, tieneFasePick } from "../../../pasos/catalogo.ts";
 import { cantidadHecha, cantidadPendiente } from "../../../pasos/lector.ts";
 import "./LineasOrdenLista.css";
@@ -22,6 +22,20 @@ const formatearFechaHoraLectura = (fechaHora: Date | string): string => {
     return isNaN(d.getTime()) ? String(fechaHora) : d.toLocaleString();
 };
 
+const textoFase = (fase: LecturaLineaOrden["fase"]): string | null =>
+    fase === "PICK" ? tAlmacen("orden.faseRecogida") : fase === "DROP" ? tAlmacen("orden.faseColocacion") : null;
+
+/** «APQ-A-01-1-1 · Caja BX-001004», con lo que haya. */
+const lugar = (ubicacion: string | null, caja: string | null, claveCaja: "cajaCajaorigen" | "cajaCajadestino"): string =>
+    [
+        ubicacion,
+        caja ? tAlmacen(`orden.${claveCaja}`, claveCaja === "cajaCajaorigen" ? { cajaOrigen: caja } : { cajaDestino: caja }) : null,
+    ].filter(Boolean).join(" · ");
+
+/**
+ * Las lecturas de una línea («Ver más»). En escritorio, tabla; en móvil, un bloque por lectura:
+ * fase, cantidad y lote arriba; de dónde sale y adónde va; la fecha y el botón de borrar.
+ */
 const ExpansionLecturas = (orden: OrdenAlmacen, publicar: EmitirEvento) => {
     const Componente = ({ entidad }: { entidad: LineaOrdenAlmacen }) => {
         const t = useTAlmacen();
@@ -29,47 +43,76 @@ const ExpansionLecturas = (orden: OrdenAlmacen, publicar: EmitirEvento) => {
         const sgaActivo = plugin("sga") === "activo";
         const lecturas: LecturaLineaOrden[] = entidad.lecturas ?? [];
         if (!lecturas.length) return <p>{t("orden.sinLecturas")}</p>;
+        const conOrigen = sgaActivo && orden.tipo !== "ENTRADA";
+        const conDestino = sgaActivo && orden.tipo !== "SALIDA";
+        const conFase = lecturas.some((l) => !!l.fase);
+
+        const borrar = (l: LecturaLineaOrden) => (e?: React.MouseEvent) => {
+            e?.stopPropagation();
+            intentar(async () => {
+                await deleteLecturaOrden(orden.id, l.id);
+                publicar("lectura_registrada");
+            });
+        };
+
         return (
-            <table>
-                <thead>
-                    <tr>
-                        <th>{t("orden.lote")}</th>
-                        <th>{t("orden.cantidad")}</th>
-                        <th>{t("orden.fechaHora")}</th>
-                        {sgaActivo && orden.tipo !== "ENTRADA" && <th>{t("orden.ubiOrigen")}</th>}
-                        {sgaActivo && orden.tipo !== "ENTRADA" && <th>{t("orden.cajaOrigen3")}</th>}
-                        {sgaActivo && orden.tipo !== "SALIDA" && <th>{t("orden.ubiDestino")}</th>}
-                        {sgaActivo && orden.tipo !== "SALIDA" && <th>{t("orden.cajaDestino3")}</th>}
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {lecturas.map((l) => (
-                        <tr key={l.id}>
-                            <td>{l.loteId}</td>
-                            <td>{l.cantidad}</td>
-                            <td>{formatearFechaHoraLectura(l.fechaHora)}</td>
-                            {sgaActivo && orden.tipo !== "ENTRADA" && <td>{l.ubicacionOrigen}</td>}
-                            {sgaActivo && orden.tipo !== "ENTRADA" && <td>{l.cajaOrigen}</td>}
-                            {sgaActivo && orden.tipo !== "SALIDA" && <td>{l.ubicacionDestino}</td>}
-                            {sgaActivo && orden.tipo !== "SALIDA" && <td>{l.cajaDestino}</td>}
-                            <td>
-                                <QBoton
-                                    onClick={(e) => {
-                                        e?.stopPropagation();
-                                        intentar(async () => {
-                                            await deleteLecturaOrden(orden.id, l.id);
-                                            publicar("lectura_registrada");
-                                        });
-                                    }}
-                                >
-                                    {t("orden.borrar")}
-                                </QBoton>
-                            </td>
+            <div className="LecturasLinea">
+                <table className="LecturasLinea__tabla">
+                    <thead>
+                        <tr>
+                            {conFase && <th>{t("orden.fase")}</th>}
+                            <th>{t("orden.lote")}</th>
+                            <th>{t("orden.cantidad")}</th>
+                            <th>{t("orden.fechaHora")}</th>
+                            {conOrigen && <th>{t("orden.ubiOrigen")}</th>}
+                            {conOrigen && <th>{t("orden.cajaOrigen3")}</th>}
+                            {conDestino && <th>{t("orden.ubiDestino")}</th>}
+                            {conDestino && <th>{t("orden.cajaDestino3")}</th>}
+                            <th></th>
                         </tr>
-                    ))}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {lecturas.map((l) => (
+                            <tr key={l.id}>
+                                {conFase && <td>{textoFase(l.fase)}</td>}
+                                <td>{l.loteId}</td>
+                                <td>{l.cantidad}</td>
+                                <td>{formatearFechaHoraLectura(l.fechaHora)}</td>
+                                {conOrigen && <td>{l.ubicacionOrigen}</td>}
+                                {conOrigen && <td>{l.cajaOrigen}</td>}
+                                {conDestino && <td>{l.ubicacionDestino}</td>}
+                                {conDestino && <td>{l.cajaDestino}</td>}
+                                <td>
+                                    <QBoton onClick={borrar(l)}>{t("orden.borrar")}</QBoton>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+
+                <ul className="LecturasLinea__lista">
+                    {lecturas.map((l) => {
+                        const fase = textoFase(l.fase);
+                        const de = conOrigen ? lugar(l.ubicacionOrigen, l.cajaOrigen, "cajaCajaorigen") : "";
+                        const a = conDestino ? lugar(l.ubicacionDestino, l.cajaDestino, "cajaCajadestino") : "";
+                        return (
+                            <li key={l.id} className="LecturasLinea__lectura">
+                                <div className="LecturasLinea__cabecera">
+                                    {fase && <QEtiqueta variante={l.fase === "PICK" ? "advertencia" : "exito"}>{fase}</QEtiqueta>}
+                                    <strong>{t("orden.cantidadUds", { cantidad: l.cantidad })}</strong>
+                                    {l.loteId && <span>{t("orden.loteLoteid", { loteId: l.loteId })}</span>}
+                                </div>
+                                {de && <div className="LecturasLinea__lugar">{t("orden.lecturaDe", { lugar: de })}</div>}
+                                {a && <div className="LecturasLinea__lugar">{t("orden.lecturaA", { lugar: a })}</div>}
+                                <div className="LecturasLinea__pie">
+                                    <span className="LecturasLinea__fecha">{formatearFechaHoraLectura(l.fechaHora)}</span>
+                                    <QBoton variante="borde" tamaño="pequeño" onClick={borrar(l)}>{t("orden.borrar")}</QBoton>
+                                </div>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </div>
         );
     };
     return Componente;
@@ -95,13 +138,14 @@ const MarcaCambioPedido = ({ linea }: { linea: LineaOrdenAlmacen }) => {
 const PedidoLinea = ({ linea }: { linea: LineaOrdenAlmacen }) => {
     if (!linea.pedidoVentaId) return null;
     return (
-        <Link
-            to={urlFicha.pedidoVenta(linea.pedidoVentaId) ?? ""}
-            onClick={(e) => e.stopPropagation()}
-            title={linea.cliente ?? undefined}
-        >
-            {linea.pedidoVenta ?? linea.pedidoVentaId}
-        </Link>
+        <span title={linea.cliente ?? undefined}>
+            <ValorConEnlace
+                href={urlFicha.pedidoVenta(linea.pedidoVentaId)}
+                etiqueta={`Abrir pedido ${linea.pedidoVenta ?? linea.pedidoVentaId}`}
+            >
+                {linea.pedidoVenta ?? linea.pedidoVentaId}
+            </ValorConEnlace>
+        </span>
     );
 };
 
@@ -126,12 +170,33 @@ const CantidadLinea = ({ orden, linea }: PropsLinea) => {
     return <QEtiqueta variante={varianteProgreso(hecho, prevista)}>{hecho} / {prevista}</QEtiqueta>;
 };
 
+/** Una fase de la línea en la tarjeta: lo hecho (P n/N o D n/N) y, debajo, su botón de lectura. */
+const ColumnaFase = ({ orden, linea, publicar, fase, conPrefijo }: PropsLinea & {
+    publicar: EmitirEvento; fase: "PICK" | "DROP"; conPrefijo: boolean;
+}) => {
+    const prevista = linea.cantidadPrevista;
+    const hecho = cantidadHecha(linea, orden, fase);
+    const texto = !conPrefijo
+        ? `${hecho} / ${prevista}`
+        : fase === "PICK"
+          ? tAlmacen("orden.pPickPrevista", { pick: hecho, prevista })
+          : tAlmacen("orden.dDropPrevista", { drop: hecho, prevista });
+    return (
+        <div className="TarjetaLineaOrden__fase">
+            <QEtiqueta variante={varianteProgreso(hecho, prevista)}>{texto}</QEtiqueta>
+            {fase === "PICK"
+                ? <BotonPick orden={orden} linea={linea} publicar={publicar} tamaño="pequeño" />
+                : <BotonDrop orden={orden} linea={linea} publicar={publicar} tamaño="pequeño" />}
+        </div>
+    );
+};
+
 const BotonPick = ({ orden, linea, publicar, tamaño }: PropsLinea & { publicar: EmitirEvento; tamaño?: TamañoBoton }) => {
     if (!definicionDeLinea(linea, orden, "PICK")) return null;
     return (
         <QBoton
             tamaño={tamaño}
-            deshabilitado={cantidadPendiente(linea, orden, "PICK") <= 0}
+            deshabilitado={ordenNoEsMia(orden) || cantidadPendiente(linea, orden, "PICK") <= 0}
             onClick={(e) => {
                 e?.stopPropagation();
                 publicar("lectura_guion_pick_linea_solicitada", linea);
@@ -149,7 +214,7 @@ const BotonDrop = ({ orden, linea, publicar, tamaño }: PropsLinea & { publicar:
     return (
         <QBoton
             tamaño={tamaño}
-            deshabilitado={!hayRecogido || cantidadPendiente(linea, orden, "DROP") <= 0}
+            deshabilitado={ordenNoEsMia(orden) || !hayRecogido || cantidadPendiente(linea, orden, "DROP") <= 0}
             onClick={(e) => {
                 e?.stopPropagation();
                 publicar("lectura_guion_drop_linea_solicitada", linea);
@@ -194,6 +259,8 @@ const tarjetaLineaOrden = (orden: OrdenAlmacen, publicar: EmitirEvento) => {
         ].filter(Boolean).join(" · ");
         const mostrarPedido = variosPedidos && !!linea.pedidoVentaId;
         const mostrarMarca = orden.tipo === "SALIDA" && !!linea.cambioPedido;
+        const conPick = !!definicionDeLinea(linea, orden, "PICK");
+        const conDrop = tieneFaseDrop(linea, orden);
         const detalles = [ubicaciones, linea.loteId ? tAlmacen("orden.loteLoteid", { loteId: linea.loteId }) : null].filter(Boolean).join(" · ");
         return (
             <QTarjetaGenerica
@@ -217,11 +284,14 @@ const tarjetaLineaOrden = (orden: OrdenAlmacen, publicar: EmitirEvento) => {
                 }
                 arribaDerecha={
                     <div className="TarjetaLineaOrden__derecha">
-                        <CantidadLinea orden={orden} linea={linea} />
                         {/* Arriba, lejos del "Ver más" del pie, para no pulsar uno por otro. */}
                         <AvisoSobrante linea={linea} publicar={publicar} tamaño="pequeño" />
-                        <BotonPick orden={orden} linea={linea} publicar={publicar} tamaño="pequeño" />
-                        <BotonDrop orden={orden} linea={linea} publicar={publicar} tamaño="pequeño" />
+                        {/* Una columna por fase (cantidad hecha y su botón), no los cuatro en fila. */}
+                        <div className="TarjetaLineaOrden__fases">
+                            {conPick && <ColumnaFase orden={orden} linea={linea} publicar={publicar} fase="PICK" conPrefijo={conDrop} />}
+                            {conDrop && <ColumnaFase orden={orden} linea={linea} publicar={publicar} fase="DROP" conPrefijo={conPick} />}
+                            {!conPick && !conDrop && <CantidadLinea orden={orden} linea={linea} />}
+                        </div>
                     </div>
                 }
                 expansion={<Lecturas entidad={linea} />}
@@ -266,7 +336,7 @@ const metaTablaLineasOrden = (orden: OrdenAlmacen, publicar: EmitirEvento): Meta
                 render: (linea: LineaOrdenAlmacen) => <CantidadLinea orden={orden} linea={linea} />,
             },
             ...(sgaActivo && orden.tipo !== "ENTRADA" ? [{
-                id: "ubicacionOrigen" as const, cabecera: "Ubi.Origen",
+                id: "ubicacionOrigen" as const, get cabecera() { return tAlmacen("orden.ubiOrigen"); },
                 enlace: (l: LineaOrdenAlmacen) => urlFicha.ubicacion(l.idUbicacionOrigen),
             }] : []),
             ...(sgaActivo && orden.tipo !== "ENTRADA" ? [{
@@ -274,7 +344,7 @@ const metaTablaLineasOrden = (orden: OrdenAlmacen, publicar: EmitirEvento): Meta
                 enlace: (l: LineaOrdenAlmacen) => urlFicha.caja(l.idCajaOrigen),
             }] : []),
             ...(sgaActivo && orden.tipo !== "SALIDA" ? [{
-                id: "ubicacionDestino" as const, cabecera: "Ubi.Destino",
+                id: "ubicacionDestino" as const, get cabecera() { return tAlmacen("orden.ubiDestino"); },
                 enlace: (l: LineaOrdenAlmacen) => urlFicha.ubicacion(l.idUbicacionDestino),
             }] : []),
             ...(sgaActivo && orden.tipo !== "SALIDA" ? [{

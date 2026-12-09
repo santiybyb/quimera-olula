@@ -33,6 +33,8 @@ type MetaColumna<T extends Entidad> = {
     | "booleano"
     | undefined;
   divisa?: string | ((entidad: T) => string);
+  /** Columna de moneda: decimales máximos si son más que los de la divisa (ver formatearMoneda). */
+  decimales?: number;
   ancho?: string;
   /** Énfasis visual: `destacado` en negrita (cliente, total), `secundario` en gris (código). */
   estilo?: "destacado" | "secundario";
@@ -77,6 +79,7 @@ const fila = <T extends Entidad>(entidad: Entidad, metaTabla: MetaTabla<T>) => {
     render,
     tipo,
     divisa,
+    decimales,
     ancho,
     estilo,
     enlace,
@@ -88,7 +91,8 @@ const fila = <T extends Entidad>(entidad: Entidad, metaTabla: MetaTabla<T>) => {
       if (typeof datos === "number" || typeof datos === "string") {
         datos = formatearMoneda(
           datos,
-          resolverDivisa(divisa, entidad as T) ?? "EUR"
+          resolverDivisa(divisa, entidad as T) ?? "EUR",
+          decimales
         );
       }
     } else if (tipo === "fecha" && typeof datos === "string") {

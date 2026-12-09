@@ -1,3 +1,4 @@
+import { ContextoEnvioEmailMaestro } from "#/comun/correo/documentos/diseño.ts";
 import { AlbaranCreado } from "#/ventas/albaranar_pedido/diseño.ts";
 import { CambioAgente } from "#/ventas/comun/componentes/moleculas/CambiarAgente/diseño.ts";
 import { CambioDivisa } from "#/ventas/comun/componentes/moleculas/CambiarDivisa/diseño.ts";
@@ -81,7 +82,7 @@ export type PatchCambiarDivisa = (id: string, cambio: CambioDivisa) => Promise<v
 export type PatchCambiarAgente = (id: string, cambio: CambioAgente) => Promise<void>;
 
 export type EstadoPedido = (
-    'INICIAL' | 'ABIERTO' | 'VIENDO_TRAZA' | 'SERVIDO'
+    'INICIAL' | 'ABIERTO' | 'VIENDO_TRAZA' | 'ENVIANDO_EMAIL' | 'SERVIDO'
     | 'BORRANDO_PEDIDO'
     | 'CAMBIANDO_CLIENTE'
     | 'CAMBIANDO_DESCUENTO'
@@ -93,6 +94,7 @@ export type EstadoPedido = (
 export type EstadoMaestroPedido = (
     'INICIAL' | 'CREANDO_PEDIDO' | 'ALBARANANDO_PEDIDOS' | 'ALBARANES_CREADOS'
     | 'FACTURANDO_PEDIDOS' | 'FACTURAS_CREADAS'
+    | 'ENVIANDO_EMAIL' | 'RESUMEN_ENVIO_EMAIL'
 );
 
 export type ContextoPedido<T extends Pedido = Pedido> = {
@@ -115,8 +117,7 @@ export type FacturaGenerada = {
 export type ContextoMaestroPedido = {
     estado: EstadoMaestroPedido;
     pedidos: ListaActivaEntidades<Pedido>;
-    seleccionados: string[];
     albaranesCreados: AlbaranGenerado[];
     facturasCreadas: FacturaGenerada[];
     fallidos: string[];
-};
+} & ContextoEnvioEmailMaestro;

@@ -31,7 +31,7 @@ const BotonPrioridad = ({
             <QIcono
                 nombre={linea.prioritaria ? "estrella_rellena" : "estrella"}
                 tamaño="sm"
-                color={linea.prioritaria ? "var(--color-advertencia, #f59e0b)" : undefined}
+                color={linea.prioritaria ? "var(--color-advertencia)" : undefined}
             />
         </button>
     );

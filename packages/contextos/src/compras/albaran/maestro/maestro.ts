@@ -1,3 +1,5 @@
+import { accionesEnvioEmailMaestro } from "#/comun/correo/documentos/maestro/dominio.ts";
+import { parteDocumentoCompra } from "#/compras/comun/correo.ts";
 import { Criteria, ProcesarContexto } from "@olula/lib/diseño.ts";
 import { accionesListaActivaEntidades, ProcesarListaActivaEntidades } from "@olula/lib/ListaActivaEntidades.ts";
 import { Albaran } from "../diseño.ts";
@@ -37,3 +39,9 @@ export const incluirAlbaranCreadoPorId: ProcesarMaestro = async (contexto, paylo
         },
     };
 };
+
+/** Envío por correo de los albaranes seleccionados: un correo por proveedor. */
+export const EnvioEmail = accionesEnvioEmailMaestro<EstadoMaestroAlbaran, ContextoMaestroAlbaran, Albaran>(
+    (contexto) => contexto.albaranes.lista,
+    parteDocumentoCompra,
+);

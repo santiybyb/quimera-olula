@@ -10,8 +10,10 @@ vi.mock("../infraestructura.ts", async (original) => ({
 
 const { olvidarIdiomaSincronizado, sincronizarIdiomaUsuario } = await import("../idioma.ts");
 const { guardarMiCuenta } = await import("../infraestructura.ts");
+const { envioMailVacio } = await import("../dominio.ts");
 
-const cuenta = (idioma: "es" | "en") => ({ id: "validador", nombre: "Validador", email: null, idioma });
+const cuenta = (idioma: "es" | "en") => (
+    { id: "validador", nombre: "Validador", email: null, idioma, envioMail: envioMailVacio() });
 
 beforeEach(() => {
     localStorage.setItem("token-refresco", "sesion-1");
@@ -62,14 +64,42 @@ describe("idioma del usuario", () => {
     test("al guardar Mi cuenta la interfaz cambia de idioma sin recargar", async () => {
         const fetch = vi.fn().mockImplementation(async () => new Response("{}", { status: 200 }));
         vi.stubGlobal("fetch", fetch);
-        await guardarMiCuenta(cuenta("en"));
+        await guardarMiCuenta(cuenta("en"), cuenta("es"));
+        expect(fetch).toHaveBeenCalledTimes(1);
         expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ idioma: "en" });
         expect(idiomaActual()).toBe("en");
     });
 
+    test("si solo cambia el envío mail, se guarda solo eso y vuelve la cuenta sin la contraseña tecleada", async () => {
+        const respuesta = {
+            datos: {
+                id: "validador", nombre: "Validador", email: null, idioma: "es",
+                envio_mail: {
+                    usuario: "yo", servidor: "smtp.local.test", puerto: "465", protocolo: "SSL",
+                    tipo_autenticacion: "Plain", firma: null, password_guardada: true,
+                },
+            },
+        };
+        const fetch = vi.fn().mockImplementation(async () => new Response(JSON.stringify(respuesta), {
+            status: 200, headers: { "content-type": "application/json" },
+        }));
+        vi.stubGlobal("fetch", fetch);
+        const editada = {
+            ...cuenta("es"),
+            envioMail: { ...envioMailVacio(), usuario: "yo", servidor: "smtp.local.test", puerto: "465", password: "s3creta" },
+        };
+        const guardada = await guardarMiCuenta(editada, cuenta("es"));
+        expect(fetch).toHaveBeenCalledTimes(1);
+        expect(fetch.mock.calls[0][0]).toMatch(/\/auth\/mi_cuenta\/envio_mail$/);
+        expect(fetch.mock.calls[0][1].method).toBe("PATCH");
+        expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({ usuario: "yo", password: "s3creta" });
+        expect(guardada.envioMail).toMatchObject({ password: "", passwordGuardada: true, protocolo: "SSL" });
+        expect(idiomaActual()).toBe("es");
+    });
+
     test("si el servidor no acepta el cambio, el idioma no cambia", async () => {
         vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => new Response("no", { status: 400 })));
-        await expect(guardarMiCuenta(cuenta("en"))).rejects.toBeTruthy();
+        await expect(guardarMiCuenta(cuenta("en"), cuenta("es"))).rejects.toBeTruthy();
         expect(idiomaActual()).toBe("es");
     });
 });

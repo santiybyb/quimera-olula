@@ -1,6 +1,7 @@
 import { MetaModelo } from "@olula/lib/dominio.ts";
 import { motivoTextoNoValido, primerError, sinTexto } from "../comun/dominio.ts";
 import { CentroCoste, NuevoCentroCoste } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 /** Longitudes de pr_centroscoste.mtd. */
 export const LONGITUD_CODIGO_CENTRO = 25;
@@ -8,8 +9,8 @@ export const LONGITUD_DESCRIPCION_CENTRO = 100;
 
 export const validarCentroCoste = (c: Pick<NuevoCentroCoste, "id" | "descripcion" | "tipoCentroId">): string | true =>
     primerError(
-        motivoTextoNoValido(c.id, "El código", LONGITUD_CODIGO_CENTRO),
-        motivoTextoNoValido(c.descripcion, "La descripción", LONGITUD_DESCRIPCION_CENTRO),
+        motivoTextoNoValido(c.id, tProduccion("comun.elCodigo"), LONGITUD_CODIGO_CENTRO),
+        motivoTextoNoValido(c.descripcion, tProduccion("comun.laDescripcion"), LONGITUD_DESCRIPCION_CENTRO),
         sinTexto(c.tipoCentroId) ? "El tipo de centro es obligatorio" : null,
     );
 

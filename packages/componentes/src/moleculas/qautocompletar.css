@@ -30,6 +30,19 @@ quimera-autocompletar {
     }
 }
 
+/* Modo «fijo» (precargar con una sola opción): valor ya decidido, no un campo vacío.
+   Misma caja que el `select`/`input` (borde de 1 px transparente + min-height del control) para que
+   etiqueta y texto queden alineados con los otros modos; fondo hundido (tema claro y oscuro vía
+   light-dark en el token) para que se lea como valor fijado y no como texto suelto. */
+quimera-autocompletar[fijo] label .valor-solo-lectura {
+    display: flex;
+    align-items: center;
+    border: var(--tamaño-borde-s) solid transparent;
+    border-radius: var(--redondeo-borde-xs);
+    background-color: var(--color-superficie-sunken);
+    overflow-wrap: anywhere;
+}
+
 quimera-autocompletar quimera-input[tipo='autocompletar'] label input[list] {
     padding-left: calc(var(--espaciado-s) + 14px);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14' fill='none'%3E%3Ccircle cx='6' cy='6' r='4.5' stroke='%2376838F' stroke-width='1.5'/%3E%3Cpath d='M9.5 9.5L12.5 12.5' stroke='%2376838F' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");

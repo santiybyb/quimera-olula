@@ -23,7 +23,7 @@
     }
 
     .error-fichero {
-        color: var(--color-error, #b3261e);
+        color: var(--color-error);
     }
 
     .ResultadoCargaInventario {
@@ -35,7 +35,7 @@
 
         .resumen-carga {
             font-weight: 600;
-            color: var(--color-text);
+            color: var(--color-texto-primario);
         }
 
         table {
@@ -56,7 +56,7 @@
         }
 
         .tabla-rechazadas td:last-child {
-            color: var(--color-error, #b3261e);
+            color: var(--color-error);
         }
     }
 }

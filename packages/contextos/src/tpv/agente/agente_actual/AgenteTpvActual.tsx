@@ -3,6 +3,7 @@ import { PropsSelectorPuesto, SelectorPuestoTpv } from "#/tpv/comun/componentes/
 import { agenteActivo } from "#/tpv/comun/infraestructura.ts";
 import { useState } from "react";
 import { AgenteTpv } from "../diseño.ts";
+import { tTpv } from "#/tpv/i18n/index.ts";
 
 /** Agente que atiende en este puesto (se guarda en el navegador). */
 export const AgenteTpvActual = () => {
@@ -24,9 +25,9 @@ export const AgenteTpvActual = () => {
 
 const SelectorAgente = ({ onElegir, ...props }: PropsSelectorPuesto<AgenteTpv>) => (
   <CompAgenteTpv
-    label="Agente"
+    label={tTpv("comun.agente")}
     nombre="agente_actual"
-    placeholder="elige agente"
+    placeholder={tTpv("comun.eligeAgente")}
     condensado
     onChange={(opcion) => onElegir((opcion as { agente?: AgenteTpv } | null)?.agente ?? null)}
     {...props}

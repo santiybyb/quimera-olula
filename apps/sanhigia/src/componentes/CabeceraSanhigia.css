@@ -14,7 +14,7 @@
 }
 
 .cabecera-nombre-pagina {
-    color: white;
+    color: var(--color-texto-menu);
     /* font-size: 1.rem; */
     font-weight: 500;
     opacity: 0.9;

@@ -10,6 +10,7 @@ import { CrearFiscal } from "./CrearFiscal.tsx";
 import { DetalleFiscal } from "./DetalleFiscal.tsx";
 import { ConfigMaestroFiscal } from "./diseño.ts";
 import { getMaquinaMaestroFiscal } from "./maestro.ts";
+import { useTFiscal } from "#/fiscal/i18n/index.ts";
 
 /** Maestro con detalle de un maestro de Fiscalidad (listado, ficha con
  * guardado automático, alta y borrado). */
@@ -18,6 +19,7 @@ export const MaestroFiscal = <T extends Entidad & Modelo, N extends Modelo>({
 }: {
     config: ConfigMaestroFiscal<T, N>;
 }) => {
+    const t = useTFiscal();
     const criteriaInicial = useMemo(
         () => ({ ...criteriaDefecto, filtro: [], orden: ["id", "ASC"] as [string, string] }),
         [],
@@ -39,7 +41,7 @@ export const MaestroFiscal = <T extends Entidad & Modelo, N extends Modelo>({
     }, []);
 
     if (!autorizado) {
-        return <p>No tienes permiso para ver {config.titulo.toLowerCase()}.</p>;
+        return <p>{t("comun.noTienesPermisoParaVer", { titulo: config.titulo.toLowerCase() })}</p>;
     }
 
     return (
@@ -59,7 +61,7 @@ export const MaestroFiscal = <T extends Entidad & Modelo, N extends Modelo>({
                             seleccionada={entidades.activo}
                             renderAcciones={() => (
                                 <div className="maestro-botones">
-                                    <QBoton onClick={() => emitir("crear_solicitado")}>Nuevo</QBoton>
+                                    <QBoton onClick={() => emitir("crear_solicitado")}>{t("comun.nuevo")}</QBoton>
                                 </div>
                             )}
                             onSeleccion={(payload) => emitir("entidad_seleccionada", payload)}

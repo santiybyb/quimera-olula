@@ -1,6 +1,7 @@
 import { MetaModelo } from "@olula/lib/dominio.ts";
 import { motivoTextoNoValido, primerError } from "../comun/dominio.ts";
 import { NuevoTrabajador, SeccionTrabajador, Trabajador } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 /** Longitudes de pr_trabajadores.mtd (el código, libre: en Eneboo era el usuario de flusers). */
 export const LONGITUD_CODIGO_TRABAJADOR = 30;
@@ -8,8 +9,8 @@ export const LONGITUD_NOMBRE_TRABAJADOR = 100;
 
 export const validarTrabajador = (t: Pick<NuevoTrabajador, "id" | "nombre">): string | true =>
     primerError(
-        motivoTextoNoValido(t.id, "El código", LONGITUD_CODIGO_TRABAJADOR),
-        motivoTextoNoValido(t.nombre, "El nombre", LONGITUD_NOMBRE_TRABAJADOR),
+        motivoTextoNoValido(t.id, tProduccion("comun.elCodigo"), LONGITUD_CODIGO_TRABAJADOR),
+        motivoTextoNoValido(t.nombre, tProduccion("comun.elNombre"), LONGITUD_NOMBRE_TRABAJADOR),
     );
 
 const campos = {

@@ -1,3 +1,4 @@
+import { UsosClaseAlmacenamiento } from "./usos/UsosClaseAlmacenamiento.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
 import { Detalle } from "@olula/componentes/detalle/Detalle.tsx";
@@ -62,6 +63,7 @@ export const DetalleClaseAlmacenamiento = ({
                     <QInput label={t("clase_almacenamiento.codigo")} {...modelo.uiProps("codigo")} maxLength={10} />
                     <QInput label={t("clase_almacenamiento.descripcion")} {...modelo.uiProps("descripcion")} />
                 </quimera-formulario>
+                <UsosClaseAlmacenamiento claseId={ctx.clase.id} />
             </div>
 
             {ctx.estado === "BORRANDO" && (

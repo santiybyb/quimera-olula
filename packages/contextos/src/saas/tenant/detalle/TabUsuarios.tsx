@@ -5,17 +5,18 @@ import { QTabla } from "@olula/componentes/atomos/qtabla.tsx";
 import { MetaTabla } from "@olula/componentes/index.js";
 import { EmitirEvento } from "@olula/lib/diseño.js";
 import { UsuarioSoporte } from "../diseño.js";
+import { tSaas, useTSaas } from "../../i18n/index.ts";
 
 const getMetaTabla = (
     grupos: string[],
     editable: boolean,
     publicar: EmitirEvento
 ): MetaTabla<UsuarioSoporte> => [
-    { id: "nombre", cabecera: "Nombre" },
-    { id: "email", cabecera: "Email" },
+    { id: "nombre", cabecera: tSaas("comun.nombre") },
+    { id: "email", cabecera: tSaas("tenant.email") },
     {
         id: "grupo",
-        cabecera: "Grupo",
+        cabecera: tSaas("tenant.grupo"),
         render: (u: UsuarioSoporte) => (
             <QSelect
                 nombre={`grupo_${u.id}`}
@@ -35,10 +36,10 @@ const getMetaTabla = (
     },
     {
         id: "accesoSaas",
-        cabecera: "Acceso",
+        cabecera: tSaas("tenant.acceso"),
         render: (u: UsuarioSoporte) => (
             <QEtiqueta variante={u.accesoSaas === false ? "error" : "exito"}>
-                {u.accesoSaas === false ? "Bloqueado" : "Permitido"}
+                {u.accesoSaas === false ? tSaas("tenant.bloqueado") : tSaas("tenant.permitido")}
             </QEtiqueta>
         ),
     },
@@ -55,7 +56,7 @@ const getMetaTabla = (
                         publicar("acceso_usuario_cambiado", { id: u.id, activo: u.accesoSaas === false })
                     }
                 >
-                    {u.accesoSaas === false ? "Desbloquear" : "Bloquear"}
+                    {u.accesoSaas === false ? tSaas("tenant.desbloquear") : tSaas("tenant.bloquear")}
                 </QBoton>
                 <QBoton
                     tamaño="pequeño"
@@ -63,7 +64,7 @@ const getMetaTabla = (
                     deshabilitado={!editable}
                     onClick={() => publicar("contrasena_usuario_solicitada", u)}
                 >
-                    Restablecer contraseña
+                    {tSaas("tenant.restablecerContrasena")}
                 </QBoton>
             </>
         ),
@@ -80,7 +81,9 @@ export const TabUsuarios = ({
     grupos: string[];
     editable: boolean;
     publicar: EmitirEvento;
-}) => (
+}) => {
+    useTSaas(); // vuelve a pintar las cabeceras al cambiar de idioma
+    return (
     <div className="TabUsuarios">
         <QTabla<UsuarioSoporte>
             metaTabla={getMetaTabla(grupos, editable, publicar)}
@@ -90,4 +93,5 @@ export const TabUsuarios = ({
             orden={[]}
         />
     </div>
-);
+    );
+};

@@ -15,4 +15,8 @@
     quimera-input[nombre="empresa/serie_id"] {
         grid-column: span 6;
     }
+
+    quimera-select[nombre="empresa/calendario_id"] {
+        grid-column: span 6;
+    }
 }

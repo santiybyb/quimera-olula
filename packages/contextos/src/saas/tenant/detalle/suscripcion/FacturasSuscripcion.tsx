@@ -5,17 +5,18 @@ import { MetaTabla } from "@olula/componentes/index.js";
 import { EmitirEvento } from "@olula/lib/diseño.js";
 import { formatearImporte } from "../../../comun/dominio.js";
 import { FacturaSuscripcion } from "../../suscripcion/diseño.js";
-import { facturaPendiente, varianteEstadoFactura } from "../../suscripcion/dominio.js";
+import { facturaPendiente, etiquetaEstadoFactura, varianteEstadoFactura } from "../../suscripcion/dominio.js";
+import { tSaas, useTSaas } from "../../../i18n/index.ts";
 
 const getMetaTabla = (publicar: EmitirEvento): MetaTabla<FacturaSuscripcion> => [
-    { id: "concepto", cabecera: "Concepto" },
-    { id: "periodoDesde", cabecera: "Desde", tipo: "fecha" },
-    { id: "periodoHasta", cabecera: "Hasta", tipo: "fecha" },
-    { id: "total", cabecera: "Total", render: (f) => formatearImporte(f.total) },
+    { id: "concepto", cabecera: tSaas("suscripcion.concepto") },
+    { id: "periodoDesde", cabecera: tSaas("suscripcion.desde"), tipo: "fecha" },
+    { id: "periodoHasta", cabecera: tSaas("suscripcion.hasta"), tipo: "fecha" },
+    { id: "total", cabecera: tSaas("suscripcion.total"), render: (f) => formatearImporte(f.total) },
     {
         id: "estado",
-        cabecera: "Estado",
-        render: (f) => <QEtiqueta variante={varianteEstadoFactura(f.estado)}>{f.estado}</QEtiqueta>,
+        cabecera: tSaas("suscripcion.estado"),
+        render: (f) => <QEtiqueta variante={varianteEstadoFactura(f.estado)}>{etiquetaEstadoFactura(f.estado)}</QEtiqueta>,
     },
     {
         id: "acciones",
@@ -24,11 +25,11 @@ const getMetaTabla = (publicar: EmitirEvento): MetaTabla<FacturaSuscripcion> => 
             <>
                 <QBoton tamaño="pequeño" variante="borde"
                     onClick={() => publicar("estado_factura_solicitado", { id: f.id, estado: "pagada" })}>
-                    Marcar pagada
+                    {tSaas("suscripcion.marcarPagada")}
                 </QBoton>
                 <QBoton tamaño="pequeño" variante="borde" destructivo
                     onClick={() => publicar("estado_factura_solicitado", { id: f.id, estado: "devuelta" })}>
-                    Devuelta
+                    {tSaas("suscripcion.devuelta")}
                 </QBoton>
             </>
         ) : (f.error ?? ""),
@@ -41,11 +42,13 @@ export const FacturasSuscripcion = ({
 }: {
     facturas: FacturaSuscripcion[];
     publicar: EmitirEvento;
-}) => (
+}) => {
+    const t = useTSaas();
+    return (
     <div className="FacturasSuscripcion">
-        <h4>Facturas</h4>
+        <h4>{t("suscripcion.facturas")}</h4>
         {facturas.length === 0
-            ? <p>Sin facturas.</p>
+            ? <p>{t("suscripcion.sinFacturas")}</p>
             : (
                 <QTabla<FacturaSuscripcion>
                     metaTabla={getMetaTabla(publicar)}
@@ -56,4 +59,5 @@ export const FacturasSuscripcion = ({
                 />
             )}
     </div>
-);
+    );
+};

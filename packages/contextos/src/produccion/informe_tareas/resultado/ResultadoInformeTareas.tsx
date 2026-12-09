@@ -7,6 +7,7 @@ import { FormatoHoja, GrupoInformeTareas, ResultadoInformeTareas as Resultado } 
 import { fechaCorta, lineaResultado, nombreFicheroTareas, tiempo, tituloGrupo, unidadComun } from "../dominio.ts";
 import { getHojaInformeTareas, getReportInformeTareas, getResultadoInformeTareas } from "../infraestructura.ts";
 import "./ResultadoInformeTareas.css";
+import { useTProduccion } from "../../i18n/index.ts";
 
 type Ocupado = "calcular" | "pdf" | FormatoHoja | null;
 
@@ -16,6 +17,7 @@ type Ocupado = "calcular" | "pdf" | FormatoHoja | null;
  * botones descargan el PDF y la hoja (Excel u ODS) de los criterios guardados.
  */
 export const ResultadoInformeTareas = ({ pestaña, ficha }: PropsResultadoInforme) => {
+    const t = useTProduccion();
     const { intentar } = useContext(ContextoError);
     const [resultado, setResultado] = useState<Resultado | null>(null);
     const [ocupado, setOcupado] = useState<Ocupado>(null);
@@ -54,7 +56,7 @@ export const ResultadoInformeTareas = ({ pestaña, ficha }: PropsResultadoInform
         <div className="ResultadoInformeTareas">
             <div className="maestro-botones">
                 <QBoton onClick={calcular} deshabilitado={!!ocupado}>
-                    {ocupado === "calcular" ? "Calculando…" : "Calcular"}
+                    {ocupado === "calcular" ? t("informe_tareas.calculando") : t("informe_tareas.calcular")}
                 </QBoton>
                 <QBoton variante="borde" onClick={() => descargar("pdf")} deshabilitado={!!ocupado}>
                     PDF
@@ -67,13 +69,13 @@ export const ResultadoInformeTareas = ({ pestaña, ficha }: PropsResultadoInform
                 </QBoton>
             </div>
 
-            {!resultado && <p className="ayuda">Pulsa «Calcular» para ver las tareas con los criterios guardados.</p>}
+            {!resultado && <p className="ayuda">{t("informe_tareas.ayuda")}</p>}
 
             {resultado && (
                 <>
                     <h3>{resultado.titulo}</h3>
                     <p className="criterios">{lineaResultado(resultado)}</p>
-                    {resultado.totalTareas === 0 && <p>No hay tareas con estos criterios.</p>}
+                    {resultado.totalTareas === 0 && <p>{t("informe_tareas.sinTareas")}</p>}
                     {resultado.grupos
                         .filter((g) => g.filas.length > 0)
                         .map((grupo) => (
@@ -81,16 +83,16 @@ export const ResultadoInformeTareas = ({ pestaña, ficha }: PropsResultadoInform
                         ))}
                     {resultado.totalTareas > 0 && (
                         <dl className="total-informe">
-                            <div><dt>Tareas</dt><dd>{resultado.totalTareas}</dd></div>
-                            <div><dt>T. previsto</dt><dd>{tiempo(resultado.totalPrevisto)}</dd></div>
-                            <div><dt>T. real</dt><dd>{tiempo(resultado.totalReal)}</dd></div>
+                            <div><dt>{t("informe_tareas.tareas")}</dt><dd>{resultado.totalTareas}</dd></div>
+                            <div><dt>{t("informe_tareas.tPrevisto")}</dt><dd>{tiempo(resultado.totalPrevisto)}</dd></div>
+                            <div><dt>{t("informe_tareas.tReal")}</dt><dd>{tiempo(resultado.totalReal)}</dd></div>
                             <div>
-                                <dt>Diferencia</dt>
+                                <dt>{t("informe_tareas.diferencia")}</dt>
                                 <dd className={resultado.totalDiferencia < 0 ? "negativa" : undefined}>
                                     {tiempo(resultado.totalDiferencia)}
                                 </dd>
                             </div>
-                            {unidadComun(todas) && <div><dt>Unidad</dt><dd>{unidadComun(todas)}</dd></div>}
+                            {unidadComun(todas) && <div><dt>{t("informe_tareas.unidad")}</dt><dd>{unidadComun(todas)}</dd></div>}
                         </dl>
                     )}
                 </>
@@ -103,27 +105,29 @@ export const ResultadoInformeTareas = ({ pestaña, ficha }: PropsResultadoInform
  * Tabla de un grupo. Los tiempos van tras la tarea (lo que se mira primero en un panel
  * estrecho); el resto de columnas, después, con desplazamiento horizontal si no caben.
  */
-const GrupoTareas = ({ grupo, agrupado }: { grupo: GrupoInformeTareas; agrupado: boolean }) => (
+const GrupoTareas = ({ grupo, agrupado }: { grupo: GrupoInformeTareas; agrupado: boolean }) => {
+    const t = useTProduccion();
+    return (
     <section className="grupo-tareas">
         {agrupado && <h4>{tituloGrupo(grupo)}</h4>}
         <table>
             <thead>
                 <tr>
-                    <th>Orden</th>
-                    <th>Tarea</th>
-                    <th>Descripción</th>
-                    <th>Estado</th>
-                    <th className="numero">T. prev.</th>
-                    <th className="numero">T. real</th>
-                    <th className="numero">Dif.</th>
-                    <th>Unidad</th>
-                    {!agrupado && <th>Centro</th>}
-                    <th>Lote</th>
-                    <th>Cliente</th>
-                    <th>Pedido</th>
-                    <th>Prevista</th>
-                    <th>Inicio</th>
-                    <th>Fin</th>
+                    <th>{t("informe_tareas.colOrden")}</th>
+                    <th>{t("informe_tareas.colTarea")}</th>
+                    <th>{t("informe_tareas.colDescripcion")}</th>
+                    <th>{t("informe_tareas.colEstado")}</th>
+                    <th className="numero">{t("informe_tareas.colTPrev")}</th>
+                    <th className="numero">{t("informe_tareas.colTReal")}</th>
+                    <th className="numero">{t("informe_tareas.colDif")}</th>
+                    <th>{t("informe_tareas.colUnidad")}</th>
+                    {!agrupado && <th>{t("informe_tareas.colCentro")}</th>}
+                    <th>{t("informe_tareas.colLote")}</th>
+                    <th>{t("informe_tareas.colCliente")}</th>
+                    <th>{t("informe_tareas.colPedido")}</th>
+                    <th>{t("informe_tareas.colPrevista")}</th>
+                    <th>{t("informe_tareas.colInicio")}</th>
+                    <th>{t("informe_tareas.colFin")}</th>
                 </tr>
             </thead>
             <tbody>
@@ -152,7 +156,7 @@ const GrupoTareas = ({ grupo, agrupado }: { grupo: GrupoInformeTareas; agrupado:
             {agrupado && (
                 <tfoot>
                     <tr>
-                        <td colSpan={4}>Total centro ({grupo.filas.length})</td>
+                        <td colSpan={4}>{t("informe_tareas.totalCentro", { n: grupo.filas.length })}</td>
                         <td className="numero">{tiempo(grupo.totalPrevisto)}</td>
                         <td className="numero">{tiempo(grupo.totalReal)}</td>
                         <td className={`numero${grupo.totalDiferencia < 0 ? " negativa" : ""}`}>{tiempo(grupo.totalDiferencia)}</td>
@@ -163,4 +167,5 @@ const GrupoTareas = ({ grupo, agrupado }: { grupo: GrupoInformeTareas; agrupado:
             )}
         </table>
     </section>
-);
+    );
+};

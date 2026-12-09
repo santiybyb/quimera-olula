@@ -1,6 +1,7 @@
 import { QSelect } from "@olula/componentes/atomos/qselect.tsx";
 import { useEffect, useState } from "react";
 import { getGrupos } from "../../grupos/infraestructura.ts";
+import { useTAuth } from "#/auth/i18n/index.ts";
 
 interface GruposProps {
   valor?: string;
@@ -14,6 +15,7 @@ export const Grupo = ({
   onChange,
   ...props
 }: GruposProps) => {
+  const t = useTAuth();
   const [opcionesGrupo, setOpcionesGrupo] = useState<
     { valor: string; descripcion: string }[]
   >([]);
@@ -34,7 +36,7 @@ export const Grupo = ({
   return (
     <QSelect
       {...props}
-      label="Grupo"
+      label={t("usuario.grupo")}
       nombre={nombre}
       valor={valor}
       opciones={opcionesGrupo}

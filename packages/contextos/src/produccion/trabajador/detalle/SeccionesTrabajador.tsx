@@ -12,6 +12,7 @@ import { getSecciones } from "../../seccion/infraestructura.ts";
 import { SeccionTrabajador, Trabajador } from "../diseño.ts";
 import { seccionesSinAsignar } from "../dominio.ts";
 import { deleteSeccionTrabajador, patchSeccionPrincipal, postSeccionTrabajador } from "../infraestructura.ts";
+import { useTProduccion } from "../../i18n/index.ts";
 
 type FilaSeccion = SeccionTrabajador & Entidad;
 
@@ -27,6 +28,7 @@ export const SeccionesTrabajador = ({
     trabajador: Trabajador;
     recargar: () => Promise<void>;
 }) => {
+    const t = useTProduccion();
     const { intentar } = useContext(ContextoError);
     const [opciones, setOpciones] = useState<OpcionMaestro[]>([]);
     const [nueva, setNueva] = useState("");
@@ -48,9 +50,9 @@ export const SeccionesTrabajador = ({
     });
 
     const metaTabla: MetaTabla<FilaSeccion> = [
-        { id: "seccionId", cabecera: "Sección", estilo: "secundario" },
-        { id: "descripcion", cabecera: "Descripción" },
-        { id: "principal", cabecera: "Principal", render: (s) => (s.principal ? "Sí" : "") },
+        { id: "seccionId", cabecera: t("comun.seccion"), estilo: "secundario" },
+        { id: "descripcion", cabecera: t("comun.descripcion") },
+        { id: "principal", cabecera: t("comun.principal"), render: (s) => (s.principal ? t("comun.si") : "") },
         {
             id: "acciones",
             cabecera: "",
@@ -59,12 +61,12 @@ export const SeccionesTrabajador = ({
                     {!s.principal && (
                         <QBoton variante="texto" tamaño="pequeño"
                             onClick={accion(() => patchSeccionPrincipal(trabajador.id, s.seccionId))}>
-                            Marcar principal
+                            {t("trabajador.marcarPrincipal")}
                         </QBoton>
                     )}
                     <QBoton variante="texto" tamaño="pequeño" destructivo
                         onClick={accion(() => deleteSeccionTrabajador(trabajador.id, s.seccionId))}>
-                        Quitar
+                        {t("comun.quitar")}
                     </QBoton>
                 </div>
             ),
@@ -75,18 +77,18 @@ export const SeccionesTrabajador = ({
 
     return (
         <div className="SeccionesTrabajador">
-            <h3>Secciones</h3>
+            <h3>{t("trabajador.secciones")}</h3>
             {disponibles.length > 0 && (
                 <div className="anadir-seccion">
                     <QSelect
-                        label="Añadir sección"
+                        label={t("trabajador.anadirSeccion")}
                         nombre="nuevaSeccion"
                         opcional
                         valor={nueva}
                         opciones={disponibles}
                         onChange={(opcion) => setNueva(opcion?.valor ?? "")}
                     />
-                    <QBoton onClick={anadir} deshabilitado={!nueva}>Añadir</QBoton>
+                    <QBoton onClick={anadir} deshabilitado={!nueva}>{t("comun.anadir")}</QBoton>
                 </div>
             )}
             <QTabla<FilaSeccion>

@@ -1,3 +1,7 @@
+import {
+  BotonEnviarEmailSeleccionados,
+  EnvioEmailMaestro,
+} from "#/comun/correo/documentos/maestro/EnvioEmailMaestro.tsx";
 import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEstado.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.ts";
@@ -9,7 +13,7 @@ import { ClausulaFiltro } from "@olula/lib/diseño.ts";
 import { criteriaDefecto } from "@olula/lib/dominio.js";
 import { listaActivaEntidadesInicial } from "@olula/lib/ListaActivaEntidades.js";
 import { getUrlParams, useUrlParams } from "@olula/lib/url-params.js";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   filtroAgente,
   filtroAlmacen,
@@ -19,6 +23,7 @@ import {
 } from "../../comun/filtros.tsx";
 import { CrearPresupuesto } from "../crear/CrearPresupuesto.tsx";
 import { DetallePresupuesto } from "../detalle/DetallePresupuesto.tsx";
+import { documentoCorreoPresupuesto } from "../enviar_email/correo.ts";
 import {
   metaTablaPresupuesto as metaTablaBase,
   Presupuesto,
@@ -68,7 +73,13 @@ export const MaestroConDetallePresupuesto = () => {
   const { ctx, emitir } = useMaquina(getMaquina, {
     estado: "INICIAL",
     presupuestos: listaActivaEntidadesInicial<Presupuesto>(id, criteriaInicial),
+    seleccionados: [],
+    envio: null,
   });
+
+  // Como en los recibos: el modo multiselección es estado de la vista y los
+  // ids marcados viven en la máquina.
+  const [multiseleccion, setMultiseleccion] = useState(false);
 
   useUrlParams(ctx.presupuestos.activo, ctx.presupuestos.criteria);
 
@@ -112,6 +123,10 @@ export const MaestroConDetallePresupuesto = () => {
               entidades={ctx.presupuestos.lista}
               totalEntidades={ctx.presupuestos.total}
               seleccionada={ctx.presupuestos.activo}
+              seleccionadas={ctx.seleccionados}
+              onMultiSeleccion={(ids) => emitir("seleccionados_cambiados", ids)}
+              modoMultiseleccion={multiseleccion}
+              onModoMultiseleccionChanged={setMultiseleccion}
               renderAcciones={() => (
                 <div className="maestro-botones">
                   <QBoton
@@ -119,6 +134,13 @@ export const MaestroConDetallePresupuesto = () => {
                   >
                     {t("presupuesto.maestro.nuevo")}
                   </QBoton>
+                  {multiseleccion && (
+                    <BotonEnviarEmailSeleccionados
+                      seleccionados={ctx.seleccionados}
+                      documentos={ctx.presupuestos.lista}
+                      publicar={emitir}
+                    />
+                  )}
                 </div>
               )}
               onSeleccion={(payload) =>
@@ -145,6 +167,13 @@ export const MaestroConDetallePresupuesto = () => {
           onCancelar={() => emitir("creacion_presupuesto_cancelada")}
         />
       )}
+
+      <EnvioEmailMaestro
+        documento={documentoCorreoPresupuesto}
+        estado={ctx.estado}
+        envio={ctx.envio}
+        publicar={emitir}
+      />
     </div>
   );
 };

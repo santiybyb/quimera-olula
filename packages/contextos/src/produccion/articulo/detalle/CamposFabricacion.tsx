@@ -8,6 +8,7 @@ import { comoBooleano } from "../../comun/dominio.ts";
 import { componentesPorLotes, faltaPorLotes, validarFabricacion } from "../dominio.ts";
 import { ComponentesFabricacion } from "./ComponentesFabricacion.tsx";
 import "./CamposFabricacion.css";
+import { useTProduccion } from "../../i18n/index.ts";
 
 /**
  * Fabricación del artículo: si se fabrica y con qué tipo de proceso (autoguardado), si va por
@@ -23,6 +24,7 @@ export const CamposFabricacion = ({
     entidad: FabricacionArticulo;
     recargar: () => Promise<void>;
 }) => {
+    const t = useTProduccion();
     const motivo = validarFabricacion(modelo.modelo);
     return (
     <div className="CamposFabricacion">
@@ -34,20 +36,19 @@ export const CamposFabricacion = ({
             </QAviso>
         )}
         <quimera-formulario>
-            <QCheckbox label="Fabricado" {...modelo.uiProps("fabricado")} />
+            <QCheckbox label={t("articulo.fabricado")} {...modelo.uiProps("fabricado")} />
             <SelectorTipoProceso {...modelo.uiProps("tipoProcesoId")} soloFabricacion
                 descripcionActual={entidad.tipoProceso} />
-            <QInput label="Por lotes" nombre="porLotes" valor={entidad.porLotes ? "Sí" : "No"} soloLectura />
+            <QInput label={t("articulo.porLotes")} nombre="porLotes" valor={entidad.porLotes ? t("comun.si") : t("comun.no")} soloLectura />
         </quimera-formulario>
         {motivo !== true && <p className="motivo-fabricacion">{motivo}</p>}
         {/* Fabricado, el servidor ya lo avisa («Debe ir por lotes...»); sin marcar, se adelanta. */}
         {faltaPorLotes({ ...entidad, fabricado: true }) && !comoBooleano(entidad.fabricado) && (
             <p className="nota">
-                Tiene componentes por lotes ({componentesPorLotes(entidad.componentes).map((c) => c.articuloId).join(", ")}):
-                para marcarlo fabricado tiene que ir por lotes (se cambia en la ficha del artículo de almacén).
+                {t("articulo.notaPorLotes", { componentes: componentesPorLotes(entidad.componentes).map((c) => c.articuloId).join(", ") })}
             </p>
         )}
-        {entidad.sinStock && <p className="nota">Artículo sin stock: admite tipos de proceso de modificación.</p>}
+        {entidad.sinStock && <p className="nota">{t("articulo.sinStock")}</p>}
         <ComponentesFabricacion articulo={entidad} recargar={recargar} />
     </div>
     );

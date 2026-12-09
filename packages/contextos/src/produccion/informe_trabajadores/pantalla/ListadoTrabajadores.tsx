@@ -11,6 +11,7 @@ import { FiltroListadoTrabajadores, FormatoHoja, GrupoSeccion, ListadoTrabajador
 import { filtroListadoVacio, motivoFiltroNoValido, nombreFicheroTrabajadores, textoTotal, tituloSeccion } from "../dominio.ts";
 import { getHojaTrabajadores, getListadoTrabajadores, getReportTrabajadores } from "../infraestructura.ts";
 import "./ListadoTrabajadores.css";
+import { useTProduccion } from "../../i18n/index.ts";
 
 type Ocupado = "consultar" | "pdf" | FormatoHoja | null;
 
@@ -39,14 +40,15 @@ const useOpciones = (cargar: () => Promise<Opcion[]>, sinFiltro: string): Opcion
  * final), filtrados por código desde/hasta y sección, con descarga en PDF, Excel y ODS.
  */
 export const ListadoTrabajadores = () => {
+    const t = useTProduccion();
     const { intentar } = useContext(ContextoError);
     const [filtro, setFiltro] = useState<FiltroListadoTrabajadores>(filtroListadoVacio);
     const [listado, setListado] = useState<Listado | null>(null);
     const [ocupado, setOcupado] = useState<Ocupado>(null);
     const [aviso, setAviso] = useState("");
-    const desdeOpciones = useOpciones(cargarTrabajadores, "Desde el primero");
-    const hastaOpciones = useOpciones(cargarTrabajadores, "Hasta el último");
-    const secciones = useOpciones(cargarSecciones, "Todas");
+    const desdeOpciones = useOpciones(cargarTrabajadores, t("informe_trabajadores.desdePrimero"));
+    const hastaOpciones = useOpciones(cargarTrabajadores, t("informe_trabajadores.hastaUltimo"));
+    const secciones = useOpciones(cargarSecciones, t("informe_trabajadores.todas"));
 
     const cambiar = (campo: keyof FiltroListadoTrabajadores, valor: string) =>
         setFiltro((f) => ({ ...f, [campo]: valor }));
@@ -89,37 +91,37 @@ export const ListadoTrabajadores = () => {
 
     return (
         <div className="ListadoTrabajadores">
-            <h2>Listado de trabajadores</h2>
+            <h2>{t("informe_trabajadores.titulo")}</h2>
             <div className="filtros-listado">
                 <quimera-formulario>
                     <QSelect
-                        label="Desde el trabajador"
+                        label={t("informe_trabajadores.desdeTrabajador")}
                         nombre="desde"
                         valor={filtro.desde}
                         opciones={desdeOpciones}
-                        placeholder="Desde el primero"
+                        placeholder={t("informe_trabajadores.desdePrimero")}
                         onChange={(opcion) => cambiar("desde", opcion?.valor ?? "")}
                     />
                     <QSelect
-                        label="Hasta el trabajador"
+                        label={t("informe_trabajadores.hastaTrabajador")}
                         nombre="hasta"
                         valor={filtro.hasta}
                         opciones={hastaOpciones}
-                        placeholder="Hasta el último"
+                        placeholder={t("informe_trabajadores.hastaUltimo")}
                         onChange={(opcion) => cambiar("hasta", opcion?.valor ?? "")}
                     />
                     <QSelect
-                        label="Sección"
+                        label={t("informe_trabajadores.seccion")}
                         nombre="seccion_id"
                         valor={filtro.seccionId}
                         opciones={secciones}
-                        placeholder="Todas"
+                        placeholder={t("informe_trabajadores.todas")}
                         onChange={(opcion) => cambiar("seccionId", opcion?.valor ?? "")}
                     />
                 </quimera-formulario>
                 <div className="maestro-botones">
                     <QBoton onClick={consultar} deshabilitado={!!ocupado}>
-                        {ocupado === "consultar" ? "Consultando…" : "Consultar"}
+                        {ocupado === "consultar" ? t("informe_trabajadores.consultando") : t("informe_trabajadores.consultar")}
                     </QBoton>
                     <QBoton variante="borde" onClick={() => descargar("pdf")} deshabilitado={!!ocupado}>PDF</QBoton>
                     <QBoton variante="borde" onClick={() => descargar("xlsx")} deshabilitado={!!ocupado}>Excel</QBoton>
@@ -134,7 +136,7 @@ export const ListadoTrabajadores = () => {
                     <p className="criterios">
                         {[listado.subtitulo, textoTotal(listado.total)].filter(Boolean).join(" · ")}
                     </p>
-                    {listado.grupos.length === 0 && <p>No hay trabajadores con estos filtros.</p>}
+                    {listado.grupos.length === 0 && <p>{t("informe_trabajadores.sinTrabajadores")}</p>}
                     {listado.grupos.map((grupo) => (
                         <Seccion key={grupo.seccionId ?? "-"} grupo={grupo} />
                     ))}
@@ -144,23 +146,25 @@ export const ListadoTrabajadores = () => {
     );
 };
 
-const Seccion = ({ grupo }: { grupo: GrupoSeccion }) => (
+const Seccion = ({ grupo }: { grupo: GrupoSeccion }) => {
+    const t = useTProduccion();
+    return (
     <section className="grupo-seccion">
         <h4>{tituloSeccion(grupo)}</h4>
         <table>
             <thead>
                 <tr>
-                    <th>Código</th>
-                    <th>Nombre</th>
-                    <th>Estado</th>
+                    <th>{t("informe_trabajadores.codigo")}</th>
+                    <th>{t("informe_trabajadores.nombre")}</th>
+                    <th>{t("informe_trabajadores.estado")}</th>
                 </tr>
             </thead>
             <tbody>
-                {grupo.trabajadores.map((t) => (
-                    <tr key={t.id}>
-                        <td>{t.id}</td>
-                        <td>{t.nombre}</td>
-                        <td>{t.deBaja ? <EtiquetaEstado texto="De baja" tono="error" /> : ""}</td>
+                {grupo.trabajadores.map((x) => (
+                    <tr key={x.id}>
+                        <td>{x.id}</td>
+                        <td>{x.nombre}</td>
+                        <td>{x.deBaja ? <EtiquetaEstado texto={t("informe_trabajadores.deBaja")} tono="error" /> : ""}</td>
                     </tr>
                 ))}
             </tbody>
@@ -171,4 +175,5 @@ const Seccion = ({ grupo }: { grupo: GrupoSeccion }) => (
             </tfoot>
         </table>
     </section>
-);
+    );
+};

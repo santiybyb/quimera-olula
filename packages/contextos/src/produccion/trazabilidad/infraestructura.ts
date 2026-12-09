@@ -11,6 +11,7 @@ import {
     SentidoTrazabilidad,
     Trazabilidad,
 } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 type Valor = string | number | null | undefined;
 
@@ -170,12 +171,12 @@ const url = (loteId: string, ruta: string) =>
 
 export const getTrazabilidad: GetTrazabilidad = async (loteId, sentido) => {
     const respuesta = await RestAPI.get<{ datos: TrazabilidadApi }>(
-        url(loteId, sentido), "Error al leer la trazabilidad del lote");
+        url(loteId, sentido), tProduccion("trazabilidad.errLeer"));
     return trazabilidadDesdeApi(respuesta.datos, sentido);
 };
 
 export const getEntradasSalidasLote: GetEntradasSalidasLote = async (loteId) => {
     const respuesta = await RestAPI.get<{ datos: EntradasSalidasApi }>(
-        url(loteId, "movimientos"), "Error al leer las entradas y salidas del lote");
+        url(loteId, "movimientos"), tProduccion("trazabilidad.errMovimientos"));
     return entradasSalidasDesdeApi(respuesta.datos);
 };

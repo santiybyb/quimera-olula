@@ -27,6 +27,7 @@ import { Lineas } from "./lineas/Lineas.tsx";
 import { getMaquina } from "./maquina.ts";
 import { Pagos } from "./pagos/Pagos.tsx";
 import { TabCliente } from "./tabs/TabCliente.tsx";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 
 export const DetalleVentaTpv = ({
   id,
@@ -35,6 +36,7 @@ export const DetalleVentaTpv = ({
   id?: string;
   publicar?: EmitirEvento;
 }) => {
+    const t = useTTpv();
     const contextoInicial: ContextoVentaTpv = {
         estado: "INICIAL",
         venta: ventaTpvVacia,
@@ -109,27 +111,27 @@ export const DetalleVentaTpv = ({
             <div className="botones maestro-botones ">
             {estado !== "EMITIDA" && (
                 <QBoton
-                texto="Borrar venta"
+                texto={t("venta.borrarVenta")}
                 onClick={() => emitir("borrar_solicitado")}
                 />
             )}
-            <QBoton texto="Imprimir" onClick={imprimir} />
-            <QBoton texto="Cajón" onClick={abrirCajon} />
+            <QBoton texto={t("comun.imprimir")} onClick={imprimir} />
+            <QBoton texto={t("venta.cajon")} onClick={abrirCajon} />
             {estado === "ABIERTA" && (
                 <QBoton
-                texto="Emitir"
+                texto={t("venta.emitir")}
                 onClick={() => emitir("emision_solicitada")}
                 />
             )}
             {estado == "EMITIDA" && venta.total > 0 && (
                 <QBoton
-                texto="Tique regalo"
+                texto={t("venta.tiqueRegalo")}
                 onClick={() => emitir("tique_regalo_solicitado")}
                 />
             )}
             {estado == "EMITIDA" && venta.total < 0 && (
                 <QBoton
-                texto="Imprimir vale"
+                texto={t("venta.imprimirVale")}
                 onClick={imprimir_vale}
                 />
             )}
@@ -138,7 +140,7 @@ export const DetalleVentaTpv = ({
             children={[
                 <Tab
                     key="tab-1"
-                    label="Cliente"
+                    label={t("comun.cliente")}
                     children={
                         <TabCliente
                             venta={venta}
@@ -150,7 +152,7 @@ export const DetalleVentaTpv = ({
                 />,
                 <Tab
                     key="tab-3"
-                    label="Pagos"
+                    label={t("comun.pagos")}
                     children={
                         <Pagos
                             pagoActivo={pagos.activo}

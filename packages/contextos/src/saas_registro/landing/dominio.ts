@@ -3,6 +3,7 @@ import { Catalogo, Periodicidad, PlanCatalogo } from "../../saas_suscripcion/dis
 import {
     ahorroAnual, importeEuros, modulosDePlan, ordenarPlanes, planPorDefecto, textoPrecioPlan,
 } from "../../saas_suscripcion/dominio.ts";
+import { tRegistro } from "#/saas_registro/i18n/index.ts";
 
 /** La landing se sirve en la raíz: es lo que ve quien entra en Olula SaaS sin sesión. */
 export const RUTA_LANDING = "/";
@@ -40,24 +41,26 @@ export interface TarjetaPlan {
     modulos: string[];
 }
 
-const textoLimite = (plan: PlanCatalogo, catalogo: Catalogo, limiteId: string, sufijo: string): string | null => {
+const textoLimite = (
+    plan: PlanCatalogo, catalogo: Catalogo, limiteId: string, texto: (n: string) => string,
+): string | null => {
     const limite = plan.limites.find((l) => l.limiteId === limiteId);
     if (!limite || limite.valor === 0) return null;
     const def = catalogo.limites.find((l) => l.id === limiteId);
-    if (limite.valor === null) return `${def?.nombre ?? limiteId} ilimitados`;
-    return `${formatearNumero(limite.valor)} ${sufijo}`;
+    if (limite.valor === null) return tRegistro("landing.ilimitados", { nombre: def?.nombre ?? limiteId });
+    return texto(formatearNumero(limite.valor));
 };
 
 export const textoAhorro = (plan: PlanCatalogo, periodicidad: Periodicidad): string | null => {
     if (periodicidad !== "anual") return null;
     const ahorro = ahorroAnual(plan.precio);
-    return ahorro > 0 ? `Ahorras ${importeEuros(ahorro)} al año` : null;
+    return ahorro > 0 ? tRegistro("landing.ahorrasAlAnio", { importe: importeEuros(ahorro) }) : null;
 };
 
 export const construirTarjetasPlanes = (catalogo: Catalogo, periodicidad: Periodicidad): TarjetaPlan[] =>
     ordenarPlanes(catalogo.planes).map((plan) => {
-        const usuarios = textoLimite(plan, catalogo, LIMITE_USUARIOS, "usuarios incluidos");
-        const consultas = textoLimite(plan, catalogo, LIMITE_CONSULTAS_IA, "consultas al asistente al mes");
+        const usuarios = textoLimite(plan, catalogo, LIMITE_USUARIOS, (n) => tRegistro("landing.usuariosIncluidos", { n }));
+        const consultas = textoLimite(plan, catalogo, LIMITE_CONSULTAS_IA, (n) => tRegistro("landing.consultasAlMes", { n }));
         return {
             id: plan.id,
             nombre: plan.nombre,
@@ -89,4 +92,4 @@ export const primerPlanConMcp = (catalogo: Catalogo | null): string | null => {
 };
 
 export const textoCtaPrueba = (dias: number): string =>
-    dias > 0 ? `Prueba ${dias} días gratis` : "Crea tu empresa";
+    dias > 0 ? tRegistro("landing.pruebaDiasGratis", { dias }) : tRegistro("landing.creaTuEmpresa");

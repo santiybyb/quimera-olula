@@ -5,6 +5,7 @@ import { fechaCorta, RUTA_SUSCRIPCION, urlsRetornoPago } from "../dominio.ts";
 import {
     getCatalogo, getMiSuscripcion, postCambiar, postCancelar, postMandatoSepa, postPagar, postPortal,
 } from "../infraestructura.ts";
+import { tSuscripcion } from "#/saas_suscripcion/i18n/index.ts";
 
 type ProcesarPagina = ProcesarContexto<EstadoPaginaSuscripcion, ContextoPaginaSuscripcion>;
 
@@ -18,7 +19,7 @@ export const contextoPaginaInicial: ContextoPaginaSuscripcion = {
 
 const mensajeDe = (e: unknown): string => {
     const err = e as { descripcion?: string; message?: string } | null;
-    return err?.descripcion || err?.message || "No se ha podido cargar tu suscripción.";
+    return err?.descripcion || err?.message || tSuscripcion("pagina.noSeHaPodidoCargar");
 };
 
 /** El aviso global y las reglas dependen de whoami: se refresca tras cada cambio (si falla, se ignora). */
@@ -50,11 +51,11 @@ const cargarContexto = async (
             await refrescarWhoami();
             return {
                 ...nuevo,
-                aviso: "Pago completado. Gracias: tu método de pago ya está guardado. Si no lo ves reflejado, recarga la página en unos segundos.",
+                aviso: tSuscripcion("pagina.pagoCompletado"),
             };
         }
         if (pago === "cancelado") {
-            return { ...nuevo, aviso: "Has cancelado el pago y no se ha hecho ningún cargo. Puedes intentarlo de nuevo cuando quieras." };
+            return { ...nuevo, aviso: tSuscripcion("pagina.pagoCancelado") };
         }
         return nuevo;
     } catch (e) {
@@ -77,47 +78,47 @@ export const iniciarPago: ProcesarPagina = async (ctx) => {
     const r = await postPagar(ok, cancelado);
     if (r.url) {
         redirigir(r.url);
-        return { ...ctx, aviso: "Te estamos llevando a la pasarela de pago…" };
+        return { ...ctx, aviso: tSuscripcion("pagina.llevandoAPasarela") };
     }
     if (r.necesitaMandato) return { ...ctx, estado: "PIDIENDO_MANDATO" };
-    return recargarConAviso(ctx, "Método de pago guardado.");
+    return recargarConAviso(ctx, tSuscripcion("pagina.metodoPagoGuardado"));
 };
 
 export const abrirPortal: ProcesarPagina = async (ctx) => {
     const url = await postPortal(`${window.location.origin}${RUTA_SUSCRIPCION}`);
     if (url) {
         redirigir(url);
-        return { ...ctx, aviso: "Te estamos llevando al portal de pagos…" };
+        return { ...ctx, aviso: tSuscripcion("pagina.llevandoAPortal") };
     }
-    return { ...ctx, aviso: "Tu forma de pago no tiene portal de cliente. Para cambiarla, escríbenos y lo hacemos por ti." };
+    return { ...ctx, aviso: tSuscripcion("pagina.sinPortal") };
 };
 
 export const aplicarCambio: ProcesarPagina = async (ctx, payload) => {
     const resultado = await postCambiar(payload as Objetivo);
     const efecto = resultado.presupuesto.efecto === "inmediato"
-        ? "Tu plan ya está cambiado."
-        : `El cambio se aplicará el ${fechaCorta(resultado.presupuesto.fechaEfecto)}.`;
+        ? tSuscripcion("pagina.planCambiado")
+        : tSuscripcion("pagina.cambioSeAplicara", { fecha: fechaCorta(resultado.presupuesto.fechaEfecto) });
     const nuevo = await recargarConAviso(ctx, efecto);
     return resultado.requierePago && nuevo.estado === "ABIERTA"
-        ? iniciarPago({ ...nuevo, aviso: `${efecto} Falta añadir un método de pago.` })
+        ? iniciarPago({ ...nuevo, aviso: tSuscripcion("pagina.faltaMetodoPago", { efecto }) })
         : nuevo;
 };
 
 export const guardarMandato: ProcesarPagina = async (ctx, payload) => {
     await postMandatoSepa(payload as NuevoMandato);
-    return recargarConAviso({ ...ctx, estado: "ABIERTA" }, "Domiciliación guardada.");
+    return recargarConAviso({ ...ctx, estado: "ABIERTA" }, tSuscripcion("pagina.domiciliacionGuardada"));
 };
 
 export const cancelarSuscripcion: ProcesarPagina = async (ctx) => {
     await postCancelar(true);
     const fin = ctx.mi?.suscripcion?.finPeriodo;
     return recargarConAviso({ ...ctx, estado: "ABIERTA" },
-        fin ? `Suscripción cancelada. Seguirás teniendo acceso hasta el ${fechaCorta(fin)}.` : "Suscripción cancelada.");
+        fin ? tSuscripcion("pagina.canceladaConAcceso", { fecha: fechaCorta(fin) }) : tSuscripcion("pagina.cancelada"));
 };
 
 export const reanudarSuscripcion: ProcesarPagina = async (ctx) => {
     await postCancelar(false);
-    return recargarConAviso(ctx, "Suscripción reanudada: seguirá renovándose con normalidad.");
+    return recargarConAviso(ctx, tSuscripcion("pagina.reanudada"));
 };
 
 export const cerrarAviso: ProcesarPagina = async (ctx) => ({ ...ctx, aviso: "" });

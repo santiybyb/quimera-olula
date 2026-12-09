@@ -19,6 +19,7 @@ import { FichaModulo } from "./FichaModulo.tsx";
 import "./PaginaModulos.css";
 import { RecomendadorModulos } from "./RecomendadorModulos.tsx";
 import { TarjetaModulo } from "./TarjetaModulo.tsx";
+import { useTSuscripcion } from "#/saas_suscripcion/i18n/index.ts";
 
 const CATEGORIAS: CategoriaModulo[] = ["contexto", "plugin", "servicio"];
 
@@ -29,6 +30,7 @@ const CATEGORIAS: CategoriaModulo[] = ["contexto", "plugin", "servicio"];
  * se aplican igual que allí.
  */
 export const PaginaModulos = () => {
+    const t = useTSuscripcion();
     const { ctx, emitir } = useMaquina(getMaquina, contextoPaginaInicial);
     const [busqueda, setBusqueda] = useSearchParams();
     const [texto, setTexto] = useState("");
@@ -56,24 +58,24 @@ export const PaginaModulos = () => {
         <div className="PaginaSuscripcion PaginaModulos">
             <header className="modulos-cabecera">
                 <div>
-                    <h2>Módulos disponibles</h2>
-                    <p className="susc-secundario">Descubre qué más puede hacer Olula por tu empresa, pruébalo con datos de ejemplo y añádelo cuando quieras.</p>
+                    <h2>{t("modulos.modulosDisponibles")}</h2>
+                    <p className="susc-secundario">{t("modulos.descubre")}</p>
                 </div>
-                <QBoton variante="borde" enlace={RUTA_SUSCRIPCION}>Mi suscripción</QBoton>
+                <QBoton variante="borde" enlace={RUTA_SUSCRIPCION}>{t("modulos.miSuscripcion")}</QBoton>
             </header>
 
-            {estado === "CARGANDO" && <QCargando visible mensaje="Cargando el catálogo…" />}
+            {estado === "CARGANDO" && <QCargando visible mensaje={t("modulos.cargandoCatalogo")} />}
             {estado === "ERROR" && (
                 <QAviso variante="error">
                     <div>
-                        <p><strong>No hemos podido cargar los módulos.</strong></p>
+                        <p><strong>{t("modulos.noHemosPodidoCargar")}</strong></p>
                         <p>{ctx.error}</p>
-                        <QBoton variante="borde" onClick={() => emitir("carga_solicitada")}>Reintentar</QBoton>
+                        <QBoton variante="borde" onClick={() => emitir("carga_solicitada")}>{t("modulos.reintentar")}</QBoton>
                     </div>
                 </QAviso>
             )}
             {estado === "SIN_SUSCRIPCION" && (
-                <QAviso variante="info">Tu empresa todavía no tiene un plan contratado. Escríbenos para activarlo.</QAviso>
+                <QAviso variante="info">{t("modulos.sinPlan")}</QAviso>
             )}
 
             {mi?.suscripcion && catalogo && (estado === "ABIERTA" || estado === "PIDIENDO_MANDATO") && (
@@ -82,7 +84,7 @@ export const PaginaModulos = () => {
                         <QAviso variante="info">
                             <span>{ctx.aviso}</span>
                             {estado === "ABIERTA" && (
-                                <QBoton variante="texto" tamaño="pequeño" onClick={() => emitir("aviso_cerrado")}>Cerrar</QBoton>
+                                <QBoton variante="texto" tamaño="pequeño" onClick={() => emitir("aviso_cerrado")}>{t("modulos.cerrar")}</QBoton>
                             )}
                         </QAviso>
                     )}
@@ -93,10 +95,10 @@ export const PaginaModulos = () => {
                     <div className="modulos-barra">
                         <div className="modulos-buscador">
                             <QIcono nombre="buscar" tamaño="sm" />
-                            <QInput label="Buscar en el catálogo" nombre="buscar_modulo" placeholder="Nombre, función o palabra clave"
+                            <QInput label={t("modulos.buscarEnCatalogo")} nombre="buscar_modulo" placeholder={t("modulos.placeholderBuscar")}
                                 valor={texto} onChange={setTexto} />
                         </div>
-                        <div className="modulos-filtros" role="radiogroup" aria-label="Filtrar por situación">
+                        <div className="modulos-filtros" role="radiogroup" aria-label={t("modulos.filtrarPorSituacion")}>
                             {(Object.keys(etiquetaFiltroModulos) as FiltroModulos[])
                                 .filter((f) => f === "todos" || recuento[f] > 0)
                                 .map((f) => (
@@ -108,7 +110,7 @@ export const PaginaModulos = () => {
                         </div>
                     </div>
 
-                    {visibles.length === 0 && <p className="susc-secundario">Ningún módulo coincide con la búsqueda.</p>}
+                    {visibles.length === 0 && <p className="susc-secundario">{t("modulos.ningunModulo")}</p>}
 
                     {CATEGORIAS.map((categoria) => {
                         const deCategoria = visibles.filter((f) => f.modulo.categoria === categoria);

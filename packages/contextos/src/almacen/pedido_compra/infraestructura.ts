@@ -10,6 +10,7 @@ interface ItemPedidoCompraApi {
     codigo: string;
     remitente: string;
     proveedor_id: string;
+    almacen_id: string | null;
 }
 
 interface LineaPedidoCompraApi {
@@ -35,6 +36,7 @@ const itemPedidoCompraDesdeApi = (api: ItemPedidoCompraApi): ItemPedidoCompra =>
     codigo: api.codigo,
     proveedor: api.remitente,
     proveedorId: api.proveedor_id,
+    almacenId: api.almacen_id ?? null,
 });
 
 const lineaPedidoCompraDesdeApi = (api: LineaPedidoCompraApi): LineaPedidoCompra => ({

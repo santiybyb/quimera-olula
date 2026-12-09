@@ -18,6 +18,8 @@ import { useFocus } from "@olula/lib/useFocus.js";
 import { useCallback, useContext, useState } from "react";
 import { CantidadADevolver } from "./CantidadADevolver.tsx";
 import "./DevolverVentaTpv.css";
+import { useTTpv } from "#/tpv/i18n/index.ts";
+import { tTpv } from "#/tpv/i18n/index.ts";
 
 export const DevolverVentaTpv = ({
   publicar,
@@ -26,6 +28,7 @@ export const DevolverVentaTpv = ({
   publicar: EmitirEvento;
   venta: VentaTpv;
 }) => {
+  const t = useTTpv();
   const { intentar } = useContext(ContextoError);
 
   const [ventaADevolver, setVentaADevolver] =
@@ -80,17 +83,17 @@ export const DevolverVentaTpv = ({
     <QModal
       abierto={true}
       nombre="mostrar"
-      titulo={`Devolver venta ${ventaADevolver?.codigo || ""}`}
+      titulo={t("venta.tituloDevolver", { codigo: ventaADevolver?.codigo || "" })}
       onCerrar={cancelar}
     >
       <div className="DevolverVentaTpv">
         {!ventaADevolver && (
           <quimera-formulario>
             <div className="pista">
-              Lee el código de la venta o tecléalo y pulsa Intro
+              {t("venta.pistaDevolver")}
             </div>
             <QInput
-              label="Venta"
+              label={t("venta.venta")}
               nombre="venta"
               onEnterKeyUp={buscarVenta}
               ref={focus}
@@ -115,12 +118,12 @@ export const DevolverVentaTpv = ({
 
         <div className="botones maestro-botones ">
           <QBoton
-            texto="Limpiar"
+            texto={t("comun.limpiar")}
             onClick={limpiar}
             deshabilitado={!ventaADevolver}
           />
           <QBoton
-            texto="Devolver"
+            texto={t("venta.devolver")}
             deshabilitado={!puedoDevolver}
             onClick={devolver}
           />
@@ -136,19 +139,19 @@ const getMetaTablaLineas = (
   return [
     {
       id: "linea",
-      cabecera: "Línea",
+      get cabecera() { return tTpv("comun.linea"); },
       render: (linea: LineaADevolver) =>
         `${linea.referencia}: ${linea.descripcion}`,
     },
     {
       id: "cantidad",
-      cabecera: "Cantidad",
+      get cabecera() { return tTpv("comun.cantidad"); },
       tipo: "numero",
     },
     {
       id: "aDevolver",
       tipo: "numero",
-      cabecera: "A Devolver",
+      get cabecera() { return tTpv("venta.aDevolverCabecera"); },
       render: (linea: LineaADevolver) => (
         <CantidadADevolver
           linea={linea}
@@ -156,14 +159,14 @@ const getMetaTablaLineas = (
         />
       ),
     },
-    { id: "pvp_unitario", cabecera: "Precio", tipo: "moneda" },
+    { id: "pvp_unitario", get cabecera() { return tTpv("comun.precio"); }, tipo: "moneda" },
     {
       id: "dto_porcentual",
-      cabecera: "% Dto.",
+      get cabecera() { return tTpv("comun.dtoPorcentual"); },
       tipo: "numero",
       render: (linea: LineaADevolver) =>
         linea.dto_porcentual ? `${linea.dto_porcentual}%` : "",
     },
-    { id: "pvp_total", cabecera: "Total", tipo: "moneda" },
+    { id: "pvp_total", get cabecera() { return tTpv("comun.total"); }, tipo: "moneda" },
   ];
 };

@@ -1,6 +1,7 @@
 import { formatearMoneda } from "@olula/lib/dominio.ts";
 import { ArqueoTpv } from "../../diseño.ts";
 import "./ResumenRecuento.css";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 
 interface ResumenRecuentoProps {
   arqueo: ArqueoTpv;
@@ -12,6 +13,7 @@ export const ResumenRecuento = ({
   // publicar,
 }: ResumenRecuentoProps) => {
 
+  const t = useTTpv();
   const efectivo = arqueo.recuentoEfectivo;
   const tarjeta = arqueo.recuentoTarjeta;
   const vales = arqueo.recuentoVales;
@@ -19,20 +21,20 @@ export const ResumenRecuento = ({
 
   return (
     <div className="resumen-recuento">
-      <h3>Resumen Recuento</h3><br></br>
+      <h3>{t("arqueo.resumenRecuento")}</h3><br></br>
       
       <div className="resumen-recuento-item">
-        <label>Efectivo:</label>
+        <label>{t("comun.efectivoDosPuntos")}</label>
         <span>{formatearMoneda(efectivo, divisa)}</span>
       </div>
 
       <div className="resumen-recuento-item">
-        <label>Tarjeta:</label>
+        <label>{t("comun.tarjetaDosPuntos")}</label>
         <span>{formatearMoneda(tarjeta, divisa)}</span>
       </div>
 
       <div className="resumen-recuento-item">
-        <label>Vale:</label>
+        <label>{t("comun.valeDosPuntos")}</label>
         <span>{formatearMoneda(vales, divisa)}</span>
       </div>
       

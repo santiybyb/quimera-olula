@@ -13,6 +13,7 @@ import {
     aLecturaOrden,
     aLecturaPalet,
     aplicarCodigo,
+    avanceFase,
     buscarLineaParaCodigo,
     cantidadALeer,
     cantidadHecha,
@@ -20,6 +21,8 @@ import {
     definicionParaPalet,
     dimensionesPendientes,
     elegirLote,
+    lineasAfectadas,
+    pasosDeLectura,
     sinDestino,
     tiposAceptados,
     tiposAceptadosCabecera,
@@ -321,6 +324,24 @@ describe("[pasos-pick-cajas] CAJAS (traspaso) y CAJA-CANTIDAD", () => {
     });
 });
 
+describe("[pasos-pick-caja-contenido] sacar de una caja", () => {
+    test("LOTE_CAJA: de una caja se coge como mucho lo que tiene; el resto queda pendiente", () => {
+        const l = linea({ pasosPick: "LOTE_CAJA", pasosDrop: null, cantidadPrevista: 25 });
+        const o = ordenCon([l], { tipo: "SALIDA" });
+        const d = def("LOTE_CAJA", "PICK");
+        const v = leer(d, l, caja({ sku: "414911", cantidad: 20 }));
+        expect(cantidadALeer(d, l, o, v, "PICK")).toBe(20);
+    });
+
+    test("LOTE_CAJA: si la caja tiene más, solo lo pendiente", () => {
+        const l = linea({ pasosPick: "LOTE_CAJA", pasosDrop: null, cantidadPrevista: 7 });
+        const o = ordenCon([l], { tipo: "SALIDA" });
+        const d = def("LOTE_CAJA", "PICK");
+        const v = leer(d, l, caja({ sku: "414911", cantidad: 20 }));
+        expect(cantidadALeer(d, l, o, v, "PICK")).toBe(7);
+    });
+});
+
 describe("[pasos-cabecera] localizar la línea", () => {
     test("un lote localiza su línea aunque la orden tenga pasos mixtos", () => {
         expect(buscarLineaParaCodigo(e13, "DROP", articulo("414913", "1234"))?.id).toBe("298");
@@ -330,5 +351,55 @@ describe("[pasos-cabecera] localizar la línea", () => {
     test("no devuelve líneas completas", () => {
         const o = ordenCon([linea({ cantidadReal: 25 })]);
         expect(buscarLineaParaCodigo(o, "DROP", articulo("414911"))).toBeNull();
+    });
+});
+
+describe("[pasos-resumen] resumen del diálogo de pick/drop", () => {
+    const loteA = linea({ id: "A", sku: "777", loteId: "L23", porLotes: true, cantidadPrevista: 20, cantidadReal: 0, pasosDrop: "CAJAS-UBICACION" });
+    const loteB = linea({ id: "B", sku: "777", loteId: "L24", porLotes: true, cantidadPrevista: 12, cantidadReal: 5, pasosDrop: "CAJAS-UBICACION" });
+    const o = ordenCon([loteA, loteB], { tipo: "TRASPASO" });
+    const d = def("CAJAS-UBICACION");
+    const cajaDe = (l: LineaOrdenAlmacen, id: string, cantidad: number) =>
+        ({ lineaId: l.id, def: d, valores: leer(d, l, caja({ id, sku: "777", idLote: l.loteId, cantidad })) });
+
+    test("una serie de cajas de dos lotes suma a cada línea lo suyo antes de registrar", () => {
+        const afectadas = lineasAfectadas(o, "DROP", [cajaDe(loteA, "C1", 10), cajaDe(loteA, "C2", 10), cajaDe(loteB, "C3", 7)]);
+        expect(afectadas.map(({ numero, hecho, suma, prevista, sumaIncompleta }) => ({ numero, hecho, suma, prevista, sumaIncompleta })))
+            .toEqual([
+                { numero: 1, hecho: 0, suma: 20, prevista: 20, sumaIncompleta: false },
+                { numero: 2, hecho: 5, suma: 7, prevista: 12, sumaIncompleta: false },
+            ]);
+    });
+
+    test("sin cantidad conocida la suma queda incompleta", () => {
+        const l = linea({ pasosDrop: "SKU-CANTIDAD" });
+        const v = leer(def("SKU-CANTIDAD"), l, articulo("414911"));
+        const [afectada] = lineasAfectadas(ordenCon([l]), "DROP", [{ lineaId: "1", def: def("SKU-CANTIDAD"), valores: v }]);
+        expect(afectada).toMatchObject({ suma: 0, sumaIncompleta: true });
+    });
+
+    test("un palé leído en cabecera no afecta a ninguna línea hasta registrarse", () => {
+        expect(lineasAfectadas(o, "DROP", [{ lineaId: null, def: d, valores: { palet: { id: "P", lpn: "P-1" } } }])).toEqual([]);
+    });
+
+    test("los pasos marcan lo leído, lo que toca y lo que falta", () => {
+        const l = linea({ pasosDrop: "SKU-CANTIDAD" });
+        const v = leer(def("SKU-CANTIDAD"), l, articulo("414911"));
+        expect(pasosDeLectura(def("SKU-CANTIDAD"), l, v)).toEqual([
+            { dimension: "que", estado: "hecho" },
+            { dimension: "cantidad", estado: "actual" },
+            { dimension: "destino", estado: "pendiente" },
+        ]);
+    });
+
+    test("lo que se toma de la línea no es un paso", () => {
+        expect(pasosDeLectura(def("CAJAS"), linea({ pasosDrop: "CAJAS" }), {}).map((p) => p.dimension)).toEqual(["destino"]);
+        expect(pasosDeLectura(def("PALET"), linea({ pasosDrop: "PALET" }), {}).map((p) => p.dimension)).toEqual(["que"]);
+    });
+
+    test("el avance cuenta las líneas completas de la fase", () => {
+        const hecha = linea({ id: "C", cantidadPrevista: 3, cantidadReal: 3, pasosDrop: "CAJAS-UBICACION" });
+        const sinDrop = linea({ id: "D", pasosDrop: null, pasosPick: "SKU_CAJA" });
+        expect(avanceFase(ordenCon([loteA, hecha, sinDrop], { tipo: "TRASPASO" }), "DROP")).toEqual({ completas: 1, total: 2 });
     });
 });

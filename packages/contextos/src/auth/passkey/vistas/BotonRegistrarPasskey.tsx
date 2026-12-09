@@ -2,10 +2,12 @@ import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { useState } from "react";
 import { whoAmIStorage } from "../../login/infraestructura.ts";
 import { registrarPasskey } from "../dominio.ts";
+import { useTAuth } from "#/auth/i18n/index.ts";
 
 type Estado = "idle" | "cargando" | "exito" | "error";
 
 export const BotonRegistrarPasskey = ({ onExito }: { onExito?: () => void } = {}) => {
+    const t = useTAuth();
     const [estado, setEstado] = useState<Estado>("idle");
 
     const handleClick = async () => {
@@ -31,16 +33,16 @@ export const BotonRegistrarPasskey = ({ onExito }: { onExito?: () => void } = {}
                 onClick={handleClick}
                 deshabilitado={estado === "cargando"}
             >
-                {estado === "cargando" ? "Registrando..." : "Añadir passkey"}
+                {estado === "cargando" ? t("passkey.registrando") : t("passkey.anadirPasskey")}
             </QBoton>
             {estado === "exito" && (
                 <p style={{ color: "var(--color-exito, green)", marginTop: "0.5rem", fontSize: "0.875rem" }}>
-                    Passkey registrada correctamente.
+                    {t("passkey.passkeyRegistrada")}
                 </p>
             )}
             {estado === "error" && (
                 <p style={{ color: "var(--color-error, red)", marginTop: "0.5rem", fontSize: "0.875rem" }}>
-                    No se pudo registrar la passkey. Inténtalo de nuevo.
+                    {t("passkey.noSePudoRegistrar")}
                 </p>
             )}
         </div>

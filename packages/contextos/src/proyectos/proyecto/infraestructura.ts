@@ -10,6 +10,7 @@ import {
     PostProyecto,
     Proyecto,
 } from "./diseño.js";
+import { tProyectos } from "#/proyectos/i18n/index.ts";
 
 type EstadoProyectoApi = 'ABIERTO' | 'CERRADO' | 'EN_CURSO' | 'CANCELADO' | 'SUSPENDIDO';
 
@@ -75,7 +76,7 @@ export const postProyecto: PostProyecto = async (nuevoProyecto) => {
     const respuesta = await RestAPI.post<NuevoProyectoApi>(
         baseUrl,
         { nombre: nuevoProyecto.nombre, cliente_id: nuevoProyecto.idCliente },
-        "Error al crear proyecto"
+        tProyectos("proyecto.errorAlCrear")
     );
     return respuesta.id;
 };
@@ -84,13 +85,13 @@ export const patchProyecto: PatchProyecto = async (id, cambios) => {
     await RestAPI.patch<CambiosProyectoApi>(
         `${baseUrl}/${id}`,
         cambiosProyectoAApi(cambios),
-        "Error al actualizar proyecto"
+        tProyectos("proyecto.errorAlActualizar")
     );
 };
 
 export const deleteProyecto: DeleteProyecto = async (id) => {
     await RestAPI.delete(
         `${baseUrl}/${id}`,
-        "Error al eliminar proyecto"
+        tProyectos("proyecto.errorAlEliminar")
     );
 };

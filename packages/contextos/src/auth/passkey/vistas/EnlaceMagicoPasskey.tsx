@@ -3,10 +3,12 @@ import { QInput } from "@olula/componentes/atomos/qinput.tsx";
 import { useState } from "react";
 import { solicitarEnlaceMagico } from "../dominio.ts";
 import estilos from "./EnlaceMagicoPasskey.module.css";
+import { useTAuth } from "#/auth/i18n/index.ts";
 
 type Estado = "idle" | "cargando" | "enviado" | "error";
 
 export const EnlaceMagicoPasskey = () => {
+    const t = useTAuth();
     const [estado, setEstado] = useState<Estado>("idle");
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     const [email, setEmail] = useState("");
@@ -21,7 +23,7 @@ export const EnlaceMagicoPasskey = () => {
     if (estado === "enviado") {
         return (
             <p className={estilos.exito}>
-                Revisa tu email. Te hemos enviado un enlace para crear tu passkey.
+                {t("passkey.revisaTuEmail")}
             </p>
         );
     }
@@ -30,7 +32,7 @@ export const EnlaceMagicoPasskey = () => {
         return (
             <div className={estilos.enlaceMagico}>
                 <button className={estilos.link} onClick={() => setMostrarFormulario(true)}>
-                    ¿Sin passkey? Solicita un enlace mágico
+                    {t("passkey.sinPasskeySolicitaEnlace")}
                 </button>
             </div>
         );
@@ -39,11 +41,11 @@ export const EnlaceMagicoPasskey = () => {
     return (
         <div>
             <p className={estilos.descripcion}>
-                Introduce tu email y te enviaremos un enlace para crear tu passkey.
+                {t("passkey.introduceTuEmail")}
             </p>
             <quimera-formulario>
                 <QInput
-                    label="Email"
+                    label={t("passkey.email")}
                     nombre="email"
                     tipo="email"
                     valor={email}
@@ -51,13 +53,13 @@ export const EnlaceMagicoPasskey = () => {
                 />
                 <div>
                     <QBoton tamaño="mediano" ancho deshabilitado={estado === "cargando"} onClick={handleEnviar}>
-                        {estado === "cargando" ? "Enviando..." : "Enviar enlace"}
+                        {estado === "cargando" ? t("passkey.enviando") : t("passkey.enviarEnlace")}
                     </QBoton>
                 </div>
             </quimera-formulario>
             {estado === "error" && (
                 <p className={estilos.error}>
-                    No se pudo enviar el enlace. Inténtalo de nuevo.
+                    {t("passkey.noSePudoEnviarElEnlace")}
                 </p>
             )}
         </div>

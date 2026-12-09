@@ -1,5 +1,5 @@
 import { ProcesarContexto } from "@olula/lib/diseño.js";
-import { ejecutarListaProcesos, MetaModelo, stringNoVacio } from "@olula/lib/dominio.js";
+import { ejecutarListaProcesos, MetaModelo, stringNoVacio, puede } from "@olula/lib/dominio.js";
 import { pipe } from "@olula/lib/funcional.js";
 import { FuenteLead } from "../diseño.ts";
 import { getFuenteLead, marcarPorDefectoFuenteLead, patchFuenteLead } from "../infraestructura.ts";
@@ -12,6 +12,7 @@ export const fuenteLeadVacia: FuenteLead = {
 };
 
 export const metaFuenteLead: MetaModelo<FuenteLead> = {
+    editable: () => puede("crm.fuente_lead.cambiar"),
     campos: {
         id: { requerido: true },
         descripcion: { requerido: true, validacion: (fuente: FuenteLead) => stringNoVacio(fuente.descripcion), },

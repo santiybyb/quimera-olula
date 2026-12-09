@@ -5,8 +5,10 @@ import { useModelo } from "@olula/lib/useModelo.ts";
 import { useCallback, useState } from "react";
 import { EstadoPaginaSuscripcion, MiSuscripcion } from "../diseño.ts";
 import { fechaCorta, metaNuevoMandato, necesitaMetodoPago, nuevoMandatoInicial } from "../dominio.ts";
+import { useTSuscripcion } from "#/saas_suscripcion/i18n/index.ts";
 
 const FormularioMandato = ({ publicar }: { publicar: EmitirEvento }) => {
+    const t = useTSuscripcion();
     const { modelo, uiProps, valido } = useModelo(metaNuevoMandato, nuevoMandatoInicial);
     const [enviando, setEnviando] = useState(false);
 
@@ -21,20 +23,17 @@ const FormularioMandato = ({ publicar }: { publicar: EmitirEvento }) => {
 
     return (
         <div className="susc-mandato">
-            <p>
-                Domiciliación bancaria (SEPA). Al guardarla autorizas a Olula a cargar en esta cuenta
-                las cuotas de tu suscripción.
-            </p>
+            <p>{t("pagina.explicacionSepa")}</p>
             <quimera-formulario>
-                <QInput label="Titular de la cuenta" {...uiProps("titular")} />
-                <QInput label="IBAN" {...uiProps("iban")} />
+                <QInput label={t("pagina.titularCuenta")} {...uiProps("titular")} />
+                <QInput label={t("pagina.iban")} {...uiProps("iban")} />
             </quimera-formulario>
             <div className="susc-acciones">
                 <QBoton onClick={guardar} deshabilitado={!valido || enviando}>
-                    {enviando ? "Guardando…" : "Guardar domiciliación"}
+                    {enviando ? t("pagina.guardando") : t("pagina.guardarDomiciliacion")}
                 </QBoton>
                 <QBoton variante="borde" onClick={() => publicar("mandato_cancelado")} deshabilitado={enviando}>
-                    Cancelar
+                    {t("pagina.cancelar")}
                 </QBoton>
             </div>
         </div>
@@ -48,6 +47,7 @@ export const PagoSuscripcion = ({
     estado: EstadoPaginaSuscripcion;
     publicar: EmitirEvento;
 }) => {
+    const t = useTSuscripcion();
     const s = mi.suscripcion!;
     const [ocupado, setOcupado] = useState(false);
     const ejecutar = async (evento: string) => {
@@ -62,7 +62,7 @@ export const PagoSuscripcion = ({
 
     return (
         <section className="susc-seccion" aria-labelledby="susc-pago">
-            <h3 id="susc-pago">Método de pago</h3>
+            <h3 id="susc-pago">{t("pagina.metodoDePago")}</h3>
 
             {estado === "PIDIENDO_MANDATO" && <FormularioMandato publicar={publicar} />}
 
@@ -70,22 +70,23 @@ export const PagoSuscripcion = ({
                 mi.mandatoSepa ? (
                     <>
                         <dl className="susc-mandato-datos">
-                            <dt>Domiciliación SEPA</dt>
+                            <dt>{t("pagina.domiciliacionSepa")}</dt>
                             <dd>{mi.mandatoSepa.titular}</dd>
-                            <dt>Cuenta</dt>
+                            <dt>{t("pagina.cuenta")}</dt>
                             <dd>{mi.mandatoSepa.iban}</dd>
-                            <dt>Referencia del mandato</dt>
-                            <dd>{mi.mandatoSepa.referencia}{mi.mandatoSepa.fechaFirma ? ` (firmado el ${fechaCorta(mi.mandatoSepa.fechaFirma)})` : ""}</dd>
+                            <dt>{t("pagina.referenciaMandato")}</dt>
+                            <dd>{mi.mandatoSepa.referencia}{mi.mandatoSepa.fechaFirma
+                                ? t("pagina.firmadoEl", { fecha: fechaCorta(mi.mandatoSepa.fechaFirma) }) : ""}</dd>
                         </dl>
                         <QBoton variante="borde" onClick={() => ejecutar("mandato_solicitado")} deshabilitado={!libre}>
-                            Cambiar domiciliación
+                            {t("pagina.cambiarDomiciliacion")}
                         </QBoton>
                     </>
                 ) : (
                     <>
-                        <p>Tienes un método de pago guardado.</p>
+                        <p>{t("pagina.tienesMetodoPago")}</p>
                         <QBoton variante="borde" onClick={() => ejecutar("portal_solicitado")} deshabilitado={!libre}>
-                            Cambiar tarjeta o ver recibos
+                            {t("pagina.cambiarTarjeta")}
                         </QBoton>
                     </>
                 )
@@ -95,11 +96,11 @@ export const PagoSuscripcion = ({
                 <>
                     <p>
                         {s.estado === "prueba"
-                            ? "Aún no has añadido ningún método de pago. Añádelo antes de que termine la prueba para seguir sin interrupciones."
-                            : "No tienes ningún método de pago guardado."}
+                            ? t("pagina.sinMetodoPagoPrueba")
+                            : t("pagina.sinMetodoPago")}
                     </p>
                     <QBoton onClick={() => ejecutar("pago_solicitado")} deshabilitado={!libre}>
-                        Añadir método de pago
+                        {t("pagina.anadirMetodoPago")}
                     </QBoton>
                 </>
             )}

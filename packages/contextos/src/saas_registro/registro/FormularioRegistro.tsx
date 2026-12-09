@@ -9,6 +9,7 @@ import { metaNuevoRegistro, nuevoRegistroInicial } from "./registro.ts";
 import estilos from "./Registro.module.css";
 import { SelectorPlan } from "./SelectorPlan.tsx";
 import { PlanRegistro } from "./usePlanRegistro.ts";
+import { useTRegistro } from "#/saas_registro/i18n/index.ts";
 
 /**
  * Formulario de registro de una empresa, reutilizado en /registro y en la landing. El plan y la
@@ -21,6 +22,7 @@ export const FormularioRegistro = ({ plan, onEnviado, tituloAviso = true }: {
     tituloAviso?: boolean;
     onEnviado?: (email: string) => void;
 }) => {
+    const t = useTRegistro();
     const inicial = useMemo(nuevoRegistroInicial, []);
     const { modelo, uiProps, valido } = useModelo(metaNuevoRegistro, inicial);
     const [captcha, setCaptcha] = useState<string | null>(null);
@@ -37,19 +39,18 @@ export const FormularioRegistro = ({ plan, onEnviado, tituloAviso = true }: {
             setEnviadoA(resultado.email);
             onEnviado?.(resultado.email);
         } catch (e) {
-            setError(e instanceof ErrorRegistro ? e.message : "No se ha podido completar el registro");
+            setError(e instanceof ErrorRegistro ? e.message : t("registro.noSeHaPodidoCompletar"));
         } finally {
             setEnviando(false);
         }
-    }, [modelo, captcha, seleccion, onEnviado]);
+    }, [modelo, captcha, seleccion, onEnviado, t]);
 
     if (enviadoA) {
         return (
             <div className={estilos.formulario} role="status">
-                {tituloAviso && <h2 className={estilos.avisoTitulo}>Revisa tu correo</h2>}
+                {tituloAviso && <h2 className={estilos.avisoTitulo}>{t("registro.revisaTuCorreo")}</h2>}
                 <p>
-                    Te hemos enviado un enlace a <strong>{enviadoA}</strong> para confirmar tu email.
-                    Al confirmarlo crearemos tu empresa. El enlace caduca en 24 horas.
+                    {t("registro.enlaceEnviadoA")} <strong>{enviadoA}</strong> {t("registro.paraConfirmar")}
                 </p>
             </div>
         );
@@ -58,19 +59,19 @@ export const FormularioRegistro = ({ plan, onEnviado, tituloAviso = true }: {
     return (
         <div className={estilos.formulario}>
             <quimera-formulario>
-                <QInput label="Nombre de la empresa" {...uiProps("nombreEmpresa")} />
-                <QInput label="NIF" {...uiProps("nif")} />
-                <QInput label="Tu nombre" {...uiProps("nombre")} />
-                <QInput label="Email" {...uiProps("email")} tipo="email" />
-                <QInput label="Contraseña" {...uiProps("contraseña")} tipo="contraseña" />
-                <QInput label="Repite la contraseña" {...uiProps("repetirContraseña")} tipo="contraseña" />
+                <QInput label={t("registro.nombreEmpresa")} {...uiProps("nombreEmpresa")} />
+                <QInput label={t("registro.nif")} {...uiProps("nif")} />
+                <QInput label={t("registro.tuNombre")} {...uiProps("nombre")} />
+                <QInput label={t("registro.email")} {...uiProps("email")} tipo="email" />
+                <QInput label={t("registro.contrasena")} {...uiProps("contraseña")} tipo="contraseña" />
+                <QInput label={t("registro.repiteContrasena")} {...uiProps("repetirContraseña")} tipo="contraseña" />
                 <SelectorPlan plan={plan} />
                 <Captcha onToken={setCaptcha} />
                 {error && <div role="alert" className={estilos.error}>{error}</div>}
                 <div>
                     <QBoton tamaño="mediano" ancho onClick={enviar}
                         deshabilitado={!valido || enviando || (captchaActivo && !captcha)}>
-                        {enviando ? "Enviando…" : "Crear cuenta"}
+                        {enviando ? t("registro.enviando") : t("registro.crearCuenta")}
                     </QBoton>
                 </div>
             </quimera-formulario>

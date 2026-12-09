@@ -1,16 +1,17 @@
 import { aImporte, importeValido, textoANumero } from "../comun/dominio.js";
 import { Catalogo, LimiteCatalogo, ModuloCatalogo } from "../catalogo/diseño.js";
 import { ModoMcp, ModoModulo, MODULO_MCP, Plan, PlanLimite, PlanModulo, Precio } from "./diseño.js";
+import { tSaas } from "../i18n/index.ts";
 
 export const etiquetaModo: Record<ModoModulo, string> = {
-    incluido: "Incluido",
-    extra: "Extra",
-    no_disponible: "No disponible",
+    get incluido() { return tSaas("plan.incluido"); },
+    get extra() { return tSaas("plan.extra"); },
+    get no_disponible() { return tSaas("plan.noDisponible"); },
 };
 
 export const etiquetaModoMcp: Record<ModoMcp, string> = {
-    lectura: "Lectura",
-    escritura: "Lectura y escritura",
+    get lectura() { return tSaas("plan.lectura"); },
+    get escritura() { return tSaas("plan.lecturaEscritura"); },
 };
 
 export const planVacioBase: Plan = {
@@ -129,12 +130,12 @@ export const valorLimiteDesdeTexto = (texto: string): number | null => {
 /** Problemas que impiden guardar (los del backend se muestran tal cual al guardar). */
 export const problemasPlan = (plan: Plan): string[] => {
     const problemas: string[] = [];
-    if (plan.nombre.trim() === "") problemas.push("El nombre es obligatorio");
+    if (plan.nombre.trim() === "") problemas.push(tSaas("plan.nombreObligatorio"));
     if (!importeValido(plan.precio.mensual) || !importeValido(plan.precio.anual)) {
-        problemas.push("Los precios mensual y anual deben ser importes válidos");
+        problemas.push(tSaas("plan.preciosNoValidos"));
     }
     if (plan.modulos.some(precioExtraIncompleto)) {
-        problemas.push("El precio especial de un extra necesita mensual y anual (o déjalos los dos vacíos)");
+        problemas.push(tSaas("plan.precioExtraIncompleto"));
     }
     return problemas;
 };
@@ -188,10 +189,10 @@ const coincide = (texto: string, campos: string[]): boolean => {
 export type FiltroModo = "todos" | ModoModulo;
 
 export const etiquetaFiltroModo: Record<FiltroModo, string> = {
-    todos: "Todos",
-    incluido: "Incluidos",
-    extra: "Extra",
-    no_disponible: "No disponibles",
+    get todos() { return tSaas("plan.todos"); },
+    get incluido() { return tSaas("plan.incluidos"); },
+    get extra() { return tSaas("plan.extra"); },
+    get no_disponible() { return tSaas("plan.noDisponibles"); },
 };
 
 /** Módulos del catálogo que casan con el buscador (nombre, id o descripción) y el filtro de modo. */
@@ -231,10 +232,10 @@ export const dependenciasSinCubrir = (plan: Plan, modulo: ModuloCatalogo, modulo
 export type FiltroLimite = "todos" | "ilimitados" | "con_tope" | "ampliables";
 
 export const etiquetaFiltroLimite: Record<FiltroLimite, string> = {
-    todos: "Todos",
-    ilimitados: "Ilimitados",
-    con_tope: "Con tope",
-    ampliables: "Ampliables",
+    get todos() { return tSaas("plan.todos"); },
+    get ilimitados() { return tSaas("plan.ilimitados"); },
+    get con_tope() { return tSaas("plan.conTope"); },
+    get ampliables() { return tSaas("plan.ampliables"); },
 };
 
 const cumpleFiltroLimite = (pl: PlanLimite, filtro: FiltroLimite): boolean => {
@@ -263,8 +264,8 @@ export const recuentoLimites = (plan: Plan): Record<FiltroLimite, number> => ({
 
 /** Lo que muestra la tarjeta del límite: «Ilimitado», «Sin incluir» (0) o «5 usuarios al mes». */
 export const resumenLimite = (limite: LimiteCatalogo, pl: PlanLimite): string => {
-    if (pl.valor === null) return "Ilimitado";
-    if (pl.valor === 0) return "Sin incluir";
-    const sufijo = limite.tipo === "consumo_mensual" ? " al mes" : "";
+    if (pl.valor === null) return tSaas("plan.ilimitado");
+    if (pl.valor === 0) return tSaas("plan.sinIncluir");
+    const sufijo = limite.tipo === "consumo_mensual" ? tSaas("plan.alMes") : "";
     return `${String(pl.valor).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} ${limite.unidad}${sufijo}`;
 };

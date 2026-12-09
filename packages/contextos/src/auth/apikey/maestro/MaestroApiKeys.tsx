@@ -10,17 +10,18 @@ import { CrearApiKey } from "../crear/CrearApiKey.tsx";
 import { ApiKey } from "../diseño.ts";
 import "./MaestroApiKeys.css";
 import { getMaquina } from "./maquina.ts";
+import { tAuth, useTAuth } from "#/auth/i18n/index.ts";
 
 const SIN_ORDEN: [string, "ASC" | "DESC"] = ["creada", "DESC"];
 
 const metaTabla = (emitir: EmitirEvento): MetaTabla<ApiKey> => [
-    { id: "nombre", cabecera: "Nombre", estilo: "destacado" },
-    { id: "creada", cabecera: "Creada", tipo: "fecha" },
-    { id: "caduca", cabecera: "Caduca", tipo: "fecha" },
+    { id: "nombre", get cabecera() { return tAuth("apikey.nombre"); }, estilo: "destacado" },
+    { id: "creada", get cabecera() { return tAuth("apikey.creada"); }, tipo: "fecha" },
+    { id: "caduca", get cabecera() { return tAuth("apikey.caduca"); }, tipo: "fecha" },
     {
         id: "caducada",
-        cabecera: "Estado",
-        render: (c: ApiKey) => (c.caducada ? "Caducada" : "Activa"),
+        get cabecera() { return tAuth("apikey.estado"); },
+        render: (c: ApiKey) => (c.caducada ? tAuth("apikey.caducada") : tAuth("apikey.activa")),
     },
     {
         id: "acciones",
@@ -32,7 +33,7 @@ const metaTabla = (emitir: EmitirEvento): MetaTabla<ApiKey> => [
                 destructivo
                 onClick={() => emitir("revocar_clave_solicitado", c)}
             >
-                Revocar
+                {tAuth("apikey.revocar")}
             </QBoton>
         ),
     },
@@ -44,6 +45,7 @@ const metaTabla = (emitir: EmitirEvento): MetaTabla<ApiKey> => [
  * editar y el servidor devuelve la lista entera, sin filtros ni paginación.
  */
 export const MaestroApiKeys = () => {
+    const t = useTAuth();
     const { ctx, emitir } = useMaquina(getMaquina, {
         estado: "INICIAL",
         claves: null,
@@ -60,16 +62,15 @@ export const MaestroApiKeys = () => {
 
     return (
         <div className="MaestroApiKeys">
-            <h2>Claves de API</h2>
+            <h2>{t("apikey.clavesDeApi")}</h2>
             <p className="explicacion">
-                Una clave de API deja que un agente, como Claude Code, use Olula en tu nombre y con
-                tus permisos. Crea una por cada sitio donde la uses y revoca las que ya no necesites.
+                {t("apikey.explicacion")}
             </p>
             <div className="maestro-botones">
-                <QBoton onClick={() => emitir("crear_clave_solicitado")}>Nueva clave</QBoton>
+                <QBoton onClick={() => emitir("crear_clave_solicitado")}>{t("apikey.nuevaClave")}</QBoton>
             </div>
             {claves !== null && claves.length === 0 ? (
-                <p className="vacio">Todavía no tienes claves de API.</p>
+                <p className="vacio">{t("apikey.todaviaNoTienesClaves")}</p>
             ) : (
                 <QTabla<ApiKey>
                     metaTabla={metaTabla(emitir)}

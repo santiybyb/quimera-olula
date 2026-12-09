@@ -10,12 +10,12 @@
   border: none;
   border-radius: 9999px;
   background: transparent;
-  color: var(--blanco);
+  color: var(--color-texto-menu);
   opacity: 0.7;
   cursor: pointer;
 
   quimera-icono {
-    fill: var(--blanco);
+    fill: var(--color-texto-menu);
   }
 
   &:hover {
@@ -24,7 +24,7 @@
 
   &:focus-visible {
     opacity: 1;
-    outline: 2px solid var(--blanco);
+    outline: 2px solid var(--color-texto-menu);
     outline-offset: 2px;
   }
 
@@ -286,8 +286,8 @@ body[data-modo-personalizar] section[role="main"] {
   padding: var(--espaciado-xs) var(--espaciado-m);
   border: var(--tamaño-borde-s) solid var(--color-primario-texto);
   border-radius: var(--redondeo-borde-xs);
-  background: var(--color-primario-texto);
-  color: var(--blanco);
+  background: var(--color-primario-solido);
+  color: var(--color-texto-sobre-color);
   font: inherit;
   font-size: var(--tamaño-letra-s);
   font-weight: var(--grosor-letra-5);

@@ -24,6 +24,7 @@ export const metaEmpresa: MetaModelo<Empresa> = {
         formaPagoId: { requerido: false },
         divisaId: { requerido: false },
         almacenId: { requerido: false },
+        calendarioId: { requerido: false },
 
         tipoVia: { requerido: false },
         nombreVia: { requerido: false },
@@ -52,6 +53,7 @@ export const empresaInicial = (): Empresa => ({
     formaPagoId: '',
     divisaId: '',
     almacenId: '',
+    calendarioId: '',
 
     tipoVia: '',
     nombreVia: '',

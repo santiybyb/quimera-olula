@@ -8,17 +8,18 @@ import { etiquetaEstadoMovimiento, ordenarMovimientos, textoTareaMovimiento, tex
 import { getMovimientosOrden } from "../../movimiento/infraestructura.ts";
 import { OrdenProduccion } from "../diseño.ts";
 import { formatearCantidad } from "../dominio.ts";
+import { tProduccion, useTProduccion } from "#/produccion/i18n/index.ts";
 
 const columnas = (orden: OrdenProduccion): MetaTabla<MovimientoProduccion> => [
-    { id: "tipo", cabecera: "Tipo", render: (m) => textoTipoMovimiento(m.tipo) },
-    { id: "articulo", cabecera: "Artículo", estilo: "destacado", render: (m) => m.articulo ? `${m.articuloId} - ${m.articulo}` : m.articuloId },
-    { id: "cantidad", cabecera: "Cantidad", render: (m) => formatearCantidad(m.cantidad) },
-    { id: "estado", cabecera: "Estado", render: (m) => <EtiquetaEstado {...etiquetaEstadoMovimiento(m.estado)} /> },
-    { id: "lote", cabecera: "Lote", render: (m) => m.loteId },
-    { id: "loteProducido", cabecera: "Lote producido", render: (m) => m.loteProducidoId },
-    { id: "tarea", cabecera: "Tarea", render: (m) => textoTareaMovimiento(m, orden.tareas) },
-    { id: "fechaPrevista", cabecera: "Prevista", render: (m) => fechaDdMmAaaa(m.fechaPrevista) },
-    { id: "fechaReal", cabecera: "Real", render: (m) => fechaDdMmAaaa(m.fechaReal) },
+    { id: "tipo", get cabecera() { return tProduccion("orden.tipo"); }, render: (m) => textoTipoMovimiento(m.tipo) },
+    { id: "articulo", get cabecera() { return tProduccion("orden.articulo"); }, estilo: "destacado", render: (m) => m.articulo ? `${m.articuloId} - ${m.articulo}` : m.articuloId },
+    { id: "cantidad", get cabecera() { return tProduccion("orden.cantidad"); }, render: (m) => formatearCantidad(m.cantidad) },
+    { id: "estado", get cabecera() { return tProduccion("orden.estado"); }, render: (m) => <EtiquetaEstado {...etiquetaEstadoMovimiento(m.estado)} /> },
+    { id: "lote", get cabecera() { return tProduccion("orden.lote"); }, render: (m) => m.loteId },
+    { id: "loteProducido", get cabecera() { return tProduccion("orden.loteProducido"); }, render: (m) => m.loteProducidoId },
+    { id: "tarea", get cabecera() { return tProduccion("orden.tarea"); }, render: (m) => textoTareaMovimiento(m, orden.tareas) },
+    { id: "fechaPrevista", get cabecera() { return tProduccion("orden.prevista"); }, render: (m) => fechaDdMmAaaa(m.fechaPrevista) },
+    { id: "fechaReal", get cabecera() { return tProduccion("orden.real"); }, render: (m) => fechaDdMmAaaa(m.fechaReal) },
 ];
 
 /**
@@ -26,6 +27,7 @@ const columnas = (orden: OrdenProduccion): MetaTabla<MovimientoProduccion> => [
  * recarga la orden (tras lanzar, operar una tarea, terminar o sacar el proceso).
  */
 export const MovimientosOrden = ({ orden }: { orden: OrdenProduccion }) => {
+    const t = useTProduccion();
     const [movimientos, setMovimientos] = useState<MovimientoProduccion[] | null>(null);
     const [error, setError] = useState<string | null>(null);
 
@@ -34,20 +36,20 @@ export const MovimientosOrden = ({ orden }: { orden: OrdenProduccion }) => {
         setError(null);
         getMovimientosOrden(orden.id)
             .then((m) => vigente && setMovimientos(ordenarMovimientos(m)))
-            .catch(() => vigente && setError("No se han podido leer los movimientos de la orden."));
+            .catch(() => vigente && setError(tProduccion("orden.errLeerMovimientos")));
         return () => {
             vigente = false;
         };
     }, [orden]);
 
     if (error) return <p className="nota-orden">{error}</p>;
-    if (movimientos === null) return <p className="nota-orden">Cargando movimientos…</p>;
+    if (movimientos === null) return <p className="nota-orden">{t("orden.cargandoMovimientos")}</p>;
     if (movimientos.length === 0)
-        return <p className="nota-orden">La orden no tiene movimientos de stock: se crean al lanzarla.</p>;
+        return <p className="nota-orden">{t("orden.sinMovimientos")}</p>;
     return (
         <>
             <p className="nota-orden">
-                Los consumos pasan a Hecho al terminar su tarea y la entrada del producto, al terminar el proceso.
+                {t("orden.notaConsumos")}
             </p>
             <QTabla<MovimientoProduccion> metaTabla={columnas(orden)} datos={movimientos} cargando={false} orden={[]} />
         </>

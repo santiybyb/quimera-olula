@@ -1,5 +1,5 @@
 import { EstadoEtiqueta } from "#/comun/diseño.ts";
-import { MetaModelo } from "@olula/lib/dominio.ts";
+import { MetaModelo, plugin } from "@olula/lib/dominio.ts";
 import { tCompras } from "#/compras/i18n/index.ts";
 import { articuloDeLineaValido, getTipoArticulo } from "../comun/dominio.ts";
 import {
@@ -93,3 +93,9 @@ export const etiquetaEstadoPedido = (pedido: Pedido): EstadoEtiqueta => {
     if (pedido.recibido === "Parcial") return { texto: tCompras("comun.documento.estados.parcial"), tono: "parcial" };
     return { texto: tCompras("comun.documento.estados.pendiente"), tono: "pendiente" };
 };
+
+/**
+ * Con el SGA activo los pedidos se albaranan desde sus órdenes de almacén, no directamente:
+ * no se ofrece albaranar el pedido (el servidor también lo rechaza).
+ */
+export const albaranadoDirecto = (): boolean => plugin("sga") !== "activo";

@@ -18,16 +18,17 @@ import {
 } from "../dominio.ts";
 import { deleteHorario, getHorario, getHorarios, patchHorario, postHorario } from "../infraestructura.ts";
 import "./MaestroHorario.css";
+import { tProduccion, useTProduccion } from "../../i18n/index.ts";
 
 // Los id de columna son los campos de la API: con ellos se ordena.
 const metaTabla: MetaTabla<Horario> = [
-    { id: "id", cabecera: "Código", estilo: "secundario" },
-    { id: "descripcion", cabecera: "Descripción", estilo: "destacado" },
-    { id: "hora_entrada_manana", cabecera: "Entrada mañana", render: (h) => h.horaEntradaManana },
-    { id: "hora_salida_manana", cabecera: "Salida mañana", render: (h) => h.horaSalidaManana },
-    { id: "hora_entrada_tarde", cabecera: "Entrada tarde", render: (h) => h.horaEntradaTarde },
-    { id: "hora_salida_tarde", cabecera: "Salida tarde", render: (h) => h.horaSalidaTarde },
-    { id: "tiempo", cabecera: "Tiempo", render: (h) => tiempoEnHorasMinutos(h.tiempo) },
+    { id: "id", get cabecera() { return tProduccion("comun.codigo"); }, estilo: "secundario" },
+    { id: "descripcion", get cabecera() { return tProduccion("comun.descripcion"); }, estilo: "destacado" },
+    { id: "hora_entrada_manana", get cabecera() { return tProduccion("comun.entradaManana"); }, render: (h) => h.horaEntradaManana },
+    { id: "hora_salida_manana", get cabecera() { return tProduccion("comun.salidaManana"); }, render: (h) => h.horaSalidaManana },
+    { id: "hora_entrada_tarde", get cabecera() { return tProduccion("comun.entradaTarde"); }, render: (h) => h.horaEntradaTarde },
+    { id: "hora_salida_tarde", get cabecera() { return tProduccion("comun.salidaTarde"); }, render: (h) => h.horaSalidaTarde },
+    { id: "tiempo", get cabecera() { return tProduccion("comun.tiempo"); }, render: (h) => tiempoEnHorasMinutos(h.tiempo) },
 ];
 
 const consultas = { getUno: getHorario, getLista: getHorarios };
@@ -39,12 +40,12 @@ const CamposHoras = <T extends NuevoHorario | Horario>({ modelo }: { modelo: Hoo
     const motivo = motivoHorasNoValidas(modelo.modelo as HorasHorario);
     return (
         <>
-            <QInput label="Entrada mañana" {...modelo.uiProps("horaEntradaManana")} opcional />
-            <QInput label="Salida mañana" {...modelo.uiProps("horaSalidaManana")} opcional />
-            <QInput label="Entrada tarde" {...modelo.uiProps("horaEntradaTarde")} opcional />
-            <QInput label="Salida tarde" {...modelo.uiProps("horaSalidaTarde")} opcional />
+            <QInput label={tProduccion("comun.entradaManana")} {...modelo.uiProps("horaEntradaManana")} opcional />
+            <QInput label={tProduccion("comun.salidaManana")} {...modelo.uiProps("horaSalidaManana")} opcional />
+            <QInput label={tProduccion("comun.entradaTarde")} {...modelo.uiProps("horaEntradaTarde")} opcional />
+            <QInput label={tProduccion("comun.salidaTarde")} {...modelo.uiProps("horaSalidaTarde")} opcional />
             <QInput
-                label="Tiempo (h:mm)"
+                label={tProduccion("horario.tiempoHMm")}
                 nombre="tiempo"
                 valor={tiempoEnHorasMinutos(tiempoHorario(modelo.modelo as HorasHorario))}
                 soloLectura
@@ -55,32 +56,34 @@ const CamposHoras = <T extends NuevoHorario | Horario>({ modelo }: { modelo: Hoo
 };
 
 /** Producción > Horarios (pr_horarios). */
-export const MaestroHorario = () => (
+export const MaestroHorario = () => {
+    const t = useTProduccion();
+    return (
     <MaestroSimple<Horario>
         clase="MaestroHorario"
-        titulo="Horarios"
-        textoNuevo="Nuevo horario"
+        titulo={t("horario.titulo")}
+        textoNuevo={t("horario.nuevo")}
         metaTabla={metaTabla}
         consultas={consultas}
         tarjeta={(h) => (
             <div key={h.id}>
                 <div>{h.id} - {h.descripcion}</div>
-                <div>{tiempoEnHorasMinutos(h.tiempo)} h</div>
+                <div>{t("horario.horas", { tiempo: tiempoEnHorasMinutos(h.tiempo) })}</div>
             </div>
         )}
         crear={(publicar) => (
             <CrearSimple
                 publicar={publicar}
                 nombre="crearHorario"
-                titulo="Nuevo horario"
+                titulo={t("horario.nuevo")}
                 clase="CrearHorario FormHorario"
                 meta={metaNuevoHorario}
                 vacio={nuevoHorarioVacio}
                 crear={postHorario}
                 campos={(modelo, focus) => (
                     <>
-                        <QInput label="Código" {...modelo.uiProps("id")} maxLength={LONGITUD_CODIGO_HORARIO} ref={focus} />
-                        <QInput label="Descripción" {...modelo.uiProps("descripcion")} maxLength={LONGITUD_DESCRIPCION_HORARIO} />
+                        <QInput label={t("comun.codigo")} {...modelo.uiProps("id")} maxLength={LONGITUD_CODIGO_HORARIO} ref={focus} />
+                        <QInput label={t("comun.descripcion")} {...modelo.uiProps("descripcion")} maxLength={LONGITUD_DESCRIPCION_HORARIO} />
                         <CamposHoras modelo={modelo} />
                     </>
                 )}
@@ -96,17 +99,18 @@ export const MaestroHorario = () => (
                 vacia={horarioVacio}
                 meta={metaHorario}
                 titulo={(h) => `${h.id} - ${h.descripcion}`}
-                tituloBorrar="Borrar horario"
-                mensajeBorrar={(h) => `¿Está seguro de que desea borrar el horario "${h.id}"?`}
+                tituloBorrar={t("horario.borrar")}
+                mensajeBorrar={(h) => t("horario.confirmarBorrar", { id: h.id })}
                 borrar={deleteHorario}
                 campos={({ modelo, entidad }) => (
                     <quimera-formulario>
-                        <QInput label="Código" nombre="id" valor={entidad.id} soloLectura />
-                        <QInput label="Descripción" {...modelo.uiProps("descripcion")} maxLength={LONGITUD_DESCRIPCION_HORARIO} />
+                        <QInput label={t("comun.codigo")} nombre="id" valor={entidad.id} soloLectura />
+                        <QInput label={t("comun.descripcion")} {...modelo.uiProps("descripcion")} maxLength={LONGITUD_DESCRIPCION_HORARIO} />
                         <CamposHoras modelo={modelo} />
                     </quimera-formulario>
                 )}
             />
         )}
     />
-);
+    );
+};

@@ -2,6 +2,7 @@ import { QMultiCheckbox } from "@olula/componentes/atomos/qmulticheckbox.tsx";
 import { ValorControl } from "@olula/lib/useModelo.ts";
 import { useEffect, useState } from "react";
 import { getEmpresasBasicas } from "../../../empresa/empresa/infraestructura.ts";
+import { useTAuth } from "#/auth/i18n/index.ts";
 
 interface EmpresasUsuarioProps {
   valor?: ValorControl;
@@ -14,6 +15,7 @@ export const EmpresasUsuario = ({
   valor,
   onChange,
 }: EmpresasUsuarioProps) => {
+  const t = useTAuth();
   const [opciones, setOpciones] = useState<{ valor: string; descripcion: string }[]>([]);
 
   useEffect(() => {
@@ -24,7 +26,7 @@ export const EmpresasUsuario = ({
 
   return (
     <QMultiCheckbox
-      label="Empresas"
+      label={t("usuario.empresas")}
       nombre={nombre}
       valor={valor as string}
       opciones={opciones}

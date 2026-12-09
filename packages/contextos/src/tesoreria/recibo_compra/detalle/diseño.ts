@@ -7,7 +7,8 @@ export type EstadoDetalleReciboCompra =
     | 'PAGANDO'
     | 'DEVOLVIENDO'
     | 'ANULANDO_PAGO'
-    | 'CAMBIANDO';
+    | 'CAMBIANDO'
+    | 'DESAGRUPANDO';
 
 export type ContextoDetalleReciboCompra = {
     estado: EstadoDetalleReciboCompra;

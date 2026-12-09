@@ -47,7 +47,7 @@ export function MenuAccionesMovil({
     const detectarPlayground = () => {
       // Buscar el overlay del playground en el DOM
       const playgroundOverlay = document.querySelector(
-        '[style*="rgba(0, 0, 0, 0.5)"][style*="position: fixed"]'
+        "[data-playground-calendario]"
       );
       setPlaygroundAbierto(!!playgroundOverlay);
     };
@@ -286,7 +286,7 @@ export function MenuAccionesMovil({
         id="menu-acciones-movil"
         className={abierto ? "abierto" : ""}
         style={{
-          border: "1px solid #ccc",
+          border: "1px solid var(--color-borde-fuerte)",
           position: "fixed",
           // ✅ Usar posición calculada dinámicamente
           top: posicion.top,
@@ -317,7 +317,7 @@ export function MenuAccionesMovil({
             display: "flex",
             flexDirection: "column",
             justifyContent: "flex-start",
-            background: "#fff",
+            background: "var(--color-superficie)",
             boxShadow: "2px 0 16px rgba(0,0,0,0.12)",
           }}
         >

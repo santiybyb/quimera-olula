@@ -4,6 +4,7 @@ import { formatearCantidad } from "../../orden/dominio.ts";
 import { etiquetaEstadoTarea } from "../../tarea/dominio.ts";
 import { TareaTerminal } from "../diseño.ts";
 import { getTareasTerminal } from "../infraestructura.ts";
+import { tProduccion, useTProduccion } from "#/produccion/i18n/index.ts";
 
 /** Tareas pendientes, en curso y en pausa (del centro del puesto, si lo hay). Pulsar una la lee. */
 export const ListaTareasTerminal = ({
@@ -17,6 +18,7 @@ export const ListaTareasTerminal = ({
     actual: string | null;
     onElegir: (id: string) => void;
 }) => {
+    const t = useTProduccion();
     const [tareas, setTareas] = useState<TareaTerminal[] | null>(null);
     const [error, setError] = useState("");
 
@@ -28,17 +30,17 @@ export const ListaTareasTerminal = ({
                 setTareas(r.datos);
                 setError("");
             })
-            .catch(() => vigente && setError("No se pueden leer las tareas"));
+            .catch(() => vigente && setError(tProduccion("terminal.errLeerTareas")));
         return () => {
             vigente = false;
         };
     }, [centroId, version]);
 
     return (
-        <aside className="ListaTareasTerminal" aria-label="Tareas pendientes y en curso">
-            <h3>Tareas{centroId ? ` de ${centroId}` : ""}</h3>
+        <aside className="ListaTareasTerminal" aria-label={t("terminal.tareasPendientesYEnCurso")}>
+            <h3>{centroId ? t("terminal.tareasDe", { centro: centroId }) : t("terminal.tareas")}</h3>
             {error && <p className="nota-consumos">{error}</p>}
-            {tareas?.length === 0 && <p className="nota-consumos">No hay tareas pendientes</p>}
+            {tareas?.length === 0 && <p className="nota-consumos">{t("terminal.sinTareasPendientes")}</p>}
             <ul>
                 {tareas?.map((t) => (
                     <li key={t.id}>

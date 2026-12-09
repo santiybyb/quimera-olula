@@ -1,6 +1,7 @@
 import { MetaModelo } from "@olula/lib/dominio.ts";
-import { idCatalogoValido, MENSAJE_ID_CATALOGO } from "../../comun/dominio.js";
+import { idCatalogoValido, mensajeIdCatalogo } from "../../comun/dominio.js";
 import { NuevoPlan } from "../diseño.js";
+import { tSaas } from "../../i18n/index.ts";
 
 const stringNoVacio = (v: string) => v.trim().length > 0;
 
@@ -12,8 +13,8 @@ export const metaNuevoPlan = (existentes: string[]): MetaModelo<NuevoPlan> => ({
         id: {
             requerido: true,
             validacion: (m) =>
-                !idCatalogoValido(m.id) ? MENSAJE_ID_CATALOGO
-                    : existentes.includes(m.id) ? "Ya existe un plan con ese identificador"
+                !idCatalogoValido(m.id) ? mensajeIdCatalogo()
+                    : existentes.includes(m.id) ? tSaas("plan.planExiste")
                         : true,
         },
         nombre: { requerido: true, validacion: (m) => stringNoVacio(m.nombre) },

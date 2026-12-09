@@ -3,7 +3,7 @@ name: inject-factory
 description: |
   Refactoriza partes de packages/contextos para hacerlas inyectables vía el sistema de factory/DI,
   y opcionalmente crea la implementación personalizada en una o más apps.
-  Conoce la arquitectura DDD de 4 ficheros, las plantillas canónicas, el patrón FactoryObj/FactoryCtx,
+  Conoce la estructura de módulo de packages/contextos, las plantillas canónicas, el patrón FactoryObj/FactoryCtx,
   las convenciones de naming de slots, y cómo las apps extienden las factories base.
 
   <example>
@@ -187,10 +187,8 @@ El componente custom recibe las mismas props que el Base. Puede:
 
 ## Paso 4 — Verificación
 
-1. Ejecutar `pnpm type-check` — debe pasar en todos los packages y apps.
-2. Ejecutar `pnpm lint` — debe pasar sin errores nuevos.
-3. Verificar que la app base (olula) sigue funcionando igual (el fallback al Base debe ser transparente).
-4. Si hay tests relevantes, ejecutarlos.
+1. Ejecutar `pnpm run ci` (lint + type-check + tests en todos los packages y apps, lo mismo que el CI de `.github/workflows/testeo.yml`). Un slot nuevo toca `packages/contextos` y al menos una app: el filtro por paquete no basta.
+2. Verificar que la app base (olula) sigue funcionando igual (el fallback al Base debe ser transparente).
 
 ## Reglas importantes
 

@@ -24,17 +24,19 @@ import "./Navegador.css";
 import { OpcionesPivot } from "./OpcionesPivot.tsx";
 import { PanelEjes } from "./PanelEjes.tsx";
 import { RecargarCubo } from "./RecargarCubo.tsx";
+import { tAnalisis, useTAnalisis } from "#/analisis/i18n/index.ts";
 
 const recargando = (cubo: Cubo) => cubo.estadoCarga?.estado === "pendiente" || cubo.estadoCarga?.estado === "en_curso";
 
 const textoCarga = (cubo: Cubo) => {
     const { ultimaCarga, estadoCarga } = cubo;
-    if (recargando(cubo)) return "Recarga en curso";
-    const ultima = ultimaCarga ? `Última carga: ${formatearFechaHora(ultimaCarga.fecha)}` : "Sin cargar";
-    return estadoCarga?.estado === "error" ? `${ultima} · La última recarga falló` : ultima;
+    if (recargando(cubo)) return tAnalisis("cubo.recargaEnCurso");
+    const ultima = ultimaCarga ? tAnalisis("cubo.ultimaCarga", { fecha: formatearFechaHora(ultimaCarga.fecha) }) : tAnalisis("cubo.sinCargar");
+    return estadoCarga?.estado === "error" ? tAnalisis("cubo.ultimaRecargaFallo", { ultima }) : ultima;
 };
 
 export const Navegador = () => {
+    const t = useTAnalisis();
     const { ctx, emitir } = useMaquina(getMaquina, contextoNavegadorInicial);
     const [cargando, setCargando] = useState(false);
     const [pidiendoRecarga, setPidiendoRecarga] = useState(false);
@@ -59,7 +61,7 @@ export const Navegador = () => {
     if (estado === "SIN_CUBOS") {
         return (
             <div className="analisis-navegador">
-                <p className="analisis-vacio">No tienes acceso a ningún cubo de análisis.</p>
+                <p className="analisis-vacio">{t("cubo.sinCubos")}</p>
             </div>
         );
     }
@@ -79,7 +81,7 @@ export const Navegador = () => {
     const medidas = cubo.medidas.filter((m) => peticion.medidas.includes(m.id));
     const niveles = nivelesCubo(cubo);
     const etiquetaFilas =
-        peticion.filas.map((ref) => niveles.find((n) => n.ref === ref)?.descripcion ?? ref).join(" / ") || "Total";
+        peticion.filas.map((ref) => niveles.find((n) => n.ref === ref)?.descripcion ?? ref).join(" / ") || t("cubo.total");
     const medidaUnica = medidasEnColumnas && medidas.length === 1 && peticion.columnas.length > 0;
     const cabeceraEtiqueta = medidaUnica ? `${etiquetaFilas} · ${medidas[0].descripcion}` : etiquetaFilas;
 
@@ -102,7 +104,7 @@ export const Navegador = () => {
             <header className="analisis-cabecera">
                 <div className="analisis-cabecera-cubo">
                     <QSelect
-                        label="Cubo"
+                        label={t("cubo.cubo")}
                         nombre="cubo"
                         valor={cubo.id}
                         opciones={cubos.map((c) => ({ valor: c.id, descripcion: c.descripcion }))}
@@ -113,13 +115,13 @@ export const Navegador = () => {
                         {recargando(cubo) && !avisoSse && (
                             <BotonAccion
                                 icono="rehacer"
-                                texto="Actualizar estado"
+                                texto={t("cubo.actualizarEstado")}
                                 soloIcono
                                 onClick={() => emitir("catalogo_refrescado")}
                             />
                         )}
                         {puede("analisis.carga") && !recargando(cubo) && (
-                            <BotonAccion icono="rehacer" texto="Recargar" onClick={() => setPidiendoRecarga(true)} />
+                            <BotonAccion icono="rehacer" texto={t("cubo.recargar")} onClick={() => setPidiendoRecarga(true)} />
                         )}
                     </div>
                 </div>
@@ -131,14 +133,14 @@ export const Navegador = () => {
                 <div className="analisis-acciones">
                     <BotonAccion
                         icono="atras"
-                        texto="Atrás"
+                        texto={t("cubo.atras")}
                         soloIcono
                         deshabilitado={!historial || historial.posicion === 0}
                         onClick={() => consultar("historial_atras")}
                     />
                     <BotonAccion
                         icono="adelante"
-                        texto="Adelante"
+                        texto={t("cubo.adelante")}
                         soloIcono
                         deshabilitado={!historial || historial.posicion === historial.peticiones.length - 1}
                         onClick={() => consultar("historial_adelante")}
@@ -148,7 +150,7 @@ export const Navegador = () => {
                         texto={verGrafico ? "Ver tabla" : "Ver gráfico"}
                         onClick={() => presentar({ verGrafico: !verGrafico })}
                     /> */}
-                    <BotonAccion icono="descargar" texto="Exportar a Excel" onClick={() => emitir("exportacion_solicitada")} />
+                    <BotonAccion icono="descargar" texto={t("cubo.exportarAExcel")} onClick={() => emitir("exportacion_solicitada")} />
                 </div>
             </header>
             <aside className="analisis-panel">
@@ -165,7 +167,7 @@ export const Navegador = () => {
             <main className="analisis-resultado">
                 {truncado && (
                     <QAviso variante="advertencia">
-                        El resultado supera el tope del cubo y se muestra recortado. Filtra o quita niveles para verlo entero.
+                        {t("cubo.resultadoRecortado")}
                     </QAviso>
                 )}
                 {verGrafico ? (

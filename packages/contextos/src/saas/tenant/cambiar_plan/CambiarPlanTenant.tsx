@@ -16,6 +16,7 @@ import {
 } from "../suscripcion/dominio.js";
 import { postSuscripcionTenant } from "../suscripcion/infraestructura.js";
 import "./CambiarPlanTenant.css";
+import { useTSaas } from "../../i18n/index.ts";
 
 const FormularioCambioPlan = ({
     idTenant,
@@ -28,6 +29,7 @@ const FormularioCambioPlan = ({
     catalogo: Catalogo;
     publicar: EmitirEvento;
 }) => {
+    const t = useTSaas();
     const [cambio, setCambio] = useState<CambioPlan>(() => cambioInicial(datos, catalogo));
     const sinSuscripcion = !datos?.suscripcion;
 
@@ -48,46 +50,46 @@ const FormularioCambioPlan = ({
 
     return (
         <QModal abierto={true} nombre="cambiarPlanTenant"
-            titulo={sinSuscripcion ? "Asignar plan" : "Cambiar plan"} onCerrar={cancelar}>
+            titulo={sinSuscripcion ? t("suscripcion.asignarPlan") : t("suscripcion.cambiarPlan")} onCerrar={cancelar}>
             <div className="CambiarPlanTenant">
                 <quimera-formulario>
-                    <QSelect label="Plan" nombre="planId" valor={cambio.planId}
+                    <QSelect label={t("suscripcion.plan")} nombre="planId" valor={cambio.planId}
                         opciones={planesSeleccionables(catalogo, datos?.suscripcion?.planId ?? null)
-                            .map((p) => ({ valor: p.id, descripcion: `${p.nombre}${p.activo ? "" : " (archivado)"}` }))}
+                            .map((p) => ({ valor: p.id, descripcion: `${p.nombre}${p.activo ? "" : t("suscripcion.archivadoParentesis")}` }))}
                         onChange={(o) => o && setCambio(cambiarPlanElegido(cambio, o.valor, catalogo))} />
-                    <QSelect label="Periodicidad" nombre="periodicidad" valor={cambio.periodicidad}
-                        opciones={[{ valor: "mensual", descripcion: "Mensual" }, { valor: "anual", descripcion: "Anual" }]}
+                    <QSelect label={t("suscripcion.periodicidad")} nombre="periodicidad" valor={cambio.periodicidad}
+                        opciones={[{ valor: "mensual", descripcion: t("catalogo.mensual") }, { valor: "anual", descripcion: t("catalogo.anual") }]}
                         onChange={(o) => o && setCambio({ ...cambio, periodicidad: o.valor as Periodicidad })} />
-                    <QCheckbox label="Con prueba" nombre="conPrueba" valor={cambio.conPrueba}
+                    <QCheckbox label={t("suscripcion.conPrueba")} nombre="conPrueba" valor={cambio.conPrueba}
                         onChange={(v) => setCambio({ ...cambio, conPrueba: v === "true" })} />
 
-                    <h4>Módulos extra disponibles en este plan</h4>
-                    {extrasModulo.length === 0 && <div className="ayuda">Este plan no admite módulos extra.</div>}
+                    <h4>{t("suscripcion.modulosExtraPlan")}</h4>
+                    {extrasModulo.length === 0 && <div className="ayuda">{t("suscripcion.sinModulosExtra")}</div>}
                     {extrasModulo.map((id) => {
                         const modulo = catalogo.modulos.find((m) => m.id === id);
                         const precio = plan?.modulos.find((m) => m.moduloId === id)?.precio ?? modulo?.precio;
                         return (
                             <QCheckbox key={id} nombre={`modulo_${id}`}
-                                label={`${modulo?.nombre ?? id}${precio ? ` (${formatearImporte(precio.mensual)}/mes)` : ""}`}
+                                label={`${modulo?.nombre ?? id}${precio ? t("suscripcion.precioMesParentesis", { precio: formatearImporte(precio.mensual) }) : ""}`}
                                 valor={cambio.modulos.includes(id)}
                                 onChange={(v) => setCambio(alternarModulo(cambio, id, v === "true"))} />
                         );
                     })}
 
-                    <h4>Extras</h4>
+                    <h4>{t("suscripcion.extras")}</h4>
                     {extrasActivos.map((e) => (
                         <QInput key={e.id} nombre={`extra_${e.id}`} tipo="entero" opcional
-                            label={`${e.nombre} (${formatearImporte(e.precio.mensual)}${e.recurrente ? "/mes" : ""}) · cantidad`}
+                            label={t("suscripcion.extraCantidad", { nombre: e.nombre, precio: `${formatearImporte(e.precio.mensual)}${e.recurrente ? t("suscripcion.porMes") : ""}` })}
                             valor={String(cambio.extras[e.id] ?? 0)}
                             onChange={(v) => setCambio(cambiarCantidadExtra(cambio, e.id, Number(v) || 0))} />
                     ))}
                     <div className="ayuda">
-                        El cambio es inmediato y sin prorrateo. Si el plan o los extras no son coherentes, el servidor lo indicará.
+                        {t("suscripcion.ayudaCambio")}
                     </div>
                 </quimera-formulario>
                 <div className="botones maestro-botones">
                     <QBoton onClick={cambiar} deshabilitado={!cambio.planId}>
-                        {sinSuscripcion ? "Asignar plan" : "Cambiar plan"}
+                        {sinSuscripcion ? t("suscripcion.asignarPlan") : t("suscripcion.cambiarPlan")}
                     </QBoton>
                 </div>
             </div>
@@ -105,6 +107,7 @@ export const CambiarPlanTenant = ({
     idTenant: string;
     datos: DatosSuscripcion | null;
 }) => {
+    const t = useTSaas();
     const [catalogo, setCatalogo] = useState<Catalogo | null>(null);
 
     useEffect(() => {
@@ -118,9 +121,9 @@ export const CambiarPlanTenant = ({
 
     if (!catalogo) {
         return (
-            <QModal abierto={true} nombre="cambiarPlanTenant" titulo="Cambiar plan"
+            <QModal abierto={true} nombre="cambiarPlanTenant" titulo={t("suscripcion.cambiarPlan")}
                 onCerrar={() => publicar("cambio_de_plan_cancelado")}>
-                <p>Cargando el catálogo…</p>
+                <p>{t("suscripcion.cargandoCatalogo")}</p>
             </QModal>
         );
     }

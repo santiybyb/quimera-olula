@@ -8,6 +8,7 @@ import { AccionTarea, TareaProduccion } from "../diseño.ts";
 import { ACCIONES_TAREA, motivoAccionTarea } from "../dominio.ts";
 import { getAccionesTarea, postAccionTarea } from "../infraestructura.ts";
 import "./AccionesTarea.css";
+import { useTProduccion } from "#/produccion/i18n/index.ts";
 
 /**
  * Iniciar, Pausar, Terminar y Deshacer una tarea, habilitadas según su ciclo de vida (el motivo
@@ -21,6 +22,7 @@ export const AccionesTarea = ({
     tarea: TareaProduccion;
     trasAccion: () => Promise<void> | void;
 }) => {
+    const t = useTProduccion();
     const { intentar } = useContext(ContextoError);
     const [acciones, setAcciones] = useState<AccionesCicloVida | null>(null);
     const [confirmando, setConfirmando] = useState<"iniciar" | "deshacer" | null>(null);
@@ -98,9 +100,9 @@ export const AccionesTarea = ({
                 <QModalConfirmacion
                     nombre="iniciarTareaProduccion"
                     abierto={true}
-                    titulo={`Iniciar tarea ${tarea.id}`}
-                    mensaje={`${tarea.descripcion || tarea.codigo}. El trabajador es opcional.`}
-                    labelAceptar="Iniciar"
+                    titulo={t("tarea.iniciarTarea", { tarea: tarea.id })}
+                    mensaje={t("tarea.trabajadorOpcional", { tarea: tarea.descripcion || tarea.codigo })}
+                    labelAceptar={t("tarea.iniciar")}
                     onCerrar={() => setConfirmando(null)}
                     onAceptar={confirmar}
                 >
@@ -119,11 +121,11 @@ export const AccionesTarea = ({
                 <QModalConfirmacion
                     nombre="deshacerTareaProduccion"
                     abierto={true}
-                    titulo={`Deshacer tarea ${tarea.id}`}
+                    titulo={t("tarea.deshacerTarea", { tarea: tarea.id })}
                     mensaje={tarea.estado === "TERMINADA"
-                        ? "La tarea vuelve a En curso: sus siguientes pendientes se desactivan y sus consumos vuelven a pendientes."
-                        : "La tarea vuelve a Pendiente, sin inicio ni trabajador."}
-                    labelAceptar="Deshacer"
+                        ? t("tarea.deshacerTerminada")
+                        : t("tarea.deshacerEnCurso")}
+                    labelAceptar={t("tarea.deshacer")}
                     onCerrar={() => setConfirmando(null)}
                     onAceptar={confirmar}
                 />

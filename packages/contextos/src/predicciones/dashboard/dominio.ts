@@ -1,5 +1,6 @@
 import { formatearMoneda } from "@olula/lib/dominio.ts";
 import { PrediccionFacturacion, PrediccionVentasSubfamilia, PrediccionVentasReferencia } from "./diseño.ts";
+import { tPredicciones } from "#/predicciones/i18n/index.ts";
 
 export type PuntoGrafico = {
     etiqueta: string;
@@ -20,14 +21,16 @@ export type Tarjeta = {
     comparacion: { valor: string; positivo: boolean } | null;
 };
 
-export const NOMBRES_MES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+const CLAVES_MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"] as const;
+/** Nombre corto del mes (0 = enero) en el idioma activo. */
+export const nombreMes = (mes: number): string => tPredicciones(`dashboard.meses.${CLAVES_MES[mes]}`);
 export const PALETA = ["#8884d8", "#82ca9d", "#ffc658", "#ff7300", "#0088fe", "#00C49F", "#ff6b6b"];
 export const COLOR_SEMANAL_REAL = "#8884d8";
 export const COLOR_SEMANAL_PRED = "#8884d8";
 
 export const formatearFechaCorta = (fecha: Date): string => {
     const dia = fecha.getDate();
-    return `${dia} ${NOMBRES_MES[fecha.getMonth()]}`;
+    return `${dia} ${nombreMes(fecha.getMonth())}`;
 };
 
 export const transformarDatosMensual = (datos: PrediccionFacturacion[]) => {
@@ -44,7 +47,7 @@ export const transformarDatosMensual = (datos: PrediccionFacturacion[]) => {
         }
 
         if (!porMes[mesIdx]) {
-            porMes[mesIdx] = { etiqueta: NOMBRES_MES[mesIdx] };
+            porMes[mesIdx] = { etiqueta: nombreMes(mesIdx) };
         }
 
         const esPrediccion = d.facturacionReal === null;
@@ -213,27 +216,27 @@ export const calcularTarjetas = (
 
     return [
         {
-            titulo: "Previsión semanal",
+            titulo: tPredicciones("dashboard.previsionSemanal"),
             valor: formatearMoneda(valorSemanal, "EUR"),
             icono: "calendario_vacio",
             comparacion: valorSemanaAnterior > 0
-                ? { valor: `${diffSemanal >= 0 ? "+" : ""}${diffSemanal.toFixed(1)}% vs semana anterior`, positivo: diffSemanal >= 0 }
+                ? { valor: tPredicciones("dashboard.vsSemanaAnterior", { diferencia: `${diffSemanal >= 0 ? "+" : ""}${diffSemanal.toFixed(1)}` }), positivo: diffSemanal >= 0 }
                 : null,
         },
         {
-            titulo: "Previsión mensual",
+            titulo: tPredicciones("dashboard.previsionMensual"),
             valor: formatearMoneda(valorMensual, "EUR"),
             icono: "grafico_barras",
             comparacion: valorMesAnterior > 0
-                ? { valor: `${diffMensual >= 0 ? "+" : ""}${diffMensual.toFixed(1)}% vs mes anterior`, positivo: diffMensual >= 0 }
+                ? { valor: tPredicciones("dashboard.vsMesAnterior", { diferencia: `${diffMensual >= 0 ? "+" : ""}${diffMensual.toFixed(1)}` }), positivo: diffMensual >= 0 }
                 : null,
         },
         {
-            titulo: `Previsión cierre ${añoActual}`,
+            titulo: tPredicciones("dashboard.previsionCierre", { año: añoActual }),
             valor: formatearMoneda(cierreAño, "EUR"),
             icono: "carrito",
             comparacion: totalAñoAnterior > 0
-                ? { valor: `${diffAnual >= 0 ? "+" : ""}${diffAnual.toFixed(1)}% vs ${añoActual - 1}`, positivo: diffAnual >= 0 }
+                ? { valor: tPredicciones("dashboard.vsAño", { diferencia: `${diffAnual >= 0 ? "+" : ""}${diffAnual.toFixed(1)}`, año: añoActual - 1 }), positivo: diffAnual >= 0 }
                 : null,
         },
     ];

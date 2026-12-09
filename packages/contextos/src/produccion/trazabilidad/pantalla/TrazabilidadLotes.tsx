@@ -9,6 +9,7 @@ import { EntradasSalidasLote } from "../diseño.ts";
 import { ResumenLoteTrazado } from "../componentes/MovimientosLote.tsx";
 import { pestanasTrazabilidad } from "../componentes/pestanas.tsx";
 import "../componentes/Trazabilidad.css";
+import { useTProduccion } from "../../i18n/index.ts";
 
 /**
  * Producción > Trazabilidad de lotes: se busca un lote (o se llega con `?lote=`) y se ven sus
@@ -16,6 +17,7 @@ import "../componentes/Trazabilidad.css";
  * otro lote.
  */
 export const TrazabilidadLotes = () => {
+    const t = useTProduccion();
     const [params, setParams] = useSearchParams();
     const loteId = params.get("lote") ?? "";
     const [texto, setTexto] = useState(loteId);
@@ -30,12 +32,12 @@ export const TrazabilidadLotes = () => {
 
     return (
         <div className="TrazabilidadLotes">
-            <h2>Trazabilidad de lotes</h2>
+            <h2>{t("trazabilidad.titulo")}</h2>
             <div className="buscador-lote">
                 {conListaLotes
                     ? (
                         <Lote
-                            label="Lote"
+                            label={t("trazabilidad.lote")}
                             nombre="lote_trazabilidad"
                             valor={loteId}
                             permitirNuevo
@@ -44,15 +46,15 @@ export const TrazabilidadLotes = () => {
                     )
                     : (
                         <form onSubmit={(e) => { e.preventDefault(); abrirLote(texto); }}>
-                            <QInput label="Código de lote" nombre="lote_trazabilidad" valor={texto} onChange={(v) => setTexto(v)} />
-                            <QBoton tipo="submit">Buscar</QBoton>
+                            <QInput label={t("trazabilidad.codigoLote")} nombre="lote_trazabilidad" valor={texto} onChange={(v) => setTexto(v)} />
+                            <QBoton tipo="submit">{t("trazabilidad.buscar")}</QBoton>
                         </form>
                     )}
             </div>
-            {!loteId && <p className="nota-trazabilidad">Elija un lote para ver de dónde viene y a dónde ha ido.</p>}
+            {!loteId && <p className="nota-trazabilidad">{t("trazabilidad.eligeLote")}</p>}
             {loteId && (
                 <>
-                    <h3>Lote {loteId}</h3>
+                    <h3>{t("trazabilidad.loteN", { lote: loteId })}</h3>
                     {datos?.loteId === loteId && <ResumenLoteTrazado datos={datos} />}
                     <Tabs key={loteId}>
                         {pestanasTrazabilidad(loteId, { abrirLote, alCargarMovimientos: setDatos })}

@@ -10,7 +10,7 @@ import {
   getMetaFiltroDefecto,
 } from "@olula/componentes/maestro/maestroFiltros/MaestroFiltrosActivoControlado.js";
 import type { ClausulaFiltro, Orden } from "@olula/lib/diseño.js";
-import { criteriaDefecto } from "@olula/lib/dominio.ts";
+import { criteriaDefecto, puede } from "@olula/lib/dominio.ts";
 import { listaActivaEntidadesInicial } from "@olula/lib/ListaActivaEntidades.js";
 import { getUrlParams, useUrlParams } from "@olula/lib/url-params.js";
 import { useEffect } from "react";
@@ -111,11 +111,13 @@ export const MaestroIncidencias = () => {
               seleccionada={ctx.incidencias.activo}
               renderAcciones={() => (
                 <div className="maestro-botones">
-                  <QBoton
-                    onClick={() => emitir("creacion_de_incidencia_solicitada")}
-                  >
-                    {t("incidencia.nueva")}
-                  </QBoton>
+                  {puede("crm.incidencia.crear") && (
+                    <QBoton
+                      onClick={() => emitir("creacion_de_incidencia_solicitada")}
+                    >
+                      {t("incidencia.nueva")}
+                    </QBoton>
+                  )}
                 </div>
               )}
               onSeleccion={(payload) =>

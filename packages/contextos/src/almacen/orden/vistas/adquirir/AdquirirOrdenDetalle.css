@@ -1,0 +1,26 @@
+/* Sobre las líneas: el candado con el usuario (botón para adquirir, o la marca de que es suya). */
+.AdquirirOrden {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--espaciado-s);
+    margin-block: var(--espaciado-s);
+
+    quimera-boton :is(button, a) {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--espaciado-xs);
+        /* Zona táctil cómoda en el móvil (como los controles de MaestroFiltros) */
+        min-height: 2.75rem;
+    }
+}
+
+.AdquirirOrden--mia {
+    font-weight: var(--grosor-letra-6);
+    color: var(--color-exito, var(--color-texto-primario));
+}
+
+.AdquirirOrden__otro {
+    font-size: var(--tamaño-letra-s);
+    color: var(--color-texto-secundario);
+}

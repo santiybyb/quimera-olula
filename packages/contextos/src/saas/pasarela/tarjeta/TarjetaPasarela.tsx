@@ -11,6 +11,7 @@ import {
     cambiarActiva, cambiarPorDefecto, cambiosDeForm, formDePasarela, credencialesDePasarela, formModificado,
 } from "../dominio.js";
 import "./TarjetaPasarela.css";
+import { useTSaas } from "../../i18n/index.ts";
 
 /** Una tarjeta por pasarela. Las claves se gestionan en Administración › Credenciales: aquí solo se elige una. */
 export const TarjetaPasarela = ({
@@ -24,6 +25,7 @@ export const TarjetaPasarela = ({
     mensaje: string;
     publicar: EmitirEvento;
 }) => {
+    const t = useTSaas();
     const inicial = useMemo(() => formDePasarela(pasarela), [pasarela]);
     const [form, setForm] = useState<FormPasarela>(inicial);
     const [origen, setOrigen] = useState<FormPasarela>(inicial);
@@ -39,35 +41,35 @@ export const TarjetaPasarela = ({
         <div className="TarjetaPasarela">
             <div className="pasarela-cabecera">
                 <h3>{pasarela.nombre}</h3>
-                <QEtiqueta variante={pasarela.activa ? "exito" : "neutro"}>{pasarela.activa ? "Activa" : "Inactiva"}</QEtiqueta>
-                {pasarela.porDefecto && <QEtiqueta variante="primario">Por defecto</QEtiqueta>}
+                <QEtiqueta variante={pasarela.activa ? "exito" : "neutro"}>{pasarela.activa ? t("comun.activa") : t("comun.inactiva")}</QEtiqueta>
+                {pasarela.porDefecto && <QEtiqueta variante="primario">{t("pasarela.porDefecto")}</QEtiqueta>}
                 <QEtiqueta variante={pasarela.modo === "live" ? "advertencia" : "gris"}>
                     {pasarela.modo === "live" ? "Live" : "Test"}
                 </QEtiqueta>
             </div>
 
             <quimera-formulario>
-                <QCheckbox label="Activa" nombre="activa" valor={form.activa}
+                <QCheckbox label={t("comun.activa")} nombre="activa" valor={form.activa}
                     onChange={(v) => setForm(cambiarActiva(form, v === "true"))} />
-                <QCheckbox label="Por defecto" nombre="porDefecto" valor={form.porDefecto}
+                <QCheckbox label={t("pasarela.porDefecto")} nombre="porDefecto" valor={form.porDefecto}
                     onChange={(v) => setForm(cambiarPorDefecto(form, v === "true"))} />
                 {pasarela.modoDesdeCredencial ? (
-                    <div className="pasarela-ayuda">Modo: {pasarela.modo} (de la credencial)</div>
+                    <div className="pasarela-ayuda">{t("pasarela.modoDeCredencial", { modo: pasarela.modo })}</div>
                 ) : (
-                    <QSelect label="Modo" nombre="modo" valor={form.modo}
+                    <QSelect label={t("pasarela.modo")} nombre="modo" valor={form.modo}
                         opciones={[{ valor: "test", descripcion: "Test" }, { valor: "live", descripcion: "Live" }]}
                         onChange={(o) => o && setForm({ ...form, modo: o.valor as ModoPasarela })} />
                 )}
                 {pasarela.tipoCredencial !== null && (
                     deTipo.length > 0 ? (
-                        <QSelect label="Credencial" nombre="credencialId" valor={form.credencialId}
-                            opciones={[{ valor: "", descripcion: "Ninguna" },
+                        <QSelect label={t("pasarela.credencial")} nombre="credencialId" valor={form.credencialId}
+                            opciones={[{ valor: "", descripcion: t("pasarela.ninguna") },
                             ...deTipo.map((c) => ({ valor: c.id, descripcion: c.nombre }))]}
                             onChange={(o) => o && setForm({ ...form, credencialId: o.valor })} />
                     ) : (
                         <div className="pasarela-ayuda">
-                            No hay credenciales de {pasarela.tipoCredencial}. Créela en{" "}
-                            <a href="/comun/credencial-externa">Administración › Credenciales</a>.
+                            {t("pasarela.sinCredenciales", { tipo: pasarela.tipoCredencial })}{" "}
+                            <a href="/comun/credencial-externa">{t("pasarela.adminCredenciales")}</a>.
                         </div>
                     )
                 )}
@@ -86,9 +88,9 @@ export const TarjetaPasarela = ({
 
             {pasarela.ultimaPrueba && (
                 <div className="pasarela-prueba">
-                    Última prueba:{" "}
+                    {t("pasarela.ultimaPrueba")}{" "}
                     <QEtiqueta variante={pasarela.ultimaPrueba.ok ? "exito" : "error"}>
-                        {pasarela.ultimaPrueba.ok ? "Correcta" : "Fallida"}
+                        {pasarela.ultimaPrueba.ok ? t("pasarela.correcta") : t("pasarela.fallida")}
                     </QEtiqueta>{" "}
                     {pasarela.ultimaPrueba.mensaje} {pasarela.ultimaPrueba.fecha && `(${pasarela.ultimaPrueba.fecha})`}
                 </div>
@@ -98,13 +100,13 @@ export const TarjetaPasarela = ({
             <div className="maestro-botones">
                 <QBoton deshabilitado={!modificado}
                     onClick={() => publicar("guardar_solicitado", { id: pasarela.id, cambios: cambiosDeForm(pasarela, form) })}>
-                    Guardar
+                    {t("comun.guardar")}
                 </QBoton>
                 <QBoton variante="borde" deshabilitado={modificado} onClick={() => publicar("probar_solicitado", pasarela.id)}>
-                    Probar conexión
+                    {t("pasarela.probarConexion")}
                 </QBoton>
                 <QBoton variante="borde" deshabilitado={modificado} onClick={() => publicar("sincronizar_solicitado", pasarela.id)}>
-                    Sincronizar catálogo
+                    {t("pasarela.sincronizarCatalogo")}
                 </QBoton>
             </div>
         </div>

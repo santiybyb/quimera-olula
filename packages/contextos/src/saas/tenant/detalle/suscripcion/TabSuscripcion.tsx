@@ -13,6 +13,7 @@ import { CuotaSuscripcion } from "./CuotaSuscripcion.js";
 import { FacturasSuscripcion } from "./FacturasSuscripcion.js";
 import { LimitesSuscripcion } from "./LimitesSuscripcion.js";
 import "./TabSuscripcion.css";
+import { useTSaas } from "../../../i18n/index.ts";
 
 const fecha = (f: string | null) => (f ? formatearFechaString(f) : "");
 
@@ -31,10 +32,11 @@ export const TabSuscripcion = ({
     editable: boolean;
     publicar: EmitirEvento;
 }) => {
+    const t = useTSaas();
     if (!datos) {
         return (
             <div className="TabSuscripcion">
-                <p>{error ? `No se pudo cargar la suscripción: ${error}` : "Cargando la suscripción…"}</p>
+                <p>{error ? t("suscripcion.noSePudoCargarError", { error }) : t("suscripcion.cargando")}</p>
             </div>
         );
     }
@@ -43,10 +45,10 @@ export const TabSuscripcion = ({
     if (!s) {
         return (
             <div className="TabSuscripcion">
-                <p>Sin suscripción (sin límites)</p>
+                <p>{t("suscripcion.sinSuscripcion")}</p>
                 <div className="maestro-botones">
                     <QBoton deshabilitado={!editable} onClick={() => publicar("cambiar_plan_solicitado")}>
-                        Asignar plan
+                        {t("suscripcion.asignarPlan")}
                     </QBoton>
                 </div>
                 {datos.datosFiscales && (
@@ -56,76 +58,76 @@ export const TabSuscripcion = ({
         );
     }
 
-    const pasarela = datos.pasarelas.find((p) => p.id === s.pasarelaId)?.nombre ?? s.pasarelaId ?? "Ninguna";
+    const pasarela = datos.pasarelas.find((p) => p.id === s.pasarelaId)?.nombre ?? s.pasarelaId ?? t("suscripcion.ninguna");
     const programado = s.cambioProgramado;
 
     return (
         <div className="TabSuscripcion">
             <dl className="resumen-suscripcion">
-                <dt>Plan</dt><dd>{datos.plan?.nombre ?? s.planId}</dd>
-                <dt>Periodicidad</dt><dd>{etiquetaPeriodicidad[s.periodicidad]}</dd>
-                <dt>Estado</dt>
+                <dt>{t("suscripcion.plan")}</dt><dd>{datos.plan?.nombre ?? s.planId}</dd>
+                <dt>{t("suscripcion.periodicidad")}</dt><dd>{etiquetaPeriodicidad[s.periodicidad]}</dd>
+                <dt>{t("suscripcion.estado")}</dt>
                 <dd>
                     <QEtiqueta variante={varianteEstadoSuscripcion(s.estado)}>
                         {etiquetaEstadoSuscripcion[s.estado] ?? s.estado}
                     </QEtiqueta>
-                    {s.impagadaDesde && ` desde ${fecha(s.impagadaDesde)}`}
+                    {s.impagadaDesde && t("suscripcion.desdeFecha", { fecha: fecha(s.impagadaDesde) })}
                 </dd>
-                <dt>Pasarela</dt>
-                <dd>{pasarela}{s.tieneMetodoPago ? " (con método de pago)" : " (sin método de pago)"}</dd>
-                <dt>Periodo actual</dt><dd>{fecha(s.inicioPeriodo)} a {fecha(s.finPeriodo)}</dd>
-                {s.finPrueba && <><dt>Fin de la prueba</dt><dd>{fecha(s.finPrueba)}</dd></>}
+                <dt>{t("suscripcion.pasarela")}</dt>
+                <dd>{pasarela}{s.tieneMetodoPago ? t("suscripcion.conMetodoPago") : t("suscripcion.sinMetodoPago")}</dd>
+                <dt>{t("suscripcion.periodoActual")}</dt><dd>{t("suscripcion.periodoDesdeHasta", { desde: fecha(s.inicioPeriodo), hasta: fecha(s.finPeriodo) })}</dd>
+                {s.finPrueba && <><dt>{t("suscripcion.finPrueba")}</dt><dd>{fecha(s.finPrueba)}</dd></>}
                 {programado && (
                     <>
-                        <dt>Cambio programado</dt>
+                        <dt>{t("suscripcion.cambioProgramado")}</dt>
                         <dd>
-                            Plan {programado.planId} ({etiquetaPeriodicidad[programado.periodicidad]})
-                            {programado.modulos.length > 0 && `, módulos: ${programado.modulos.join(", ")}`}
+                            {t("suscripcion.planProgramado", { plan: programado.planId, periodicidad: etiquetaPeriodicidad[programado.periodicidad] })}
+                            {programado.modulos.length > 0 && t("suscripcion.modulosProgramados", { lista: programado.modulos.join(", ") })}
                         </dd>
                     </>
                 )}
                 {s.cancelarAlFin && (
-                    <><dt>Cancelación</dt><dd><QEtiqueta variante="advertencia">Cancelación pendiente al fin del periodo</QEtiqueta></dd></>
+                    <><dt>{t("suscripcion.cancelacion")}</dt><dd><QEtiqueta variante="advertencia">{t("suscripcion.cancelacionPendiente")}</QEtiqueta></dd></>
                 )}
                 {datos.mandatoSepa && (
-                    <><dt>Mandato SEPA</dt><dd>{datos.mandatoSepa.titular} · {datos.mandatoSepa.iban}</dd></>
+                    <><dt>{t("suscripcion.mandatoSepa")}</dt><dd>{datos.mandatoSepa.titular} · {datos.mandatoSepa.iban}</dd></>
                 )}
             </dl>
 
             <div className="maestro-botones">
                 <QBoton deshabilitado={!editable} onClick={() => publicar("cambiar_plan_solicitado")}>
-                    Cambiar plan
+                    {t("suscripcion.cambiarPlan")}
                 </QBoton>
                 {puedePasarASoloLectura(s) && (
                     <QBoton variante="borde" advertencia deshabilitado={!editable}
                         onClick={() => publicar("estado_suscripcion_solicitado", "solo_lectura")}>
-                        Pasar a solo lectura
+                        {t("suscripcion.pasarSoloLectura")}
                     </QBoton>
                 )}
                 {puedeReactivarSuscripcion(s) && (
                     <QBoton variante="borde" deshabilitado={!editable}
                         onClick={() => publicar("estado_suscripcion_solicitado", "activa")}>
-                        Reactivar
+                        {t("plan.reactivar")}
                     </QBoton>
                 )}
             </div>
 
-            {datos.cuota && <CuotaSuscripcion titulo="Cuota" cuota={datos.cuota} />}
-            {datos.cuotaProgramada && <CuotaSuscripcion titulo="Cuota programada" cuota={datos.cuotaProgramada} />}
+            {datos.cuota && <CuotaSuscripcion titulo={t("suscripcion.cuota")} cuota={datos.cuota} />}
+            {datos.cuotaProgramada && <CuotaSuscripcion titulo={t("suscripcion.cuotaProgramada")} cuota={datos.cuotaProgramada} />}
 
             {datos.derechos && (
                 <>
                     <LimitesSuscripcion limites={datos.derechos.limites} excepciones={datos.excepciones}
                         editable={editable} publicar={publicar} />
 
-                    <h4>Módulos y origen</h4>
+                    <h4>{t("suscripcion.modulosOrigen")}</h4>
                     {datos.derechos.modulos.map((m) => (
                         <div className="modulo-origen" key={m.id}>
                             <span>{m.nombre}</span>
                             <QEtiqueta variante={varianteOrigenModulo(m.origen)}>{etiquetaOrigenModulo(m.origen)}</QEtiqueta>
                         </div>
                     ))}
-                    {datos.derechos.mcpModo && <p>Conector MCP en modo {datos.derechos.mcpModo}.</p>}
+                    {datos.derechos.mcpModo && <p>{t("suscripcion.conectorMcp", { modo: datos.derechos.mcpModo })}</p>}
                 </>
             )}
 

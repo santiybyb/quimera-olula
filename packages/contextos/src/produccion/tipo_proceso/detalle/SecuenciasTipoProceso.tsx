@@ -8,6 +8,7 @@ import { useContext, useState } from "react";
 import { Secuencia, TipoProceso } from "../diseño.ts";
 import { esSecuencial, motivoSecuenciaNoValida, nombreTarea } from "../dominio.ts";
 import { deleteSecuencia, postSecuencia } from "../infraestructura.ts";
+import { useTProduccion } from "../../i18n/index.ts";
 
 /**
  * Secuencias del tipo de proceso (`pr_secuencias`): qué tarea sigue a cuál. En un tipo secuencial
@@ -20,13 +21,14 @@ export const SecuenciasTipoProceso = ({
     tipo: TipoProceso;
     recargar: () => Promise<void>;
 }) => {
+    const t = useTProduccion();
     const { intentar } = useContext(ContextoError);
     const [inicio, setInicio] = useState("");
     const [fin, setFin] = useState("");
     const [requerida, setRequerida] = useState(true);
     const secuencial = esSecuencial(tipo);
 
-    const opciones = tipo.tareas.map((t) => ({ valor: t.id, descripcion: nombreTarea(t.codigo, t.descripcion) }));
+    const opciones = tipo.tareas.map((x) => ({ valor: x.id, descripcion: nombreTarea(x.codigo, x.descripcion) }));
     const motivo = motivoSecuenciaNoValida(inicio, fin, tipo.secuencias);
 
     const anadir = async () => {
@@ -43,33 +45,33 @@ export const SecuenciasTipoProceso = ({
     };
 
     const metaTabla: MetaTabla<Secuencia> = [
-        { id: "inicio", cabecera: "Tarea de inicio", render: (s) => nombreTarea(s.codigoInicio, s.descripcionInicio) },
-        { id: "fin", cabecera: "Tarea de fin", render: (s) => nombreTarea(s.codigoFin, s.descripcionFin) },
-        { id: "requerida", cabecera: "Requerida", ancho: "12%", render: (s) => (s.requerida ? "Sí" : "") },
+        { id: "inicio", cabecera: t("tipo_proceso.tareaInicio"), render: (s) => nombreTarea(s.codigoInicio, s.descripcionInicio) },
+        { id: "fin", cabecera: t("tipo_proceso.tareaFin"), render: (s) => nombreTarea(s.codigoFin, s.descripcionFin) },
+        { id: "requerida", cabecera: t("tipo_proceso.requerida"), ancho: "12%", render: (s) => (s.requerida ? t("comun.si") : "") },
         {
             id: "acciones",
             cabecera: "",
             ancho: "12%",
             render: (s) => !secuencial && (
-                <QBoton variante="texto" tamaño="pequeño" destructivo onClick={quitar(s)}>Quitar</QBoton>
+                <QBoton variante="texto" tamaño="pequeño" destructivo onClick={quitar(s)}>{t("comun.quitar")}</QBoton>
             ),
         },
     ];
 
     return (
         <div className="SecuenciasTipoProceso">
-            <h3>Secuencias</h3>
+            <h3>{t("tipo_proceso.secuencias")}</h3>
             {secuencial ? (
-                <p className="nota-secuencial">Tipo secuencial: las secuencias van de cada tarea a la siguiente y se regeneran solas.</p>
+                <p className="nota-secuencial">{t("tipo_proceso.notaSecuencialSecuencias")}</p>
             ) : tipo.tareas.length > 1 && (
                 <div className="anadir-secuencia">
-                    <QSelect label="Tarea de inicio" nombre="secuenciaInicio" valor={inicio} opcional
+                    <QSelect label={t("tipo_proceso.tareaInicio")} nombre="secuenciaInicio" valor={inicio} opcional
                         opciones={opciones} onChange={(o) => setInicio(o?.valor ?? "")} />
-                    <QSelect label="Tarea de fin" nombre="secuenciaFin" valor={fin} opcional
+                    <QSelect label={t("tipo_proceso.tareaFin")} nombre="secuenciaFin" valor={fin} opcional
                         opciones={opciones} onChange={(o) => setFin(o?.valor ?? "")} />
-                    <QCheckbox label="Requerida" nombre="secuenciaRequerida" valor={requerida}
+                    <QCheckbox label={t("tipo_proceso.requerida")} nombre="secuenciaRequerida" valor={requerida}
                         onChange={(v) => setRequerida(v === "true")} />
-                    <QBoton onClick={anadir} deshabilitado={!!motivo}>Añadir</QBoton>
+                    <QBoton onClick={anadir} deshabilitado={!!motivo}>{t("comun.anadir")}</QBoton>
                 </div>
             )}
             {!secuencial && inicio && fin && motivo && <p className="motivo-secuencia">{motivo}</p>}

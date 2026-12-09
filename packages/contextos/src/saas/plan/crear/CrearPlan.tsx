@@ -10,6 +10,7 @@ import { Catalogo } from "../../catalogo/diseño.js";
 import { planNuevo } from "../dominio.js";
 import { putPlan } from "../infraestructura.js";
 import { metaNuevoPlan, nuevoPlanVacio } from "./crear.js";
+import { useTSaas } from "../../i18n/index.ts";
 
 /** Modal de alta de plan: id y nombre; el resto parte de un plan vacío que se completa en el detalle. */
 export const CrearPlan = ({
@@ -21,6 +22,7 @@ export const CrearPlan = ({
     catalogo: Catalogo;
     idsExistentes: string[];
 }) => {
+    const t = useTSaas();
     const meta = useMemo(() => metaNuevoPlan(idsExistentes), [idsExistentes]);
     const { modelo, uiProps, valido } = useModelo(meta, nuevoPlanVacio);
 
@@ -37,13 +39,13 @@ export const CrearPlan = ({
     const focus = useFocus();
 
     return (
-        <QModal abierto={true} nombre="crearPlan" titulo="Nuevo plan" onCerrar={cancelar}>
+        <QModal abierto={true} nombre="crearPlan" titulo={t("plan.nuevoPlan")} onCerrar={cancelar}>
             <quimera-formulario>
-                <QInput label="Identificador" {...uiProps("id")} ref={focus} />
-                <QInput label="Nombre" {...uiProps("nombre")} />
+                <QInput label={t("comun.identificador")} {...uiProps("id")} ref={focus} />
+                <QInput label={t("comun.nombre")} {...uiProps("nombre")} />
             </quimera-formulario>
             <div className="botones maestro-botones">
-                <QBoton onClick={crear} deshabilitado={!valido}>Crear</QBoton>
+                <QBoton onClick={crear} deshabilitado={!valido}>{t("plan.crear")}</QBoton>
             </div>
         </QModal>
     );

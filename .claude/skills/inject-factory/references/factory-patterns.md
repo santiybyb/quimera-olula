@@ -5,7 +5,7 @@
 ### FactoryObj (singleton global)
 
 ```typescript
-// packages/lib/src/factory_ctx.tsx
+// packages/contextos/lib/src/factory_ctx.tsx (@olula/lib/factory_ctx.tsx); resumido, hay más campos (widgets…)
 export const FactoryObj = {
   app: {} as Record<string, Record<string, unknown>>,  // APP[Contexto][Slot]
   setApp: (_app: APP) => {},
@@ -211,6 +211,8 @@ apps/{app}/src/
 
 ## Factories base existentes
 
+Ejemplos; hay una por contexto (`ls packages/contextos/src/*/factory.ts`).
+
 | Factory | Fichero | Contexto |
 |---------|---------|----------|
 | `FactoryTpvOlula` | `packages/contextos/src/tpv/factory.ts` | TPV |
@@ -220,6 +222,8 @@ apps/{app}/src/
 | `FactoryComponentesOlula` | `packages/componentes/src/factory.ts` | Componentes |
 
 ## Apps con factories custom
+
+Ejemplos; casi todas las apps tienen `src/factory.ts` (`ls apps/*/src/factory.ts`): mira cuál extiende el contexto que vas a tocar.
 
 | App | Fichero factory raíz | Contextos con override |
 |-----|---------------------|----------------------|
@@ -232,6 +236,6 @@ apps/{app}/src/
 ## Imports en apps
 
 - `#/` apunta a `packages/contextos/src/` (para importar factories base, tipos, componentes base)
-- `@olula/lib/` apunta a `packages/lib/src/` (para FactoryObj, FactoryCtx, tipos comunes)
+- `@olula/lib/` apunta a `packages/contextos/lib/src/` (para FactoryObj, FactoryCtx, tipos comunes)
 - `@olula/componentes/` apunta a `packages/componentes/src/` (para QModal, QBoton, etc.)
 - Imports locales con `./` para ficheros dentro de la propia app

@@ -83,8 +83,8 @@
     flex-direction: column;
     gap: var(--espaciado-s);
     padding: var(--espaciado-l);
-    background: var(--color-fondo);
-    border: var(--tamaño-borde-s) solid var(--gris-4);
+    background: var(--color-superficie);
+    border: var(--tamaño-borde-s) solid var(--color-borde-fuerte);
     border-radius: var(--redondeo-borde-m);
 }
 

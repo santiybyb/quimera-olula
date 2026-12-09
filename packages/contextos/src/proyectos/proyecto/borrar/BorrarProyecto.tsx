@@ -4,6 +4,7 @@ import { useForm } from "@olula/lib/useForm.js";
 import { useCallback } from "react";
 import { Proyecto } from "../diseño.js";
 import { deleteProyecto } from "../infraestructura.js";
+import { useTProyectos } from "#/proyectos/i18n/index.ts";
 
 export const BorrarProyecto = ({
     publicar,
@@ -12,6 +13,7 @@ export const BorrarProyecto = ({
     proyecto: Proyecto;
     publicar: EmitirEvento;
 }) => {
+    const t = useTProyectos();
     const borrar_ = useCallback(
         async () => {
             await deleteProyecto(proyecto.id);
@@ -31,8 +33,8 @@ export const BorrarProyecto = ({
         <QModalConfirmacion
             nombre="borrarProyecto"
             abierto={true}
-            titulo="Borrar proyecto"
-            mensaje={`¿Está seguro de que desea borrar el proyecto ${proyecto.nombre}?`}
+            titulo={t("proyecto.borrarProyecto")}
+            mensaje={t("proyecto.seguroBorrar", { nombre: proyecto.nombre })}
             onCerrar={cancelar}
             onAceptar={borrar}
         />

@@ -445,10 +445,12 @@ export const MaestroFiltrosActivoControlado = ({
         className="filtros-boton"
         aria-expanded={abierto}
         aria-haspopup="dialog"
+        aria-label={t("filtros.filtros")}
         onClick={abierto ? cancelar : abrir}
       >
         <QIcono nombre="filtro" tamaño="sm" />
-        {t("filtros.filtros")}
+        {/* En móvil solo el icono y el contador (MaestroFiltrosActivoControlado.css). */}
+        <span className="filtros-boton-texto">{t("filtros.filtros")}</span>
         {activos > 0 && <span className="filtros-contador">{activos}</span>}
       </button>
 

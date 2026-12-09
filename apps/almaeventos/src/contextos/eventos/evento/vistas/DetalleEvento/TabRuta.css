@@ -21,13 +21,13 @@
 
     .fila-titulo {
         margin-top: 1rem;
-        border-bottom: 1px solid #ccc;
+        border-bottom: 1px solid var(--color-borde-fuerte);
     }
 
     .fila-titulo h3 {
         margin: 0;
         padding-bottom: 0.5rem;
-        color: #333;
+        color: var(--color-texto-primario);
         font-weight: 600;
     }
 

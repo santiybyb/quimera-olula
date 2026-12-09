@@ -1,4 +1,5 @@
 import { FiltroListadoTrabajadores, FormatoHoja, GrupoSeccion } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 export const filtroListadoVacio = (): FiltroListadoTrabajadores => ({ desde: "", hasta: "", seccionId: "" });
 
@@ -6,7 +7,7 @@ export const filtroListadoVacio = (): FiltroListadoTrabajadores => ({ desde: "",
 export const motivoFiltroNoValido = (filtro: FiltroListadoTrabajadores): string | null => {
     const desde = filtro.desde.trim();
     const hasta = filtro.hasta.trim();
-    return desde && hasta && desde > hasta ? "El trabajador «desde» no puede ir después del trabajador «hasta»" : null;
+    return desde && hasta && desde > hasta ? tProduccion("informe_trabajadores.desdeDespues") : null;
 };
 
 /** Parámetros de la consulta: solo los filtros con valor (y el formato de la hoja). */
@@ -23,13 +24,13 @@ export const queryListadoTrabajadores = (filtro: FiltroListadoTrabajadores, form
 /** Cabecera de una sección: código y descripción, o «Sin sección». */
 export const tituloSeccion = (grupo: Pick<GrupoSeccion, "seccionId" | "seccion">): string =>
     grupo.seccionId === null
-        ? "Sin sección"
+        ? tProduccion("informe_trabajadores.sinSeccion")
         : grupo.seccion
             ? `${grupo.seccionId} · ${grupo.seccion}`
             : grupo.seccionId;
 
 /** «1 trabajador» / «n trabajadores». */
-export const textoTotal = (n: number): string => `${n} ${n === 1 ? "trabajador" : "trabajadores"}`;
+export const textoTotal = (n: number): string => n === 1 ? tProduccion("informe_trabajadores.trabajador1", { n }) : tProduccion("informe_trabajadores.trabajadorN", { n });
 
 /** Nombre del fichero descargado (el que da el servidor). */
 export const nombreFicheroTrabajadores = (extension: "pdf" | FormatoHoja): string => `trabajadores.${extension}`;

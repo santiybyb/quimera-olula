@@ -6,6 +6,7 @@ import { camposCambiados, metaFiltroCodigoDescripcion, numero, texto, textoONull
 import FISCAL_Urls from "../comun/urls.ts";
 import { CamposSerie } from "./CamposSerie.tsx";
 import { DatosSerie, NuevaSerie, Serie } from "./diseño.ts";
+import { tFiscal } from "#/fiscal/i18n/index.ts";
 
 const datosVacios = (): DatosSerie => ({
     descripcion: "",
@@ -56,7 +57,7 @@ export const nuevaSerieAApi = (nueva: NuevaSerie) => ({
  * Al vaciar un campo el formulario deja null, de ahí el `texto`. */
 const validacion = (m: DatosSerie) =>
     texto(m.codigoCuenta).trim() && texto(m.codigoSubcuenta).trim()
-        ? "Indique la cuenta de ventas o la subcuenta de ventas, no las dos"
+        ? tFiscal("serie.cuentaOSubcuenta")
         : true;
 
 const campos = {
@@ -76,15 +77,15 @@ export const metaNuevaSerie: MetaModelo<NuevaSerie> = {
 };
 
 const metaTabla: MetaTabla<Serie> = [
-    { id: "id", cabecera: "Código" },
-    { id: "descripcion", cabecera: "Descripción" },
-    { id: "irpf", cabecera: "% IRPF" },
-    { id: "codigoSubcuenta", cabecera: "Subcuenta de ventas" },
+    { id: "id", get cabecera() { return tFiscal("serie.codigo"); } },
+    { id: "descripcion", get cabecera() { return tFiscal("serie.descripcion"); } },
+    { id: "irpf", get cabecera() { return tFiscal("serie.pctIrpf"); } },
+    { id: "codigoSubcuenta", get cabecera() { return tFiscal("serie.subcuentaDeVentas"); } },
 ];
 
 export const configSerie: ConfigMaestroFiscal<Serie, NuevaSerie> = {
-    titulo: "Series de facturación",
-    nombre: "serie",
+    get titulo() { return tFiscal("serie.titulo"); },
+    get nombre() { return tFiscal("serie.nombre"); },
     url: new FISCAL_Urls().SERIE,
     regla: "comun.serie",
     metaTabla,
@@ -98,5 +99,5 @@ export const configSerie: ConfigMaestroFiscal<Serie, NuevaSerie> = {
     cambiosAApi: cambiosSerieAApi,
     Campos: CamposSerie,
     CamposNuevo: CamposSerie,
-    avisoBorrado: "No se puede borrar si la usan clientes, proveedores, documentos o ejercicios.",
+    get avisoBorrado() { return tFiscal("serie.avisoBorrado"); },
 };

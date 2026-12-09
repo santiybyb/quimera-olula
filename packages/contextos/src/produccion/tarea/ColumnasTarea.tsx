@@ -5,6 +5,7 @@ import { AccionesTarea } from "./acciones/AccionesTarea.tsx";
 import "./acciones/AccionesTarea.css";
 import { TareaProduccion } from "./diseño.ts";
 import { duracion, etiquetaEstadoTarea, fechaHora, textoInicialFinal, textoTrabajador } from "./dominio.ts";
+import { tProduccion } from "#/produccion/i18n/index.ts";
 
 /**
  * Columnas de una rejilla de tareas con sus acciones. Los id son los campos de la API (con
@@ -19,13 +20,13 @@ export const columnasTareas = ({
     conOrden?: boolean;
     trasAccion: () => Promise<void> | void;
 }): MetaTabla<TareaProduccion> => [
-    { id: "id", cabecera: "Código", estilo: "secundario", prioridad: "alta" },
+    { id: "id", get cabecera() { return tProduccion("tarea.codigo"); }, estilo: "secundario", prioridad: "alta" },
     ...(conOrden
         ? [
-            { id: "orden_id", cabecera: "Orden", render: (t: TareaProduccion) => t.ordenId },
+            { id: "orden_id", get cabecera() { return tProduccion("tarea.orden"); }, render: (t: TareaProduccion) => t.ordenId },
             {
                 id: "articulo_id",
-                cabecera: "Artículo / lote",
+                get cabecera() { return tProduccion("tarea.articuloLote"); },
                 render: (t: TareaProduccion) => (
                     <span title={t.articulo}>{[t.articuloId, t.loteId].filter(Boolean).join(" · ")}</span>
                 ),
@@ -34,7 +35,7 @@ export const columnasTareas = ({
         : []),
     {
         id: "descripcion",
-        cabecera: "Descripción",
+        get cabecera() { return tProduccion("tarea.descripcion"); },
         estilo: "destacado",
         prioridad: "alta",
         render: (t) => (
@@ -46,23 +47,23 @@ export const columnasTareas = ({
     },
     {
         id: "estado",
-        cabecera: "Estado",
+        get cabecera() { return tProduccion("tarea.estado"); },
         prioridad: "alta",
         render: (t) => <EtiquetaEstado {...etiquetaEstadoTarea(t.estado)} />,
     },
     {
         id: "acciones",
-        cabecera: "Acciones",
+        get cabecera() { return tProduccion("tarea.acciones"); },
         render: (t) => <AccionesTarea tarea={t} trasAccion={trasAccion} />,
     },
-    { id: "realizada_por", cabecera: "Realizada por", render: textoTrabajador },
-    { id: "dia_inicio", cabecera: "Inicio", render: (t) => fechaHora(t.diaInicio, t.tiempoInicio) },
-    { id: "dia_fin", cabecera: "Fin", render: (t) => fechaHora(t.diaFin, t.tiempoFin) },
+    { id: "realizada_por", get cabecera() { return tProduccion("tarea.realizadaPor"); }, render: textoTrabajador },
+    { id: "dia_inicio", get cabecera() { return tProduccion("tarea.inicio"); }, render: (t) => fechaHora(t.diaInicio, t.tiempoInicio) },
+    { id: "dia_fin", get cabecera() { return tProduccion("tarea.fin"); }, render: (t) => fechaHora(t.diaFin, t.tiempoFin) },
     {
         id: "tiempo_invertido",
-        cabecera: "Tiempo invertido",
+        get cabecera() { return tProduccion("tarea.tiempoInvertido"); },
         render: (t) => (
-            <span title={t.diaFin && t.intervalo !== null ? `Duración ${duracion(t.intervalo)}` : undefined}>
+            <span title={t.diaFin && t.intervalo !== null ? tProduccion("tarea.duracionN", { duracion: duracion(t.intervalo) }) : undefined}>
                 {formatearCantidad(t.tiempoInvertido)}
             </span>
         ),

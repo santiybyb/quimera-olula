@@ -58,3 +58,19 @@ describe("columna con enlace en QTabla", () => {
     expect(screen.queryByRole("link", { name: "Abrir artículo B" })).toBeNull();
   });
 });
+
+describe("EnlaceFicha externo y con onClick", () => {
+  test("una URL de fuera se abre en otra pestaña; onClick se llama además de navegar", () => {
+    const alPulsar = vi.fn();
+    render(
+      <MemoryRouter>
+        <EnlaceFicha href="https://dashboard.stripe.com/x" etiqueta="Abrir en Stripe" />
+        <EnlaceFicha href="/almacen/ordenes?id=T1" etiqueta="Abrir orden T1" onClick={alPulsar} />
+      </MemoryRouter>
+    );
+    const externo = screen.getByRole("link", { name: "Abrir en Stripe" });
+    expect([externo.getAttribute("target"), externo.getAttribute("rel")]).toEqual(["_blank", "noopener noreferrer"]);
+    fireEvent.click(screen.getByRole("link", { name: "Abrir orden T1" }));
+    expect(alPulsar).toHaveBeenCalledOnce();
+  });
+});

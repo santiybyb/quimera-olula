@@ -1,3 +1,4 @@
+import { puede } from "@olula/lib/dominio.ts";
 import { TarjetaConfiguracionCrm } from "#/crm/comun/componentes/TarjetaConfiguracionCrm.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
@@ -54,13 +55,15 @@ export const MaestroEstadosOportunidad = () => {
               seleccionada={ctx.estados_oportunidad.activo}
               renderAcciones={() => (
                 <div className="maestro-botones">
-                  <QBoton
-                    onClick={() =>
-                      emitir("creacion_de_estado_oportunidad_solicitada")
-                    }
-                  >
-                    {t("estadoOportunidadVenta.nuevo")}
-                  </QBoton>
+                  {puede("crm.estado_oportunidad_venta.crear") && (
+                    <QBoton
+                      onClick={() =>
+                        emitir("creacion_de_estado_oportunidad_solicitada")
+                      }
+                    >
+                      {t("estadoOportunidadVenta.nuevo")}
+                    </QBoton>
+                  )}
                 </div>
               )}
               onSeleccion={(payload) =>

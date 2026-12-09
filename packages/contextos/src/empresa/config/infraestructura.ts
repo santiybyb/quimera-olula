@@ -2,6 +2,7 @@ import { RestAPI } from "@olula/lib/api/rest_api.ts";
 import ApiUrls from "../comun/urls.ts";
 import { ConfigEmpresa, GetConfigEmpresa, PatchConfigEmpresa } from "./diseño.ts";
 import { configEmpresaPorDefecto } from "./dominio.ts";
+import { tEmpresa } from "#/empresa/i18n/index.ts";
 
 export interface ConfigEmpresaApi {
     grupo_iva_negocio_id: string;
@@ -32,5 +33,5 @@ export const getConfigEmpresa: GetConfigEmpresa = async () => {
 
 export const patchConfigEmpresa: PatchConfigEmpresa = async (config) => {
     await RestAPI.patch(
-        baseUrl, { cambios: configEmpresaAApi(config) }, "Error al guardar la configuración de empresa");
+        baseUrl, { cambios: configEmpresaAApi(config) }, tEmpresa("config.errorAlGuardarLaConfiguracion"));
 };

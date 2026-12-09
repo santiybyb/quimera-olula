@@ -47,4 +47,11 @@ export const menuContabilidad = {
         regla: "contabilidad.asiento",
     },
     "Contabilidad/Regularización de IVA": { url: "/contabilidad/regularizacion_iva", regla: "contabilidad.asiento" },
+    // Modelos fiscales. El grupo solo se ve si tiene alguna entrada visible.
+    Modelos: { icono: "menu_fiscalidad", area: "Finanzas" },
+    "Modelos/Modelo 347": {
+        url: "/contabilidad/modelo_347",
+        regla: "contabilidad.modelo_347",
+        plugin: "modelo_347",
+    },
 };

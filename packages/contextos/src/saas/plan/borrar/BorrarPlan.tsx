@@ -4,8 +4,10 @@ import { useForm } from "@olula/lib/useForm.js";
 import { useCallback } from "react";
 import { Plan } from "../diseño.js";
 import { deletePlan } from "../infraestructura.js";
+import { useTSaas } from "../../i18n/index.ts";
 
 export const BorrarPlan = ({ publicar, plan }: { publicar: EmitirEvento; plan: Plan }) => {
+    const t = useTSaas();
     const borrar_ = useCallback(
         async () => {
             await deletePlan(plan.id);
@@ -21,8 +23,8 @@ export const BorrarPlan = ({ publicar, plan }: { publicar: EmitirEvento; plan: P
         <QModalConfirmacion
             nombre="borrarPlan"
             abierto={true}
-            titulo="Borrar plan"
-            mensaje={`¿Seguro que desea borrar el plan "${plan.nombre}"?\nNo se puede si alguna empresa lo tiene o lo tuvo; en ese caso, archívelo.`}
+            titulo={t("plan.borrarPlan")}
+            mensaje={t("plan.confirmarBorrar", { nombre: plan.nombre })}
             onCerrar={cancelar}
             onAceptar={borrar}
         />

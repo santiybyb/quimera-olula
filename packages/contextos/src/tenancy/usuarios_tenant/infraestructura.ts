@@ -10,6 +10,7 @@ import {
     PostUsuarioTenant,
     UsuarioTenant,
 } from "./diseño.js";
+import { tTenancy } from "#/tenancy/i18n/index.ts";
 
 interface UsuarioTenantApi {
     id: string;
@@ -75,7 +76,7 @@ export const postUsuarioTenant: PostUsuarioTenant = async (nuevo) => {
     const respuesta = await RestAPI.post<NuevoUsuarioTenantApi>(
         baseUrl,
         nuevoUsuarioTenantAApi(nuevo),
-        "Error al crear usuario tenant"
+        tTenancy("usuario.errorAlCrear")
     );
     return respuesta.id;
 };
@@ -84,13 +85,13 @@ export const patchUsuarioTenant: PatchUsuarioTenant = async (id, cambios) => {
     await RestAPI.patch<CambiosUsuarioTenantApi>(
         `${baseUrl}/${id}`,
         cambiosUsuarioTenantAApi(cambios),
-        "Error al actualizar usuario tenant"
+        tTenancy("usuario.errorAlActualizar")
     );
 };
 
 export const deleteUsuarioTenant: DeleteUsuarioTenant = async (id) => {
     await RestAPI.delete(
         `${baseUrl}/${id}`,
-        "Error al eliminar usuario tenant"
+        tTenancy("usuario.errorAlEliminar")
     );
 };

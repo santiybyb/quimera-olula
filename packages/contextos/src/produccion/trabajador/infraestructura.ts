@@ -15,6 +15,7 @@ import {
     SeccionTrabajador,
     Trabajador,
 } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 const baseUrl = `/produccion/trabajador`;
 
@@ -70,28 +71,28 @@ export const postTrabajador: PostTrabajador = async (nuevo: NuevoTrabajador) => 
     const respuesta = await RestAPI.post(
         baseUrl,
         { id: nuevo.id.trim(), nombre: nuevo.nombre, seccion_id: nuevo.seccionId || null },
-        "Error al crear el trabajador");
+        tProduccion("trabajador.errCrear"));
     return respuesta.id;
 };
 
 /** Solo se manda lo que cambia el formulario (nombre, sección principal y baja). */
 export const patchTrabajador: PatchTrabajador = async (id, cambios) => {
-    await RestAPI.patch(url(id), cambiosTrabajadorAApi(cambios), "Error al guardar el trabajador");
+    await RestAPI.patch(url(id), cambiosTrabajadorAApi(cambios), tProduccion("trabajador.errGuardar"));
 };
 
 export const deleteTrabajador: DeleteTrabajador = async (id) => {
-    await RestAPI.delete(url(id), "Error al borrar el trabajador");
+    await RestAPI.delete(url(id), tProduccion("trabajador.errBorrar"));
 };
 
 export const postSeccionTrabajador: PostSeccionTrabajador = async (id, seccionId, principal = false) => {
-    await RestAPI.post(`${url(id)}/seccion`, { seccion_id: seccionId, principal }, "Error al añadir la sección");
+    await RestAPI.post(`${url(id)}/seccion`, { seccion_id: seccionId, principal }, tProduccion("trabajador.errAnadirSeccion"));
 };
 
 export const deleteSeccionTrabajador: DeleteSeccionTrabajador = async (id, seccionId) => {
-    await RestAPI.delete(`${url(id)}/seccion/${encodeURIComponent(seccionId)}`, "Error al quitar la sección");
+    await RestAPI.delete(`${url(id)}/seccion/${encodeURIComponent(seccionId)}`, tProduccion("trabajador.errQuitarSeccion"));
 };
 
 export const patchSeccionPrincipal: PatchSeccionPrincipal = async (id, seccionId) => {
     await RestAPI.patch(
-        `${url(id)}/seccion/${encodeURIComponent(seccionId)}/principal`, {}, "Error al marcar la sección principal");
+        `${url(id)}/seccion/${encodeURIComponent(seccionId)}/principal`, {}, tProduccion("trabajador.errMarcarPrincipal"));
 };

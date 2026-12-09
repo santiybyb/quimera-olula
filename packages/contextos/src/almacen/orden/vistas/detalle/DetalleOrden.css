@@ -27,6 +27,11 @@
 
 .DetalleOrden {
 
+    /* Envoltorio de descripción, tipo, almacén y fecha: no altera el grid del formulario. */
+    .DetalleOrden__datos {
+        display: contents;
+    }
+
     quimera-select[nombre="tipo"] {
         grid-column: span 4;
     }
@@ -50,9 +55,26 @@
             color: var(--color-texto-secundario);
         }
 
+        .DetalleOrden__estado-envio {
+            font-size: var(--tamaño-letra-s);
+        }
+
+        /* Si no cabe en el panel, salta de línea en vez de salirse por la derecha. */
         .DetalleOrden__albaran {
             display: inline-flex;
-            align-items: baseline;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--espaciado-s);
+            max-width: 100%;
+
+            > span {
+                white-space: nowrap;
+            }
+        }
+
+        /* Los botones del envío van juntos. */
+        .DetalleOrden__acciones-envio {
+            display: inline-flex;
             gap: var(--espaciado-s);
         }
     }
@@ -71,5 +93,15 @@
 
     quimera-autocompletar[nombre="idUbicacionDestino"] {
         grid-column: span 6;
+    }
+}
+/* Móvil: solo lo que se usa al trabajar la orden. Sin descripción, tipo, almacén ni fecha (el
+   código y el estado ya la identifican), sin el título «Líneas» ni los botones de lectura sobre el
+   listado (las líneas y la acción principal llevan la lectura; «Voz» está en el menú «⋯»). */
+@media (max-width: 768px) {
+    .DetalleOrden .DetalleOrden__datos,
+    .DetalleOrden__titulo-lineas,
+    .DetalleOrden__botones-lectura {
+        display: none;
     }
 }

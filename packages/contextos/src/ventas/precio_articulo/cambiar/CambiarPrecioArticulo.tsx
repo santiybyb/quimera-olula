@@ -8,6 +8,7 @@ import { CamposCondicion } from "../comun/CamposCondicion.tsx";
 import { PrecioArticulo } from "../diseño.ts";
 import { descripcionPrecioArticulo, metaPrecioArticulo } from "../dominio.ts";
 import { patchPrecioArticulo } from "../infraestructura.ts";
+import { useTVentas } from "#/ventas/i18n/index.ts";
 
 /**
  * Cambio del tramo, el descuento o el precio de una condición. El artículo
@@ -20,6 +21,7 @@ export const CambiarPrecioArticulo = ({
     precio: PrecioArticulo;
     publicar: EmitirEvento;
 }) => {
+    const t = useTVentas();
     const { modelo, uiProps, valido } = useModelo(metaPrecioArticulo, precio);
 
     const cambiar_ = useCallback(async () => {
@@ -49,7 +51,7 @@ export const CambiarPrecioArticulo = ({
                 </quimera-formulario>
                 <div className="botones maestro-botones">
                     <QBoton onClick={cambiar} deshabilitado={!valido}>
-                        Guardar
+                        {t("comun.guardar")}
                     </QBoton>
                 </div>
             </div>

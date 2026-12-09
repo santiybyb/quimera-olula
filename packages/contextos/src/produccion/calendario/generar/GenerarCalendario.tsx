@@ -8,6 +8,7 @@ import { fechaApi } from "../../comun/dominio.ts";
 import { GeneracionCalendario, ResultadoGeneracion } from "../diseño.ts";
 import { generacionVacia, motivoGeneracionNoValida } from "../dominio.ts";
 import { postGenerarCalendario } from "../infraestructura.ts";
+import { useTProduccion } from "../../i18n/index.ts";
 
 /**
  * Generar el calendario laboral: los días de lunes a viernes con el horario laboral y los
@@ -20,6 +21,7 @@ export const GenerarCalendario = ({
     onGenerado: (resultado: ResultadoGeneracion) => void;
     onCancelar: () => void;
 }) => {
+    const t = useTProduccion();
     const [g, setG] = useState<GeneracionCalendario>(() => generacionVacia(new Date()));
     const motivo = motivoGeneracionNoValida(g, fechaApi(new Date()));
 
@@ -32,23 +34,23 @@ export const GenerarCalendario = ({
     const [generar, cancelar] = useForm(generar_, onCancelar);
 
     return (
-        <QModal abierto={true} nombre="generarCalendario" titulo="Generar calendario" onCerrar={cancelar}>
+        <QModal abierto={true} nombre="generarCalendario" titulo={t("calendario.generarCalendario")} onCerrar={cancelar}>
             <div className="GenerarCalendario">
                 <quimera-formulario>
-                    <QDate label="Desde" nombre="desde" valor={g.desde} onChange={cambiar("desde")} />
-                    <QDate label="Hasta" nombre="hasta" valor={g.hasta} onChange={cambiar("hasta")} />
-                    <SelectorHorario label="Horario laboral (lunes a viernes)" nombre="horarioLaboralId"
+                    <QDate label={t("comun.desde")} nombre="desde" valor={g.desde} onChange={cambiar("desde")} />
+                    <QDate label={t("comun.hasta")} nombre="hasta" valor={g.hasta} onChange={cambiar("hasta")} />
+                    <SelectorHorario label={t("calendario.horarioLaboral")} nombre="horarioLaboralId"
                         valor={g.horarioLaboralId} onChange={(o) => cambiar("horarioLaboralId")(o?.valor ?? "")} />
-                    <SelectorHorario label="Horario del sábado" nombre="horarioSabadoId" opcional
+                    <SelectorHorario label={t("calendario.horarioSabado")} nombre="horarioSabadoId" opcional
                         valor={g.horarioSabadoId} onChange={(o) => cambiar("horarioSabadoId")(o?.valor ?? "")} />
-                    <SelectorHorario label="Horario del domingo" nombre="horarioDomingoId" opcional
+                    <SelectorHorario label={t("calendario.horarioDomingo")} nombre="horarioDomingoId" opcional
                         valor={g.horarioDomingoId} onChange={(o) => cambiar("horarioDomingoId")(o?.valor ?? "")} />
                 </quimera-formulario>
                 <p className="aviso-generar">
-                    {motivo ?? "Sin horario de sábado o de domingo, esos días quedan como no laborables. Los días que ya estaban generados se sustituyen."}
+                    {motivo ?? t("calendario.avisoGenerar")}
                 </p>
                 <div className="botones maestro-botones">
-                    <QBoton onClick={generar} deshabilitado={!!motivo}>Generar</QBoton>
+                    <QBoton onClick={generar} deshabilitado={!!motivo}>{t("calendario.generar")}</QBoton>
                 </div>
             </div>
         </QModal>

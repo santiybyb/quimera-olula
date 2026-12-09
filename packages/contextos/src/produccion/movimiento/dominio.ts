@@ -1,17 +1,18 @@
 import { EstadoEtiqueta } from "#/comun/diseño.ts";
 import { MovimientoProduccion } from "./diseño.ts";
+import { tProduccion } from "#/produccion/i18n/index.ts";
 
 /** Píldora del estado del movimiento: PTE (previsto) o HECHO. */
 export const etiquetaEstadoMovimiento = (estado: string | null | undefined): EstadoEtiqueta =>
     estado === "HECHO"
-        ? { texto: "Hecho", tono: "completado" }
+        ? { texto: tProduccion("movimiento.hecho"), tono: "completado" }
         : estado === "PTE"
-            ? { texto: "Pendiente", tono: "pendiente" }
+            ? { texto: tProduccion("movimiento.pendiente"), tono: "pendiente" }
             : { texto: estado || "—", tono: "borrador" };
 
 /** "Entrada" o "Consumo". */
 export const textoTipoMovimiento = (tipo: string): string =>
-    tipo === "entrada" ? "Entrada" : tipo === "consumo" ? "Consumo" : tipo;
+    tipo === "entrada" ? tProduccion("movimiento.entrada") : tipo === "consumo" ? tProduccion("movimiento.consumo") : tipo;
 
 /** Primero la entrada del producto y después los consumos, cada grupo en el orden en que llegan. */
 export const ordenarMovimientos = (movimientos: MovimientoProduccion[]): MovimientoProduccion[] => [
@@ -29,8 +30,11 @@ export const textoTareaMovimiento = (
     tareas: { id: string; tareaProcesoId: string; descripcion: string }[],
 ): string => {
     if (m.tareaId) return m.tareaId;
-    if (m.tipo === "entrada") return "Al terminar el proceso";
-    if (!m.tareaProcesoId) return "En la tarea final";
+    if (m.tipo === "entrada") return tProduccion("movimiento.alTerminarProceso");
+    if (!m.tareaProcesoId) return tProduccion("movimiento.enTareaFinal");
     const tarea = tareas.find((t) => t.tareaProcesoId === m.tareaProcesoId);
-    return tarea ? `En ${tarea.id}${tarea.descripcion ? ` (${tarea.descripcion})` : ""}` : "";
+    if (!tarea) return "";
+    return tarea.descripcion
+        ? tProduccion("movimiento.enTareaDesc", { tarea: tarea.id, descripcion: tarea.descripcion })
+        : tProduccion("movimiento.enTarea", { tarea: tarea.id });
 };

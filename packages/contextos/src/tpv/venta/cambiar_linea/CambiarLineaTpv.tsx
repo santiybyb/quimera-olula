@@ -9,6 +9,7 @@ import { LineaFactura, VentaTpv } from "../diseño.ts";
 import { metaLineaFactura } from "../dominio.ts";
 import { patchLinea } from "../infraestructura.ts";
 import "./CambiarLineaTpv.css";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 
 export const CambiarLineaTpv = ({
   publicar,
@@ -19,6 +20,7 @@ export const CambiarLineaTpv = ({
   venta: VentaTpv;
   publicar: EmitirEvento;
 }) => {
+  const t = useTTpv();
   const { intentar } = useContext(ContextoError);
 
   const { modelo, uiProps, valido } = useModelo(metaLineaFactura, linea);
@@ -44,19 +46,19 @@ export const CambiarLineaTpv = ({
     <QModal
       abierto={true}
       nombre="mostrar"
-      titulo="Cambiar línea"
+      titulo={t("venta.cambiarLinea")}
       onCerrar={cancelar}
     >
       <div className="CambiarLineaTpv">
         <quimera-formulario>
           <div id="titulo">
             <h3>{`${linea.descripcion}`}</h3>
-            {`Ref: ${linea.referencia}`}
+            {t("venta.ref", { referencia: linea.referencia })}
           </div>
 
-          <QInput label="Cantidad" {...uiProps("cantidad")} />
+          <QInput label={t("comun.cantidad")} {...uiProps("cantidad")} />
 
-          <QInput label="Precio" {...uiProps("pvp_unitario")} />
+          <QInput label={t("comun.precio")} {...uiProps("pvp_unitario")} />
 
           <div className="mostrar-mas-fila">
             <button
@@ -64,25 +66,25 @@ export const CambiarLineaTpv = ({
               className="mostrar-mas-btn"
               onClick={() => setMostrarMas((v) => !v)}
             >
-              {mostrarMas ? "▲ Menos opciones" : "▼ Más opciones"}
+              {mostrarMas ? t("comun.menosOpciones") : t("comun.masOpciones")}
             </button>
           </div>
 
           {mostrarMas && (
             <>
-              <div className="seccion-separador">Descuento</div>
-              <QInput label="% Descuento" {...uiProps("dto_porcentual")} />
-              <QInput label="Dto. Lineal" {...uiProps("dto_lineal")} />
+              <div className="seccion-separador">{t("comun.descuento")}</div>
+              <QInput label={t("comun.porcDescuento")} {...uiProps("dto_porcentual")} />
+              <QInput label={t("comun.dtoLineal")} {...uiProps("dto_lineal")} />
 
-              <div className="seccion-separador">Impuestos</div>
-              <QCheckbox label="IVA incluido" {...uiProps("iva_incluido")} />
+              <div className="seccion-separador">{t("comun.impuestos")}</div>
+              <QCheckbox label={t("comun.ivaIncluido")} {...uiProps("iva_incluido")} />
             </>
           )}
         </quimera-formulario>
 
         <div className="botones maestro-botones ">
           <QBoton onClick={cambiar} deshabilitado={!valido}>
-            Cambiar
+            {t("comun.cambiar")}
           </QBoton>
         </div>
       </div>

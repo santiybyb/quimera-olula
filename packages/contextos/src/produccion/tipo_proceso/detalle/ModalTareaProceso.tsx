@@ -8,6 +8,7 @@ import { useCallback } from "react";
 import { SelectorTipoTarea } from "../../tipo_tarea/SelectorTipoTarea.tsx";
 import { FormTareaProceso } from "../diseño.ts";
 import { LONGITUD_DESCRIPCION_TIPO_PROCESO, metaFormTareaProceso } from "../dominio.ts";
+import { useTProduccion } from "../../i18n/index.ts";
 
 /**
  * Alta o cambio de una tarea del tipo de proceso. En un tipo secuencial las marcas de inicial y
@@ -27,6 +28,7 @@ export const ModalTareaProceso = ({
     guardar: (tarea: FormTareaProceso) => Promise<void>;
     cerrar: () => void;
 }) => {
+    const t = useTProduccion();
     const { modelo, uiProps, valido } = useModelo(metaFormTareaProceso, inicial);
 
     const guardar_ = useCallback(() => guardar(modelo), [guardar, modelo]);
@@ -37,22 +39,22 @@ export const ModalTareaProceso = ({
             <div className="ModalTareaProceso">
                 <quimera-formulario>
                     <SelectorTipoTarea {...uiProps("tipoTareaId")} />
-                    <QInput label="Descripción (vacía: la del tipo de tarea)" {...uiProps("descripcion")}
+                    <QInput label={t("tipo_proceso.descripcionVaciaTipo")} {...uiProps("descripcion")}
                         maxLength={LONGITUD_DESCRIPCION_TIPO_PROCESO} />
-                    <QInput label="Orden (vacío: la última)" {...uiProps("orden")} />
-                    <QCheckbox label="Inicial" {...uiProps("inicial")} deshabilitado={secuencial} />
-                    <QCheckbox label="Final" {...uiProps("final")} deshabilitado={secuencial} />
-                    <QCheckbox label="Termina en un paso" {...uiProps("terminaEnUnPaso")} />
-                    <QCheckbox label="Verificar consumos" {...uiProps("verificarConsumos")} />
-                    <QCheckbox label="Opcional" {...uiProps("opcional")} />
+                    <QInput label={t("tipo_proceso.ordenVacio")} {...uiProps("orden")} />
+                    <QCheckbox label={t("tipo_proceso.marcaInicial")} {...uiProps("inicial")} deshabilitado={secuencial} />
+                    <QCheckbox label={t("tipo_proceso.marcaFinal")} {...uiProps("final")} deshabilitado={secuencial} />
+                    <QCheckbox label={t("tipo_proceso.terminaEnUnPaso")} {...uiProps("terminaEnUnPaso")} />
+                    <QCheckbox label={t("tipo_proceso.verificarConsumos")} {...uiProps("verificarConsumos")} />
+                    <QCheckbox label={t("tipo_proceso.marcaOpcional")} {...uiProps("opcional")} />
                 </quimera-formulario>
                 {secuencial && (
                     <p className="nota-secuencial">
-                        Tipo secuencial: la primera tarea por orden es la inicial y la última la final.
+                        {t("tipo_proceso.notaSecuencialTareas")}
                     </p>
                 )}
                 <div className="botones maestro-botones">
-                    <QBoton onClick={aceptar} deshabilitado={!valido}>Guardar</QBoton>
+                    <QBoton onClick={aceptar} deshabilitado={!valido}>{t("comun.guardar")}</QBoton>
                 </div>
             </div>
         </QModal>

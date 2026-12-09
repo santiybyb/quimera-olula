@@ -16,6 +16,7 @@ import { formatearMoneda } from "@olula/lib/dominio.js";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { VentaTpv } from "../diseño.ts";
 import "./PagarQrVentaTpv.css";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 
 /** Cada cuánto se pregunta al servidor si el cliente ya ha pagado. */
 export const INTERVALO_CONSULTA_MS = 2000;
@@ -33,6 +34,7 @@ export const PagarQrVentaTpv = ({
     publicar: EmitirEvento;
     venta: VentaTpv;
 }) => {
+    const t = useTTpv();
     const { intentar } = useContext(ContextoError);
     const [cobro, setCobro] = useState<CobroQr | null>(null);
     const [esperandoConfirmacion, setEsperandoConfirmacion] = useState(false);
@@ -100,9 +102,9 @@ export const PagarQrVentaTpv = ({
     };
 
     return (
-        <QModal abierto={true} nombre="pagar_con_qr" titulo="Pago con QR" onCerrar={cancelar}>
+        <QModal abierto={true} nombre="pagar_con_qr" titulo={t("venta.pagoConQr")} onCerrar={cancelar}>
             <div className="PagarQrVentaTpv">
-                {!cobro && <p>Generando el QR de pago…</p>}
+                {!cobro && <p>{t("venta.generandoQr")}</p>}
 
                 {cobro?.estado === "pendiente" && cobro.url && (
                     <>
@@ -110,15 +112,15 @@ export const PagarQrVentaTpv = ({
                         <CodigoQr url={cobro.url} />
                         <p>
                             {esperandoConfirmacion
-                                ? "El cliente ya ha pagado. Esperando la confirmación de Stripe…"
-                                : "El cliente escanea el código con el móvil y paga. Esperando el pago…"}
+                                ? t("venta.clienteHaPagado")
+                                : t("venta.clienteEscanea")}
                         </p>
                         {cobro.modo === "test" && (
-                            <QAviso variante="info">Modo test: no se cobra de verdad.</QAviso>
+                            <QAviso variante="info">{t("venta.modoTest")}</QAviso>
                         )}
                         <div className="botones maestro-botones">
                             <QBoton onClick={cancelar} variante="borde" deshabilitado={esperandoConfirmacion}>
-                                Cancelar
+                                {t("comun.cancelar")}
                             </QBoton>
                         </div>
                     </>
@@ -128,17 +130,17 @@ export const PagarQrVentaTpv = ({
                     <>
                         <QAviso variante="advertencia">{textoIncidencia(cobro.incidencia)}</QAviso>
                         <div className="botones maestro-botones">
-                            <QBoton onClick={cerrar}>Cerrar</QBoton>
+                            <QBoton onClick={cerrar}>{t("comun.cerrar")}</QBoton>
                         </div>
                     </>
                 )}
 
                 {cobro && ["cancelado", "caducado"].includes(cobro.estado) && (
                     <>
-                        <p>El QR ha caducado y ya no admite pagos.</p>
+                        <p>{t("venta.qrCaducado")}</p>
                         <div className="botones maestro-botones">
-                            <QBoton onClick={generar}>Generar otro QR</QBoton>
-                            <QBoton onClick={cerrar} variante="borde">Cerrar</QBoton>
+                            <QBoton onClick={generar}>{t("venta.generarOtroQr")}</QBoton>
+                            <QBoton onClick={cerrar} variante="borde">{t("comun.cerrar")}</QBoton>
                         </div>
                     </>
                 )}

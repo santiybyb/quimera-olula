@@ -4,6 +4,7 @@ import { useForm } from "@olula/lib/useForm.js";
 import { useCallback } from "react";
 import { ExcepcionLimite } from "../suscripcion/diseño.js";
 import { deleteExcepcionLimite } from "../suscripcion/infraestructura.js";
+import { useTSaas } from "../../i18n/index.ts";
 
 export const QuitarExcepcionLimite = ({
     publicar,
@@ -14,6 +15,7 @@ export const QuitarExcepcionLimite = ({
     idTenant: string;
     excepcion: ExcepcionLimite;
 }) => {
+    const t = useTSaas();
     const quitar_ = useCallback(
         async () => {
             await deleteExcepcionLimite(idTenant, excepcion.limiteId);
@@ -29,9 +31,9 @@ export const QuitarExcepcionLimite = ({
         <QModalConfirmacion
             nombre="quitarExcepcionLimite"
             abierto={true}
-            titulo="Quitar excepción"
-            mensaje={`¿Quitar la excepción del límite "${excepcion.limiteId}"?\nVolverá a valer lo que diga el plan.`}
-            labelAceptar="Quitar"
+            titulo={t("suscripcion.quitarExcepcion")}
+            mensaje={t("suscripcion.quitarExcepcionMensaje", { limite: excepcion.limiteId })}
+            labelAceptar={t("suscripcion.quitar")}
             destructivo
             onCerrar={cancelar}
             onAceptar={quitar}

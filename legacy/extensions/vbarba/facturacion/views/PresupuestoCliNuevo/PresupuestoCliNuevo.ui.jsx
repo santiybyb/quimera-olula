@@ -1,9 +1,10 @@
 import { Grid, Icon, QSection } from "@quimera/comps";
 import { CircularProgress } from "@quimera/thirdparty";
+import { DirCliente } from "@quimera-extension/base-ventas";
 import Quimera, { getSchemas, PropValidation, useStateValue, util } from "quimera";
 import { useEffect } from "react";
 
-import { Cliente } from "../../comps";
+import { Cliente, useDirClientePorDefecto } from "../../comps";
 
 function PresupuestoCliNuevo({ callbackGuardado, useStyles, ...props }) {
   const [{ presupuesto, savingPresupuesto }, dispatch] = useStateValue();
@@ -25,6 +26,8 @@ function PresupuestoCliNuevo({ callbackGuardado, useStyles, ...props }) {
 
   console.log("mimensaje_presupuesto", savingPresupuesto);
 
+  useDirClientePorDefecto(presupuesto.buffer.codCliente, "onPresupuestoBufferChanged");
+
   return (
     <Quimera.Template id="PresupuestoCliNuevo">
       <QSection
@@ -39,6 +42,15 @@ function PresupuestoCliNuevo({ callbackGuardado, useStyles, ...props }) {
                 fullWidth
                 async
                 autoFocus
+              />
+            </Grid>
+            <Grid size={12}>
+              <DirCliente
+                id="presupuesto.buffer/codDir"
+                codCliente={presupuesto.buffer.codCliente}
+                soloDirEnvio={true}
+                label="Dirección"
+                fullWidth
               />
             </Grid>
           </Grid>

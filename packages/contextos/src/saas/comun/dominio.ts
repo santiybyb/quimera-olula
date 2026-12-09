@@ -1,9 +1,10 @@
 import { formatearMoneda } from "@olula/lib/dominio.ts";
+import { tSaas } from "../i18n/index.ts";
 
 /** Identificadores del catálogo (planes, límites, extras): minúsculas, números y "_". */
 export const idCatalogoValido = (id: string): boolean => /^[a-z][a-z0-9_]{1,39}$/.test(id);
 
-export const MENSAJE_ID_CATALOGO = "Minúsculas, números y _; empieza por letra (2-40 caracteres)";
+export const mensajeIdCatalogo = (): string => tSaas("comun.idCatalogo");
 
 /** La API usa importes como texto con punto decimal; el usuario puede teclear coma. */
 export const normalizarImporte = (texto: string): string => texto.trim().replace(",", ".");

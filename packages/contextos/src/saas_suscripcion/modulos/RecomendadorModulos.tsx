@@ -6,6 +6,7 @@ import { FichaModuloEmpresa, Periodicidad, RespuestaRecomendador } from "../dise
 import { fichasRecomendadas } from "../dominio.ts";
 import { postRecomendar } from "../infraestructura.ts";
 import { TarjetaModulo } from "./TarjetaModulo.tsx";
+import { useTSuscripcion } from "#/saas_suscripcion/i18n/index.ts";
 
 /**
  * «Cuéntanos qué necesitas»: el servidor recomienda módulos del catálogo (con IA si la hay,
@@ -18,6 +19,7 @@ export const RecomendadorModulos = ({
     periodicidad: Periodicidad;
     onAbrir: (moduloId: string) => void;
 }) => {
+    const t = useTSuscripcion();
     const [necesidad, setNecesidad] = useState("");
     const [buscando, setBuscando] = useState(false);
     const [respuesta, setRespuesta] = useState<RespuestaRecomendador | null>(null);
@@ -32,7 +34,7 @@ export const RecomendadorModulos = ({
             setRespuesta(await postRecomendar(necesidad));
         } catch (err) {
             const x = err as { descripcion?: string; message?: string };
-            setError(x.descripcion || x.message || "No hemos podido buscar recomendaciones.");
+            setError(x.descripcion || x.message || t("modulos.errorRecomendaciones"));
         } finally {
             setBuscando(false);
         }
@@ -42,13 +44,13 @@ export const RecomendadorModulos = ({
 
     return (
         <section className="recomendador-modulos" aria-labelledby="recomendador-titulo">
-            <h3 id="recomendador-titulo"><QIcono nombre="asistente" tamaño="md" /> ¿Qué necesitas?</h3>
+            <h3 id="recomendador-titulo"><QIcono nombre="asistente" tamaño="md" /> {t("modulos.queNecesitas")}</h3>
             <form onSubmit={recomendar} className="recomendador-formulario">
-                <QInput label="Cuéntanos qué quieres hacer y te decimos qué módulos te ayudan" nombre="necesidad"
-                    placeholder="Ej.: quiero vender por internet y que el stock se actualice solo"
+                <QInput label={t("modulos.cuentanos")} nombre="necesidad"
+                    placeholder={t("modulos.ejemploNecesidad")}
                     valor={necesidad} onChange={setNecesidad} />
                 <QBoton tipo="submit" deshabilitado={!necesidad.trim() || buscando}>
-                    {buscando ? "Buscando…" : "Recomendar"}
+                    {buscando ? t("modulos.buscando") : t("modulos.recomendar")}
                 </QBoton>
             </form>
 
@@ -57,11 +59,11 @@ export const RecomendadorModulos = ({
             {respuesta && !buscando && (
                 <div aria-live="polite">
                     {recomendadas.length === 0 ? (
-                        <p className="recomendador-vacio">No hemos encontrado módulos para eso. Prueba a contarlo de otra forma o explora el catálogo.</p>
+                        <p className="recomendador-vacio">{t("modulos.sinRecomendaciones")}</p>
                     ) : (
                         <>
                             <p className="recomendador-origen">
-                                {respuesta.origen === "ia" ? "Recomendado por el asistente" : "Módulos que coinciden con lo que buscas"}
+                                {respuesta.origen === "ia" ? t("modulos.recomendadoPorAsistente") : t("modulos.coincidenConBusqueda")}
                             </p>
                             <div className="rejilla-modulos">
                                 {recomendadas.map(({ ficha, motivo }) => (

@@ -59,10 +59,10 @@ export const CrearAgente = ({
 
                 <div className="botones maestro-botones">
                     <QBoton onClick={crear} deshabilitado={!valido}>
-                        Crear
+                        {t("comun.crear")}
                     </QBoton>
                     <QBoton tipo="reset" variante="texto" onClick={cancelar}>
-                        Cancelar
+                        {t("comun.cancelar")}
                     </QBoton>
                 </div>
             </div>

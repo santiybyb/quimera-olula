@@ -1,3 +1,4 @@
+import { puede } from "@olula/lib/dominio.ts";
 import { Cliente as ClienteSelector } from "#/ventas/comun/componentes/cliente.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QModal } from "@olula/componentes/moleculas/qmodal.tsx";
@@ -75,15 +76,19 @@ export const TabClientesAcciones = ({
 
   return (
     <div className="TabClientesAcciones maestro-botones">
-      <QBoton onClick={() => emitir("VINCULAR_SOLICITADO")}>
-        {t("contacto.asociarCliente")}
-      </QBoton>
-      <QBoton
-        onClick={() => emitir("DESVINCULAR_SOLICITADO")}
-        deshabilitado={!seleccionada}
-      >
-        {t("contacto.desvincularCliente")}
-      </QBoton>
+      {puede("crm.cliente.cambiar") && (
+        <QBoton onClick={() => emitir("VINCULAR_SOLICITADO")}>
+          {t("contacto.asociarCliente")}
+        </QBoton>
+      )}
+      {puede("crm.cliente.cambiar") && (
+        <QBoton
+          onClick={() => emitir("DESVINCULAR_SOLICITADO")}
+          deshabilitado={!seleccionada}
+        >
+          {t("contacto.desvincularCliente")}
+        </QBoton>
+      )}
 
       <QModal
         nombre="asociarCliente"

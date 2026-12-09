@@ -85,7 +85,7 @@ export const EditarLinea = ({
 
         <div className="botones maestro-botones ">
           <QBoton onClick={cambiar} deshabilitado={!valido}>
-            Guardar
+            {t("comun.guardar")}
           </QBoton>
         </div>
       </div>

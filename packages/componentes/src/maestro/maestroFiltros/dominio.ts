@@ -120,7 +120,7 @@ export const chipsFiltro = (
   });
 };
 
-const ANCHOS = new Set(["intervalo_fechas", "mes_año", "multiseleccion"]);
+const ANCHOS = new Set(["intervalo_fechas", "intervalo_numeros", "mes_año", "multiseleccion"]);
 
 /** Campo que ocupa las dos columnas del panel (fechas y casillas). */
 export const campoAncho = (campo: MetaCampoFiltro) => ANCHOS.has(campo.tipo as string);

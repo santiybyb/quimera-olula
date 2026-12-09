@@ -3,6 +3,7 @@ import { Criteria } from "@olula/lib/diseño.ts";
 import { AccionesCicloVida, getAccionesCicloVida } from "../comun/ciclo_vida.ts";
 import { AccionTarea, EstadoTarea, GetTarea, GetTareas, PostAccionTarea, TareaProduccion } from "./diseño.ts";
 import { AGREGADO_TAREA, criteriaTareasApi } from "./dominio.ts";
+import { tProduccion } from "#/produccion/i18n/index.ts";
 
 const baseUrl = `/produccion/tarea`;
 
@@ -84,10 +85,10 @@ export const cuerpoAccionTarea = (accion: AccionTarea, trabajadorId?: string): {
 const url = (id: string) => `${baseUrl}/${encodeURIComponent(id)}`;
 
 const mensajes: Record<AccionTarea, string> = {
-    iniciar: "Error al iniciar la tarea",
-    pausar: "Error al pausar la tarea",
-    terminar: "Error al terminar la tarea",
-    deshacer: "Error al deshacer la tarea",
+    get iniciar() { return tProduccion("tarea.errIniciar"); },
+    get pausar() { return tProduccion("tarea.errPausar"); },
+    get terminar() { return tProduccion("tarea.errTerminar"); },
+    get deshacer() { return tProduccion("tarea.errDeshacer"); },
 };
 
 export const getTarea: GetTarea = async (id) => RestAPI.getItem<TareaProduccion, TareaApi>(url(id), tareaDesdeApi);

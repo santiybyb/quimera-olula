@@ -1172,6 +1172,11 @@ const detailBufferApi = ({
     ],
     [`on${model}BufferChangedSucceded_`]: [
       {
+        // Respuesta atrasada: si el campo que la provocó ya tiene otro valor en pantalla (el usuario lo ha vuelto a
+        // cambiar y hay otra petición en camino), no se aplica; si no, pisaría lo escrito (cantidad que «concatena»
+        // o importe de otra cantidad). La carga inicial (sin field) se aplica siempre.
+        condition: ({ field, value }, state) =>
+          field === undefined || state[name].buffer[field] === value,
         type: "setStateKey",
         plug: ({ response }, state) => ({
           path: `${name}.buffer`,

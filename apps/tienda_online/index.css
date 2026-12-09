@@ -1,0 +1,10 @@
+@import "@olula/ctx/tienda_online/comun/tema/capas.css";
+@import "@olula/componentes/tema/tema.css" layer(erp);
+@import "@olula/ctx/tienda_online/comun/tema/tokens.css";
+
+:root {
+}
+
+#root {
+    scroll-behavior: smooth;
+}

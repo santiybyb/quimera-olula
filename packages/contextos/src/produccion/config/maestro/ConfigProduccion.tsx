@@ -3,15 +3,16 @@ import { useConfig } from "#/comun/componentes/pantalla_config/useConfig.ts";
 import { QCheckbox } from "@olula/componentes/atomos/qcheckbox.tsx";
 import { ConfigProduccion as Config } from "../diseño.ts";
 import { getConfigProduccion, patchConfigProduccion } from "../infraestructura.ts";
+import { tProduccion, useTProduccion } from "../../i18n/index.ts";
 
 const opciones: { campo: keyof Config; nombre: string; label: string }[][] = [
     [
-        { campo: "pedidoCompleto", nombre: "pedido_completo", label: "Fabricar el pedido completo (el asistente de órdenes propone todo lo pendiente del pedido, no solo lo que falta)" },
+        { campo: "pedidoCompleto", nombre: "pedido_completo", get label() { return tProduccion("config.pedidoCompleto"); } },
     ],
     [
-        { campo: "usarTramos", nombre: "usar_tramos", label: "Declarar la producción por tramos (cantidad y lotes consumidos)" },
-        { campo: "mostrarFormulario", nombre: "mostrar_formulario", label: "Mostrar el formulario de la tarea" },
-        { campo: "controlTiempo", nombre: "control_tiempo", label: "Controlar el tiempo de los trabajadores en las tareas" },
+        { campo: "usarTramos", nombre: "usar_tramos", get label() { return tProduccion("config.usarTramos"); } },
+        { campo: "mostrarFormulario", nombre: "mostrar_formulario", get label() { return tProduccion("config.mostrarFormulario"); } },
+        { campo: "controlTiempo", nombre: "control_tiempo", get label() { return tProduccion("config.controlTiempo"); } },
     ],
 ];
 
@@ -20,6 +21,7 @@ const opciones: { campo: keyof Config; nombre: string; label: string }[][] = [
  * las demás pantallas de configuración (los checkboxes llegan como "true"/"false").
  */
 export const ConfigProduccion = () => {
+    const t = useTProduccion();
     const { config, cambiar, cambiada, guardando, guardar } = useConfig(getConfigProduccion, patchConfigProduccion);
 
     if (!config) return null;
@@ -41,14 +43,14 @@ export const ConfigProduccion = () => {
 
     return (
         <PantallaConfig
-            titulo="Configuración de producción"
-            descripcion="Opciones generales de la producción y del Terminal de planta."
+            titulo={t("config.titulo")}
+            descripcion={t("config.descripcion")}
             onGuardar={guardar}
             cambiada={cambiada}
             guardando={guardando}
         >
-            {grupo("Órdenes de producción", opciones[0])}
-            {grupo("Terminal de planta", opciones[1])}
+            {grupo(t("config.ordenes"), opciones[0])}
+            {grupo(t("config.terminal"), opciones[1])}
         </PantallaConfig>
     );
 };

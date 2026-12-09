@@ -3,7 +3,7 @@ import {
     CamposArticuloLinea,
 } from "#/compras/comun/componentes/articulo_linea/ArticuloLinea.tsx";
 import { useAplicarImpuestoDefecto } from "#/almacen/config/useImpuestoDefecto.ts";
-import { reinicioAlCambiarArticulo } from "#/compras/comun/dominio.ts";
+import { conDecimalesCoste, reinicioAlCambiarArticulo } from "#/compras/comun/dominio.ts";
 import { GrupoIvaProducto } from "#/ventas/comun/componentes/grupo_iva_producto.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
@@ -40,13 +40,16 @@ export const CrearLineaAlbaran = ({
             ) {
                 return;
             }
-            return await queryNuevaLineaAlbaran(albaran.id, linea);
+            const resultado = await queryNuevaLineaAlbaran(albaran.id, linea);
+            // Un artículo por lotes se crea con cantidad 0: la ponen sus lotes.
+            return linea.porLotes ? { ...resultado, cantidad: 0 } : resultado;
         },
         [albaran.id]
     );
 
+    const meta = useMemo(() => conDecimalesCoste(metaNuevaLineaAlbaran, "pvpUnitario"), []);
     const { modelo, uiProps, valido, set } = useModelo(
-        metaNuevaLineaAlbaran,
+        meta,
         inicial,
         onModeloListo
     );
@@ -58,15 +61,19 @@ export const CrearLineaAlbaran = ({
                 ...modelo,
                 ...cambios,
                 ...reinicioAlCambiarArticulo(cambios),
+                ...(cambios.porLotes ? { cantidad: 0 } : {}),
             });
         },
         [modelo, set]
     );
 
+    const porLotes = !!modelo.porLotes;
+
     const crear_ = useCallback(async () => {
-        const idLinea = await postLineaAlbaran(albaran.id, modelo);
-        publicar("linea_creada", idLinea);
-    }, [modelo, albaran.id, publicar]);
+        const idLinea = await postLineaAlbaran(albaran.id, porLotes ? { ...modelo, cantidad: 0 } : modelo);
+        // Por lotes: se pasa a editar la línea para añadir sus lotes y cantidades.
+        publicar(porLotes ? "linea_por_lotes_creada" : "linea_creada", idLinea);
+    }, [modelo, porLotes, albaran.id, publicar]);
 
     const cancelar_ = useCallback(
         () => publicar("alta_de_linea_cancelada"),
@@ -95,7 +102,11 @@ export const CrearLineaAlbaran = ({
                         onChange={onArticuloCambiado}
                         autoFocus
                     />
-                    <QInput label={t("comun.lineas.cantidad")} {...uiProps("cantidad")} />
+                    {porLotes ? (
+                        <p className="aviso-por-lotes">{t("albaran.lotes.avisoPorLotes")}</p>
+                    ) : (
+                        <QInput label={t("comun.lineas.cantidad")} {...uiProps("cantidad")} />
+                    )}
                     <QInput label={t("comun.lineas.costeUnitario")} {...uiProps("pvpUnitario")} />
                     <QInput label={t("comun.campos.total")} {...uiProps("pvpTotal")} soloLectura />
 
@@ -129,7 +140,7 @@ export const CrearLineaAlbaran = ({
                 </quimera-formulario>
                 <div className="botones maestro-botones">
                     <QBoton onClick={crear} deshabilitado={!valido}>
-                        {t("comun.botones.crear")}
+                        {porLotes ? t("albaran.lotes.anadirCantidades") : t("comun.botones.crear")}
                     </QBoton>
                 </div>
             </div>

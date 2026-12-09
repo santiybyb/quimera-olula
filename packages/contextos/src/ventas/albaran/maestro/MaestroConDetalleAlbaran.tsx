@@ -1,3 +1,7 @@
+import {
+  BotonEnviarEmailSeleccionados,
+  EnvioEmailMaestro,
+} from "#/comun/correo/documentos/maestro/EnvioEmailMaestro.tsx";
 import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEstado.tsx";
 import { TarjetaDocumentoVenta } from "#/ventas/comun/componentes/TarjetaDocumentoVenta.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
@@ -14,7 +18,7 @@ import { ClausulaFiltro } from "@olula/lib/diseño.ts";
 import { criteriaDefecto } from "@olula/lib/dominio.js";
 import { listaActivaEntidadesInicial } from "@olula/lib/ListaActivaEntidades.js";
 import { getUrlParams, useUrlParams } from "@olula/lib/url-params.js";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   filtroAgente,
   filtroAlmacen,
@@ -24,6 +28,7 @@ import {
 } from "../../comun/filtros.tsx";
 import { CrearAlbaran } from "../crear/CrearAlbaran.tsx";
 import { DetalleAlbaran } from "../detalle/DetalleAlbaran.tsx";
+import { documentoCorreoAlbaran } from "../enviar_email/correo.ts";
 import { Albaran } from "../diseño.ts";
 import {
   etiquetaEstadoAlbaran,
@@ -70,7 +75,13 @@ export const MaestroConDetalleAlbaran = () => {
   const { ctx, emitir } = useMaquina(getMaquina, {
     estado: "INICIAL",
     albaranes: listaActivaEntidadesInicial<Albaran>(id, criteriaInicial),
+    seleccionados: [],
+    envio: null,
   });
+
+  // Como en los recibos: el modo multiselección es estado de la vista y los
+  // ids marcados viven en la máquina.
+  const [multiseleccion, setMultiseleccion] = useState(false);
 
   useUrlParams(ctx.albaranes.activo, ctx.albaranes.criteria);
 
@@ -141,11 +152,22 @@ export const MaestroConDetalleAlbaran = () => {
                   <QBoton onClick={() => emitir("crear_albaran_solicitado")}>
                     {t("albaran.maestro.nuevo")}
                   </QBoton>
+                  {multiseleccion && (
+                    <BotonEnviarEmailSeleccionados
+                      seleccionados={ctx.seleccionados}
+                      documentos={ctx.albaranes.lista}
+                      publicar={emitir}
+                    />
+                  )}
                 </div>
               )}
               entidades={ctx.albaranes.lista}
               totalEntidades={ctx.albaranes.total}
               seleccionada={ctx.albaranes.activo}
+              seleccionadas={ctx.seleccionados}
+              onMultiSeleccion={(ids) => emitir("seleccionados_cambiados", ids)}
+              modoMultiseleccion={multiseleccion}
+              onModoMultiseleccionChanged={setMultiseleccion}
               onSeleccion={(payload) => emitir("albaran_seleccionado", payload)}
               onCriteriaChanged={(payload) =>
                 emitir("criteria_cambiado", payload)
@@ -169,6 +191,13 @@ export const MaestroConDetalleAlbaran = () => {
       >
         {ctx.estado === "CREANDO_ALBARAN" && <CrearAlbaran publicar={emitir} />}
       </QModal>
+
+      <EnvioEmailMaestro
+        documento={documentoCorreoAlbaran}
+        estado={ctx.estado}
+        envio={ctx.envio}
+        publicar={emitir}
+      />
     </div>
   );
 };

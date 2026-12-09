@@ -5,6 +5,7 @@ import { useForm } from "@olula/lib/useForm.js";
 import { useCallback } from "react";
 import { RegistroJornada } from "../diseño.ts";
 import { patchAprobarJornada } from "../infraestructura.ts";
+import { useTRrhh } from "#/rrhh_comun/i18n/index.ts";
 
 export const AprobarJornada = ({
     publicar,
@@ -13,6 +14,7 @@ export const AprobarJornada = ({
     publicar: EmitirEvento;
     jornada: RegistroJornada;
 }) => {
+    const t = useTRrhh();
     const aprobar_ = useCallback(async () => {
         await patchAprobarJornada([jornada.id]);
         publicar("jornada_aprobada");
@@ -26,8 +28,8 @@ export const AprobarJornada = ({
         <QModalConfirmacion
             nombre="aprobarJornada"
             abierto={true}
-            titulo="Aprobar jornada"
-            mensaje={`¿Seguro que desea aprobar la jornada del ${formatearFechaDate(jornada.fecha)}?`}
+            titulo={t("jornada.aprobarJornada")}
+            mensaje={t("jornada.seguroAprobar", { fecha: formatearFechaDate(jornada.fecha) })}
             onCerrar={cancelar}
             onAceptar={aprobar}
         />

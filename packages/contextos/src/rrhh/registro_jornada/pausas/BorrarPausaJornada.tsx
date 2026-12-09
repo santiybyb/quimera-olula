@@ -5,6 +5,7 @@ import { useForm } from "@olula/lib/useForm.js";
 import { useCallback, useContext } from "react";
 import { PausaJornada, RegistroJornada } from "../diseño.ts";
 import { patchJornada } from "../infraestructura.ts";
+import { useTRrhh } from "#/rrhh_comun/i18n/index.ts";
 
 export const BorrarPausaJornada = ({
     publicar,
@@ -17,6 +18,7 @@ export const BorrarPausaJornada = ({
 }) => {
     const { intentar } = useContext(ContextoError);
 
+    const t = useTRrhh();
     const borrar_ = useCallback(async () => {
         const pausasSinBorrada = jornada.pausas.filter((p) => p.id !== pausa.id);
         await intentar(() =>
@@ -38,8 +40,8 @@ export const BorrarPausaJornada = ({
         <QModalConfirmacion
             nombre="borrarPausaJornada"
             abierto={true}
-            titulo="Borrar pausa"
-            mensaje={`¿Seguro que desea borrar la pausa de ${pausa.horaInicio} — ${pausa.causa}?`}
+            titulo={t("jornada.borrarPausa")}
+            mensaje={t("jornada.seguroBorrarPausa", { hora: pausa.horaInicio, causa: pausa.causa })}
             onCerrar={cancelar}
             onAceptar={borrar}
         />

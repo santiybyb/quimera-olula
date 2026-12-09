@@ -4,6 +4,7 @@ import { ReactNode } from "react";
 import { FichaModuloEmpresa, Periodicidad } from "../diseño.ts";
 import { etiquetaEstadoModulo, textoPrecioFicha } from "../dominio.ts";
 import "./TarjetasModulos.css";
+import { useTSuscripcion } from "#/saas_suscripcion/i18n/index.ts";
 
 /**
  * Tarjeta de un módulo para la empresa: icono, nombre, descripción corta, situación y precio.
@@ -21,11 +22,12 @@ export const TarjetaModulo = ({
     pie?: ReactNode;
     compacta?: boolean;
 }) => {
+    const t = useTSuscripcion();
     const { modulo, estado } = ficha;
     return (
         <article className={`tarjeta-modulo estado-${estado}${compacta ? " compacta" : ""}`}>
             <button type="button" className="tarjeta-modulo-cuerpo" onClick={onAbrir}
-                aria-label={`${modulo.nombre}: ${etiquetaEstadoModulo[estado]}. Ver ficha`}>
+                aria-label={t("modulos.verFicha", { nombre: modulo.nombre, estado: etiquetaEstadoModulo[estado] })}>
                 <span className="tarjeta-modulo-icono"><QIcono nombre={iconoModulo(modulo)} tamaño="lg" /></span>
                 <span className="tarjeta-modulo-nombre">{modulo.nombre}</span>
                 {!compacta && modulo.descripcion && <span className="tarjeta-modulo-descripcion">{modulo.descripcion}</span>}

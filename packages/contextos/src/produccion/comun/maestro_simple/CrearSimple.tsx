@@ -6,6 +6,7 @@ import { useFocus } from "@olula/lib/useFocus.ts";
 import { useForm } from "@olula/lib/useForm.js";
 import { HookModelo, useModelo } from "@olula/lib/useModelo.ts";
 import { ReactNode, useCallback } from "react";
+import { useTProduccion } from "#/produccion/i18n/index.ts";
 
 /** Modal de alta de un maestro sencillo de producción; publica `entidad_creada` (id) o `alta_cancelada`. */
 export const CrearSimple = <T extends Modelo>({
@@ -30,6 +31,7 @@ export const CrearSimple = <T extends Modelo>({
     /** Campos del formulario; `focus` va en el primero. */
     campos: (modelo: HookModelo<T>, focus: ReturnType<typeof useFocus>) => ReactNode;
 }) => {
+    const t = useTProduccion();
     const modelo = useModelo(meta, vacio);
 
     const crear_ = useCallback(async () => {
@@ -50,7 +52,7 @@ export const CrearSimple = <T extends Modelo>({
 
                 <div className="botones maestro-botones">
                     <QBoton onClick={aceptar} deshabilitado={!modelo.valido}>
-                        Crear
+                        {t("comun.crear")}
                     </QBoton>
                 </div>
             </div>

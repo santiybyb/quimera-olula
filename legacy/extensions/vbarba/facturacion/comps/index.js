@@ -6,3 +6,6 @@ export { default as ProveedorArticulo } from "./ProveedorArticulo";
 export { default as QArticuloVbarba } from "./QArticuloVbarba";
 export { default as QArticuloVbarbaMarcado } from "./QArticuloVbarbaMarcado";
 export { useArticuloFocus } from "./useArticuloFocus";
+export { useDirClientePorDefecto } from "./useDirClientePorDefecto";
+export { respuestasGuardarLineaBunch, useGuardandoLinea } from "./guardarLinea";
+export { documentoBorradoBunch } from "./documentoBorrado";

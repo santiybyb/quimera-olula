@@ -13,13 +13,14 @@ import { AsientosEjercicio } from "#/contabilidad/ejercicio/asientos/AsientosEje
 import { PropsDetalleEjercicio } from "#/contabilidad/ejercicio/detalle/DetalleEjercicio.tsx";
 import { contextoDetalleEjercicioInicial } from "#/contabilidad/ejercicio/detalle/detalle.ts";
 import { getMaquina } from "#/contabilidad/ejercicio/detalle/maquina.ts";
-import { etiquetaEjercicio, puedeGenerarPgc } from "#/contabilidad/ejercicio/dominio.ts";
+import { etiquetaEjercicio, puedeGenerarPgc, textoEstadoEjercicio } from "#/contabilidad/ejercicio/dominio.ts";
 import { GenerarPgcEjercicio } from "#/contabilidad/ejercicio/generar_pgc/GenerarPgcEjercicio.tsx";
 import { patchEjercicioActual } from "#/contabilidad/ejercicio/infraestructura.ts";
 import { SecuenciasContabilidad } from "../secuencias/SecuenciasContabilidad.tsx";
 import { SecuenciasSerie } from "../secuencias/SecuenciasSerie.tsx";
 import { SeriesEjercicio } from "../series/SeriesEjercicio.tsx";
 import { DatosEjercicio } from "./DatosEjercicio.tsx";
+import { useTFiscal } from "#/fiscal/i18n/index.ts";
 
 /** Edición de Fiscalidad > Ejercicios fiscales (ejercicios.ui de facturación).
  * El cierre y la reapertura están en Contabilidad > Apertura y Cierre de
@@ -29,6 +30,7 @@ export const DetalleEjercicioFiscal = ({
     ejercicios,
     publicar = async () => {},
 }: PropsDetalleEjercicio) => {
+    const t = useTFiscal();
     const { ctx, emitir } = useMaquina(getMaquina, contextoDetalleEjercicioInicial, publicar);
     const { estado, ejercicio } = ctx;
     const [serieSecuencias, setSerieSecuencias] = useState("");
@@ -56,9 +58,9 @@ export const DetalleEjercicioFiscal = ({
     };
 
     const acciones = [
-        { texto: "Usar como ejercicio actual", onClick: marcarActual,
+        { texto: t("ejercicio.usarComoEjercicioActual"), onClick: marcarActual,
             deshabilitado: !autorizado || esActual },
-        { texto: "Generar PGC", onClick: () => emitir("generar_pgc_solicitado"),
+        { texto: t("ejercicio.generarPgc"), onClick: () => emitir("generar_pgc_solicitado"),
             deshabilitado: !autorizado || !puedeGenerarPgc(ejercicio) },
     ];
 
@@ -86,24 +88,24 @@ export const DetalleEjercicioFiscal = ({
                         onGuardado={() => emitir("datos_guardados")}
                     />
                     <FilaFormulario>
-                        {campo("Estado", "estado", ejercicio.estado + (esActual ? " (ejercicio actual)" : ""))}
-                        {campo("Plan contable", "tienePgc", ejercicio.tienePgc ? `PGC ${ejercicio.planContable || "08"}` : "Sin plan contable")}
+                        {campo(t("ejercicio.estado"), "estado", textoEstadoEjercicio(ejercicio.estado) + (esActual ? t("ejercicio.ejercicioActualSufijo") : ""))}
+                        {campo(t("ejercicio.planContable"), "tienePgc", ejercicio.tienePgc ? t("ejercicio.pgc", { plan: ejercicio.planContable || "08" }) : t("ejercicio.sinPlanContable"))}
                     </FilaFormulario>
                 </quimera-formulario>
                 <Tabs children={[
-                    <Tab key="series" label="Series">
+                    <Tab key="series" label={t("ejercicio.series")}>
                         <SeriesEjercicio ejercicio={ejercicio} ejercicios={ejercicios} editable={autorizado}
                             accionesSerie={(serie) => (
                                 <QBoton variante="borde" deshabilitado={!serie}
                                     onClick={() => serie && setSerieSecuencias(serie.serieId)}>
-                                    Secuencias por serie
+                                    {t("ejercicio.secuenciasPorSerie")}
                                 </QBoton>
                             )} />
                     </Tab>,
-                    <Tab key="secuencias" label="Secuencias contabilidad">
+                    <Tab key="secuencias" label={t("ejercicio.secuenciasContabilidad")}>
                         <SecuenciasContabilidad ejercicioId={ejercicio.id} />
                     </Tab>,
-                    <Tab key="asientos" label="Asientos">
+                    <Tab key="asientos" label={t("ejercicio.asientos")}>
                         <AsientosEjercicio ejercicio={ejercicio} />
                     </Tab>,
                 ]} />

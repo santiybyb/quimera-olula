@@ -9,6 +9,7 @@ import { SelectorArticuloFabricado } from "../../articulo/SelectorArticuloFabric
 import { fechaDdMmAaaa } from "../../comun/dominio.ts";
 import { FormLoteOrden } from "../diseño.ts";
 import { fechaFabricacionPorDefecto, metaFormLote } from "../dominio.ts";
+import { useTProduccion } from "#/produccion/i18n/index.ts";
 
 /**
  * Añadir el lote de la orden (artículo fabricado, cantidad y fecha de fabricación) o cambiar su
@@ -28,6 +29,7 @@ export const ModalLoteOrden = ({
     guardar: (lote: FormLoteOrden) => Promise<void>;
     cerrar: () => void;
 }) => {
+    const t = useTProduccion();
     const { modelo, uiProps, valido } = useModelo(metaFormLote, inicial);
     const cambiando = descripcionArticulo !== undefined;
     const porDefecto = useMemo(() => fechaDdMmAaaa(fechaFabricacionPorDefecto()), []);
@@ -42,12 +44,12 @@ export const ModalLoteOrden = ({
                     <SelectorArticuloFabricado {...uiProps("articuloId")}
                         descripcion={cambiando ? `${inicial.articuloId} - ${descripcionArticulo}` : undefined}
                         soloLectura={cambiando} />
-                    <QInput label="Cantidad" {...uiProps("cantidad")} />
-                    <CampoFecha label={cambiando ? "Fecha de fabricación" : `Fecha de fabricación (vacía: ${porDefecto})`}
+                    <QInput label={t("orden.cantidad")} {...uiProps("cantidad")} />
+                    <CampoFecha label={cambiando ? t("orden.fechaFabricacion") : t("orden.fechaFabricacionVacia", { fecha: porDefecto })}
                         {...uiProps("fechaFabricacion")} />
                 </quimera-formulario>
                 <div className="botones maestro-botones">
-                    <QBoton onClick={aceptar} deshabilitado={!valido}>{cambiando ? "Guardar" : "Añadir"}</QBoton>
+                    <QBoton onClick={aceptar} deshabilitado={!valido}>{cambiando ? t("orden.guardar") : t("orden.anadir")}</QBoton>
                 </div>
             </div>
         </QModal>

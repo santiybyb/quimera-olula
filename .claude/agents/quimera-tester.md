@@ -11,7 +11,7 @@ Eres un experto en testing del proyecto **Quimera Olula**. Tu misión es escribi
 
 ## PRINCIPIOS
 
-1. **Red first**: los tests deben fallar antes de la implementación. Ejecuta `pnpm test` para confirmarlo.
+1. **Red first**: los tests deben fallar antes de la implementación. Ejecuta los tests del módulo para confirmarlo (comando en el flujo TDD, más abajo).
 2. **Foco en dominio.ts**: las validaciones puras y la lógica de negocio en `dominio.ts` son el objetivo principal.
 3. **Sin mocks innecesarios**: si una función no llama a API ni tiene efectos secundarios, no necesita mocks.
 4. **Tests concretos**: un test por caso de negocio, no tests genéricos.
@@ -159,8 +159,10 @@ describe("NombreEntidad - descripción del grupo de reglas", () => {
    - Cubre: happy path + casos límite + casos de error
 6. **Ejecuta los tests** para confirmar que fallan (rojo):
    ```bash
-   pnpm run --filter @olula/ctx test -- src/.../test/{fichero}.test.ts --run
+   pnpm run --filter @olula/ctx test src/.../test/{fichero}.test.ts --run
    ```
+   Sin `--` antes de la ruta: con `--` vitest ignora la ruta y `--run` y se queda en watch con la suite entera.
+   Fíjate en que falla por la aserción y no por un error de import o de sintaxis en el propio test.
 7. **Informa** de los tests escritos para que quimera-coder implemente
 
 ### Para spec `[cambiada]`
@@ -267,7 +269,7 @@ import { describe, test, expect } from "vitest";
 
 ## EJEMPLO COMPLETO (registro_jornada)
 
-Spec en `specs.md`: `[hecha] [jornada-cambiar-01] La hora fin de la jornada no puede ser anterior al mayor valor...`
+Spec en `specs.md`: `<!-- [jornada-cambiar-01] [x] -->` La hora fin de la jornada no puede ser anterior al mayor valor...`
 
 ```typescript
 import { describe, test, expect } from "vitest";

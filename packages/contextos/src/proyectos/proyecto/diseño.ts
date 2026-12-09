@@ -1,14 +1,19 @@
 import { Criteria, Entidad, Modelo, RespuestaLista } from "@olula/lib/diseño.ts";
+import { tProyectos } from "#/proyectos/i18n/index.ts";
 
 export type EstadoProyecto = 'ABIERTO' | 'CERRADO' | 'EN_CURSO' | 'CANCELADO' | 'SUSPENDIDO';
 
-export const getDescripcionEstado = (estado: EstadoProyecto): string => ({
-    ABIERTO: "Abierto",
-    EN_CURSO: "En curso",
-    SUSPENDIDO: "Suspendido",
-    CERRADO: "Cerrado",
-    CANCELADO: "Cancelado",
-})[estado];
+/** Texto visible del estado del proyecto; el valor guardado no cambia. */
+export const getDescripcionEstado = (estado: EstadoProyecto): string => {
+    switch (estado) {
+        case "ABIERTO": return tProyectos("proyecto.estados.abierto");
+        case "EN_CURSO": return tProyectos("proyecto.estados.enCurso");
+        case "SUSPENDIDO": return tProyectos("proyecto.estados.suspendido");
+        case "CERRADO": return tProyectos("proyecto.estados.cerrado");
+        case "CANCELADO": return tProyectos("proyecto.estados.cancelado");
+        default: return estado;
+    }
+};
 
 export interface Proyecto extends Entidad {
     id: string;

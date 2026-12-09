@@ -11,6 +11,7 @@ import {
     trimestresElegidos,
 } from "../../dominio.ts";
 import { buscarMiembros } from "../../infraestructura.ts";
+import { useTAnalisis } from "#/analisis/i18n/index.ts";
 
 type BotoneraTiempoProps = {
     cubo: Cubo;
@@ -21,7 +22,7 @@ type BotoneraTiempoProps = {
 const ANOS_BOTONERA = 5;
 const MAX_ANOS_CONSULTA = 100;
 const TRIMESTRES = ["T1", "T2", "T3", "T4"];
-const MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"] as const;
 
 const Boton = ({ texto, elegido, onClick }: { texto: string; elegido: boolean; onClick: () => void }) => (
     <QBoton tamaño="pequeño" variante={elegido ? "solido" : "borde"} onClick={onClick}>
@@ -30,6 +31,7 @@ const Boton = ({ texto, elegido, onClick }: { texto: string; elegido: boolean; o
 );
 
 export const BotoneraTiempo = ({ cubo, peticion, onCambio }: BotoneraTiempoProps) => {
+    const t = useTAnalisis();
     const [anos, setAnos] = useState<number[]>([]);
     const nivelAno = nivelDeTipo(cubo, "ano");
     const hayTrimestre = nivelDeTipo(cubo, "trimestre") !== undefined;
@@ -66,7 +68,7 @@ export const BotoneraTiempo = ({ cubo, peticion, onCambio }: BotoneraTiempoProps
 
     return (
         <section className="analisis-botonera">
-            <h3>Periodo</h3>
+            <h3>{t("cubo.periodo")}</h3>
             {anos.length > 0 && (
                 <div className="analisis-botonera-fila">
                     {anos.map((ano) => (
@@ -81,10 +83,10 @@ export const BotoneraTiempo = ({ cubo, peticion, onCambio }: BotoneraTiempoProps
             )}
             {hayTrimestre && (
                 <div className="analisis-botonera-fila">
-                    {TRIMESTRES.map((trimestre) => (
+                    {TRIMESTRES.map((trimestre, i) => (
                         <Boton
                             key={trimestre}
-                            texto={trimestre}
+                            texto={t("cubo.trimestre", { n: i + 1 })}
                             elegido={trimestresActivos.includes(trimestre)}
                             onClick={() => onCambio(alternarTrimestre(peticion, cubo, trimestre))}
                         />
@@ -93,10 +95,10 @@ export const BotoneraTiempo = ({ cubo, peticion, onCambio }: BotoneraTiempoProps
             )}
             {hayMes && (
                 <div className="analisis-botonera-fila">
-                    {MESES.map((texto, i) => (
+                    {MESES.map((mes, i) => (
                         <Boton
-                            key={texto}
-                            texto={texto}
+                            key={mes}
+                            texto={t(`cubo.meses.${mes}`)}
                             elegido={mesesActivos.includes(i + 1)}
                             onClick={() => onCambio(alternarMes(peticion, cubo, i + 1, anos))}
                         />

@@ -1,5 +1,6 @@
 import { RestAPI } from "@olula/lib/api/rest_api.ts";
 import { criteriaQuery } from "@olula/lib/infraestructura.ts";
+import { NOMBRES_FUNCION_AGENCIA } from "./dominio.ts";
 import {
     AdquirirOrden,
     AlbaranarOrden,
@@ -38,10 +39,22 @@ import {
     GetReportEtiquetasOrden,
     PostImprimirEtiquetasOrden,
     AgenciaEnvio,
+    DatosEnvioAlbaran,
+    DestinatarioEnvio,
     GetAgenciasEnvio,
+    GetDatosEnvio,
+    FuncionAgencia,
+    GetLineasEnvio,
+    GetSeguimientoEnvio,
     GetEtiquetaEnvio,
+    GetManifiestoEnvios,
+    LineaEnvio,
     NuevoEnvioAgencia,
+    PasoSeguimientoEnvio,
+    PostAnularEnvio,
+    PostConfirmarEnvio,
     PostEnvioAgencia,
+    SeguimientoEnvio,
 } from "./diseño.ts";
 import { tAlmacen } from "../i18n/index.ts";
 
@@ -80,6 +93,10 @@ interface OrdenAlmacenApi {
     lineas: LineaOrdenAlmacenApi[];
     lecturas_caja: LecturaCajaOrdenApi[];
     albaranes?: AlbaranOrdenApi[];
+    es_colocacion?: boolean;
+    pedido_compra_id?: string | number | null;
+    tiene_cajas?: boolean;
+    responsable_id?: string | null;
 }
 
 interface AlbaranOrdenApi {
@@ -87,6 +104,11 @@ interface AlbaranOrdenApi {
     codigo: string;
     agencia_envio?: string | null;
     numero_tracking?: string | null;
+    estado_envio?: string | null;
+    recogida?: { numero: string; estado: string | null } | null;
+    permite_confirmar_envio?: boolean;
+    permite_anular_envio?: boolean;
+    url_seguimiento?: string | null;
 }
 
 interface LecturaLineaOrdenApi {
@@ -104,6 +126,7 @@ interface LecturaLineaOrdenApi {
     caja_destino: string | null;
     fecha_hora: string;
     lectura_caja_id: string | null;
+    fase?: "PICK" | "DROP" | null;
 }
 
 export interface LineaOrdenAlmacenApi {
@@ -182,6 +205,15 @@ const albaranOrdenDesdeApi = (api: AlbaranOrdenApi) => ({
     ...(api.numero_tracking
         ? { agenciaEnvio: api.agencia_envio ?? "", numeroTracking: api.numero_tracking }
         : {}),
+    ...(api.numero_tracking && api.estado_envio ? { estadoEnvio: api.estado_envio } : {}),
+    ...(api.numero_tracking && api.recogida ? { recogida: api.recogida } : {}),
+    ...(api.numero_tracking
+        ? {
+            permiteConfirmarEnvio: api.permite_confirmar_envio ?? false,
+            permiteAnularEnvio: api.permite_anular_envio ?? false,
+        }
+        : {}),
+    ...(api.numero_tracking && api.url_seguimiento ? { urlSeguimiento: api.url_seguimiento } : {}),
 });
 
 export const ordenDesdeApi = (api: OrdenAlmacenApi): OrdenAlmacen => ({
@@ -204,6 +236,10 @@ export const ordenDesdeApi = (api: OrdenAlmacenApi): OrdenAlmacen => ({
     lineas: api.lineas.map(lineaOrdenDesdeApi),
     lecturasCaja: (api.lecturas_caja ?? []).map(lecturaCajaOrdenDesdeApi),
     albaranes: (api.albaranes ?? []).map(albaranOrdenDesdeApi),
+    esColocacion: !!api.es_colocacion,
+    idResponsable: api.responsable_id ?? null,
+    idPedidoCompra: api.pedido_compra_id != null ? String(api.pedido_compra_id) : null,
+    tieneCajas: api.tiene_cajas ?? false,
 });
 
 export const lecturaLineaOrdenDesdeApi = (api: LecturaLineaOrdenApi): LecturaLineaOrden => ({
@@ -221,6 +257,7 @@ export const lecturaLineaOrdenDesdeApi = (api: LecturaLineaOrdenApi): LecturaLin
     cajaDestino: api.caja_destino,
     fechaHora: new Date(api.fecha_hora),
     idLecturaCaja: api.lectura_caja_id,
+    fase: api.fase ?? null,
 });
 
 export const lineaOrdenDesdeApi = (api: LineaOrdenAlmacenApi): LineaOrdenAlmacen => ({
@@ -479,8 +516,9 @@ export const postEntradaDesdePedido: PostEntradaDesdePedido = async (nueva: Nuev
     return respuesta.id as string;
 };
 
-export const adquirirOrden: AdquirirOrden = async (id) => {
-    await RestAPI.patch(`${baseUrl}/${id}/adquirir`, {}, tAlmacen("orden.errorAlAdquirirLaOrden"));
+export const adquirirOrden: AdquirirOrden = async (id, forzar = false) => {
+    await RestAPI.patch(
+        `${baseUrl}/${id}/adquirir${forzar ? "?forzar=true" : ""}`, {}, tAlmacen("orden.errorAlAdquirirLaOrden"));
 };
 
 export interface DevolucionSobrante {
@@ -510,9 +548,11 @@ export const terminarOrden: TerminarOrden = async (id) => {
     await RestAPI.patch(`${baseUrl}/${id}/terminar`, {}, tAlmacen("orden.errorAlTerminarLaOrden"));
 };
 
-export const albaranarOrden: AlbaranarOrden = async (id) => {
+/** La salida genera sus albaranes de venta; la entrada, el de compra (normalmente al terminarla). */
+export const albaranarOrden: AlbaranarOrden = async ({ id, tipo }) => {
+    const ruta = tipo === "ENTRADA" ? "albaranar_entrada" : "albaranar";
     const respuesta = await RestAPI.patch(
-        `${baseUrl}/${id}/albaranar`, {}, tAlmacen("orden.errorAlAlbaranarLaOrden"),
+        `${baseUrl}/${id}/${ruta}`, {}, tAlmacen("orden.errorAlAlbaranarLaOrden"),
     ) as unknown as { albaranes?: { id: string | number; codigo: string }[] } | undefined;
     return (respuesta?.albaranes ?? []).map((a) => ({ id: String(a.id), codigo: a.codigo }));
 };
@@ -576,7 +616,7 @@ export const postImprimirEtiquetasOrden: PostImprimirEtiquetasOrden = async (ord
     await RestAPI.post(
         `/almacen/caja/imprimir-etiquetas-por-orden-origen/${ordenId}`,
         { impresora },
-        "Error al imprimir las etiquetas",
+        tAlmacen("orden.errorAlImprimirLasEtiquetas"),
     );
 };
 
@@ -687,7 +727,166 @@ const fechaLocalIso = (fecha: Date): string => {
     return `${fecha.getFullYear()}-${mes}-${dia}`;
 };
 
-export const envioAgenciaAApi = (envio: NuevoEnvioAgencia) => ({
+interface AgenciaEnvioApi {
+    codigo: string;
+    nombre: string;
+    servicios: { codigo: string; descripcion: string }[];
+    servicio_por_defecto?: string | null;
+    posiciones_etiqueta?: { codigo: number; descripcion: string }[];
+    permite_crear_recogida?: boolean;
+    permite_manifiesto?: boolean;
+    permite_lineas?: boolean;
+    tipos_pale?: string[];
+    direccion_etiqueta?: { lineas: number; caracteres: number } | null;
+    funciones?: string[];
+}
+
+interface DestinatarioEnvioApi {
+    nombre: string;
+    nif: string | null;
+    tipo_via: string | null;
+    via: string;
+    numero: string | null;
+    otros: string | null;
+    cod_postal: string | null;
+    ciudad: string;
+    provincia: string | null;
+    cod_pais_iso: string | null;
+    contacto: string | null;
+    telefono: string | null;
+    email: string | null;
+}
+
+export const agenciaEnvioDesdeApi = (a: AgenciaEnvioApi): AgenciaEnvio => ({
+    codigo: a.codigo,
+    nombre: a.nombre,
+    servicios: a.servicios,
+    servicioPorDefecto: a.servicio_por_defecto ?? null,
+    posicionesEtiqueta: a.posiciones_etiqueta ?? [],
+    permiteCrearRecogida: a.permite_crear_recogida ?? false,
+    permiteManifiesto: a.permite_manifiesto ?? false,
+    permiteLineas: a.permite_lineas ?? false,
+    tiposPale: a.tipos_pale ?? [],
+    direccionEtiqueta: a.direccion_etiqueta ?? null,
+    // Solo las que este frontend sabe hacer.
+    funciones: (a.funciones ?? []).filter((f): f is FuncionAgencia => f in NOMBRES_FUNCION_AGENCIA),
+});
+
+interface MercanciaPeligrosaEnvioApi {
+    tipo: string | null;
+    numero_un: string | null;
+    clase: string | null;
+    sustancia: string | null;
+    embalaje: string | null;
+    medioambiente: boolean;
+    categoria_transporte: string | null;
+    punto_inflamacion: string | null;
+    grupo_embalaje: string | null;
+    capacidad: number | null;
+}
+
+interface LineaEnvioApi {
+    contenido: string;
+    etiquetas: number;
+    bultos: number;
+    embalaje: string;
+    largo: number;
+    ancho: number;
+    alto: number;
+    kilos: number;
+    posicion_pale: number;
+    adr: MercanciaPeligrosaEnvioApi | null;
+}
+
+export const lineaEnvioDesdeApi = (l: LineaEnvioApi): LineaEnvio => ({
+    contenido: l.contenido ?? "",
+    etiquetas: Number(l.etiquetas),
+    bultos: Number(l.bultos),
+    embalaje: l.embalaje ?? "",
+    largo: Number(l.largo),
+    ancho: Number(l.ancho),
+    alto: Number(l.alto),
+    kilos: Number(l.kilos),
+    posicionPale: Number(l.posicion_pale ?? 1),
+    adr: l.adr
+        ? {
+            tipo: l.adr.tipo, numeroUn: l.adr.numero_un, clase: l.adr.clase,
+            sustancia: l.adr.sustancia, embalaje: l.adr.embalaje,
+            medioambiente: !!l.adr.medioambiente,
+            categoriaTransporte: l.adr.categoria_transporte,
+            puntoInflamacion: l.adr.punto_inflamacion,
+            grupoEmbalaje: l.adr.grupo_embalaje, capacidad: l.adr.capacidad,
+        }
+        : null,
+});
+
+export const lineaEnvioAApi = (l: LineaEnvio): LineaEnvioApi => ({
+    contenido: l.contenido,
+    etiquetas: l.etiquetas,
+    bultos: l.bultos,
+    embalaje: l.embalaje,
+    largo: l.largo,
+    ancho: l.ancho,
+    alto: l.alto,
+    kilos: l.kilos,
+    posicion_pale: l.posicionPale,
+    adr: l.adr
+        ? {
+            tipo: l.adr.tipo, numero_un: l.adr.numeroUn, clase: l.adr.clase,
+            sustancia: l.adr.sustancia, embalaje: l.adr.embalaje,
+            medioambiente: l.adr.medioambiente,
+            categoria_transporte: l.adr.categoriaTransporte,
+            punto_inflamacion: l.adr.puntoInflamacion,
+            grupo_embalaje: l.adr.grupoEmbalaje, capacidad: l.adr.capacidad,
+        }
+        : null,
+});
+
+export const getLineasEnvio: GetLineasEnvio = async (albaranId, agenciaId) => {
+    const respuesta = await RestAPI.get<{ datos: LineaEnvioApi[] }>(
+        `${urlEnvioAgencia}/${albaranId}/lineas/${agenciaId}`);
+    return respuesta.datos.map(lineaEnvioDesdeApi);
+};
+
+export const destinatarioEnvioDesdeApi = (d: DestinatarioEnvioApi): DestinatarioEnvio => ({
+    nombre: d.nombre ?? "",
+    nif: d.nif ?? "",
+    tipoVia: d.tipo_via ?? "",
+    via: d.via ?? "",
+    numero: d.numero ?? "",
+    otros: d.otros ?? "",
+    codPostal: d.cod_postal ?? "",
+    ciudad: d.ciudad ?? "",
+    provincia: d.provincia ?? "",
+    codPaisIso: d.cod_pais_iso ?? "",
+    contacto: d.contacto ?? "",
+    telefono: d.telefono ?? "",
+    email: d.email ?? "",
+});
+
+const textoONulo = (texto: string): string | null => texto.trim() || null;
+
+const destinatarioEnvioAApi = (envio: NuevoEnvioAgencia): DestinatarioEnvioApi => ({
+    nombre: envio.destNombre.trim(),
+    nif: textoONulo(envio.destNif),
+    tipo_via: textoONulo(envio.destTipoVia),
+    via: envio.destVia.trim(),
+    numero: textoONulo(envio.destNumero),
+    otros: textoONulo(envio.destOtros),
+    cod_postal: textoONulo(envio.destCodPostal),
+    ciudad: envio.destCiudad.trim(),
+    provincia: textoONulo(envio.destProvincia),
+    cod_pais_iso: textoONulo(envio.destCodPaisIso.toUpperCase()),
+    contacto: textoONulo(envio.destContacto),
+    telefono: textoONulo(envio.destTelefono),
+    email: textoONulo(envio.destEmail),
+});
+
+/** `lineas`: las de la tabla (agencias con líneas); `conPales`: si la agencia agrupa en palés. */
+export const envioAgenciaAApi = (
+    envio: NuevoEnvioAgencia,
+    { lineas = [], conPales = false }: { lineas?: LineaEnvio[]; conPales?: boolean } = {},
+) => ({
     albaran_id: envio.albaranId,
     agencia_id: envio.agenciaId,
     servicio: envio.servicio,
@@ -695,17 +894,92 @@ export const envioAgenciaAApi = (envio: NuevoEnvioAgencia) => ({
     kilos: Number(envio.kilos),
     fecha_recogida: fechaLocalIso(new Date(envio.fechaRecogida)),
     observaciones: envio.observaciones || null,
+    posicion_etiqueta: envio.posicionEtiqueta ? Number(envio.posicionEtiqueta) : null,
+    crear_recogida: envio.crearRecogida,
+    destinatario: destinatarioEnvioAApi(envio),
+    lineas: lineas.length > 0 ? lineas.map(lineaEnvioAApi) : null,
+    pales: conPales && envio.agrupadoEnPales
+        ? { tipo: envio.tipoPale, numero: Number(envio.numPales) }
+        : null,
 });
 
 export const getAgenciasEnvio: GetAgenciasEnvio = async () => {
-    const respuesta = await RestAPI.get<{ datos: AgenciaEnvio[] }>(`${urlEnvioAgencia}/agencias`);
-    return respuesta.datos;
+    const respuesta = await RestAPI.get<{ datos: AgenciaEnvioApi[] }>(`${urlEnvioAgencia}/agencias`);
+    return respuesta.datos.map(agenciaEnvioDesdeApi);
 };
 
-export const postEnvioAgencia: PostEnvioAgencia = async (ordenId, envio) => {
+interface DatosEnvioApi {
+    destinatario: DestinatarioEnvioApi;
+    bultos: number | null;
+    kilos: number | null;
+}
+
+export const datosEnvioDesdeApi = (d: DatosEnvioApi): DatosEnvioAlbaran => ({
+    destinatario: destinatarioEnvioDesdeApi(d.destinatario),
+    bultos: d.bultos ?? null,
+    kilos: d.kilos ?? null,
+});
+
+interface PasoSeguimientoEnvioApi {
+    momento: string | null;
+    codigo: string | null;
+    descripcion: string;
+    incidencia: string | null;
+}
+
+interface SeguimientoEnvioApi {
+    agencia: string;
+    numero_tracking: string;
+    estados: PasoSeguimientoEnvioApi[];
+    recogida: { numero: string; situaciones: PasoSeguimientoEnvioApi[] } | null;
+    errores: string[];
+    url_seguimiento?: string | null;
+}
+
+const pasoSeguimientoDesdeApi = (p: PasoSeguimientoEnvioApi): PasoSeguimientoEnvio => ({
+    momento: p.momento ? new Date(p.momento) : null,
+    codigo: p.codigo ?? null,
+    descripcion: p.descripcion ?? "",
+    incidencia: p.incidencia ?? null,
+});
+
+export const seguimientoEnvioDesdeApi = (s: SeguimientoEnvioApi): SeguimientoEnvio => ({
+    agencia: s.agencia,
+    numeroTracking: s.numero_tracking,
+    estados: (s.estados ?? []).map(pasoSeguimientoDesdeApi),
+    recogida: s.recogida
+        ? { numero: s.recogida.numero, situaciones: (s.recogida.situaciones ?? []).map(pasoSeguimientoDesdeApi) }
+        : null,
+    errores: s.errores ?? [],
+    urlSeguimiento: s.url_seguimiento ?? null,
+});
+
+export const getSeguimientoEnvio: GetSeguimientoEnvio = async (albaranId) => {
+    const respuesta = await RestAPI.get<{ datos: SeguimientoEnvioApi }>(
+        `${urlEnvioAgencia}/${albaranId}/seguimiento`);
+    return seguimientoEnvioDesdeApi(respuesta.datos);
+};
+
+export const getDatosEnvio: GetDatosEnvio = async (albaranId) => {
+    const respuesta = await RestAPI.get<{ datos: DatosEnvioApi }>(
+        `${urlEnvioAgencia}/${albaranId}/datos_envio`);
+    return datosEnvioDesdeApi(respuesta.datos);
+};
+
+export const postConfirmarEnvio: PostConfirmarEnvio = async (albaranId) => {
+    await RestAPI.post(`${urlEnvioAgencia}/${albaranId}/confirmar`, {},
+        "Error al confirmar el envío a la agencia");
+};
+
+export const postAnularEnvio: PostAnularEnvio = async (albaranId) => {
+    await RestAPI.post(`${urlEnvioAgencia}/${albaranId}/anular`, {},
+        "Error al anular el envío en la agencia");
+};
+
+export const postEnvioAgencia: PostEnvioAgencia = async (ordenId, envio, opciones) => {
     const respuesta = await RestAPI.post(
         `${baseUrl}/${ordenId}/envio_agencia`,
-        envioAgenciaAApi(envio),
+        envioAgenciaAApi(envio, opciones),
         tAlmacen("orden.errorAlGenerarElEnvioPor"),
     ) as unknown as { albaran_id: string; agencia_id: string; numero_tracking: string };
     return {
@@ -714,6 +988,12 @@ export const postEnvioAgencia: PostEnvioAgencia = async (ordenId, envio) => {
         numeroTracking: respuesta.numero_tracking,
     };
 };
+
+export const getManifiestoEnvios: GetManifiestoEnvios = async (agenciaId, fecha) =>
+    RestAPI.blob(
+        `${urlEnvioAgencia}/manifiesto/${agenciaId}?fecha=${fechaLocalIso(new Date(fecha))}`,
+        "Error al obtener el manifiesto de envíos",
+    );
 
 export const getEtiquetaEnvio: GetEtiquetaEnvio = async (albaranId) =>
     RestAPI.blob(`${urlEnvioAgencia}/${albaranId}/etiqueta`, tAlmacen("orden.errorAlObtenerLaEtiquetaDel"));

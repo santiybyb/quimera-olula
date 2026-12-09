@@ -10,6 +10,7 @@ import {
     PostTipoCentroCoste,
     TipoCentroCoste,
 } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 const baseUrl = `/produccion/tipo_centro_coste`;
 
@@ -31,16 +32,16 @@ export const getTiposCentroCoste: GetTiposCentroCoste = async (criteria: Criteri
 
 export const postTipoCentroCoste: PostTipoCentroCoste = async (nuevo: NuevoTipoCentroCoste) => {
     const respuesta = await RestAPI.post(
-        baseUrl, { id: nuevo.id.trim(), descripcion: nuevo.descripcion }, "Error al crear el tipo de centro de coste");
+        baseUrl, { id: nuevo.id.trim(), descripcion: nuevo.descripcion }, tProduccion("tipo_centro_coste.errCrear"));
     return respuesta.id;
 };
 
 export const patchTipoCentroCoste: PatchTipoCentroCoste = async (id, cambios: CambiosTipoCentroCoste) => {
     await RestAPI.patch(
         `${baseUrl}/${encodeURIComponent(id)}`, { descripcion: cambios.descripcion ?? "" },
-        "Error al guardar el tipo de centro de coste");
+        tProduccion("tipo_centro_coste.errGuardar"));
 };
 
 export const deleteTipoCentroCoste: DeleteTipoCentroCoste = async (id) => {
-    await RestAPI.delete(`${baseUrl}/${encodeURIComponent(id)}`, "Error al borrar el tipo de centro de coste");
+    await RestAPI.delete(`${baseUrl}/${encodeURIComponent(id)}`, tProduccion("tipo_centro_coste.errBorrar"));
 };

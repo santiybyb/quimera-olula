@@ -11,6 +11,7 @@ import {
     PostTiempoTarea,
     TiempoTarea,
 } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 const baseUrl = `/produccion/tiempo_tarea`;
 
@@ -79,14 +80,14 @@ export const getTiemposTipoCentro: GetTiemposTipoCentro = async (tipoCentroId, c
         `${baseUrl}/tipo_centro/${encodeURIComponent(tipoCentroId)}`, criteria, tiempoTareaDesdeApi);
 
 export const postTiempoTarea: PostTiempoTarea = async (nuevo: NuevoTiempoTarea) => {
-    const respuesta = await RestAPI.post(baseUrl, cambiosTiempoTareaAApi(nuevo), "Error al crear el tiempo de tarea");
+    const respuesta = await RestAPI.post(baseUrl, cambiosTiempoTareaAApi(nuevo), tProduccion("tiempo_tarea.errCrear"));
     return String(respuesta.id);
 };
 
 export const patchTiempoTarea: PatchTiempoTarea = async (id, cambios) => {
-    await RestAPI.patch(url(id), cambiosTiempoTareaAApi(cambios), "Error al guardar el tiempo de tarea");
+    await RestAPI.patch(url(id), cambiosTiempoTareaAApi(cambios), tProduccion("tiempo_tarea.errGuardar"));
 };
 
 export const deleteTiempoTarea: DeleteTiempoTarea = async (id) => {
-    await RestAPI.delete(url(id), "Error al borrar el tiempo de tarea");
+    await RestAPI.delete(url(id), tProduccion("tiempo_tarea.errBorrar"));
 };

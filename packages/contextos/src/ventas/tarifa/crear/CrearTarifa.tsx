@@ -70,7 +70,7 @@ export const CrearTarifa = ({
 
                 <div className="botones maestro-botones">
                     <QBoton onClick={crear} deshabilitado={!valido}>
-                        Crear
+                        {t("comun.crear")}
                     </QBoton>
                 </div>
             </div>

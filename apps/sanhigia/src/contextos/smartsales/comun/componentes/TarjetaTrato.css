@@ -1,0 +1,78 @@
+.TarjetaTrato {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--color-borde-sutil);
+    color: inherit;
+    text-decoration: none;
+}
+
+li:last-child > .TarjetaTrato {
+    border-bottom: none;
+}
+
+.TarjetaTrato .datos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+}
+
+.TarjetaTrato .titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.TarjetaTrato .titulo strong,
+.TarjetaTrato .datos > .secundario {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Origen del trato, con los colores de legacy (MKT amarillo #FAEB8C, Farma rosa #FFC0CB, en mayúsculas).
+   Campaña no existía en legacy: violeta. Textos oscurecidos para llegar al contraste mínimo. */
+.TarjetaTrato .q-etiqueta.origen-mkt,
+.TarjetaTrato .q-etiqueta.origen-farma,
+.TarjetaTrato .q-etiqueta.origen-campania {
+    flex-shrink: 0;
+    box-shadow: none;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.TarjetaTrato .q-etiqueta.origen-mkt {
+    background: light-dark(var(--amarillo-2), color-mix(in srgb, var(--amarillo-7) 35%, transparent));
+    /* --amarillo-9 sobre --amarillo-2 da 2,5; este naranja oscuro, en torno a 6,3. */
+    color: light-dark(color-mix(in srgb, var(--naranja-9) 70%, black), var(--amarillo-3));
+}
+
+.TarjetaTrato .q-etiqueta.origen-farma {
+    background: light-dark(var(--rosa-2), color-mix(in srgb, var(--rosa-7) 35%, transparent));
+    color: light-dark(var(--rosa-9), var(--rosa-2));
+}
+
+.TarjetaTrato .q-etiqueta.origen-campania {
+    background: light-dark(var(--violeta-1), color-mix(in srgb, var(--violeta-9) 35%, transparent));
+    color: light-dark(var(--violeta-9), var(--violeta-2));
+}
+
+.TarjetaTrato .lado {
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    gap: 0.25rem;
+}
+
+.TarjetaTrato .valor {
+    white-space: nowrap;
+}
+
+.TarjetaTrato .secundario {
+    font-size: 0.85rem;
+    color: var(--color-texto-secundario);
+}

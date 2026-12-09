@@ -2,22 +2,30 @@ import { MiddlewareFunction, redirect } from "react-router";
 import { comprobarToken } from "./login/dominio.ts";
 import { sincronizarIdiomaUsuario } from "./mi_cuenta/idioma.ts";
 
-export const authMiddleware: MiddlewareFunction = async ({ request }, next) => {
-    const url = new URL(request.url);
+const rutasPublicasFijas = ["/login", "/auth/passkey/enlace-magico", "/auth/reset-password"];
 
-    const rutasPublicas = ["/login", "/auth/passkey/enlace-magico", "/auth/reset-password"];
-    if (rutasPublicas.includes(url.pathname)) {
-        // Sin redirigir: solo para olvidar una sesión caducada que siga guardada.
-        await comprobarToken().catch(() => undefined);
-        return;
-    }
+export const esRutaPublica = (pathname: string, extra: string[]): boolean =>
+    rutasPublicasFijas.includes(pathname) ||
+    extra.some((p) => (p === "/" ? pathname === "/" : pathname === p || pathname.startsWith(p + "/")));
 
-    await comprobarToken().catch((_e) => {
-        throw redirect("/login")
-    })
+export const crearAuthMiddleware = (extra: string[]): MiddlewareFunction =>
+    async ({ request }, next) => {
+        const url = new URL(request.url);
 
-    // Sin esperar: se arranca con el idioma guardado y se cambia en caliente si es otro.
-    void sincronizarIdiomaUsuario();
+        if (rutasPublicasFijas.includes(url.pathname)) {
+            await comprobarToken().catch(() => undefined);
+            return await next();
+        }
 
-    return await next();
-}
+        if (esRutaPublica(url.pathname, extra)) return await next();
+
+        await comprobarToken().catch((_e) => {
+            throw redirect("/login")
+        })
+
+        void sincronizarIdiomaUsuario();
+
+        return await next();
+    };
+
+export const authMiddleware = crearAuthMiddleware([]);

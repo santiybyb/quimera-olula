@@ -1,12 +1,14 @@
 import { FactoryAlmacenOlula } from '#/almacen/factory.ts';
 import { FactoryAuthOlula } from '#/auth/factory.ts';
-import { FactoryComprasOlula } from '#/compras/factory.ts';
 import { FactoryComunOlula } from '#/comun/factory.ts';
+import { FactoryContabilidadOlula } from '#/contabilidad/factory.ts';
 import { SelectorEmpresaActual } from '#/empresa/empresa/componentes/SelectorEmpresaActual.tsx';
 import { FactoryEmpresaOlula } from '#/empresa/factory.ts';
 import { FactoryFiscalOlula } from '#/fiscal/factory.ts';
+import { FactoryTesoreriaOlula } from '#/tesoreria/factory.ts';
 import { FactoryVentasOlula } from '#/ventas/factory.ts';
 import { FactoryComponentesOlula } from '@olula/componentes/factory.ts';
+import { FactoryComprasTecmaq } from './contextos/compras/factory.ts';
 
 // Componentes de olula con el selector de empresa en la cabecera (sin asistente IA).
 class FactoryComponentesTecmaq extends FactoryComponentesOlula {
@@ -25,18 +27,19 @@ class FactoryComunTecmaq extends FactoryComunOlula {
 }
 
 /**
- * Tecmaq (Maquinaria Solitec SL) hereda de olula: Ventas, Compras, Almacén, Fiscalidad,
- * Empresa, Tablas generales (Comun) y Administración (Auth). Sin Contabilidad,
- * Tesorería, CRM, TPV, RR. HH., Proyectos, Predicciones ni Asistente IA: la
- * contabilidad y la tesorería las sigue llevando en Eneboo.
+ * Tecmaq (Maquinaria Solitec SL) hereda de olula: Ventas, Compras, Almacén, Contabilidad,
+ * Fiscalidad, Tesorería, Empresa, Tablas generales (Comun) y Administración (Auth). Sin
+ * CRM, TPV, RR. HH., Proyectos, Predicciones ni Asistente IA.
  */
 export class FactoryTecmaq {
     Inicio = { menu: { "Inicio": { url: "/", icono: "inicio" } } };
     Componentes = FactoryComponentesTecmaq;
     Ventas = FactoryVentasOlula;
     Almacen = FactoryAlmacenOlula;
-    Compras = FactoryComprasOlula;
+    Compras = FactoryComprasTecmaq;
+    Contabilidad = FactoryContabilidadOlula;
     Fiscal = FactoryFiscalOlula;
+    Tesoreria = FactoryTesoreriaOlula;
     Empresa = FactoryEmpresaOlula;
     Comun = FactoryComunTecmaq;
     Auth = FactoryAuthOlula;

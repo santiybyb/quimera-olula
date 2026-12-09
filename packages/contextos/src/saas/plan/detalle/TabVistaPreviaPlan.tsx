@@ -5,6 +5,7 @@ import { formatearImporte } from "../../comun/dominio.js";
 import { Plan } from "../diseño.js";
 import { etiquetaModoMcp, modulosExtra, modulosIncluidos, precioExtraEfectivo } from "../dominio.js";
 import "./TabVistaPreviaPlan.css";
+import { useTSaas } from "../../i18n/index.ts";
 
 /** Tarjeta del plan como la vería el cliente, y los avisos comerciales del plan guardado. */
 export const TabVistaPreviaPlan = ({
@@ -17,6 +18,7 @@ export const TabVistaPreviaPlan = ({
     guardado: Plan;
     catalogo: Catalogo;
 }) => {
+    const t = useTSaas();
     const nombreModulo = (id: string) => catalogo.modulos.find((m) => m.id === id)?.nombre ?? id;
     const incluidos = modulosIncluidos(plan);
     const extras = modulosExtra(plan);
@@ -25,18 +27,18 @@ export const TabVistaPreviaPlan = ({
         <div className="TabVistaPreviaPlan">
             <div className={`tarjeta-plan-previa${plan.destacado ? " destacado" : ""}`}>
                 <div className="tarjeta-plan-cabecera">
-                    <h3>{plan.nombre || "Sin nombre"}</h3>
-                    {plan.destacado && <QEtiqueta variante="primario">Destacado</QEtiqueta>}
+                    <h3>{plan.nombre || t("plan.sinNombre")}</h3>
+                    {plan.destacado && <QEtiqueta variante="primario">{t("plan.destacado")}</QEtiqueta>}
                 </div>
                 {plan.descripcion && <p className="tarjeta-plan-descripcion">{plan.descripcion}</p>}
                 <div className="tarjeta-plan-precio">
                     <span className="precio-mensual">{formatearImporte(plan.precio.mensual)}</span>
-                    <span> / mes</span>
-                    <div className="precio-anual">o {formatearImporte(plan.precio.anual)} / año</div>
+                    <span>{t("plan.porMes")}</span>
+                    <div className="precio-anual">{t("plan.oPorAnio", { precio: formatearImporte(plan.precio.anual) })}</div>
                 </div>
-                {plan.diasPrueba > 0 && <div>{plan.diasPrueba} días de prueba</div>}
+                {plan.diasPrueba > 0 && <div>{t("plan.diasDePrueba", { dias: plan.diasPrueba })}</div>}
 
-                <h4>Incluye</h4>
+                <h4>{t("plan.incluye")}</h4>
                 <ul>
                     {incluidos.map((m) => (
                         <li key={m.moduloId}>
@@ -44,18 +46,18 @@ export const TabVistaPreviaPlan = ({
                             {m.opciones.mcpModo && ` (${etiquetaModoMcp[m.opciones.mcpModo]})`}
                         </li>
                     ))}
-                    {incluidos.length === 0 && <li>Ningún módulo</li>}
+                    {incluidos.length === 0 && <li>{t("plan.ningunModuloCorto")}</li>}
                 </ul>
 
-                <h4>Límites</h4>
+                <h4>{t("catalogo.limites")}</h4>
                 <ul>
                     {plan.limites.map((l) => {
                         const limite = catalogo.limites.find((c) => c.id === l.limiteId);
                         return (
                             <li key={l.limiteId}>
-                                {l.valor === null ? "Ilimitados" : l.valor} {limite?.unidad ?? l.limiteId}
-                                {limite?.tipo === "consumo_mensual" ? " al mes" : ""}
-                                {l.ampliable ? " (ampliable)" : ""}
+                                {l.valor === null ? t("plan.ilimitados") : l.valor} {limite?.unidad ?? l.limiteId}
+                                {limite?.tipo === "consumo_mensual" ? t("plan.alMes") : ""}
+                                {l.ampliable ? t("plan.ampliableParentesis") : ""}
                             </li>
                         );
                     })}
@@ -63,14 +65,14 @@ export const TabVistaPreviaPlan = ({
 
                 {extras.length > 0 && (
                     <>
-                        <h4>Módulos extra</h4>
+                        <h4>{t("plan.modulosExtra")}</h4>
                         <ul>
                             {extras.map((m) => {
                                 const precio = precioExtraEfectivo(m, catalogo.modulos.find((c) => c.id === m.moduloId));
                                 return (
                                     <li key={m.moduloId}>
                                         {nombreModulo(m.moduloId)}
-                                        {precio && ` · ${formatearImporte(precio.mensual)}/mes`}
+                                        {precio && t("plan.precioMes", { precio: formatearImporte(precio.mensual) })}
                                     </li>
                                 );
                             })}
@@ -79,13 +81,13 @@ export const TabVistaPreviaPlan = ({
                 )}
 
                 <div className="tarjeta-plan-estado">
-                    <QEtiqueta variante={plan.publico ? "exito" : "neutro"}>{plan.publico ? "Público" : "Privado"}</QEtiqueta>{" "}
-                    <QEtiqueta variante={plan.activo ? "exito" : "gris"}>{plan.activo ? "Activo" : "Archivado"}</QEtiqueta>
+                    <QEtiqueta variante={plan.publico ? "exito" : "neutro"}>{plan.publico ? t("comun.publico") : t("plan.privado")}</QEtiqueta>{" "}
+                    <QEtiqueta variante={plan.activo ? "exito" : "gris"}>{plan.activo ? t("comun.activo") : t("plan.archivado")}</QEtiqueta>
                 </div>
             </div>
 
-            <h4>Avisos del plan guardado</h4>
-            {guardado.avisos.length === 0 && <p>Sin avisos.</p>}
+            <h4>{t("plan.avisosGuardado")}</h4>
+            {guardado.avisos.length === 0 && <p>{t("plan.sinAvisos")}</p>}
             {guardado.avisos.map((aviso, i) => (
                 <QAviso variante="advertencia" key={i}>{aviso}</QAviso>
             ))}

@@ -99,7 +99,7 @@ quimera-modal[nombre="busqueda-rapida"] dialog {
     cursor: pointer;
 
     &[aria-selected="true"] {
-        background: light-dark(#e2ecec, var(--gris-6));
+        background: light-dark(#e2ecec, color-mix(in srgb, var(--mg-4) 30%, transparent));
     }
 
     &:focus-visible {
@@ -115,7 +115,7 @@ quimera-modal[nombre="busqueda-rapida"] dialog {
     width: 1.9rem;
     height: 1.9rem;
     border-radius: var(--redondeo-borde-s);
-    background: light-dark(#e9f0f0, var(--gris-7));
+    background: light-dark(#e9f0f0, color-mix(in srgb, var(--mg-4) 18%, transparent));
     color: var(--color-primario-texto);
 
     quimera-icono[nombre="estrella_rellena"] svg {

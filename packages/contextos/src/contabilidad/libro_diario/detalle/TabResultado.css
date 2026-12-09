@@ -17,13 +17,13 @@
 
     tr.fila-mes td {
         font-weight: var(--grosor-letra-7);
-        background-color: var(--gris-2);
+        background-color: var(--color-head-tabla);
     }
 
     tr.fila-asiento td,
     tr.fila-total_mes td,
     tr.fila-total td {
         font-weight: var(--grosor-letra-7);
-        background-color: var(--gris-1);
+        background-color: var(--color-superficie-hover);
     }
 }

@@ -10,33 +10,35 @@ import { DetallePlan } from "../detalle/DetallePlan.js";
 import { Plan } from "../diseño.js";
 import { contextoMaestroPlanInicial } from "./maestro.js";
 import { getMaquina } from "./maquina.js";
+import { tSaas, useTSaas } from "../../i18n/index.ts";
 
-const metaTablaPlan: MetaTabla<Plan> = [
-    { id: "nombre", cabecera: "Nombre", estilo: "destacado" },
-    { id: "precioMensual", cabecera: "Mensual", tipo: "moneda" },
-    { id: "precioAnual", cabecera: "Anual", tipo: "moneda" },
+const metaTablaPlan = (): MetaTabla<Plan> => [
+    { id: "nombre", cabecera: tSaas("comun.nombre"), estilo: "destacado" },
+    { id: "precioMensual", cabecera: tSaas("catalogo.mensual"), tipo: "moneda" },
+    { id: "precioAnual", cabecera: tSaas("catalogo.anual"), tipo: "moneda" },
     {
         id: "publico",
-        cabecera: "Visibilidad",
+        cabecera: tSaas("plan.visibilidad"),
         render: (p: Plan) => (
-            <QEtiqueta variante={p.publico ? "exito" : "neutro"}>{p.publico ? "Público" : "Privado"}</QEtiqueta>
+            <QEtiqueta variante={p.publico ? "exito" : "neutro"}>{p.publico ? tSaas("comun.publico") : tSaas("plan.privado")}</QEtiqueta>
         ),
     },
     {
         id: "activo",
-        cabecera: "Estado",
+        cabecera: tSaas("plan.estado"),
         render: (p: Plan) => (
-            <QEtiqueta variante={p.activo ? "exito" : "gris"}>{p.activo ? "Activo" : "Archivado"}</QEtiqueta>
+            <QEtiqueta variante={p.activo ? "exito" : "gris"}>{p.activo ? tSaas("comun.activo") : tSaas("plan.archivado")}</QEtiqueta>
         ),
     },
     {
         id: "destacado",
-        cabecera: "Destacado",
-        render: (p: Plan) => (p.destacado ? <QEtiqueta variante="primario">Destacado</QEtiqueta> : ""),
+        cabecera: tSaas("plan.destacado"),
+        render: (p: Plan) => (p.destacado ? <QEtiqueta variante="primario">{tSaas("plan.destacado")}</QEtiqueta> : ""),
     },
 ];
 
 export const MaestroConDetallePlan = () => {
+    const t = useTSaas();
     const { ctx, emitir } = useMaquina(getMaquina, contextoMaestroPlanInicial);
     const { estado, planes, catalogo, activo } = ctx;
 
@@ -52,23 +54,25 @@ export const MaestroConDetallePlan = () => {
     );
     const planActivo = planes.find((p) => p.id === activo);
     const idsExistentes = useMemo(() => planes.map((p) => p.id), [planes]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const meta = useMemo(() => metaTablaPlan(), [t]);
 
     return (
         <div className="Plan">
             <MaestroDetalle<Plan>
                 Maestro={
                     <>
-                        <h2>Planes</h2>
+                        <h2>{t("plan.planes")}</h2>
                         <div className="maestro-botones">
                             <QBoton onClick={() => emitir("crear_plan_solicitado")} deshabilitado={!catalogo}>
-                                Nuevo plan
+                                {t("plan.nuevoPlan")}
                             </QBoton>
                             <QBoton variante="borde" onClick={() => emitir("recarga_de_planes_solicitada")}>
-                                Recargar
+                                {t("plan.recargar")}
                             </QBoton>
                         </div>
                         <QTabla<Plan>
-                            metaTabla={metaTablaPlan}
+                            metaTabla={meta}
                             datos={filas}
                             totalEntidades={filas.length}
                             cargando={false}

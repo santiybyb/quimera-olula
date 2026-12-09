@@ -1,5 +1,7 @@
 import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEstado.tsx";
 import { ModalTraza } from "#/comun/componentes/traza/ModalTraza.tsx";
+import { EnviarDocumentoPorEmail } from "#/comun/correo/documentos/enviar/EnviarDocumentoPorEmail.tsx";
+import { useTComun } from "#/comun/i18n/index.ts";
 import { Detalle } from "@olula/componentes/detalle/Detalle.tsx";
 import { Tab, Tabs } from "@olula/componentes/detalle/tabs/Tabs.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
@@ -28,6 +30,7 @@ import {
 } from "../dominio.ts";
 import { FacturaGenerada } from "../facturar/FacturaGenerada.tsx";
 import { FacturarAlbaran } from "../facturar/FacturarAlbaran.tsx";
+import { documentoCorreoAlbaran } from "../enviar_email/correo.ts";
 import { getReportAlbaran, getTrazaAlbaran } from "../infraestructura.ts";
 import "./DetalleAlbaran.css";
 import { Lineas } from "./lineas/Lineas.tsx";
@@ -45,6 +48,7 @@ export const DetalleAlbaran = ({
   publicar?: EmitirEvento;
 }) => {
   const t = useTVentas();
+  const tComun = useTComun();
   const params = useParams();
   const albaranId = id ?? params.id;
 
@@ -97,6 +101,10 @@ export const DetalleAlbaran = ({
     {
       texto: t("documento.detalle.imprimir"),
       onClick: imprimir,
+    },
+    {
+      texto: tComun("correoDocumentos.enviarEmail"),
+      onClick: () => emitir("envio_email_solicitado"),
     },
     {
       texto: t("documento.detalle.documentosRelacionados"),
@@ -188,6 +196,14 @@ export const DetalleAlbaran = ({
 
       {estado === "FACTURA_CREADA" && facturaCreada && (
         <FacturaGenerada factura={facturaCreada} publicar={emitir} />
+      )}
+
+      {estado === "ENVIANDO_EMAIL" && (
+        <EnviarDocumentoPorEmail
+          documento={documentoCorreoAlbaran}
+          aEnviar={ctx.albaran}
+          publicar={emitir}
+        />
       )}
 
       {estado === "VIENDO_TRAZA" && (

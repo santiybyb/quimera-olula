@@ -26,7 +26,7 @@ export const TabGeneral = ({ form, codigo }: TabGeneralProps) => {
         <div className="TabGeneral">
             <quimera-formulario>
                 {/* El código lo genera el servidor y no es modificable. */}
-                <QInput label="Código" nombre="codigo" valor={codigo} soloLectura />
+                <QInput label={t("comun.codigo")} nombre="codigo" valor={codigo} soloLectura />
                 <QInput label={t("tarifa.maestro.nombre")} {...uiProps("nombre")} />
                 <Divisa {...uiProps("divisaId")} nombre="tarifa/divisa_id" />
             </quimera-formulario>

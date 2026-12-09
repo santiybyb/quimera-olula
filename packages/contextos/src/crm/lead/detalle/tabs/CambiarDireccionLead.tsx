@@ -2,7 +2,7 @@ import { PaisSelector } from "#/comun/componentes/pais/pais.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
 import { QModal } from "@olula/componentes/moleculas/qmodal.tsx";
-import { MetaModelo } from "@olula/lib/dominio.ts";
+import { MetaModelo, puede } from "@olula/lib/dominio.ts";
 import { useForm } from "@olula/lib/useForm.ts";
 import { HookModelo, useModelo } from "@olula/lib/useModelo.ts";
 import { useCallback } from "react";
@@ -12,6 +12,7 @@ import "./CambiarDireccionLead.css";
 import { useTCrm } from "../../../i18n/index.ts";
 
 const metaDireccionLead: MetaModelo<Lead> = {
+    editable: () => puede("crm.lead.cambiar"),
   campos: {
     direccion: { requerido: false },
     ciudad: { requerido: false },

@@ -34,6 +34,8 @@ export interface TagArticulo extends Entidad {
     id: string;
     descripcion: string;
     grupoIvaProductoId: string;
+    /** Se gestiona por lotes (solo con el plugin de trazabilidad; si no, `false`). */
+    porLotes: boolean;
 }
 
 export type GetTagsArticulo = (filtro: Filtro, orden: Orden) => Promise<TagArticulo[]>;

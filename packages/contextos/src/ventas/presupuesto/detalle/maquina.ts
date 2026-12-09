@@ -41,6 +41,8 @@ export const getMaquina: () => Maquina<EstadoPresupuesto, ContextoPresupuesto> =
 
             traza_solicitada: "VIENDO_TRAZA",
 
+            envio_email_solicitado: "ENVIANDO_EMAIL",
+
             linea_creada: [
                 refrescarPresupuesto,
                 refrescarLineas
@@ -85,6 +87,8 @@ export const getMaquina: () => Maquina<EstadoPresupuesto, ContextoPresupuesto> =
         APROBADO: {
 
             traza_solicitada: "VIENDO_TRAZA",
+
+            envio_email_solicitado: "ENVIANDO_EMAIL",
 
             presupuesto_cargado: [abiertoOAprobadoContexto],
 
@@ -160,6 +164,11 @@ export const getMaquina: () => Maquina<EstadoPresupuesto, ContextoPresupuesto> =
             linea_borrada: borrarLinea,
 
             borrar_linea_cancelado: "ABIERTO",
+        },
+
+        ENVIANDO_EMAIL: {
+
+            envio_email_cerrado: [abiertoOAprobadoContexto],
         },
 
         VIENDO_TRAZA: {

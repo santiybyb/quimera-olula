@@ -1,6 +1,7 @@
+/* Vive en la cabecera (--color-fondo-header, oscura en ambos temas): velos blancos sobre ella */
 .selector-empresa-actual {
     background: rgba(255, 255, 255, 0.12);
-    color: #E0E0E0;
+    color: var(--color-texto-menu);
     border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 4px;
     padding: 0.25rem 0.5rem;
@@ -19,7 +20,7 @@
     }
 
     & option {
-        background: var(--color-texto-primario, #1a1a2e);
-        color: #E0E0E0;
+        background: var(--color-fondo-header);
+        color: var(--color-texto-menu);
     }
 }

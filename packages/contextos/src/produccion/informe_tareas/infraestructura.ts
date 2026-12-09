@@ -8,6 +8,7 @@ import {
     GrupoInformeTareas,
     ResultadoInformeTareas,
 } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 export const URL_INFORME_TAREAS = "/produccion/informe/tareas";
 
@@ -105,11 +106,11 @@ export const getResultadoInformeTareas: GetResultadoInformeTareas = async (id) =
     RestAPI.getItem<ResultadoInformeTareas, ResultadoInformeTareasApi>(
         urlResultadoInformeTareas(id),
         resultadoInformeTareasDesdeApi,
-        "Error al calcular el informe de tareas"
+        tProduccion("informe_tareas.errCalcular")
     );
 
 export const getReportInformeTareas: GetReportInformeTareas = async (id) =>
-    RestAPI.blob(urlReportInformeTareas(id), "Error al descargar el PDF del informe de tareas");
+    RestAPI.blob(urlReportInformeTareas(id), tProduccion("informe_tareas.errPdf"));
 
 export const getHojaInformeTareas: GetHojaInformeTareas = async (id, formato) =>
-    RestAPI.blob(urlHojaInformeTareas(id, formato), "Error al descargar la hoja del informe de tareas");
+    RestAPI.blob(urlHojaInformeTareas(id, formato), tProduccion("informe_tareas.errHoja"));

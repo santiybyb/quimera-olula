@@ -16,6 +16,7 @@ import {
   metaNuevoPagoTarjeta,
   nuevoPagoTarjetaInicial,
 } from "./pagar_con_tarjeta.ts";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 
 export const PagarTarjetaVentaTpv = ({
   publicar,
@@ -24,6 +25,7 @@ export const PagarTarjetaVentaTpv = ({
   publicar: EmitirEvento;
   venta: VentaTpv;
 }) => {
+  const t = useTTpv();
   const pendiente = redondeaMoneda(venta.total - venta.pagado, venta.divisa_id);
 
   const pagoInicial = useMemo(
@@ -83,7 +85,7 @@ export const PagarTarjetaVentaTpv = ({
     <QModal
       abierto={true}
       nombre="mostrar"
-      titulo="Pago con tarjeta"
+      titulo={t("venta.pagoConTarjeta")}
       onCerrar={cancelar}
     >
       <div className="PagarTarjetaVentaTpv">
@@ -92,7 +94,7 @@ export const PagarTarjetaVentaTpv = ({
             {`A pagar: ${formatearMoneda(pendiente, venta.divisa_id)}`}
           </div>
 
-          <QInput label="Importe" {...uiProps("importe")} ref={focus} />
+          <QInput label={t("comun.importe")} {...uiProps("importe")} ref={focus} />
           {hasTiposTarjeta && (
             <TipoTarjetaTpv
               valor={idTipoTarjeta ?? ""}
@@ -102,9 +104,9 @@ export const PagarTarjetaVentaTpv = ({
         </quimera-formulario>
 
         <div className="botones maestro-botones ">
-          <QBoton onClick={limpiar}>Limpiar</QBoton>
+          <QBoton onClick={limpiar}>{t("comun.limpiar")}</QBoton>
 
-          <QBoton texto="Pagar" onClick={pagar} deshabilitado={!valido} />
+          <QBoton texto={t("comun.pagar")} onClick={pagar} deshabilitado={!valido} />
         </div>
       </div>
     </QModal>

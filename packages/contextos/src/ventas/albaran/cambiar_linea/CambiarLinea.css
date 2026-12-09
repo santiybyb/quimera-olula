@@ -36,7 +36,7 @@
         grid-column: 1 / -1;
         font-size: var(--tamaño-letra-s);
         font-weight: 600;
-        color: var(--color-texto-secundario, #666);
+        color: var(--color-texto-secundario);
         margin-top: var(--espaciado-xs);
         padding-bottom: var(--espaciado-xxs);
         border-bottom: 1px solid var(--color-borde-fuerte);
@@ -105,7 +105,7 @@
     .lotes-titulo {
         font-size: var(--tamaño-letra-s);
         font-weight: 600;
-        color: var(--color-texto-secundario, #666);
+        color: var(--color-texto-secundario);
         text-transform: uppercase;
         letter-spacing: 0.05em;
     }
@@ -116,10 +116,11 @@
         gap: var(--espaciado-s);
         flex-wrap: wrap;
         padding: var(--espaciado-s);
-        background: var(--color-fondo-secundario, #f5f5f5);
+        background: var(--color-superficie-elevada);
         border-radius: var(--radio-borde, 4px);
 
         quimera-input,
+        quimera-select,
         quimera-autocompletar {
             flex: 1;
             min-width: 120px;
@@ -140,12 +141,12 @@
         th, td {
             padding: var(--espaciado-xs) var(--espaciado-s);
             text-align: left;
-            border-bottom: 1px solid var(--color-borde-suave, #eee);
+            border-bottom: 1px solid var(--color-borde-tabla);
         }
 
         th {
             font-weight: 600;
-            color: var(--color-texto-secundario, #666);
+            color: var(--color-texto-secundario);
         }
 
         .lotes-num {
@@ -159,7 +160,7 @@
 
     .lotes-vacio {
         font-size: var(--tamaño-letra-s);
-        color: var(--color-texto-secundario, #888);
+        color: var(--color-texto-secundario);
         margin: 0;
         font-style: italic;
     }

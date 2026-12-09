@@ -34,6 +34,7 @@ import { LoteOrdenProduccion } from "./LoteOrdenProduccion.tsx";
 import { MovimientosOrden } from "./MovimientosOrden.tsx";
 import { SelectorPedidoCliente } from "./SelectorPedidoCliente.tsx";
 import { TareasOrden } from "./TareasOrden.tsx";
+import { useTProduccion } from "#/produccion/i18n/index.ts";
 
 const getMaquina = getMaquinaDetalleSimple(getOrden, ordenVacia);
 const contextoInicial = { estado: "INICIAL" as const, entidad: ordenVacia() };
@@ -46,6 +47,7 @@ const contextoInicial = { estado: "INICIAL" as const, entidad: ordenVacia() };
  * acciones del ciclo de vida de la orden; tras cada una se recarga la orden.
  */
 export const DetalleOrden = ({ id, publicar = async () => {} }: { id?: string; publicar?: EmitirEvento }) => {
+    const t = useTProduccion();
     const { ctx, emitir } = useMaquina(getMaquina, contextoInicial, publicar);
     const orden = ctx.entidad;
     const [acciones, setAcciones] = useState<AccionesCicloVida | null>(null);
@@ -138,21 +140,21 @@ export const DetalleOrden = ({ id, publicar = async () => {} }: { id?: string; p
                     <IndicadorGuardado modificado={modelo.modificado} error={modelo.errorGuardado} guardados={modelo.guardados} />
                     <div className="maestro-botones">
                         <QBoton variante="borde" deshabilitado={imprimiendo} onClick={imprimirHoja}>
-                            {imprimiendo ? "Imprimiendo..." : "Imprimir hoja"}
+                            {imprimiendo ? t("orden.imprimiendo") : t("orden.imprimirHoja")}
                         </QBoton>
                         <span title={motivoAccion(acciones, COMANDO.lanzar)}>
                             <QBoton deshabilitado={!motor.lanzar || lanzando} onClick={lanzar}>
-                                {lanzando ? "Lanzando..." : "Lanzar"}
+                                {lanzando ? t("orden.lanzando") : t("orden.lanzar")}
                             </QBoton>
                         </span>
                         <span title={motivoAccion(acciones, COMANDO.terminar)}>
                             <QBoton deshabilitado={!motor.terminar} onClick={() => setOperacion("terminar")}>
-                                Terminar orden
+                                {t("orden.terminarOrden")}
                             </QBoton>
                         </span>
                         <span title={motivoAccion(acciones, COMANDO.sacarProceso)}>
                             <QBoton advertencia deshabilitado={!motor.sacarProceso} onClick={() => setOperacion("sacar")}>
-                                Sacar proceso
+                                {t("orden.sacarProceso")}
                             </QBoton>
                         </span>
                         <QBoton
@@ -160,28 +162,28 @@ export const DetalleOrden = ({ id, publicar = async () => {} }: { id?: string; p
                             deshabilitado={!puedeBorrar}
                             onClick={() => emitir("borrado_solicitado")}
                         >
-                            Borrar
+                            {t("orden.borrar")}
                         </QBoton>
                     </div>
                 </div>
                 {!puedeBorrar && (
                     <p className="nota-orden">
-                        {motivoAccion(acciones, COMANDO.borrar) ?? "Solo se borran las órdenes pendientes."}
+                        {motivoAccion(acciones, COMANDO.borrar) ?? t("orden.soloBorranPendientes")}
                     </p>
                 )}
 
                 <Tabs>
-                    <Tab label="Datos">
+                    <Tab label={t("orden.datos")}>
                         {!cambiaTodo && (
                             <p className="nota-orden">
-                                La orden no está pendiente: solo se cambian la descripción, la fecha de entrega y las observaciones.
+                                {t("orden.noPendiente")}
                             </p>
                         )}
                         <quimera-formulario>
-                            <QInput label="Código" nombre="id" valor={orden.id} soloLectura />
-                            <CampoFecha label="Fecha" {...uiProps("fecha")} />
-                            <CampoFecha label="Fecha de entrega" {...uiProps("fechaEntrega")} />
-                            <QInput label="Descripción" {...uiProps("descripcion")} />
+                            <QInput label={t("orden.codigo")} nombre="id" valor={orden.id} soloLectura />
+                            <CampoFecha label={t("orden.fecha")} {...uiProps("fecha")} />
+                            <CampoFecha label={t("orden.fechaDeEntrega")} {...uiProps("fechaEntrega")} />
+                            <QInput label={t("orden.descripcion")} {...uiProps("descripcion")} />
                             <Cliente
                                 {...uiProps("clienteId", "cliente")}
                                 nombre="clienteId"
@@ -206,22 +208,22 @@ export const DetalleOrden = ({ id, publicar = async () => {} }: { id?: string; p
                                     modelo.set({ ...modelo.modelo, pedidoId: opcion.valor, ...conCliente }, "pedidoId");
                                 }}
                             />
-                            <QInput label="Total lotes" nombre="totalLotes" valor={formatearCantidad(orden.totalLotes)} soloLectura />
-                            <QInput label="Total unidades" nombre="totalUds" valor={formatearCantidad(orden.totalUds)} soloLectura />
+                            <QInput label={t("orden.totalLotes")} nombre="totalLotes" valor={formatearCantidad(orden.totalLotes)} soloLectura />
+                            <QInput label={t("orden.totalUnidades")} nombre="totalUds" valor={formatearCantidad(orden.totalUds)} soloLectura />
                         </quimera-formulario>
                     </Tab>
-                    <Tab label={orden.lotes.length > 1 ? `Lotes (${orden.lotes.length})` : "Lote"}>
+                    <Tab label={orden.lotes.length > 1 ? t("orden.lotesN", { n: orden.lotes.length }) : t("orden.lote")}>
                         <LoteOrdenProduccion orden={orden} acciones={acciones} recargar={recargar} />
                     </Tab>
-                    <Tab label={orden.tareas.length ? `Tareas (${orden.tareas.length})` : "Tareas"}>
+                    <Tab label={orden.tareas.length ? t("orden.tareasN", { n: orden.tareas.length }) : t("orden.tareas")}>
                         <TareasOrden orden={orden} recargar={recargar} />
                     </Tab>
-                    <Tab label="Movimientos">
+                    <Tab label={t("orden.movimientos")}>
                         <MovimientosOrden orden={orden} />
                     </Tab>
-                    <Tab label="Observaciones">
+                    <Tab label={t("orden.observaciones")}>
                         <quimera-formulario>
-                            <QTextArea label="Observaciones" rows={6} {...uiProps("observaciones")} />
+                            <QTextArea label={t("orden.observaciones")} rows={6} {...uiProps("observaciones")} />
                         </quimera-formulario>
                     </Tab>
                 </Tabs>
@@ -237,10 +239,10 @@ export const DetalleOrden = ({ id, publicar = async () => {} }: { id?: string; p
             {ctx.estado === "BORRANDO" && (
                 <BorrarSimple
                     publicar={emitir}
-                    titulo="Borrar orden de producción"
+                    titulo={t("orden.borrarOrden")}
                     mensaje={orden.lanzada
-                        ? `La orden ${orden.id} está lanzada: se saca su proceso y se borra con su lote. ¿Continuar?`
-                        : `¿Está seguro de que desea borrar la orden ${orden.id} con su lote?`}
+                        ? t("orden.seguroBorrarLanzada", { orden: orden.id })
+                        : t("orden.seguroBorrar", { orden: orden.id })}
                     borrar={() => deleteOrden(orden.id)}
                 />
             )}

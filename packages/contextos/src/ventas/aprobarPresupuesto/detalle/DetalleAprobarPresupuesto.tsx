@@ -43,7 +43,7 @@ export const DetalleAprobarPresupuesto = () => {
   }, [presupuestoId]);
 
   if (estado === "INICIAL" || estado === "VACIO" || estado === "CARGANDO") {
-    return <div className="AprobarPresupuesto">Cargando...</div>;
+    return <div className="AprobarPresupuesto">{t("comun.cargando")}</div>;
   }
 
   return (

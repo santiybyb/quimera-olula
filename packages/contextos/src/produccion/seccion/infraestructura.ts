@@ -10,6 +10,7 @@ import {
     PostSeccion,
     Seccion,
 } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 const baseUrl = `/produccion/seccion`;
 
@@ -31,16 +32,16 @@ export const getSecciones: GetSecciones = async (criteria: Criteria) =>
 
 export const postSeccion: PostSeccion = async (nueva: NuevaSeccion) => {
     const respuesta = await RestAPI.post(
-        baseUrl, { id: nueva.id.trim(), descripcion: nueva.descripcion }, "Error al crear la sección");
+        baseUrl, { id: nueva.id.trim(), descripcion: nueva.descripcion }, tProduccion("seccion.errCrear"));
     return respuesta.id;
 };
 
 export const patchSeccion: PatchSeccion = async (id, cambios: CambiosSeccion) => {
     await RestAPI.patch(
         `${baseUrl}/${encodeURIComponent(id)}`, { descripcion: cambios.descripcion ?? "" },
-        "Error al guardar la sección");
+        tProduccion("seccion.errGuardar"));
 };
 
 export const deleteSeccion: DeleteSeccion = async (id) => {
-    await RestAPI.delete(`${baseUrl}/${encodeURIComponent(id)}`, "Error al borrar la sección");
+    await RestAPI.delete(`${baseUrl}/${encodeURIComponent(id)}`, tProduccion("seccion.errBorrar"));
 };

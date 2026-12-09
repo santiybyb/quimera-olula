@@ -4,6 +4,7 @@ import { useForm } from "@olula/lib/useForm.js";
 import { useCallback } from "react";
 import { UsuarioTenant } from "../diseño.js";
 import { deleteUsuarioTenant } from "../infraestructura.js";
+import { useTTenancy } from "#/tenancy/i18n/index.ts";
 
 export const BorrarUsuarioTenant = ({
     publicar,
@@ -12,6 +13,7 @@ export const BorrarUsuarioTenant = ({
     usuario: UsuarioTenant;
     publicar: EmitirEvento;
 }) => {
+    const t = useTTenancy();
     const borrar_ = useCallback(
         async () => {
             await deleteUsuarioTenant(usuario.id);
@@ -31,8 +33,8 @@ export const BorrarUsuarioTenant = ({
         <QModalConfirmacion
             nombre="borrarUsuarioTenant"
             abierto={true}
-            titulo="Borrar usuario tenant"
-            mensaje={`¿Está seguro de que desea borrar el usuario "${usuario.nombre}"?`}
+            titulo={t("usuario.borrarUsuarioTenant")}
+            mensaje={t("usuario.confirmarBorrado", { nombre: usuario.nombre })}
             onCerrar={cancelar}
             onAceptar={borrar}
         />

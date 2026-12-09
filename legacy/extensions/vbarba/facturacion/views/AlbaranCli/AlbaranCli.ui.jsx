@@ -163,7 +163,7 @@ function AlbaranCli({ callbackChanged, idAlbaran, initAlbaran, useStyles }) {
                     <CircularProgress size={30} color="#2676e9" />
                   )
                 }
-                disabled={!editable}
+                disabled={!editable || generandoFactura}
               />
               <QBoxButton id="enviarEmail" title="Enviar por email" icon="email" />
               <QBoxButton

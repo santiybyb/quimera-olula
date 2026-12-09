@@ -1,11 +1,12 @@
 import { Divisa } from "#/comun/componentes/divisa.tsx";
+import { conDecimalesCoste } from "#/compras/comun/dominio.ts";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
 import { QModal } from "@olula/componentes/index.js";
 import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { useForm } from "@olula/lib/useForm.ts";
 import { useModelo } from "@olula/lib/useModelo.ts";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { ArticuloProveedor } from "../diseño.ts";
 import { metaArticuloProveedor } from "../dominio.ts";
 import { patchArticuloProveedor } from "../infraestructura.ts";
@@ -20,7 +21,8 @@ export const CambiarArticuloProveedor = ({
   publicar: EmitirEvento;
 }) => {
   const t = useTCompras();
-  const { modelo, uiProps, valido } = useModelo(metaArticuloProveedor, precio);
+  const meta = useMemo(() => conDecimalesCoste(metaArticuloProveedor, "coste"), []);
+  const { modelo, uiProps, valido } = useModelo(meta, precio);
 
   const cambiar_ = useCallback(async () => {
     await patchArticuloProveedor(precio.id, {

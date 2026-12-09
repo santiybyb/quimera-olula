@@ -1,0 +1,42 @@
+.ImprimirEtiquetaMigracion {
+    .nota-etiqueta-migracion {
+        max-width: 60ch;
+    }
+
+    quimera-formulario {
+        quimera-autocompletar[nombre="articuloId"] {
+            grid-column: 1 / span 12;
+        }
+
+        quimera-input[nombre="lote"] {
+            grid-column: 1 / span 6;
+        }
+
+        quimera-date[nombre="caducidad"] {
+            grid-column: 7 / span 6;
+        }
+
+        quimera-input[nombre="cantidad"] {
+            grid-column: 1 / span 6;
+        }
+
+        quimera-input[nombre="copias"] {
+            grid-column: 7 / span 6;
+        }
+
+        quimera-select[nombre="impresora"] {
+            grid-column: 1 / span 12;
+        }
+    }
+
+    .botones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--espaciado-s);
+        margin-block: var(--espaciado-s) var(--espaciado-m);
+    }
+
+    .aviso-etiqueta-migracion:empty {
+        display: none;
+    }
+}

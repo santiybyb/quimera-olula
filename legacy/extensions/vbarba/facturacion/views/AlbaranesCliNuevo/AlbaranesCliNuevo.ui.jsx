@@ -4,7 +4,7 @@ import { DirCliente } from "@quimera-extension/base-ventas";
 import Quimera, { getSchemas, PropValidation, useStateValue, util } from "quimera";
 import React, { useEffect } from "react";
 
-import { Cliente } from "../../comps";
+import { Cliente, useDirClientePorDefecto } from "../../comps";
 
 function AlbaranesCliNuevo({ callbackGuardado, useStyles, ...props }) {
   const [{ albaran, savingAlbaran }, dispatch] = useStateValue();
@@ -25,6 +25,8 @@ function AlbaranesCliNuevo({ callbackGuardado, useStyles, ...props }) {
     util.publishEvent(albaran.event, callbackGuardado);
   }, [albaran.event.serial]);
 
+  useDirClientePorDefecto(albaran.buffer.codCliente, "onAlbaranBufferChanged");
+
   return (
     <Quimera.Template id="AlbaranesCliNuevo">
       <QSection
@@ -41,12 +43,12 @@ function AlbaranesCliNuevo({ callbackGuardado, useStyles, ...props }) {
                 autoFocus
               />
             </Grid>
-            <Grid size={12} style={{ visibility: "hidden", height: "0px" }}>
+            <Grid size={12}>
               <DirCliente
                 id="albaran.buffer/codDir"
                 codCliente={albaran.buffer.codCliente}
+                soloDirEnvio={true}
                 label="Dirección"
-                disabled
                 fullWidth
               />
             </Grid>

@@ -3,6 +3,7 @@ import { EmitirEvento } from "@olula/lib/diseño.js";
 import { useCallback } from "react";
 import { ArqueoTpv } from "../diseño.ts";
 import { patchBorrarMovimiento } from "../infraestructura.ts";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 // import "./BorrarMovimientoEfectivo.css";
 
 export const BorrarMovimientoEfectivo = ({
@@ -14,6 +15,7 @@ export const BorrarMovimientoEfectivo = ({
   idMovimiento: string;
   arqueo: ArqueoTpv;
 }) => {
+  const t = useTTpv();
   const borrar = useCallback(
     async () => {
       await patchBorrarMovimiento(arqueo.id, idMovimiento);
@@ -32,8 +34,8 @@ export const BorrarMovimientoEfectivo = ({
     <QModalConfirmacion
       nombre="borrarMovimientoEfectivo"
       abierto={true}
-      titulo="Borrar movimiento de efectivo"
-      mensaje={`¿Está seguro de que desea borrar el movimiento?`}
+      titulo={t("arqueo.borrarMovimiento")}
+      mensaje={t("arqueo.confirmarBorrarMovimiento")}
       onCerrar={cancelar}
       onAceptar={borrar}
     />

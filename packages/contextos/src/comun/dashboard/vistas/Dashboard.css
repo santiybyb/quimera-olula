@@ -540,6 +540,7 @@
     flex-direction: column;
     gap: 2px;
     font-size: var(--tamaño-letra-s);
+    /* El mapa base (positron) y el popup de maplibre son claros en ambos temas: texto oscuro fijo */
     color: #212529;
 
     span {

@@ -12,6 +12,7 @@ import { criteriaTodos } from "../comun/dominio.ts";
 import { SelectorPedidoCliente } from "../orden/detalle/SelectorPedidoCliente.tsx";
 import { getOrdenes } from "../orden/infraestructura.ts";
 import { getTiposCentroCoste } from "../tipo_centro_coste/infraestructura.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 /**
  * Selectores de los criterios del informe de tareas. Pasan el cambio al modelo de la ficha
@@ -88,7 +89,7 @@ export const ControlLote = controlAutocompletar(
             valor: l.id,
             descripcion: l.articulo ? `${l.id} · ${l.articulo}` : l.id,
         })),
-    "Código del lote"
+    tProduccion("informe_tareas.codigoLote")
 );
 
 /**
@@ -97,11 +98,11 @@ export const ControlLote = controlAutocompletar(
  */
 const controlCombo = (regla: string, cargar: () => Promise<Opcion[]>) => {
     const Combo = (props: PropsControlInforme) => {
-        const [opciones, setOpciones] = useState<Opcion[]>([{ valor: "", descripcion: "Todos" }]);
+        const [opciones, setOpciones] = useState<Opcion[]>([{ valor: "", descripcion: tProduccion("informe_tareas.todos") }]);
         useEffect(() => {
-            cargar().then((leidas) => setOpciones([{ valor: "", descripcion: "Todos" }, ...leidas]));
+            cargar().then((leidas) => setOpciones([{ valor: "", descripcion: tProduccion("informe_tareas.todos") }, ...leidas]));
         }, []);
-        return <QSelect {...props} opciones={opciones} placeholder="Todos" />;
+        return <QSelect {...props} opciones={opciones} placeholder={tProduccion("informe_tareas.todos")} />;
     };
     const Control = (props: PropsControlInforme) => (puede(regla) ? <Combo {...props} /> : <ControlTexto {...props} />);
     return Control;

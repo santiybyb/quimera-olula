@@ -7,6 +7,7 @@ import { AccionesTarea } from "../acciones/AccionesTarea.tsx";
 import { TareaProduccion } from "../diseño.ts";
 import { duracion, etiquetaEstadoTarea, fechaHora, textoInicialFinal, textoTrabajador } from "../dominio.ts";
 import { getTarea } from "../infraestructura.ts";
+import { useTProduccion } from "#/produccion/i18n/index.ts";
 
 /**
  * Detalle de una tarea de producción (solo lectura) con sus acciones. `version` cambia cuando
@@ -23,6 +24,7 @@ export const DetalleTarea = ({
     trasAccion: () => Promise<void>;
     cerrar: () => void;
 }) => {
+    const t = useTProduccion();
     const [tarea, setTarea] = useState<TareaProduccion | null>(null);
 
     const leer = useCallback(async () => {
@@ -49,20 +51,20 @@ export const DetalleTarea = ({
             <div className="DetalleTareaProduccion">
                 <AccionesTarea tarea={tarea} trasAccion={trasAccion} />
                 <quimera-formulario>
-                    <QInput label="Orden" nombre="ordenId" valor={tarea.ordenId} soloLectura />
-                    <QInput label="Lote" nombre="loteId" valor={tarea.loteId} soloLectura />
-                    <QInput label="Artículo" nombre="articulo"
+                    <QInput label={t("tarea.orden")} nombre="ordenId" valor={tarea.ordenId} soloLectura />
+                    <QInput label={t("tarea.lote")} nombre="loteId" valor={tarea.loteId} soloLectura />
+                    <QInput label={t("tarea.articulo")} nombre="articulo"
                         valor={tarea.articulo ? `${tarea.articuloId} - ${tarea.articulo}` : tarea.articuloId} soloLectura />
-                    <QInput label="Cantidad" nombre="cantidad" valor={formatearCantidad(tarea.cantidad)} soloLectura />
-                    <QInput label="Tarea del proceso" nombre="codigo" valor={tarea.codigo} soloLectura />
-                    <QInput label="Tipo de proceso" nombre="tipoProcesoId" valor={tarea.tipoProcesoId} soloLectura />
-                    <QInput label="Centro de coste" nombre="centroId" valor={tarea.centroId} soloLectura />
-                    <QInput label="Inicial/final" nombre="inicialFinal" valor={textoInicialFinal(tarea)} soloLectura />
-                    <QInput label="Realizada por" nombre="realizadaPor" valor={textoTrabajador(tarea)} soloLectura />
-                    <QInput label="Inicio" nombre="inicio" valor={fechaHora(tarea.diaInicio, tarea.tiempoInicio)} soloLectura />
-                    <QInput label="Fin" nombre="fin" valor={fechaHora(tarea.diaFin, tarea.tiempoFin)} soloLectura />
-                    <QInput label="Duración" nombre="duracion" valor={tarea.diaFin ? duracion(tarea.intervalo) : ""} soloLectura />
-                    <QInput label="Tiempo invertido" nombre="tiempoInvertido"
+                    <QInput label={t("tarea.cantidad")} nombre="cantidad" valor={formatearCantidad(tarea.cantidad)} soloLectura />
+                    <QInput label={t("tarea.tareaDelProceso")} nombre="codigo" valor={tarea.codigo} soloLectura />
+                    <QInput label={t("tarea.tipoDeProceso")} nombre="tipoProcesoId" valor={tarea.tipoProcesoId} soloLectura />
+                    <QInput label={t("tarea.centroDeCoste")} nombre="centroId" valor={tarea.centroId} soloLectura />
+                    <QInput label={t("tarea.inicialFinal")} nombre="inicialFinal" valor={textoInicialFinal(tarea)} soloLectura />
+                    <QInput label={t("tarea.realizadaPor")} nombre="realizadaPor" valor={textoTrabajador(tarea)} soloLectura />
+                    <QInput label={t("tarea.inicio")} nombre="inicio" valor={fechaHora(tarea.diaInicio, tarea.tiempoInicio)} soloLectura />
+                    <QInput label={t("tarea.fin")} nombre="fin" valor={fechaHora(tarea.diaFin, tarea.tiempoFin)} soloLectura />
+                    <QInput label={t("tarea.duracion")} nombre="duracion" valor={tarea.diaFin ? duracion(tarea.intervalo) : ""} soloLectura />
+                    <QInput label={t("tarea.tiempoInvertido")} nombre="tiempoInvertido"
                         valor={formatearCantidad(tarea.tiempoInvertido)} soloLectura />
                 </quimera-formulario>
             </div>

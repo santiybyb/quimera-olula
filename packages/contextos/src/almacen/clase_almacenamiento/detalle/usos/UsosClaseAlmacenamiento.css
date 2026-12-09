@@ -1,0 +1,29 @@
+.UsosClaseAlmacenamiento {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaciado-s);
+    margin-top: var(--espaciado-m);
+
+    h4 {
+        margin: 0;
+        font-size: var(--tamaño-letra-s);
+        font-weight: var(--grosor-letra-6);
+        color: var(--color-texto-secundario);
+    }
+
+    .usos-fila {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--espaciado-s);
+    }
+
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--espaciado-xs) var(--espaciado-m);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+}

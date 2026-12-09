@@ -12,6 +12,7 @@ import {
     PatchHorario,
     PostHorario,
 } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 const baseUrl = `/produccion/horario`;
 
@@ -73,14 +74,14 @@ export const getHorarios: GetHorarios = async (criteria: Criteria) =>
     RestAPI.getQuery<Horario, HorarioApi>(baseUrl, criteria, horarioDesdeApi);
 
 export const postHorario: PostHorario = async (nuevo) => {
-    const respuesta = await RestAPI.post(baseUrl, nuevoHorarioAApi(nuevo), "Error al crear el horario");
+    const respuesta = await RestAPI.post(baseUrl, nuevoHorarioAApi(nuevo), tProduccion("horario.errCrear"));
     return respuesta.id;
 };
 
 export const patchHorario: PatchHorario = async (id, cambios) => {
-    await RestAPI.patch(`${baseUrl}/${encodeURIComponent(id)}`, cambiosHorarioAApi(cambios), "Error al guardar el horario");
+    await RestAPI.patch(`${baseUrl}/${encodeURIComponent(id)}`, cambiosHorarioAApi(cambios), tProduccion("horario.errGuardar"));
 };
 
 export const deleteHorario: DeleteHorario = async (id) => {
-    await RestAPI.delete(`${baseUrl}/${encodeURIComponent(id)}`, "Error al borrar el horario");
+    await RestAPI.delete(`${baseUrl}/${encodeURIComponent(id)}`, tProduccion("horario.errBorrar"));
 };

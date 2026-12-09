@@ -75,11 +75,14 @@ quimera-tabla {
     }
 
     tbody[data-cargando="true"] td::before {
-        background-color: var(--gris-2);
+        /* Esqueleto de carga: barra gris con un brillo que la recorre */
+        --color-esqueleto: light-dark(var(--gris-2), var(--gris-oscuro-elevada));
+        --color-esqueleto-brillo: light-dark(rgba(255, 255, 255, .5), rgba(255, 255, 255, .08));
+        background-color: var(--color-esqueleto);
         background: linear-gradient(100deg,
-                rgba(255, 255, 255, 0) 40%,
-                rgba(255, 255, 255, .5) 50%,
-                rgba(255, 255, 255, 0) 60%) var(--gris-2);
+                transparent 40%,
+                var(--color-esqueleto-brillo) 50%,
+                transparent 60%) var(--color-esqueleto);
         background-size: 200% 100%;
         background-position-x: 180%;
         animation: 1s loading ease-in-out infinite;

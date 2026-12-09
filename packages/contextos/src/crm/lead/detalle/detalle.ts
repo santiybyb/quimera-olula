@@ -1,5 +1,5 @@
 import { ProcesarContexto } from "@olula/lib/diseño.js";
-import { ejecutarListaProcesos, MetaModelo } from "@olula/lib/dominio.js";
+import { ejecutarListaProcesos, MetaModelo, puede } from "@olula/lib/dominio.js";
 import { pipe } from "@olula/lib/funcional.js";
 import { Lead } from "../diseño.ts";
 import { getLead, patchLead } from "../infraestructura.ts";
@@ -29,9 +29,12 @@ export const leadVacio: Lead = {
     fuente_id: "",
     fuente: "",
     responsable_id: "",
+    agente_id: null,
+    nombre_agente: null,
 };
 
 export const metaLead: MetaModelo<Lead> = {
+    editable: () => puede("crm.lead.cambiar"),
     campos: {
         tipo: { requerido: true, bloqueado: true },
         estado_id: { requerido: true },
@@ -53,6 +56,8 @@ export const metaLead: MetaModelo<Lead> = {
         contacto_id: { requerido: false, tipo: "autocompletar" },
         fuente_id: { requerido: true },
         responsable_id: { requerido: false },
+        agente_id: { requerido: false, tipo: "autocompletar" },
+        nombre_agente: { bloqueado: true },
     },
 };
 

@@ -1,11 +1,12 @@
 import { MetaModelo, stringNoVacio } from "@olula/lib/dominio.js";
 import { NuevaApiKey } from "./diseño.ts";
+import { tAuth } from "#/auth/i18n/index.ts";
 
 export const OPCIONES_CADUCIDAD = [
-    { valor: "7d", descripcion: "7 días" },
-    { valor: "30d", descripcion: "30 días" },
-    { valor: "90d", descripcion: "90 días" },
-    { valor: "365d", descripcion: "1 año" },
+    { valor: "7d", get descripcion() { return tAuth("apikey.dias7"); } },
+    { valor: "30d", get descripcion() { return tAuth("apikey.dias30"); } },
+    { valor: "90d", get descripcion() { return tAuth("apikey.dias90"); } },
+    { valor: "365d", get descripcion() { return tAuth("apikey.anio1"); } },
 ];
 
 /** Constante (no función) para que useModelo no resetee el formulario en cada render. */

@@ -2,10 +2,10 @@
     --ancho-menu-expandido: 17rem;
     --ancho-menu-carril: 4rem;
     --color-menu-fondo: var(--color-superficie);
-    --color-menu-borde: light-dark(#e1e7e7, var(--gris-7));
-    --color-menu-hover: light-dark(#f1f5f5, var(--gris-7));
-    --color-menu-activo: light-dark(#e2ecec, var(--gris-6));
-    --color-menu-activo-texto: light-dark(#2c454b, var(--blanco));
+    --color-menu-borde: light-dark(#e1e7e7, var(--gris-oscuro-borde));
+    --color-menu-hover: light-dark(#f1f5f5, var(--gris-oscuro-hover));
+    --color-menu-activo: light-dark(#e2ecec, color-mix(in srgb, var(--mg-4) 30%, transparent));
+    --color-menu-activo-texto: light-dark(#2c454b, var(--gris-1));
     --color-menu-favorito: light-dark(#c98a12, #e0a93b);
 }
 
@@ -173,7 +173,7 @@ menu-lateral[data-modo] {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--color-primario-texto);
+    background: var(--color-primario-solido);
 }
 
 .menu-grupo-cuenta {
@@ -446,7 +446,7 @@ menu-lateral[data-modo] {
         margin-bottom: 22px;
         height: 2px;
         width: 24px;
-        background-color: var(--color-fondo);
-        box-shadow: 0 6px 0 0 var(--color-fondo), 0 12px 0 0 var(--color-fondo);
+        background-color: currentColor;
+        box-shadow: 0 6px 0 0 currentColor, 0 12px 0 0 currentColor;
     }
 }

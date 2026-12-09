@@ -1,0 +1,76 @@
+@layer tienda.tokens {
+    :root {
+        --tienda-neutro-0: #ffffff;
+        --tienda-neutro-50: #f6f6f4;
+        --tienda-neutro-100: #ececea;
+        --tienda-neutro-300: #cfcfcb;
+        --tienda-neutro-500: #85857f;
+        --tienda-neutro-700: #4a4a46;
+        --tienda-neutro-900: #1b1b19;
+        --tienda-marca-500: #1b1b19;
+        --tienda-marca-600: #000000;
+        --tienda-realce-500: #b4462b;
+        --tienda-exito-500: #2f7a4f;
+
+        --tienda-fuente-texto: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+        --tienda-fuente-titulos: "Instrument Serif", Georgia, "Times New Roman", serif;
+        --tienda-peso-titulos: 400;
+        --tienda-tracking-titulos: -0.01em;
+
+        --tienda-texto-xs: 0.75rem;
+        --tienda-texto-sm: 0.875rem;
+        --tienda-texto-md: 1rem;
+        --tienda-texto-lg: 1.25rem;
+        --tienda-texto-xl: clamp(1.6rem, 3vw, 2.1rem);
+        --tienda-texto-xxl: clamp(2.4rem, 6vw, 4.2rem);
+
+        --tienda-espacio-1: 0.25rem;
+        --tienda-espacio-2: 0.5rem;
+        --tienda-espacio-3: 0.75rem;
+        --tienda-espacio-4: 1rem;
+        --tienda-espacio-6: 1.5rem;
+        --tienda-espacio-8: 2rem;
+        --tienda-espacio-seccion: clamp(2.5rem, 6vw, 4.5rem);
+        --tienda-ancho-max: 1240px;
+        --tienda-gutter: 16px;
+
+        --tienda-radio-control: 6px;
+        --tienda-radio-tarjeta: 4px;
+        --tienda-radio-boton: 6px;
+        --tienda-radio-distintivo: 999px;
+
+        --tienda-sombra-elevada: 0 1px 2px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.3)), 0 8px 24px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.4));
+        --tienda-sombra-cajon: -12px 0 40px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.5));
+
+        --tienda-ratio-foto: 4 / 5;
+
+        /* Semánticos con light-dark(): la marca es monocroma (negro sobre crudo); en oscuro
+           se invierte (crudo sobre casi negro) sin cambiar de carácter. */
+        --tienda-oscuro-fondo: #141412;
+        --tienda-oscuro-superficie: #1c1c1a;
+        --tienda-oscuro-hundida: #262623;
+        --tienda-oscuro-borde: #34342f;
+        --tienda-oscuro-borde-fuerte: #4a4a44;
+        --tienda-oscuro-texto: #ecebe6;
+        --tienda-oscuro-texto-suave: #a3a39c;
+
+        --tienda-color-fondo: light-dark(var(--tienda-neutro-50), var(--tienda-oscuro-fondo));
+        --tienda-color-superficie: light-dark(var(--tienda-neutro-0), var(--tienda-oscuro-superficie));
+        --tienda-color-superficie-hundida: light-dark(var(--tienda-neutro-100), var(--tienda-oscuro-hundida));
+        --tienda-color-texto: light-dark(var(--tienda-neutro-900), var(--tienda-oscuro-texto));
+        --tienda-color-texto-suave: light-dark(var(--tienda-neutro-500), var(--tienda-oscuro-texto-suave));
+        --tienda-color-borde: light-dark(var(--tienda-neutro-100), var(--tienda-oscuro-borde));
+        --tienda-color-borde-fuerte: light-dark(var(--tienda-neutro-300), var(--tienda-oscuro-borde-fuerte));
+        --tienda-color-accion: light-dark(var(--tienda-marca-500), var(--tienda-oscuro-texto));
+        --tienda-color-accion-hover: light-dark(var(--tienda-marca-600), var(--tienda-neutro-0));
+        --tienda-color-accion-texto: light-dark(var(--tienda-neutro-0), var(--tienda-neutro-900));
+        --tienda-color-precio: light-dark(var(--tienda-neutro-900), var(--tienda-oscuro-texto));
+        --tienda-color-oferta: light-dark(var(--tienda-realce-500), #e2775b);
+        --tienda-color-exito: light-dark(var(--tienda-exito-500), #5fb383);
+        --tienda-color-error: light-dark(#b3261e, #f2847b);
+        --tienda-color-aviso-fondo: light-dark(var(--tienda-neutro-900), var(--tienda-oscuro-hundida));
+        --tienda-color-aviso-texto: light-dark(var(--tienda-neutro-0), var(--tienda-oscuro-texto));
+        --tienda-color-distintivo-fondo: light-dark(var(--tienda-neutro-0), var(--tienda-oscuro-superficie));
+        --tienda-color-distintivo-texto: light-dark(var(--tienda-neutro-900), var(--tienda-oscuro-texto));
+    }
+}

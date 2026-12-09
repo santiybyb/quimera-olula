@@ -24,11 +24,12 @@ const formatearValor = (
     | "hora"
     | "fechahora"
     | "booleano",
-  divisa?: string
+  divisa?: string,
+  decimales?: number
 ): string => {
   if (tipo === "moneda") {
     if (typeof valor === "number" || typeof valor === "string") {
-      return formatearMoneda(valor, divisa ?? "EUR");
+      return formatearMoneda(valor, divisa ?? "EUR", decimales);
     }
     return "";
   }
@@ -106,7 +107,8 @@ export const valorColumna = <T extends Entidad>(
   const valorFormateado = formatearValor(
     valorBruto,
     columna.tipo,
-    resolverDivisa(columna.divisa, entidad)
+    resolverDivisa(columna.divisa, entidad),
+    columna.decimales
   );
 
   if (isValidElement(valorFormateado)) {

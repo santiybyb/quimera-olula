@@ -1,23 +1,25 @@
 import { QEtiqueta } from "@olula/componentes/atomos/qetiqueta.tsx";
 import { MiSuscripcion } from "../diseño.ts";
 import {
-    estadoVisible, fechaCorta, importeEuros, textoCambioProgramado, textoCuota, usoLimite,
+    estadoVisible, fechaCorta, importeEuros, textoCambioProgramado, textoCuota, textoNombrePeriodicidad, usoLimite,
 } from "../dominio.ts";
 import { Catalogo } from "../diseño.ts";
+import { tSuscripcion, useTSuscripcion } from "#/saas_suscripcion/i18n/index.ts";
 
 /** Texto de la próxima cuota según el estado de la suscripción. */
 const proximaCuota = (mi: MiSuscripcion): string | null => {
     const s = mi.suscripcion!;
     if (!mi.cuota || s.estado === "finalizada") return null;
-    if (s.cancelarAlFin) return "No habrá más cuotas: tu suscripción termina al final del periodo.";
+    if (s.cancelarAlFin) return tSuscripcion("pagina.sinMasCuotas");
     if (s.estado === "prueba") {
-        return `Tu primera cuota será de ${textoCuota(mi.cuota)} y se cobrará el ${fechaCorta(s.finPrueba ?? s.finPeriodo)}.`;
+        return tSuscripcion("pagina.primeraCuota", { cuota: textoCuota(mi.cuota), fecha: fechaCorta(s.finPrueba ?? s.finPeriodo) });
     }
-    if (s.estado === "impagada") return `Tienes pendiente la cuota de ${importeEuros(mi.cuota.total)}.`;
-    return `Próxima cuota: ${textoCuota(mi.cuota)}, el ${fechaCorta(s.finPeriodo)}.`;
+    if (s.estado === "impagada") return tSuscripcion("pagina.cuotaPendiente", { importe: importeEuros(mi.cuota.total) });
+    return tSuscripcion("pagina.proximaCuota", { cuota: textoCuota(mi.cuota), fecha: fechaCorta(s.finPeriodo) });
 };
 
 export const ResumenSuscripcion = ({ mi, catalogo }: { mi: MiSuscripcion; catalogo: Catalogo | null }) => {
+    const t = useTSuscripcion();
     const s = mi.suscripcion!;
     const estado = estadoVisible(s);
     const proxima = proximaCuota(mi);
@@ -26,11 +28,11 @@ export const ResumenSuscripcion = ({ mi, catalogo }: { mi: MiSuscripcion; catalo
 
     return (
         <section className="susc-seccion" aria-labelledby="susc-resumen">
-            <h3 id="susc-resumen">Tu plan</h3>
+            <h3 id="susc-resumen">{t("pagina.tuPlan")}</h3>
             <div className="susc-plan-actual">
                 <strong className="susc-plan-nombre">{mi.plan?.nombre ?? s.planId}</strong>
                 <QEtiqueta variante={estado.variante} tamaño="md">{estado.texto}</QEtiqueta>
-                <span className="susc-secundario">Facturación {s.periodicidad}</span>
+                <span className="susc-secundario">{t("pagina.facturacion", { periodicidad: textoNombrePeriodicidad(s.periodicidad) })}</span>
             </div>
 
             {proxima && <p>{proxima}</p>}
@@ -38,7 +40,7 @@ export const ResumenSuscripcion = ({ mi, catalogo }: { mi: MiSuscripcion; catalo
 
             {mi.cuota && mi.cuota.lineas.length > 0 && (
                 <details className="susc-desglose">
-                    <summary>Ver desglose de la cuota</summary>
+                    <summary>{t("pagina.verDesglose")}</summary>
                     <table>
                         <tbody>
                             {mi.cuota.lineas.map((l) => (
@@ -49,12 +51,12 @@ export const ResumenSuscripcion = ({ mi, catalogo }: { mi: MiSuscripcion; catalo
                             ))}
                             {Number(mi.cuota.descuento) > 0 && (
                                 <tr>
-                                    <td>Descuento</td>
+                                    <td>{t("pagina.descuento")}</td>
                                     <td className="susc-importe">-{importeEuros(mi.cuota.descuento)}</td>
                                 </tr>
                             )}
                             <tr className="susc-total">
-                                <td>Total (sin IVA)</td>
+                                <td>{t("pagina.totalSinIva")}</td>
                                 <td className="susc-importe">{importeEuros(mi.cuota.total)}</td>
                             </tr>
                         </tbody>
@@ -64,7 +66,7 @@ export const ResumenSuscripcion = ({ mi, catalogo }: { mi: MiSuscripcion; catalo
 
             {usos.length > 0 && (
                 <>
-                    <h4>Uso de tu plan</h4>
+                    <h4>{t("pagina.usoDeTuPlan")}</h4>
                     <ul className="susc-usos">
                         {usos.map((u) => (
                             <li key={u.id}>

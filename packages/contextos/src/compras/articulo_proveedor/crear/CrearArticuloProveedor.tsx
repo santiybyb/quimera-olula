@@ -1,4 +1,5 @@
 import { Proveedor } from "#/compras/comun/componentes/proveedor.tsx";
+import { conDecimalesCoste } from "#/compras/comun/dominio.ts";
 import { Divisa } from "#/comun/componentes/divisa.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
@@ -25,8 +26,8 @@ export const CrearArticuloProveedor = ({
     [articuloId]
   );
 
-  const { modelo, uiProps, valido } = useModelo(
-    metaNuevoArticuloProveedor,
+  const meta = useMemo(() => conDecimalesCoste(metaNuevoArticuloProveedor, "coste"), []);
+  const { modelo, uiProps, valido } = useModelo(meta,
     inicial
   );
 

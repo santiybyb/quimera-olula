@@ -41,16 +41,16 @@
     }
 
     &:hover {
-        border-color: var(--color-primario-texto);
+        border-color: var(--color-primario-solido);
     }
 
     &[aria-expanded="true"] {
-        background: var(--color-primario-texto);
-        border-color: var(--color-primario-texto);
-        color: var(--blanco);
+        background: var(--color-primario-solido);
+        border-color: var(--color-primario-solido);
+        color: var(--color-texto-sobre-color);
 
         .filtros-contador {
-            background: var(--blanco);
+            background: var(--color-superficie);
             color: var(--color-primario-texto);
         }
     }
@@ -62,8 +62,8 @@
     padding: 0 0.3rem;
     box-sizing: border-box;
     border-radius: 999px;
-    background: var(--color-primario-texto);
-    color: var(--blanco);
+    background: var(--color-primario-solido);
+    color: var(--color-texto-sobre-color);
     font-size: var(--tamaño-letra-xs);
     line-height: 1.125rem;
     text-align: center;
@@ -94,7 +94,7 @@
     padding: 0 var(--espaciado-xxs) 0 var(--espaciado-s);
     border: var(--tamaño-borde-s) solid var(--color-borde-tabla);
     border-radius: 999px;
-    background: light-dark(#eef4f4, var(--gris-7));
+    background: light-dark(#eef4f4, var(--gris-oscuro-elevada));
     font-size: var(--tamaño-letra-xs);
 
     &:not(:has(button)) {
@@ -126,7 +126,7 @@
         line-height: 1;
 
         &:hover {
-            background: light-dark(#dbe7e7, var(--gris-6));
+            background: light-dark(#dbe7e7, var(--gris-oscuro-hover));
             color: var(--color-texto-primario);
         }
     }
@@ -184,6 +184,20 @@
             grid-column: 1 / -1;
         }
 
+        > .interval {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--espaciado-m) var(--espaciado-l);
+
+            > quimera-input {
+                grid-column: auto;
+            }
+        }
+
+        quimera-input label {
+            text-align: left;
+        }
+
         /* qform.css le pone width:100% al input: hay que dejarlo encoger junto
            al botón «Manual» de las fechas. */
         > :not(quimera-boton) {
@@ -204,7 +218,7 @@
                 font-weight: var(--grosor-letra-5);
 
                 &:hover {
-                    border-color: var(--color-primario-texto);
+                    border-color: var(--color-primario-solido);
                 }
             }
         }
@@ -241,17 +255,15 @@
 
 /* Móvil: chips en fila desplazable y el panel como hoja inferior */
 @media (max-width: 768px) {
+    /* Móvil: solo el icono de filtro y el contador de activos; sin la palabra «Filtros» ni
+       las etiquetas de los filtros activos (se ven y se quitan en el panel). */
     .MaestroFiltrosControlado {
-        flex-basis: 100%;
+        flex: none;
     }
 
+    .filtros-boton-texto,
     .filtros-chips {
-        overflow-x: auto;
-        scrollbar-width: none;
-
-        &::-webkit-scrollbar {
-            display: none;
-        }
+        display: none;
     }
 
     .filtros-fondo {
@@ -259,7 +271,7 @@
         position: fixed;
         inset: 0;
         z-index: 40;
-        background: rgb(28 34 36 / 0.42);
+        background: var(--color-velo);
     }
 
     .filtros-panel {

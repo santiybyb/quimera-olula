@@ -9,6 +9,7 @@ import {
     ListadoTrabajadores,
 } from "./diseño.ts";
 import { queryListadoTrabajadores } from "./dominio.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 const baseUrl = "/produccion/informe/trabajadores";
 
@@ -58,11 +59,11 @@ export const getListadoTrabajadores: GetListadoTrabajadores = async (filtro) =>
     RestAPI.getItem<ListadoTrabajadores, ListadoTrabajadoresApi>(
         urlListadoTrabajadores(filtro),
         listadoTrabajadoresDesdeApi,
-        "Error al consultar el listado de trabajadores"
+        tProduccion("informe_trabajadores.errConsultar")
     );
 
 export const getReportTrabajadores: GetReportTrabajadores = async (filtro) =>
-    RestAPI.blob(urlReportTrabajadores(filtro), "Error al descargar el PDF de trabajadores");
+    RestAPI.blob(urlReportTrabajadores(filtro), tProduccion("informe_trabajadores.errPdf"));
 
 export const getHojaTrabajadores: GetHojaTrabajadores = async (filtro, formato) =>
-    RestAPI.blob(urlHojaTrabajadores(filtro, formato), "Error al descargar la hoja de trabajadores");
+    RestAPI.blob(urlHojaTrabajadores(filtro, formato), tProduccion("informe_trabajadores.errHoja"));

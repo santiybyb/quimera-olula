@@ -29,6 +29,7 @@ export interface StockUbicacionItemApi {
     articulo: string;
     /** Referencia del artículo. */
     sku: string;
+    almacen_id?: string;
     cantidad_fisica: number;
 }
 
@@ -158,10 +159,18 @@ const stockUbicacionItemFromApi = (api: StockUbicacionItemApi): StockUbicacionIt
     stockId: api.stock_id,
     ubicacionId: api.ubicacion_id,
     ubicacion: api.ubicacion,
+    almacenId: api.almacen_id ?? "",
     articulo: api.articulo,
     articuloId: api.sku,
     cantidadFisica: api.cantidad_fisica,
 });
+
+/** El stock de un artículo en cada ubicación (de todos los almacenes). */
+export const getStocksUbicacionDeArticulo = async (articuloId: string): Promise<StockUbicacionItem[]> => {
+    const filtro: Filtro = [["articulo_id", "==", articuloId]];
+    const respuesta = await RestAPI.get<{ datos: StockUbicacionItemApi[] }>(baseUrlStockUbicacion + criteriaQuery(filtro, []));
+    return respuesta.datos.map(stockUbicacionItemFromApi);
+};
 
 export const getStocksUbicacion: GetStocksUbicacion = async (ubicacionId) => {
     const filtro: Filtro = [["ubicacion_id", "==", ubicacionId]];
@@ -200,6 +209,7 @@ interface DesgloseCajaStockUbicacionApi {
     lpn: string | null;
     lote_id: string | null;
     cantidad: number;
+    caducidad?: string | null;
 }
 
 const desgloseCajaFromApi = (api: DesgloseCajaStockUbicacionApi): DesgloseCajaStockUbicacion => ({
@@ -207,6 +217,7 @@ const desgloseCajaFromApi = (api: DesgloseCajaStockUbicacionApi): DesgloseCajaSt
     caja: api.lpn,
     idLote: api.lote_id,
     cantidad: api.cantidad,
+    caducidad: api.caducidad ?? null,
 });
 
 export const getDesgloseCajaStockUbicacion: GetDesgloseCajaStockUbicacion = async (stockUbicacionId) => {
@@ -214,4 +225,15 @@ export const getDesgloseCajaStockUbicacion: GetDesgloseCajaStockUbicacion = asyn
         `${baseUrlStockUbicacion}/${stockUbicacionId}/desglose_caja`
     );
     return respuesta.datos.map(desgloseCajaFromApi);
+};
+
+/** Máximo de etiquetas por petición (como el servidor). */
+export const MAX_ETIQUETAS_UBICACION = 1000;
+
+export const getEtiquetasUbicacionPdf = async (ids: string[]): Promise<Blob> =>
+    RestAPI.blob(`${baseUrlUbicacion}/etiquetas/${ids.join(",")}`, tAlmacen("ubicacion.errorEtiquetas"));
+
+export const postImprimirEtiquetasUbicacion = async (ids: string[], impresora: string): Promise<void> => {
+    await RestAPI.post(`${baseUrlUbicacion}/etiquetas/imprimir`, { ids, impresora },
+        tAlmacen("ubicacion.errorImprimirEtiquetas"));
 };

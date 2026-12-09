@@ -1,0 +1,71 @@
+@layer tienda.primitivos {
+    .campo-formulario {
+        display: flex;
+        flex-direction: column;
+        gap: var(--tienda-espacio-1);
+
+        label {
+            color: var(--tienda-color-texto);
+            font-size: var(--tienda-texto-sm);
+            font-weight: 500;
+        }
+
+        input,
+        textarea {
+            min-height: 44px;
+            padding: 0 var(--tienda-espacio-3);
+            border: 1px solid var(--tienda-color-borde-fuerte);
+            border-radius: var(--tienda-radio-control);
+            background-color: var(--tienda-color-fondo);
+            color: var(--tienda-color-texto);
+            font-family: var(--tienda-fuente-texto);
+            font-size: var(--tienda-texto-md);
+
+            &:focus {
+                outline: none;
+                background-color: var(--tienda-color-superficie);
+                border-color: var(--tienda-color-accion);
+                box-shadow: 0 0 0 3px color-mix(in srgb, var(--tienda-color-accion) 20%, transparent);
+            }
+        }
+
+        textarea {
+            padding: var(--tienda-espacio-2) var(--tienda-espacio-3);
+            resize: vertical;
+        }
+
+        input[aria-invalid="true"] {
+            border-color: var(--tienda-color-error);
+        }
+
+        &[data-valido] input {
+            border-color: var(--tienda-color-exito);
+            padding-right: calc(var(--tienda-espacio-3) * 2 + 1em);
+        }
+    }
+
+    .campo-formulario-control {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .campo-formulario-obligatorio {
+        color: var(--tienda-color-error);
+    }
+
+    .campo-formulario-ok {
+        position: absolute;
+        top: 50%;
+        right: var(--tienda-espacio-3);
+        transform: translateY(-50%);
+        color: var(--tienda-color-exito);
+        font-weight: 700;
+        pointer-events: none;
+    }
+
+    .campo-formulario-error {
+        color: var(--tienda-color-error);
+        font-size: var(--tienda-texto-sm);
+    }
+}

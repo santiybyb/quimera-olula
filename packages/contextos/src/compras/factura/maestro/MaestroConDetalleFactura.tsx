@@ -1,3 +1,7 @@
+import {
+  BotonEnviarEmailSeleccionados,
+  EnvioEmailMaestro,
+} from "#/comun/correo/documentos/maestro/EnvioEmailMaestro.tsx";
 import { widgetsDocumentoCompra } from "#/compras/comun/dominio.ts";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.ts";
@@ -8,11 +12,12 @@ import { camelASnake } from "@olula/componentes/maestro/maestroFiltros/dominio.t
 import { criteriaDefecto } from "@olula/lib/dominio.ts";
 import { listaActivaEntidadesInicial } from "@olula/lib/ListaActivaEntidades.ts";
 import { getUrlParams, useUrlParams } from "@olula/lib/url-params.ts";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTCompras } from "#/compras/i18n/index.ts";
 import { CargarFichero } from "../vistas/cargar_fichero/CargarFichero.tsx";
 import { CrearFactura } from "../crear/CrearFactura.tsx";
 import { DetalleFactura } from "../detalle/DetalleFactura.tsx";
+import { documentoCorreoFactura } from "../enviar_email/correo.ts";
 import { Factura } from "../diseño.ts";
 import "./MaestroConDetalleFactura.css";
 import { getMaquina } from "./maquina.ts";
@@ -47,9 +52,15 @@ export const MaestroConDetalleFactura = () => {
     const { ctx, emitir } = useMaquina(getMaquina, {
         estado: "INICIAL",
         facturas: listaActivaEntidadesInicial<Factura>(id, criteriaInicial),
+        seleccionados: [],
+        envio: null,
     });
 
-    const { estado, facturas } = ctx;
+    // Como en los recibos: el modo multiselección es estado de la vista y los
+    // ids marcados viven en la máquina.
+    const [multiseleccion, setMultiseleccion] = useState(false);
+
+    const { estado, facturas, seleccionados, envio } = ctx;
 
     useUrlParams(facturas.activo, facturas.criteria);
 
@@ -73,6 +84,10 @@ export const MaestroConDetalleFactura = () => {
                             entidades={facturas.lista}
                             totalEntidades={facturas.total}
                             seleccionada={facturas.activo}
+                            seleccionadas={seleccionados}
+                            onMultiSeleccion={(ids) => emitir("seleccionados_cambiados", ids)}
+                            modoMultiseleccion={multiseleccion}
+                            onModoMultiseleccionChanged={setMultiseleccion}
                             renderAcciones={() => (
                                 <div className="maestro-botones">
                                     <QBoton onClick={() => emitir("crear_factura_solicitada")}>
@@ -81,6 +96,13 @@ export const MaestroConDetalleFactura = () => {
                                     <QBoton onClick={() => emitir("cargar_fichero_solicitado")} variante="borde">
                                         {t("factura.maestro.cargarFichero")}
                                     </QBoton>
+                                    {multiseleccion && (
+                                        <BotonEnviarEmailSeleccionados
+                                            seleccionados={seleccionados}
+                                            documentos={facturas.lista}
+                                            publicar={emitir}
+                                        />
+                                    )}
                                 </div>
                             )}
                             onSeleccion={(payload) => emitir("factura_seleccionada", payload)}
@@ -95,6 +117,13 @@ export const MaestroConDetalleFactura = () => {
 
             {estado === "CREANDO" && <CrearFactura publicar={emitir} />}
             {estado === "CARGANDO_FICHERO" && <CargarFichero publicar={emitir} />}
+
+            <EnvioEmailMaestro
+                documento={documentoCorreoFactura}
+                estado={estado}
+                envio={envio}
+                publicar={emitir}
+            />
         </div>
     );
 };

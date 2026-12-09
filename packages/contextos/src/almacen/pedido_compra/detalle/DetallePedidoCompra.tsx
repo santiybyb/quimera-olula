@@ -1,4 +1,5 @@
 import { urlListado } from "#/almacen/comun/fichas.ts";
+import { OrdenesDePedido } from "../../comun/componentes/OrdenesDePedido.tsx";
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { Detalle } from "@olula/componentes/detalle/Detalle.tsx";
 import { Tab, Tabs } from "@olula/componentes/detalle/tabs/Tabs.tsx";
@@ -52,13 +53,24 @@ export const DetallePedidoCompra = ({
             cerrarDetalle={() => emitir("pedido_deseleccionado", null, true)}
         >
             <div className="DetallePedidoCompra">
-                <dl>
-                    <dt>{t("pedido_compra.codigo")}</dt>
-                    <dd>{ctx.pedido.codigo}</dd>
-                    <dt>{t("pedido_compra.proveedor")}</dt>
-                    <dd>{ctx.pedido.proveedor}</dd>
-                    <dt>{t("pedido_compra.fecha")}</dt>
-                    <dd>{ctx.pedido.fecha.toLocaleDateString()}</dd>
+                <dl className="DetallePedidoCompra__datos">
+                    <div>
+                        <dt>{t("pedido_compra.codigo")}</dt>
+                        <dd>{ctx.pedido.codigo}</dd>
+                    </div>
+                    <div>
+                        <dt>{t("pedido_compra.fecha")}</dt>
+                        <dd>{ctx.pedido.fecha.toLocaleDateString()}</dd>
+                    </div>
+                    <div className="DetallePedidoCompra__proveedor">
+                        <dt>
+                            {t("pedido_compra.proveedor")}
+                            {ctx.pedido.proveedorId && (
+                                <span className="DetallePedidoCompra__codigo-proveedor">{ctx.pedido.proveedorId}</span>
+                            )}
+                        </dt>
+                        <dd>{ctx.pedido.proveedor}</dd>
+                    </div>
                 </dl>
 
                 <div className="botones maestro-botones">
@@ -70,6 +82,8 @@ export const DetallePedidoCompra = ({
                     </QBoton>
                     <QBoton variante="borde" enlace={urlListado.ordenesDePedidoCompra(ctx.pedido.id)}>{t("pedido_compra.verOrdenes")}</QBoton>
                 </div>
+
+                <OrdenesDePedido campo="pedido_compra_id" pedidoId={ctx.pedido.id} />
 
                 <Tabs children={[
                     <Tab
@@ -93,6 +107,7 @@ export const DetallePedidoCompra = ({
                     publicar={emitir}
                     pedidoCompraId={ctx.pedido.id}
                     proveedorId={ctx.pedido.proveedorId}
+                    almacenId={ctx.pedido.almacenId}
                     lineasPedido={ctx.pedido.lineas}
                     lineasDetectadas={ctx.lineasDetectadas}
                 />

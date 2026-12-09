@@ -10,8 +10,10 @@ import { useCallback } from "react";
 import { metaNuevaImpresora, nuevaImpresoraVacia, opcionesModoSalida } from "../dominio.ts";
 import { postImpresora } from "../infraestructura.ts";
 import "./CrearImpresora.css";
+import { useTAlmacen } from "#/almacen/i18n/index.ts";
 
 export const CrearImpresora = ({ publicar }: { publicar: EmitirEvento }) => {
+    const t = useTAlmacen();
     const { modelo, uiProps, valido } = useModelo(metaNuevaImpresora, nuevaImpresoraVacia);
 
     const crear_ = useCallback(async () => {
@@ -26,23 +28,23 @@ export const CrearImpresora = ({ publicar }: { publicar: EmitirEvento }) => {
     const focus = useFocus();
 
     return (
-        <QModal abierto={true} nombre="crearImpresora" titulo="Nueva impresora de etiquetas" onCerrar={cancelar}>
+        <QModal abierto={true} nombre="crearImpresora" titulo={t("impresora.nuevaImpresoraDeEtiquetas")} onCerrar={cancelar}>
             <div className="CrearImpresora">
                 <quimera-formulario>
-                    <QInput label="Código" {...uiProps("codigo")} maxLength={20} ref={focus} />
-                    <QInput label="Descripción" {...uiProps("descripcion")} />
-                    <QInput label="Dirección IP o nombre" {...uiProps("host")} />
-                    <QInput label="Puerto" {...uiProps("puerto")} />
-                    <QInput label="Ancho etiqueta (mm)" {...uiProps("anchoMm")} />
-                    <QInput label="Alto etiqueta (mm)" {...uiProps("altoMm")} />
-                    <QInput label="Puntos por mm" {...uiProps("puntosPorMm")} />
-                    <QInput label="Desplazamiento X (puntos)" {...uiProps("desplazamientoX")} />
-                    <QSelect label="Salida" {...uiProps("modoSalida")} opciones={opcionesModoSalida} />
+                    <QInput label={t("impresora.codigo")} {...uiProps("codigo")} maxLength={20} ref={focus} />
+                    <QInput label={t("impresora.descripcion")} {...uiProps("descripcion")} />
+                    <QInput label={t("impresora.direccionIpONombre")} {...uiProps("host")} />
+                    <QInput label={t("impresora.puerto")} {...uiProps("puerto")} />
+                    <QInput label={t("impresora.anchoEtiquetaMm")} {...uiProps("anchoMm")} />
+                    <QInput label={t("impresora.altoEtiquetaMm")} {...uiProps("altoMm")} />
+                    <QInput label={t("impresora.puntosPorMm")} {...uiProps("puntosPorMm")} />
+                    <QInput label={t("impresora.desplazamientoXPuntos")} {...uiProps("desplazamientoX")} />
+                    <QSelect label={t("impresora.salida")} {...uiProps("modoSalida")} opciones={opcionesModoSalida} />
                 </quimera-formulario>
 
                 <div className="botones maestro-botones">
                     <QBoton onClick={crear} deshabilitado={!valido}>
-                        Crear
+                        {t("impresora.crear")}
                     </QBoton>
                 </div>
             </div>

@@ -4,6 +4,7 @@ import { PropsSelectorMaestro, SelectorMaestro } from "../comun/componentes/Sele
 import { criteriaTodos } from "../comun/dominio.ts";
 import { opcionTareaProceso } from "./dominio.ts";
 import { getTareasProceso } from "./infraestructura.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 const criteriaTareas = (tipoProcesoId?: string | null): Criteria => ({
     ...criteriaTodos,
@@ -16,7 +17,7 @@ const criteriaTareas = (tipoProcesoId?: string | null): Criteria => ({
  * y la descripción. Con `tipoProcesoId`, solo las de ese tipo. Necesita `produccion.tipo_proceso`.
  */
 export const SelectorTareaProceso = (
-    { label = "Tarea", nombre = "tareaProcesoId", tipoProcesoId, ...props }:
+    { label = tProduccion("tipo_proceso.selectorTarea"), nombre = "tareaProcesoId", tipoProcesoId, ...props }:
         PropsSelectorMaestro & { tipoProcesoId?: string | null }
 ) => {
     const cargar = useCallback(async () =>

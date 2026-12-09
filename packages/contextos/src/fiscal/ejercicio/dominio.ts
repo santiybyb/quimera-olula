@@ -1,5 +1,6 @@
 import { MetaModelo } from "@olula/lib/dominio.ts";
 import { CambiosSecuencia, DatosSecuencia, SecuenciaSerie } from "./diseño.ts";
+import { tFiscal } from "#/fiscal/i18n/index.ts";
 
 const texto = (n: number | null): string => (n === null || n === undefined ? "" : String(n));
 
@@ -22,11 +23,11 @@ export const metaDatosSecuencia: MetaModelo<DatosSecuencia> = {
     },
     validacion: (m) => {
         const campos: [keyof DatosSecuencia, string][] = [
-            ["valor", "El valor"], ["valorout", "El valor sin bloqueo"], ["valorini", "El valor inicial"],
+            ["valor", tFiscal("ejercicio.elValor")], ["valorout", tFiscal("ejercicio.elValorSinBloqueo")], ["valorini", tFiscal("ejercicio.elValorInicial")],
         ];
         for (const [campo, etiqueta] of campos) {
             if (!numeroValido(String(m[campo] ?? ""))) {
-                return `${etiqueta} debe ser un número entero no negativo`;
+                return tFiscal("ejercicio.debeSerEnteroNoNegativo", { campo: etiqueta });
             }
         }
         return true;

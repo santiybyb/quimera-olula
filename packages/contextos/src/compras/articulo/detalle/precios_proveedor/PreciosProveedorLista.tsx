@@ -6,6 +6,7 @@ import { QuimeraAcciones } from "@olula/componentes/moleculas/qacciones.tsx";
 import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { criteriaDefecto } from "@olula/lib/dominio.ts";
 import { ArticuloProveedor } from "../../../articulo_proveedor/diseño.ts";
+import { decimalesCoste } from "#/compras/comun/dominio.ts";
 import { tCompras, useTCompras } from "#/compras/i18n/index.ts";
 
 const metaTablaPrecios = (t = tCompras): MetaTabla<ArticuloProveedor> => [
@@ -31,6 +32,7 @@ const metaTablaPrecios = (t = tCompras): MetaTabla<ArticuloProveedor> => [
     cabecera: t("proveedor.articulos.coste"),
     tipo: "moneda",
     divisa: (p) => p.divisaId,
+    decimales: decimalesCoste(),
   },
   { id: "dto", cabecera: t("proveedor.articulos.dto"), tipo: "numero" },
   {

@@ -2,6 +2,7 @@ import { QModalConfirmacion } from "@olula/componentes/moleculas/qmodalconfirmac
 import { EmitirEvento } from "@olula/lib/diseño.js";
 import { useForm } from "@olula/lib/useForm.js";
 import { useCallback } from "react";
+import { useTRrhh } from "#/rrhh_comun/i18n/index.ts";
 
 export const AprobarJornadas = ({
     publicar,
@@ -10,6 +11,7 @@ export const AprobarJornadas = ({
     publicar: EmitirEvento;
     cantidad: number;
 }) => {
+    const t = useTRrhh();
     const aprobar_ = useCallback(async () => {
         publicar("jornadas_aprobadas");
     }, [publicar]);
@@ -22,8 +24,8 @@ export const AprobarJornadas = ({
         <QModalConfirmacion
             nombre="aprobarJornadas"
             abierto={true}
-            titulo="Aprobar jornadas"
-            mensaje={`¿Seguro que desea aprobar las ${cantidad} jornadas seleccionadas?`}
+            titulo={t("jornada.aprobarJornadas")}
+            mensaje={t("jornada.seguroAprobarVarias", { cantidad })}
             onCerrar={cancelar}
             onAceptar={aprobar}
         />

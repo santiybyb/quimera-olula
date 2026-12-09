@@ -4,10 +4,12 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { resetPasswordAPI } from "../infraestructura.ts";
 import estilos from "./ResetPassword.module.css";
+import { useTAuth } from "#/auth/i18n/index.ts";
 
 type Estado = "idle" | "cargando" | "completado" | "error_token" | "error";
 
 export const ResetPassword = () => {
+    const t = useTAuth();
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
     const [estado, setEstado] = useState<Estado>("idle");
@@ -16,11 +18,11 @@ export const ResetPassword = () => {
     const [confirmarPassword, setConfirmarPassword] = useState("");
 
     useEffect(() => {
-        const t = searchParams.get("token");
-        if (!t) {
+        const valorToken = searchParams.get("token");
+        if (!valorToken) {
             setEstado("error_token");
         } else {
-            setToken(t);
+            setToken(valorToken);
         }
     }, [searchParams]);
 
@@ -41,10 +43,10 @@ export const ResetPassword = () => {
             <section className={estilos.pagina}>
                 <div className={estilos.cuerpo}>
                     <p className={estilos.error}>
-                        El enlace no es válido o ha expirado.
+                        {t("login.enlaceNoValido")}
                     </p>
                     <button className={estilos.botonVolver} onClick={() => navigate("/login")}>
-                        Volver al inicio de sesión
+                        {t("login.volverAlInicioDeSesion")}
                     </button>
                 </div>
             </section>
@@ -56,10 +58,10 @@ export const ResetPassword = () => {
             <section className={estilos.pagina}>
                 <div className={estilos.cuerpo}>
                     <p className={estilos.exito}>
-                        Contraseña restablecida correctamente.
+                        {t("login.contrasenaRestablecida")}
                     </p>
                     <button className={estilos.botonVolver} onClick={() => navigate("/login")}>
-                        Iniciar sesión
+                        {t("login.iniciarSesion")}
                     </button>
                 </div>
             </section>
@@ -68,19 +70,19 @@ export const ResetPassword = () => {
 
     return (
         <section className={estilos.pagina}>
-            <h1>Nueva contraseña</h1>
+            <h1>{t("login.nuevaContrasena")}</h1>
             <div className={estilos.cuerpo}>
-                <p>Introduce tu nueva contraseña.</p>
+                <p>{t("login.introduceTuNuevaContrasena")}</p>
                 <quimera-formulario>
                     <QInput
-                        label="Nueva contraseña"
+                        label={t("login.nuevaContrasena")}
                         nombre="nueva_password"
                         tipo="contraseña"
                         valor={nuevaPassword}
                         onChange={(v) => setNuevaPassword(v)}
                     />
                     <QInput
-                        label="Confirmar contraseña"
+                        label={t("login.confirmarContrasena")}
                         nombre="confirmar_password"
                         tipo="contraseña"
                         valor={confirmarPassword}
@@ -93,12 +95,12 @@ export const ResetPassword = () => {
                             deshabilitado={estado === "cargando"}
                             onClick={handleSubmit}
                         >
-                            {estado === "cargando" ? "Guardando..." : "Restablecer contraseña"}
+                            {estado === "cargando" ? t("login.guardando") : t("login.restablecerContrasena")}
                         </QBoton>
                     </div>
                 </quimera-formulario>
                 {estado === "error" && (
-                    <p className={estilos.error}>Las contraseñas no coinciden.</p>
+                    <p className={estilos.error}>{t("login.lasContrasenasNoCoinciden")}</p>
                 )}
             </div>
         </section>

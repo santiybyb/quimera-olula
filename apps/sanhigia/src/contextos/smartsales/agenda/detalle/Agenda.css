@@ -89,7 +89,7 @@
     padding: 0 0.25rem;
     border-radius: 0.625rem;
     font-size: 0.7rem;
-    color: var(--blanco, #fff);
+    color: var(--color-superficie);
     background: var(--color-texto-secundario);
 }
 
@@ -137,7 +137,7 @@
 
 .Agenda .tira-semana button[aria-pressed="true"] {
     background: var(--color-primario);
-    color: var(--blanco, #fff);
+    color: var(--color-texto-sobre-color);
 }
 
 .Agenda .tarjeta.tareas {
@@ -154,4 +154,13 @@
 .Agenda .tarjeta.tareas > h2:first-child,
 .Agenda .tarjeta.tareas > .dia:first-child h3 {
     margin-top: 0;
+}
+
+.Agenda .aviso-limite {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--color-advertencia-texto);
+    background: var(--color-advertencia-suave);
 }

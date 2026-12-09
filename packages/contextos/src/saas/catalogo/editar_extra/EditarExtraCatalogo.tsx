@@ -10,6 +10,7 @@ import { useCallback, useMemo } from "react";
 import { ExtraCatalogo, LimiteCatalogo, ModuloCatalogo } from "../diseño.js";
 import { extraAForm, formAExtra, metaExtra, nuevoExtraVacio } from "../dominio.js";
 import { putExtra } from "../infraestructura.js";
+import { useTSaas } from "../../i18n/index.ts";
 
 /** Alta (extra = null) y edición de un extra: ambas son un PUT. */
 export const EditarExtraCatalogo = ({
@@ -25,6 +26,7 @@ export const EditarExtraCatalogo = ({
     modulos: ModuloCatalogo[];
     idsExistentes: string[];
 }) => {
+    const t = useTSaas();
     const nuevo = extra === null;
     const inicial = useMemo(() => (extra ? extraAForm(extra) : nuevoExtraVacio), [extra]);
     const meta = useMemo(() => metaExtra(nuevo, idsExistentes), [nuevo, idsExistentes]);
@@ -42,27 +44,27 @@ export const EditarExtraCatalogo = ({
     const [guardar, cancelar] = useForm(guardar_, cancelar_);
 
     return (
-        <QModal abierto={true} nombre="editarExtraCatalogo" titulo={nuevo ? "Nuevo extra" : `Extra ${extra.nombre}`} onCerrar={cancelar}>
+        <QModal abierto={true} nombre="editarExtraCatalogo" titulo={nuevo ? t("catalogo.nuevoExtra") : t("catalogo.extraNombre", { nombre: extra.nombre })} onCerrar={cancelar}>
             <quimera-formulario>
-                <QInput label="Identificador" {...uiProps("id")} deshabilitado={!nuevo} />
-                <QInput label="Nombre" {...uiProps("nombre")} />
-                <QInput label="Descripción" {...uiProps("descripcion")} />
-                <QSelect label="Límite que amplía" {...uiProps("limiteId")}
-                    opciones={[{ valor: "", descripcion: "Ninguno (servicio puntual)" },
+                <QInput label={t("comun.identificador")} {...uiProps("id")} deshabilitado={!nuevo} />
+                <QInput label={t("comun.nombre")} {...uiProps("nombre")} />
+                <QInput label={t("comun.descripcion")} {...uiProps("descripcion")} />
+                <QSelect label={t("catalogo.limiteQueAmplia")} {...uiProps("limiteId")}
+                    opciones={[{ valor: "", descripcion: t("catalogo.ningunoServicioPuntual") },
                     ...limites.map((l) => ({ valor: l.id, descripcion: l.nombre }))]} />
-                <QInput label="Cantidad por unidad" {...uiProps("cantidad")} tipo="entero" />
-                <QSelect label="Módulo requerido" {...uiProps("requiereModulo")}
-                    opciones={[{ valor: "", descripcion: "Ninguno" },
+                <QInput label={t("catalogo.cantidadPorUnidad")} {...uiProps("cantidad")} tipo="entero" />
+                <QSelect label={t("catalogo.moduloRequerido")} {...uiProps("requiereModulo")}
+                    opciones={[{ valor: "", descripcion: t("comun.ninguno") },
                     ...modulos.map((m) => ({ valor: m.id, descripcion: m.nombre }))]} />
-                <QInput label="Precio mensual" {...uiProps("precioMensual")} tipo="moneda" />
-                <QInput label="Precio anual" {...uiProps("precioAnual")} tipo="moneda" />
-                <QInput label="Orden" {...uiProps("orden")} tipo="entero" />
-                <QCheckbox label="Recurrente" {...uiProps("recurrente")} />
-                <QCheckbox label="Público" {...uiProps("publico")} />
-                <QCheckbox label="Activo" {...uiProps("activo")} />
+                <QInput label={t("catalogo.precioMensual")} {...uiProps("precioMensual")} tipo="moneda" />
+                <QInput label={t("catalogo.precioAnual")} {...uiProps("precioAnual")} tipo="moneda" />
+                <QInput label={t("comun.orden")} {...uiProps("orden")} tipo="entero" />
+                <QCheckbox label={t("catalogo.recurrente")} {...uiProps("recurrente")} />
+                <QCheckbox label={t("comun.publico")} {...uiProps("publico")} />
+                <QCheckbox label={t("comun.activo")} {...uiProps("activo")} />
             </quimera-formulario>
             <div className="botones maestro-botones">
-                <QBoton onClick={guardar} deshabilitado={!valido}>Guardar</QBoton>
+                <QBoton onClick={guardar} deshabilitado={!valido}>{t("comun.guardar")}</QBoton>
             </div>
         </QModal>
     );

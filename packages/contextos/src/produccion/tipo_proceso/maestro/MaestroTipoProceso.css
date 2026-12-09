@@ -31,7 +31,7 @@
 
     .nota-secuencial,
     .motivo-secuencia {
-        color: var(--color-texto-secundario, #666);
+        color: var(--color-texto-secundario);
         font-size: 0.9em;
     }
 

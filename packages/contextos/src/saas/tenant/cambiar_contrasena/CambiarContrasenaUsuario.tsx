@@ -9,6 +9,7 @@ import { useCallback } from "react";
 import { UsuarioSoporte } from "../diseño.js";
 import { patchContrasenaUsuario } from "../infraestructura.js";
 import { metaNuevaContrasena, nuevaContrasenaVacia } from "./cambiar_contrasena.js";
+import { useTSaas } from "../../i18n/index.ts";
 
 export const CambiarContrasenaUsuario = ({
     publicar,
@@ -19,6 +20,7 @@ export const CambiarContrasenaUsuario = ({
     idTenant: string;
     usuario: UsuarioSoporte;
 }) => {
+    const t = useTSaas();
     const { modelo, uiProps, valido } = useModelo(metaNuevaContrasena, nuevaContrasenaVacia);
 
     const cambiar_ = useCallback(
@@ -38,15 +40,15 @@ export const CambiarContrasenaUsuario = ({
         <QModal
             abierto={true}
             nombre="cambiarContrasenaUsuario"
-            titulo={`Restablecer contraseña de ${usuario.email || usuario.nombre}`}
+            titulo={t("tenant.restablecerContrasenaDe", { usuario: usuario.email || usuario.nombre })}
             onCerrar={cancelar}
         >
             <quimera-formulario>
-                <QInput label="Nueva contraseña" {...uiProps("contrasena")} tipo="contraseña" ref={focus} />
+                <QInput label={t("tenant.nuevaContrasena")} {...uiProps("contrasena")} tipo="contraseña" ref={focus} />
             </quimera-formulario>
             <div className="botones maestro-botones">
                 <QBoton onClick={cambiar} deshabilitado={!valido}>
-                    Cambiar contraseña
+                    {t("tenant.cambiarContrasena")}
                 </QBoton>
             </div>
         </QModal>

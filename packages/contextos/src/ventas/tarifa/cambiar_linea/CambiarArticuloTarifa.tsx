@@ -60,7 +60,7 @@ export const CambiarArticuloTarifa = ({
         </quimera-formulario>
         <div className="botones maestro-botones">
           <QBoton onClick={cambiar} deshabilitado={!valido}>
-            Cambiar
+            {t("comun.cambiar")}
           </QBoton>
         </div>
       </div>

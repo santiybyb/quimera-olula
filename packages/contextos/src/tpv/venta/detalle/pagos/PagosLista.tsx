@@ -5,6 +5,7 @@ import { ListadoSemiControlado } from "@olula/componentes/maestro/ListadoSemiCon
 import { EmitirEvento } from "@olula/lib/diseño.ts";
 import { criteriaDefecto } from "@olula/lib/dominio.js";
 import { PagoVentaTpv } from "../../diseño.ts";
+import { tTpv } from "#/tpv/i18n/index.ts";
 
 export const PagosLista = ({
   pagos,
@@ -51,12 +52,12 @@ const getMetaTablaPagos = () => {
     },
     {
       id: "fecha",
-      cabecera: "Fecha",
+      get cabecera() { return tTpv("comun.fecha"); },
       tipo: "fecha",
     },
     {
       id: "formaPago",
-      cabecera: "Forma de pago",
+      get cabecera() { return tTpv("comun.formaDePago"); },
       render: (pago: PagoVentaTpv) =>
         pago.vale
         ? `${pago.formaPago} ${pago.vale}`
@@ -64,8 +65,8 @@ const getMetaTablaPagos = () => {
           ? `${pago.formaPago} ${pago.idTipoTarjeta}`
           : `${pago.formaPago}`
     },
-    { id: "importe", cabecera: "Importe", tipo: "moneda" },
-    { id: "idArqueo", cabecera: "Arqueo" },
+    { id: "importe", get cabecera() { return tTpv("comun.importe"); }, tipo: "moneda" },
+    { id: "idArqueo", get cabecera() { return tTpv("venta.arqueo"); } },
   ];
 
   return meta;

@@ -5,12 +5,14 @@ import { escucharVisor } from "./canal.ts";
 import { CobroVisor, MetodoCobroVisor, PagadoVisor, VentaVisor } from "./diseño.ts";
 import { DURACION_PAGADO_MS, aplicarMensajeVisor, cambioDeEfectivo, estadoVisorVacio } from "./dominio.ts";
 import "./VisorClienteTpv.css";
+import { tTpv } from "#/tpv/i18n/index.ts";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 
 const TEXTO_METODO: Record<MetodoCobroVisor, string> = {
-    efectivo: "Pago en efectivo",
-    tarjeta: "Pago con tarjeta",
-    vale: "Pago con vale",
-    qr: "Escanea para pagar",
+    get efectivo() { return tTpv("visor.pagoEnEfectivo"); },
+    get tarjeta() { return tTpv("visor.pagoConTarjeta"); },
+    get vale() { return tTpv("visor.pagoConVale"); },
+    get qr() { return tTpv("visor.escaneaParaPagar"); },
 };
 
 /**
@@ -19,6 +21,7 @@ const TEXTO_METODO: Record<MetodoCobroVisor, string> = {
  * el cobro en curso, sea cual sea el método de pago.
  */
 export const VisorClienteTpv = () => {
+    useTTpv();
     const [estado, aplicar] = useReducer(aplicarMensajeVisor, estadoVisorVacio);
 
     useEffect(() => escucharVisor(aplicar), []);
@@ -42,7 +45,7 @@ export const VisorClienteTpv = () => {
                 </div>
             ) : (
                 <section className="espera">
-                    <h1>Bienvenido</h1>
+                    <h1>{tTpv("visor.bienvenido")}</h1>
                 </section>
             )}
         </main>
@@ -60,14 +63,14 @@ const Lineas = ({ venta }: { venta: VentaVisor }) => {
 
     if (numLineas === 0) {
         return (
-            <section className="lineas vacia" aria-label="Artículos">
-                <p>Todavía no hay artículos</p>
+            <section className="lineas vacia" aria-label={tTpv("visor.articulos")}>
+                <p>{tTpv("visor.sinArticulos")}</p>
             </section>
         );
     }
 
     return (
-        <section className="lineas" aria-label="Artículos">
+        <section className="lineas" aria-label={tTpv("visor.articulos")}>
             <ul>
                 {venta.lineas.map((linea, i) => (
                     <li key={linea.id} ref={i === numLineas - 1 ? final : undefined}>
@@ -75,7 +78,7 @@ const Lineas = ({ venta }: { venta: VentaVisor }) => {
                         <span className="importe-linea">{formatearMoneda(linea.total, venta.divisaId)}</span>
                         <span className="detalle-linea">
                             {linea.cantidad} × {formatearMoneda(linea.pvpUnitario, venta.divisaId)}
-                            {linea.dtoPorcentual ? ` · Dto. ${linea.dtoPorcentual}%` : ""}
+                            {linea.dtoPorcentual ? tTpv("visor.dto", { porcentaje: linea.dtoPorcentual }) : ""}
                         </span>
                     </li>
                 ))}
@@ -93,20 +96,20 @@ const Resumen = ({ venta, cobro, cambio }: { venta: VentaVisor; cobro: CobroViso
         <aside className="resumen" aria-live="polite">
             <div className="totales">
                 <p className="etiqueta">
-                    {devolucion ? "Total a devolver" : "Total a pagar"}
+                    {devolucion ? tTpv("visor.totalADevolver") : tTpv("visor.totalAPagar")}
                     <span className="num-articulos">
-                        {articulos} {Math.abs(articulos) === 1 ? "artículo" : "artículos"}
+                        {articulos} {Math.abs(articulos) === 1 ? tTpv("visor.articulo1") : tTpv("visor.articuloN")}
                     </span>
                 </p>
                 <p className="total">{formatearMoneda(Math.abs(venta.total), venta.divisaId)}</p>
                 {hayPagos && (
                     <dl className="parciales">
                         <div>
-                            <dt>Pagado</dt>
+                            <dt>{tTpv("visor.pagado")}</dt>
                             <dd>{formatearMoneda(venta.pagado, venta.divisaId)}</dd>
                         </div>
                         <div className="pendiente">
-                            <dt>Pendiente</dt>
+                            <dt>{tTpv("visor.pendiente")}</dt>
                             <dd>{formatearMoneda(venta.pendiente, venta.divisaId)}</dd>
                         </div>
                     </dl>
@@ -125,17 +128,17 @@ const Cobro = ({ venta, cobro, cambio }: { venta: VentaVisor; cobro: CobroVisor;
         {cobro.metodo === "efectivo" && cobro.entregado !== undefined && cobro.entregado > 0 && (
             <dl className="parciales">
                 <div>
-                    <dt>Entregado</dt>
+                    <dt>{tTpv("visor.entregado")}</dt>
                     <dd>{formatearMoneda(cobro.entregado, venta.divisaId)}</dd>
                 </div>
                 <div className="cambio">
-                    <dt>Cambio</dt>
+                    <dt>{tTpv("visor.cambio")}</dt>
                     <dd>{formatearMoneda(cambio, venta.divisaId)}</dd>
                 </div>
             </dl>
         )}
 
-        {cobro.metodo === "tarjeta" && <p>Sigue las indicaciones del datáfono.</p>}
+        {cobro.metodo === "tarjeta" && <p>{tTpv("visor.datafono")}</p>}
 
         {cobro.metodo === "qr" &&
             (cobro.qr ? (
@@ -143,22 +146,22 @@ const Cobro = ({ venta, cobro, cambio }: { venta: VentaVisor; cobro: CobroVisor;
                     <div className="qr">
                         <CodigoQr url={cobro.qr.url} tamaño={480} />
                     </div>
-                    <p>Con la cámara del móvil. Puedes pagar con tarjeta, Apple Pay o Google Pay.</p>
-                    {cobro.qr.modo === "test" && <p className="test">Modo test: no se cobra de verdad.</p>}
+                    <p>{tTpv("visor.conLaCamara")}</p>
+                    {cobro.qr.modo === "test" && <p className="test">{tTpv("visor.modoTest")}</p>}
                 </>
             ) : (
-                <p>Preparando el código…</p>
+                <p>{tTpv("visor.preparando")}</p>
             ))}
     </section>
 );
 
 const Pagado = ({ pagado }: { pagado: PagadoVisor }) => (
     <section className="pagado" aria-live="polite">
-        <h1>Pago recibido</h1>
+        <h1>{tTpv("visor.pagoRecibido")}</h1>
         <p className="total">{formatearMoneda(Math.abs(pagado.importe), pagado.divisaId)}</p>
         {pagado.cambio > 0 && (
-            <p className="cambio">Su cambio: {formatearMoneda(pagado.cambio, pagado.divisaId)}</p>
+            <p className="cambio">{tTpv("visor.suCambio", { importe: formatearMoneda(pagado.cambio, pagado.divisaId) })}</p>
         )}
-        <p>Gracias por su compra.</p>
+        <p>{tTpv("visor.gracias")}</p>
     </section>
 );

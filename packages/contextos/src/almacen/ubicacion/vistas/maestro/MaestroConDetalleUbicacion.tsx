@@ -8,10 +8,11 @@ import { Listado } from "@olula/componentes/maestro/Listado.tsx";
 import { MaestroDetalle } from "@olula/componentes/maestro/MaestroDetalle.tsx";
 import { listaActivaEntidadesInicial } from "@olula/lib/ListaActivaEntidades.js";
 import { getUrlParams, useUrlParams } from "@olula/lib/url-params.js";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Ubicacion } from "../../diseño.ts";
 import { CrearUbicacion } from "../crear/CrearUbicacion.tsx";
 import { DetalleUbicacion } from "../detalle/DetalleUbicacion.tsx";
+import { EtiquetasUbicaciones } from "../etiquetas/EtiquetasUbicaciones.tsx";
 import { metaTablaUbicacion } from "./diseño.ts";
 import { getMaquina } from "./maquina.ts";
 import { useTAlmacen } from "../../../i18n/index.ts";
@@ -31,6 +32,7 @@ export const MaestroConDetalleUbicacion = () => {
     });
 
     useUrlParams(ctx.ubicaciones.activo, ctx.ubicaciones.criteria);
+    const [etiquetas, setEtiquetas] = useState(false);
 
     useEffect(() => {
         emitir("recarga_de_ubicaciones_solicitada", ctx.ubicaciones.criteria);
@@ -55,6 +57,9 @@ export const MaestroConDetalleUbicacion = () => {
                             renderAcciones={() => (
                                 <div className="maestro-botones">
                                     <QBoton onClick={() => emitir("crear")}>{t("ubicacion.nueva")}</QBoton>
+                                    <QBoton variante="borde" onClick={() => setEtiquetas(true)}>
+                                        {t("ubicacion.etiquetasUbicaciones")}
+                                    </QBoton>
                                 </div>
                             )}
                             onSeleccion={(payload) => emitir("ubicacion_seleccionada", payload)}
@@ -74,6 +79,13 @@ export const MaestroConDetalleUbicacion = () => {
             />
             {ctx.estado === "CREANDO" && (
                 <CrearUbicacion publicar={emitir} activo={true} />
+            )}
+            {etiquetas && (
+                <EtiquetasUbicaciones
+                    filtro={ctx.ubicaciones.criteria.filtro}
+                    orden={ctx.ubicaciones.criteria.orden}
+                    onCerrar={() => setEtiquetas(false)}
+                />
             )}
         </div>
     );

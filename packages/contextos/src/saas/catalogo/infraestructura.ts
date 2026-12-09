@@ -3,6 +3,7 @@ import { sinCuerpo } from "../comun/infraestructura.js";
 import ApiUrls from "../comun/urls.js";
 import { PlanApi, planDesdeApi, PrecioApi, precioDesdeApi } from "../plan/infraestructura.js";
 import { AjustesSaas, AlSuperar, Catalogo, CategoriaModulo, ExtraCatalogo, LimiteCatalogo, ModuloCatalogo, TipoLimite } from "./diseño.js";
+import { tSaas } from "../i18n/index.ts";
 
 interface LimiteCatalogoApi {
     id: string;
@@ -126,7 +127,7 @@ export const putModulo = async (m: ModuloCatalogo): Promise<ModuloCatalogo> => {
             palabras_clave: m.palabrasClave,
             ...(m.plugin ? { variante: m.variante } : {}),
         },
-        "Error al guardar el módulo"
+        tSaas("catalogo.errGuardarModulo")
     ) as unknown as ModuloCatalogoApi;
     return moduloCatalogoDesdeApi(respuesta);
 };
@@ -144,13 +145,13 @@ export const putLimite = async (l: LimiteCatalogo): Promise<LimiteCatalogo> => {
             umbral_aviso: l.umbralAviso,
             orden: l.orden,
         },
-        "Error al guardar el límite"
+        tSaas("catalogo.errGuardarLimite")
     ) as unknown as LimiteCatalogoApi;
     return limiteDesdeApi(respuesta);
 };
 
 export const deleteLimite = async (id: string): Promise<void> => {
-    await sinCuerpo(() => RestAPI.delete(`${urls.LIMITE}/${id}`, "Error al borrar el límite"));
+    await sinCuerpo(() => RestAPI.delete(`${urls.LIMITE}/${id}`, tSaas("catalogo.errBorrarLimite")));
 };
 
 // Extras
@@ -170,13 +171,13 @@ export const putExtra = async (e: ExtraCatalogo): Promise<ExtraCatalogo> => {
             activo: e.activo,
             orden: e.orden,
         },
-        "Error al guardar el extra"
+        tSaas("catalogo.errGuardarExtra")
     ) as unknown as ExtraCatalogoApi;
     return extraDesdeApi(respuesta);
 };
 
 export const deleteExtra = async (id: string): Promise<void> => {
-    await sinCuerpo(() => RestAPI.delete(`${urls.EXTRA}/${id}`, "Error al borrar el extra"));
+    await sinCuerpo(() => RestAPI.delete(`${urls.EXTRA}/${id}`, tSaas("catalogo.errBorrarExtra")));
 };
 
 // Ajustes
@@ -195,4 +196,4 @@ export const getAjustes = async (): Promise<AjustesSaas> =>
     ajustesDesdeApi(await RestAPI.get<AjustesSaasApi>(urls.AJUSTES));
 
 export const putAjustes = async (ivaCuotas: string): Promise<AjustesSaas> =>
-    ajustesDesdeApi(await RestAPI.put(urls.AJUSTES, { iva_cuotas: ivaCuotas }, "Error al guardar los ajustes") as unknown as AjustesSaasApi);
+    ajustesDesdeApi(await RestAPI.put(urls.AJUSTES, { iva_cuotas: ivaCuotas }, tSaas("catalogo.errGuardarAjustes")) as unknown as AjustesSaasApi);

@@ -6,6 +6,7 @@ import { normalizarIban } from "@olula/lib/iban.ts";
 import { criteriaQuery } from "@olula/lib/infraestructura.ts";
 import { crearApiAgenda } from "#/comun/agenda/infraestructura.ts";
 import UrlsVentasClass from "../comun/urls.ts";
+import { RemitentesCliente, TipoDocumentoEnvio } from "./detalle/remitentes/diseño.ts";
 import { Cliente, CrmContacto, CuentaBanco, DirCliente, GetCliente, NuevaCuentaBanco, NuevaDireccion, PatchCliente, PostCliente } from "./diseño.ts";
 
 const UrlsVentas = new UrlsVentasClass();
@@ -245,6 +246,22 @@ export const apiAgendaCliente = crearApiAgenda(
   (clienteId) => `${UrlsVentas.CLIENTE}/${clienteId}/contacto`,
   "/ventas/contacto",
 );
+
+// Contactos de la agenda que reciben cada tipo de documento por correo (remitenteclicon).
+export const getRemitentesCliente = async (clienteId: string): Promise<RemitentesCliente> =>
+  RestAPI.get<RemitentesCliente>(`${UrlsVentas.CLIENTE}/${clienteId}/remitente`);
+
+export const establecerRemitentesCliente = async (
+  clienteId: string,
+  tipo: TipoDocumentoEnvio,
+  contactos: string[],
+): Promise<void> => {
+  await RestAPI.patch(
+    `${UrlsVentas.CLIENTE}/${clienteId}/remitente`,
+    { tipo, contactos },
+    tVentas("cliente.remitentes.errorAlGuardar"),
+  );
+};
 
 export const getCrmContactos = async (filtro: Filtro, orden: Orden): Promise<CrmContacto[]> => {
   const q = criteriaQuery(filtro, orden);

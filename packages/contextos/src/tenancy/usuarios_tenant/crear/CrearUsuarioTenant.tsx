@@ -9,12 +9,14 @@ import { useCallback, useMemo } from "react";
 import { ClienteTenant } from "../../comun/componentes/clienteTenant.js";
 import { postUsuarioTenant } from "../infraestructura.js";
 import { metaNuevoUsuarioTenant, nuevoUsuarioTenantInicial } from "./crear.js";
+import { useTTenancy } from "#/tenancy/i18n/index.ts";
 
 export const CrearUsuarioTenant = ({
     publicar,
 }: {
     publicar: EmitirEvento;
 }) => {
+    const t = useTTenancy();
     const inicial = useMemo(nuevoUsuarioTenantInicial, []);
 
     const { modelo: usuario, uiProps, valido } = useModelo(
@@ -45,13 +47,13 @@ export const CrearUsuarioTenant = ({
         <QModal
             abierto={true}
             nombre="crearUsuarioTenant"
-            titulo="Crear usuario tenant"
+            titulo={t("usuario.crearUsuarioTenant")}
             onCerrar={cancelar}
         >
             <div className="CrearUsuarioTenant">
                 <quimera-formulario>
-                    <QInput label="Nombre" {...uiProps("nombre")} ref={focus} />
-                    <QInput label="Email" {...uiProps("email")} tipo="email" />
+                    <QInput label={t("usuario.nombre")} {...uiProps("nombre")} ref={focus} />
+                    <QInput label={t("usuario.email")} {...uiProps("email")} tipo="email" />
                     <ClienteTenant
                         valor={clienteIdProps.valor as string}
                         onChange={(opcion) =>
@@ -62,7 +64,7 @@ export const CrearUsuarioTenant = ({
 
                 <div className="botones maestro-botones">
                     <QBoton onClick={crear} deshabilitado={!valido}>
-                        Crear
+                        {t("usuario.crear")}
                     </QBoton>
                 </div>
             </div>

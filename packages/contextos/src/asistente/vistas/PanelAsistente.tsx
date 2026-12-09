@@ -16,6 +16,7 @@ import { Chat } from "#/asistente/vistas/Chat.tsx";
 import { AsistenteVozBase } from "#/asistente/vistas/modo_voz/AsistenteVoz.tsx";
 import { useSesionActiva } from "#/asistente/useSesionActiva.ts";
 import "./PanelAsistente.css";
+import { useTAsistente } from "#/asistente/i18n/index.ts";
 
 export interface PanelAsistenteProps {
     /** Ejecuta la navegación hacia la ruta/parámetros decididos por el asistente. */
@@ -100,6 +101,7 @@ const EnviarPreguntaPendiente = ({ pregunta, enviada }: { pregunta: string | nul
 };
 
 const PanelAsistenteFlotante = ({ navigate }: PanelAsistenteModoProps) => {
+    const t = useTAsistente();
     const [abierto, setAbierto] = useState(false);
     const onAccionNavegacion = usePreparar(navigate);
     const claveHilo = useAbrirHiloSolicitado(useCallback(() => setAbierto(true), []));
@@ -110,7 +112,7 @@ const PanelAsistenteFlotante = ({ navigate }: PanelAsistenteModoProps) => {
             <button
                 type="button"
                 className="asistente-panel__fab"
-                aria-label={abierto ? "Cerrar asistente" : "Abrir asistente"}
+                aria-label={abierto ? t("chat.cerrarAsistente") : t("chat.abrirAsistente")}
                 onClick={() => setAbierto(v => !v)}
             >
                 {abierto ? <IconX size={22} /> : <IconMessageChatbot size={22} />}

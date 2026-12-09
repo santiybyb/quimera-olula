@@ -5,6 +5,35 @@ import { QBoton } from "../atomos/qboton.tsx";
 import { QIcono } from "../atomos/qicono.tsx";
 import "./qmodal.css";
 
+const NO_SON_DATOS = new Set(["hidden", "checkbox", "radio", "button", "submit", "reset", "file", "image"]);
+
+const esCampoDeDato = (el: Element): el is HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement => {
+  if (el instanceof HTMLInputElement) {
+    return !NO_SON_DATOS.has(el.type) && !el.disabled && !el.readOnly;
+  }
+  if (el instanceof HTMLTextAreaElement) return !el.disabled && !el.readOnly;
+  if (el instanceof HTMLSelectElement) return !el.disabled;
+  return false;
+};
+
+/**
+ * Al abrirse, `showModal()` lleva el foco al primer elemento enfocable (la X de cerrar) y pisa el
+ * de un campo que lo pidió al montarse (`useFocus`, `autoFocus`), porque el modal se abre después.
+ * Se devuelve al campo marcado con `data-autofocus` o, si el diálogo pide un solo dato, a ese campo.
+ */
+const enfocarCampo = (modal: HTMLDialogElement) => {
+  const contenido = modal.querySelector("main");
+  if (!contenido) return;
+  const marcado = contenido.querySelector<HTMLElement>("[data-autofocus]");
+  const campos = Array.from(contenido.querySelectorAll("input, textarea, select")).filter(esCampoDeDato);
+  const campo = marcado ?? (campos.length === 1 ? campos[0] : null);
+  if (!campo) return;
+  campo.focus();
+  if (campo.dataset.autofocus === "seleccionar" && "select" in campo) {
+    (campo as HTMLInputElement).select();
+  }
+};
+
 type QModalProps = {
   nombre: string;
   titulo?: string;
@@ -77,8 +106,11 @@ export const QModal = ({
 
     cerradoPorEstadoRef.current = false;
     modal.showModal();
+    enfocarCampo(modal);
   }, [abierto]);
 
+  // Pulsar fuera del diálogo no lo cierra (se perdía lo escrito o leído a medias): solo su botón
+  // de cerrar, Escape o el cierre por voz.
   useEffect(() => {
     const modal = refModal.current;
     if (!modal) return;
@@ -96,24 +128,12 @@ export const QModal = ({
       onCerrar?.();
     };
 
-    const manejarClick = (e: MouseEvent, modal: HTMLDialogElement) => {
-      if (!modal) return;
-
-      if (e.target === modal) {
-        if (bloquearCierre) return;
-        return modal.close();
-      }
-    };
-
     modal.addEventListener("cancel", manejarCancel);
     modal.addEventListener("close", manejarClose);
-    const clickHandler = (e: MouseEvent) => manejarClick(e, modal);
-    modal.addEventListener("click", clickHandler);
 
     return () => {
       modal.removeEventListener("cancel", manejarCancel);
       modal.removeEventListener("close", manejarClose);
-      modal.removeEventListener("click", clickHandler);
     };
   }, [bloquearCierre, onCerrar]);
 

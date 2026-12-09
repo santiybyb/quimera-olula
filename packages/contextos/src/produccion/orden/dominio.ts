@@ -12,6 +12,7 @@ import {
     NuevaOrden,
     OrdenProduccion,
 } from "./diseño.ts";
+import { tProduccion } from "#/produccion/i18n/index.ts";
 
 /** Agregado del ciclo de vida y sus comandos (`comandos/produccion/orden/ciclo_vida.yaml`). */
 export const AGREGADO_ORDEN = "produccion.orden";
@@ -30,24 +31,24 @@ export const COMANDO = {
 export const CAMPOS_SIEMPRE_EDITABLES = ["descripcion", "observaciones", "fechaEntrega"] as const;
 
 export const ESTADOS_ORDEN: { valor: EstadoOrden; descripcion: string }[] = [
-    { valor: "PTE", descripcion: "Pendiente" },
-    { valor: "EN CURSO", descripcion: "En curso" },
-    { valor: "TERMINADA", descripcion: "Terminada" },
+    { valor: "PTE", get descripcion() { return tProduccion("orden.pendiente"); } },
+    { valor: "EN CURSO", get descripcion() { return tProduccion("orden.enCurso"); } },
+    { valor: "TERMINADA", get descripcion() { return tProduccion("orden.terminada"); } },
 ];
 
-const etiquetasEstado: Record<EstadoOrden, EstadoEtiqueta> = {
-    PTE: { texto: "Pendiente", tono: "pendiente" },
-    "EN CURSO": { texto: "En curso", tono: "parcial" },
-    TERMINADA: { texto: "Terminada", tono: "completado" },
-};
+const etiquetasEstado = (): Record<EstadoOrden, EstadoEtiqueta> => ({
+    PTE: { texto: tProduccion("orden.pendiente"), tono: "pendiente" },
+    "EN CURSO": { texto: tProduccion("orden.enCurso"), tono: "parcial" },
+    TERMINADA: { texto: tProduccion("orden.terminada"), tono: "completado" },
+});
 
 /** Píldora del estado de la orden (o de un lote, que usa los mismos estados). */
 export const etiquetaEstadoOrden = (estado: string | null | undefined): EstadoEtiqueta =>
-    etiquetasEstado[(estado ?? "") as EstadoOrden] ?? { texto: estado || "—", tono: "borrador" };
+    etiquetasEstado()[(estado ?? "") as EstadoOrden] ?? { texto: estado || "—", tono: "borrador" };
 
 /** Indicador «Lanzada»: la orden tiene proceso y aún no ha empezado (sigue PTE). */
 export const etiquetaLanzada = (orden: Pick<OrdenProduccion, "estado" | "lanzada">): EstadoEtiqueta | null =>
-    orden.lanzada && orden.estado === "PTE" ? { texto: "Lanzada", tono: "parcial" } : null;
+    orden.lanzada && orden.estado === "PTE" ? { texto: tProduccion("orden.lanzada"), tono: "parcial" } : null;
 
 /**
  * Qué acciones del motor caben en la orden: por el ciclo de vida o, sin él, por su estado
@@ -86,38 +87,38 @@ export const cantidadDesdeTexto = (valor: number | string | null | undefined): n
 };
 
 const motivoCantidadNoValida = (valor: number | string | null | undefined): string | null => {
-    if (valor === null || valor === undefined || String(valor).trim() === "") return "La cantidad es obligatoria";
+    if (valor === null || valor === undefined || String(valor).trim() === "") return tProduccion("orden.cantidadObligatoria");
     const numero = cantidadDesdeTexto(valor);
-    if (numero === null) return "La cantidad ha de ser un número";
-    if (numero <= 0) return "La cantidad ha de ser mayor que cero";
+    if (numero === null) return tProduccion("orden.cantidadNumero");
+    if (numero <= 0) return tProduccion("orden.cantidadMayorQueCero");
     if (Math.abs(Math.round(numero * 1000) - numero * 1000) > 1e-6)
-        return "La cantidad admite como máximo 3 decimales";
+        return tProduccion("orden.cantidadDecimales");
     return null;
 };
 
 /** Que la entrega no sea anterior a la fecha de la orden (lo exige el servidor). */
 export const motivoEntregaNoValida = (fecha: string | null | undefined, entrega: string | null | undefined): string | null =>
     !sinTexto(fecha) && !sinTexto(entrega) && (entrega as string) < (fecha as string)
-        ? "La fecha de entrega no puede ser anterior a la fecha de la orden"
+        ? tProduccion("orden.entregaAnterior")
         : null;
 
 export const validarNuevaOrden = (o: NuevaOrden): string | true =>
     primerError(
-        sinTexto(o.fecha) ? "La fecha es obligatoria" : null,
+        sinTexto(o.fecha) ? tProduccion("orden.fechaObligatoria") : null,
         motivoEntregaNoValida(o.fecha, o.fechaEntrega),
-        sinTexto(o.articuloId) ? "El artículo es obligatorio" : null,
+        sinTexto(o.articuloId) ? tProduccion("orden.articuloObligatorio") : null,
         motivoCantidadNoValida(o.cantidad),
     );
 
 export const validarOrden = (o: Pick<OrdenProduccion, "fecha" | "fechaEntrega">): string | true =>
     primerError(
-        sinTexto(o.fecha) ? "La fecha es obligatoria" : null,
+        sinTexto(o.fecha) ? tProduccion("orden.fechaObligatoria") : null,
         motivoEntregaNoValida(o.fecha, o.fechaEntrega),
     );
 
 export const validarFormLote = (l: FormLoteOrden): string | true =>
     primerError(
-        sinTexto(l.articuloId) ? "El artículo es obligatorio" : null,
+        sinTexto(l.articuloId) ? tProduccion("orden.articuloObligatorio") : null,
         motivoCantidadNoValida(l.cantidad),
     );
 
@@ -257,7 +258,7 @@ export const nombreHojaOrden = (id: string, hasta?: string): string => {
 export const motivoRangoHojasNoValido = (desde: string, hasta: string): string | null => {
     const d = desde.trim();
     const h = hasta.trim();
-    if (!d) return "Indique la orden desde la que imprimir";
-    if (h && h < d) return "La orden «hasta» no puede ser anterior a la orden «desde»";
+    if (!d) return tProduccion("orden.indiqueDesde");
+    if (h && h < d) return tProduccion("orden.hastaAnterior");
     return null;
 };

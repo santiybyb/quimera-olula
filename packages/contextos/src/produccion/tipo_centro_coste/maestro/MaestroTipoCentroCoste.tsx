@@ -16,10 +16,11 @@ import {
     tipoCentroCosteVacio,
 } from "../dominio.ts";
 import { deleteTipoCentroCoste, getTipoCentroCoste, getTiposCentroCoste, patchTipoCentroCoste, postTipoCentroCoste } from "../infraestructura.ts";
+import { tProduccion, useTProduccion } from "../../i18n/index.ts";
 
 const metaTabla: MetaTabla<TipoCentroCoste> = [
-    { id: "id", cabecera: "Código", estilo: "secundario", ancho: "25%" },
-    { id: "descripcion", cabecera: "Descripción", estilo: "destacado" },
+    { id: "id", get cabecera() { return tProduccion("comun.codigo"); }, estilo: "secundario", ancho: "25%" },
+    { id: "descripcion", get cabecera() { return tProduccion("comun.descripcion"); }, estilo: "destacado" },
 ];
 
 const consultas = { getUno: getTipoCentroCoste, getLista: getTiposCentroCoste };
@@ -27,11 +28,13 @@ const consultas = { getUno: getTipoCentroCoste, getLista: getTiposCentroCoste };
 const guardar = (s: TipoCentroCoste) => patchTipoCentroCoste(s.id, s);
 
 /** Producción > Tipos de centro de coste (pr_tiposcentrocoste). */
-export const MaestroTipoCentroCoste = () => (
+export const MaestroTipoCentroCoste = () => {
+    const t = useTProduccion();
+    return (
     <MaestroSimple<TipoCentroCoste>
         clase="MaestroTipoCentroCoste"
-        titulo="Tipos de centro de coste"
-        textoNuevo="Nuevo tipo de centro de coste"
+        titulo={t("tipo_centro_coste.titulo")}
+        textoNuevo={t("tipo_centro_coste.nuevo")}
         metaTabla={metaTabla}
         consultas={consultas}
         tarjeta={(s) => (
@@ -44,15 +47,15 @@ export const MaestroTipoCentroCoste = () => (
             <CrearSimple
                 publicar={publicar}
                 nombre="crearTipoCentroCoste"
-                titulo="Nuevo tipo de centro de coste"
+                titulo={t("tipo_centro_coste.nuevo")}
                 clase="CrearTipoCentroCoste"
                 meta={metaNuevoTipoCentroCoste}
                 vacio={nuevoTipoCentroCosteVacio}
                 crear={postTipoCentroCoste}
                 campos={({ uiProps }, focus) => (
                     <>
-                        <QInput label="Código" {...uiProps("id")} maxLength={LONGITUD_CODIGO_TIPO_CENTRO} ref={focus} />
-                        <QInput label="Descripción" {...uiProps("descripcion")} maxLength={LONGITUD_DESCRIPCION_TIPO_CENTRO} />
+                        <QInput label={t("comun.codigo")} {...uiProps("id")} maxLength={LONGITUD_CODIGO_TIPO_CENTRO} ref={focus} />
+                        <QInput label={t("comun.descripcion")} {...uiProps("descripcion")} maxLength={LONGITUD_DESCRIPCION_TIPO_CENTRO} />
                     </>
                 )}
             />
@@ -67,22 +70,22 @@ export const MaestroTipoCentroCoste = () => (
                 vacia={tipoCentroCosteVacio}
                 meta={metaTipoCentroCoste}
                 titulo={(s) => `${s.id} - ${s.descripcion}`}
-                tituloBorrar="Borrar tipo de centro de coste"
-                mensajeBorrar={(s) => `¿Está seguro de que desea borrar el tipo de centro de coste "${s.id}"?`}
+                tituloBorrar={t("tipo_centro_coste.borrar")}
+                mensajeBorrar={(s) => t("tipo_centro_coste.confirmarBorrar", { id: s.id })}
                 borrar={deleteTipoCentroCoste}
                 campos={({ modelo, entidad }) => {
                     const formulario = (
                         <quimera-formulario>
-                            <QInput label="Código" nombre="id" valor={entidad.id} soloLectura />
-                            <QInput label="Descripción" {...modelo.uiProps("descripcion")} maxLength={LONGITUD_DESCRIPCION_TIPO_CENTRO} />
+                            <QInput label={t("comun.codigo")} nombre="id" valor={entidad.id} soloLectura />
+                            <QInput label={t("comun.descripcion")} {...modelo.uiProps("descripcion")} maxLength={LONGITUD_DESCRIPCION_TIPO_CENTRO} />
                         </quimera-formulario>
                     );
                     if (!puede("produccion.tiempo_tarea")) return formulario;
                     return (
                         <Tabs
                             children={[
-                                <Tab key="general" label="General" children={formulario} />,
-                                <Tab key="tiempos" label="Tiempos" children={<TiemposTipoCentro tipoCentroId={entidad.id} />} />,
+                                <Tab key="general" label={t("comun.general")} children={formulario} />,
+                                <Tab key="tiempos" label={t("tipo_centro_coste.tiempos")} children={<TiemposTipoCentro tipoCentroId={entidad.id} />} />,
                             ]}
                         />
                     );
@@ -90,4 +93,5 @@ export const MaestroTipoCentroCoste = () => (
             />
         )}
     />
-);
+    );
+};

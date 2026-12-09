@@ -10,7 +10,7 @@ import { useMaquina } from "@olula/componentes/hook/useMaquina.js";
 import { ListadoSemiControlado } from "@olula/componentes/maestro/ListadoSemiControlado.tsx";
 import { QuimeraAcciones } from "@olula/componentes/moleculas/qacciones.tsx";
 import { QModal } from "@olula/componentes/moleculas/qmodal.tsx";
-import { criteriaDefecto } from "@olula/lib/dominio.js";
+import { criteriaDefecto, puede } from "@olula/lib/dominio.js";
 import { listaEntidadesInicial } from "@olula/lib/ListaEntidades.js";
 import { HookModelo } from "@olula/lib/useModelo.ts";
 import { useCallback, useEffect } from "react";
@@ -73,19 +73,23 @@ export const Acciones = ({
         totalEntidades={ctx.acciones.lista.length}
         renderAcciones={() => (
           <div className="maestro-botones">
-            <QBoton onClick={() => emitir("creacion_de_accion_solicitada")}>
-              {t("oportunidadventa.nueva")}
-            </QBoton>
-            <QBoton
-              onClick={() => emitir("edicion_accion_solicitada")}
-              deshabilitado={!ctx.acciones.activo}
-            >
-              {t("oportunidadventa.editar")}
-            </QBoton>
+            {puede("crm.accion.crear") && (
+              <QBoton onClick={() => emitir("creacion_de_accion_solicitada")}>
+                {t("oportunidadventa.nueva")}
+              </QBoton>
+            )}
+            {puede("crm.accion.cambiar") && (
+              <QBoton
+                onClick={() => emitir("edicion_accion_solicitada")}
+                deshabilitado={!ctx.acciones.activo}
+              >
+                {t("oportunidadventa.editar")}
+              </QBoton>
+            )}
             <QuimeraAcciones
               vertical
               acciones={[
-                {
+                puede("crm.accion.borrar") && {
                   texto: t("oportunidadventa.borrar"),
                   onClick: () => emitir("borrado_accion_solicitado"),
                   deshabilitado: !ctx.acciones.activo,

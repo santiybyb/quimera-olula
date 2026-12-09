@@ -4,6 +4,7 @@ import { useForm } from "@olula/lib/useForm.js";
 import { useCallback } from "react";
 import { ArqueoTpv } from "../diseño.ts";
 import { deleteArqueoTpv } from "../infraestructura.ts";
+import { useTTpv } from "#/tpv/i18n/index.ts";
 
 export const BorrarArqueoTpv = ({
     publicar,
@@ -12,6 +13,7 @@ export const BorrarArqueoTpv = ({
     arqueo: ArqueoTpv;
     publicar: EmitirEvento;
 }) => {
+    const t = useTTpv();
 
     const borrar_ = useCallback(
         async () => {
@@ -32,8 +34,8 @@ export const BorrarArqueoTpv = ({
         <QModalConfirmacion
             nombre="borrarArqueo"
             abierto={true}
-            titulo="Borrar arqueo"
-            mensaje={`¿Está seguro de que desea borrar el arqueo ${arqueo.id}?`}
+            titulo={t("arqueo.borrarArqueo")}
+            mensaje={t("arqueo.confirmarBorrarArqueo", { id: arqueo.id })}
             onCerrar={cancelar}
             onAceptar={borrar}
         />

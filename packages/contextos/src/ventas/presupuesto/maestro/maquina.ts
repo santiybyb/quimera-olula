@@ -1,7 +1,9 @@
 import { Maquina } from "@olula/lib/diseño.js";
+import { maquinaEnvioEmailMaestro } from "#/comun/correo/documentos/maestro/maquina.ts";
 import { ContextoMaestroPresupuesto, EstadoMaestroPresupuesto } from "./diseño.ts";
 import {
     ampliarPresupuestos,
+    EnvioEmail,
     Presupuestos,
     recargarPresupuestos
 } from "./maestro.ts";
@@ -9,9 +11,13 @@ import {
 
 export const getMaquina: () => Maquina<EstadoMaestroPresupuesto, ContextoMaestroPresupuesto> = () => {
 
+    const envioEmail = maquinaEnvioEmailMaestro(EnvioEmail);
+
     return {
 
         INICIAL: {
+
+            ...envioEmail.INICIAL,
 
             presupuesto_cambiado: Presupuestos.cambiar,
 
@@ -38,5 +44,9 @@ export const getMaquina: () => Maquina<EstadoMaestroPresupuesto, ContextoMaestro
 
             creacion_presupuesto_cancelada: 'INICIAL',
         },
+
+        ENVIANDO_EMAIL: envioEmail.ENVIANDO_EMAIL,
+
+        RESUMEN_ENVIO_EMAIL: envioEmail.RESUMEN_ENVIO_EMAIL,
     }
 }

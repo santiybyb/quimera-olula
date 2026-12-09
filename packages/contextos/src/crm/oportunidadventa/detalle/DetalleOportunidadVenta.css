@@ -49,12 +49,12 @@
 }
 
 .oportunidad-resumen-fecha {
-    color: var(--color-texto-secundario, #666);
+    color: var(--color-texto-secundario);
     padding-left: var(--espaciado-s);
 }
 
 .oportunidad-resumen-cliente {
-    color: var(--color-texto-secundario, #666);
+    color: var(--color-texto-secundario);
     padding-left: var(--espaciado-s);
     font-style: italic;
 }

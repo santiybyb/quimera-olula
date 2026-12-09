@@ -1,7 +1,10 @@
+import { Proveedor } from "#/compras/comun/componentes/proveedor.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.ts";
 import { MetaTabla } from "@olula/componentes/index.js";
 import { Listado } from "@olula/componentes/maestro/Listado.js";
+import { MetaFiltro } from "@olula/componentes/maestro/maestroFiltros/MaestroFiltrosActivoControlado.js";
 import { MaestroDetalle } from "@olula/componentes/maestro/MaestroDetalle.tsx";
+import { ClausulaFiltro } from "@olula/lib/diseño.ts";
 import { criteriaDefecto } from "@olula/lib/dominio.js";
 import { listaActivaEntidadesInicial } from "@olula/lib/ListaActivaEntidades.js";
 import { getUrlParams, useUrlParams } from "@olula/lib/url-params.js";
@@ -21,6 +24,31 @@ const metaTablaPedidoCompra: MetaTabla<ItemPedidoCompra> = [
     { id: "fecha", get cabecera() { return tAlmacen("pedido_compra.fecha"); }, tipo: "fecha" },
 ];
 
+/** Pedidos aún no recibidos del todo (servido «No» o «Parcial»), como en los pedidos de venta. */
+const clausulaPendientes: ClausulaFiltro = ["servido", "in", ["No", "Parcial"] as unknown as string];
+
+const metaFiltroPedidoCompra: MetaFiltro = {
+    solo_pendientes: {
+        id: "solo_pendientes",
+        get label() { return tAlmacen("pedido_compra.soloPendientes"); },
+        tipo: "checkbox",
+        filtro: (v) => (v === true || v === "true" || v === "1" ? clausulaPendientes : null),
+        fromFiltro: (filtro) => filtro.some(([campo, op]) => campo === "servido" && op === "in"),
+    },
+    proveedor_id: {
+        id: "proveedor_id",
+        get label() { return tAlmacen("pedido_compra.proveedor"); },
+        filtro: (v) => (v ? ["proveedor_id", "=", v as string] : null),
+        render: (valor, onChange) => (
+            <Proveedor
+                valor={(valor as string) ?? ""}
+                opcional
+                onChange={(opcion) => onChange(opcion?.valor ?? "")}
+            />
+        ),
+    },
+};
+
 /**
  * Componente principal: listado (maestro) + detalle de solo lectura.
  *
@@ -33,7 +61,7 @@ const metaTablaPedidoCompra: MetaTabla<ItemPedidoCompra> = [
  */
 export const MaestroConDetallePedidoCompra = () => {
     const t = useTAlmacen();
-    const criteriaBase = useMemo(() => criteriaDefecto, []);
+    const criteriaBase = useMemo(() => ({ ...criteriaDefecto, filtro: [clausulaPendientes] }), []);
 
     const { id, criteria } = getUrlParams();
     const criteriaInicial = criteria.filtro.length > 0 ? criteria : criteriaBase;
@@ -60,6 +88,7 @@ export const MaestroConDetallePedidoCompra = () => {
                         <h2>{t("pedido_compra.pedidosDeCompra")}</h2>
                         <Listado<ItemPedidoCompra>
                             metaTabla={metaTablaPedidoCompra}
+                            metaFiltro={metaFiltroPedidoCompra}
                             criteria={pedidos.criteria}
                             modoInicial="tarjetas"
                             tarjeta={TarjetaPedidoCompra}

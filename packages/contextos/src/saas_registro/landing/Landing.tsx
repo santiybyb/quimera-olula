@@ -11,26 +11,27 @@ import {
     ANCLA_PLANES, ANCLA_REGISTRO, construirTarjetasPlanes, diasPruebaDestacado, primerPlanConMcp, textoCtaPrueba,
 } from "./dominio.ts";
 import estilos from "./Landing.module.css";
+import { tRegistro, useTRegistro } from "#/saas_registro/i18n/index.ts";
 
 const irA = (ancla: string) =>
     document.getElementById(ancla)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
 const PREGUNTAS = [
     {
-        pregunta: "¿Necesito tarjeta para la prueba?",
-        respuesta: "No. Creas tu empresa solo con tu email y no te pedimos ningún dato de pago hasta que decidas contratar.",
+        get pregunta() { return tRegistro("landing.p1"); },
+        get respuesta() { return tRegistro("landing.r1"); },
     },
     {
-        pregunta: "¿Qué pasa al acabar la prueba?",
-        respuesta: "Eliges el plan que prefieras. Si no eliges ninguno, tu empresa pasa a solo lectura: puedes consultar todo y no se pierde nada.",
+        get pregunta() { return tRegistro("landing.p2"); },
+        get respuesta() { return tRegistro("landing.r2"); },
     },
     {
-        pregunta: "¿Puedo cambiar de plan?",
-        respuesta: "Sí, cuando quieras, desde Ajustes › Suscripción.",
+        get pregunta() { return tRegistro("landing.p3"); },
+        get respuesta() { return tRegistro("landing.r3"); },
     },
     {
-        pregunta: "¿Puedo irme?",
-        respuesta: "Sí. Tus datos son tuyos: te llevas tu base de datos completa cuando quieras.",
+        get pregunta() { return tRegistro("landing.p4"); },
+        get respuesta() { return tRegistro("landing.r4"); },
     },
 ];
 
@@ -44,31 +45,40 @@ const PREGUNTAS = [
 const PASOS = [
     {
         Icono: IconSeedling,
-        titulo: "Arranque",
-        lema: "Solo lo necesario.",
-        texto: "Empiezas con lo básico y activas capacidades cuando te hacen falta. Muchas incluyen un analizador de retorno de la inversión (ROI) que te dice si ya te sale rentable dar el paso.",
+        get titulo() { return tRegistro("landing.paso1Titulo"); },
+        get lema() { return tRegistro("landing.paso1Lema"); },
+        get texto() { return tRegistro("landing.paso1Texto"); },
     },
     {
         Icono: IconTrendingUp,
-        titulo: "Evolución",
-        lema: "La tecnología se adapta a ti.",
-        texto: "Olula te marca un camino para crecer en cada momento, sin cambiar de programa y sin migrar datos. Vas sumando capacidades a medida que tu empresa las pide.",
+        get titulo() { return tRegistro("landing.paso2Titulo"); },
+        get lema() { return tRegistro("landing.paso2Lema"); },
+        get texto() { return tRegistro("landing.paso2Texto"); },
     },
     {
         Icono: IconTool,
-        titulo: "Punto de inflexión",
-        lema: "Desarrollo a medida y soporte directo.",
-        texto: "Cuando necesitas algo que va más allá del SaaS, das el salto a cliente a medida: desarrollos específicos para tu empresa y acceso directo a nuestro equipo.",
+        get titulo() { return tRegistro("landing.paso3Titulo"); },
+        get lema() { return tRegistro("landing.paso3Lema"); },
+        get texto() { return tRegistro("landing.paso3Texto"); },
     },
 ];
 
 /** Ejemplos de cómo va creciendo una empresa en Olula, activando capacidades por orden. */
 const CAMINOS = [
-    { sector: "Retail", Icono: IconBuildingStore, pasos: ["TPV", "Multitienda", "Ecommerce", "Retail 360", "B2B"] },
-    { sector: "Distribución", Icono: IconTruck, pasos: ["Almacén", "Trazabilidad", "Agencias de transporte", "SGA", "B2B"] },
     {
-        sector: "Producción", Icono: IconBuildingFactory2,
-        pasos: ["Escandallo", "Procesos", "Seguimiento en planta", "Integración de proveedores", "Agencias de transporte", "B2B"],
+        get sector() { return tRegistro("landing.retail"); }, Icono: IconBuildingStore,
+        get pasos() { return [tRegistro("landing.tpv"), tRegistro("landing.multitienda"), tRegistro("landing.ecommerce"), tRegistro("landing.retail360"), tRegistro("landing.b2b")]; },
+    },
+    {
+        get sector() { return tRegistro("landing.distribucion"); }, Icono: IconTruck,
+        get pasos() { return [tRegistro("landing.almacen"), tRegistro("landing.trazabilidad"), tRegistro("landing.agencias"), tRegistro("landing.sga"), tRegistro("landing.b2b")]; },
+    },
+    {
+        get sector() { return tRegistro("landing.produccion"); }, Icono: IconBuildingFactory2,
+        get pasos() {
+            return [tRegistro("landing.escandallo"), tRegistro("landing.procesos"), tRegistro("landing.seguimientoPlanta"),
+                tRegistro("landing.integracionProveedores"), tRegistro("landing.agencias"), tRegistro("landing.b2b")];
+        },
     },
 ];
 
@@ -81,43 +91,32 @@ const ENLACE_CONTACTO =
 const FILAS_CAPTURAS = [
     {
         imagen: "/landing/Dashboard.png", ancho: 1130, alto: 560,
-        alt: "Dashboard de ventas con lo facturado en el mes, la evolución de los últimos 12 meses y el reparto por agente",
-        antetitulo: "Dashboards",
-        titulo: "Tus números de un vistazo",
-        texto: "Monta tus propios paneles con los datos del ERP, siempre al día.",
-        puntos: [
-            "Facturación, presupuestos y pedidos pendientes, con su variación",
-            "Comparativa con el año anterior",
-            "Cada persona ve su versión y la puede personalizar",
-        ],
+        get alt() { return tRegistro("landing.c1Alt"); },
+        get antetitulo() { return tRegistro("landing.c1Antetitulo"); },
+        get titulo() { return tRegistro("landing.c1Titulo"); },
+        get texto() { return tRegistro("landing.c1Texto"); },
+        get puntos() { return [tRegistro("landing.c1P1"), tRegistro("landing.c1P2"), tRegistro("landing.c1P3")]; },
     },
     {
         imagen: "/landing/DashboardMapa.png", ancho: 1130, alto: 523,
-        alt: "Mapa de España con las ventas y los clientes del año por provincia",
-        antetitulo: "Análisis",
-        titulo: "Sabe dónde vendes",
-        texto: "Ventas y clientes por provincia sobre el mapa, para decidir dónde poner a tus comerciales y tu stock.",
-        puntos: [
-            "Mapas, rankings y gráficos sobre tus propios datos",
-            "Datos al día, sin exportar nada a hojas de cálculo",
-            "Pregúntale al asistente y te lo explica con tus cifras",
-        ],
+        get alt() { return tRegistro("landing.c2Alt"); },
+        get antetitulo() { return tRegistro("landing.c2Antetitulo"); },
+        get titulo() { return tRegistro("landing.c2Titulo"); },
+        get texto() { return tRegistro("landing.c2Texto"); },
+        get puntos() { return [tRegistro("landing.c2P1"), tRegistro("landing.c2P2"), tRegistro("landing.c2P3")]; },
     },
     {
         imagen: "/landing/BancosConectados.png", ancho: 1108, alto: 961,
-        alt: "Conexiones bancarias con los saldos de varias cuentas y su última sincronización",
-        antetitulo: "Banca conectada",
-        titulo: "Tus bancos, dentro del ERP",
-        texto: "Conecta tus cuentas y los movimientos llegan solos, listos para conciliar con tus recibos y facturas.",
-        puntos: [
-            "Saldos de todas tus cuentas en una pantalla",
-            "Conciliación con propuestas automáticas",
-            "Cobros con tarjeta mediante enlace de pago",
-        ],
+        get alt() { return tRegistro("landing.c3Alt"); },
+        get antetitulo() { return tRegistro("landing.c3Antetitulo"); },
+        get titulo() { return tRegistro("landing.c3Titulo"); },
+        get texto() { return tRegistro("landing.c3Texto"); },
+        get puntos() { return [tRegistro("landing.c3P1"), tRegistro("landing.c3P2"), tRegistro("landing.c3P3")]; },
     },
 ];
 
 export const Landing = () => {
+    const t = useTRegistro();
     const plan = usePlanRegistro();
     const { catalogo, cargando, periodicidad, setPlanId, setPeriodicidad } = plan;
     const [enviado, setEnviado] = useState(false);
@@ -141,67 +140,54 @@ export const Landing = () => {
         <div className={estilos.pagina}>
             <header className={estilos.cabecera}>
                 <div className={estilos.cabeceraContenido}>
-                    <Link to="/" className={estilos.logo} aria-label="Olula, inicio">
+                    <Link to="/" className={estilos.logo} aria-label={t("landing.olulaInicio")}>
                         <OlulaWordmark color="currentColor" bowlColor="currentColor" className="" style={{ height: "1.75rem", width: "auto", display: "block" }} />
                     </Link>
-                    <Link to="/login" className={estilos.entrar}>Entrar</Link>
+                    <Link to="/login" className={estilos.entrar}>{t("landing.entrar")}</Link>
                 </div>
             </header>
 
             <main>
                 <div className={estilos.heroFondo}>
                     <section className={`${estilos.seccion} ${estilos.hero}`}>
-                        <h1>Crece con Olula</h1>
+                        <h1>{t("landing.creceConOlula")}</h1>
                         <p className={estilos.lead}>
-                            El software de gestión que te acompaña desde donde está hoy tu empresa hasta donde la
-                            quieres llevar: empieza con lo justo y activa nuevas capacidades cuando las necesites,
-                            sin cambiar de programa ni migrar datos.
+                            {t("landing.lead")}
                         </p>
                         <div className={estilos.heroAcciones}>
                             <button type="button" className={estilos.botonPrimario} onClick={() => irA(ANCLA_REGISTRO)}>
                                 {textoCtaPrueba(dias)}
                             </button>
                             <button type="button" className={estilos.botonSecundario} onClick={() => irA(ANCLA_PLANES)}>
-                                Ver planes
+                                {t("landing.verPlanes")}
                             </button>
                         </div>
-                        {dias > 0 && <p className={estilos.nota}>Sin tarjeta y sin compromiso.</p>}
+                        {dias > 0 && <p className={estilos.nota}>{t("landing.sinTarjeta")}</p>}
                         <figure className={estilos.captura}>
                             <img src="/landing/ERPOnline.png" width={1138} height={603}
-                                alt="Listado de facturas de Olula con el resumen de lo facturado, filtros y estados" />
+                                alt={t("landing.altHero")} />
                         </figure>
                     </section>
                 </div>
 
                 <section className={estilos.seccion} aria-labelledby="titulo-origen">
-                    <h2 id="titulo-origen">Casi 25 años de software a medida, destilados en Olula</h2>
+                    <h2 id="titulo-origen">{t("landing.origenTitulo")}</h2>
                     <div className={estilos.origen}>
-                        <p>
-                            En Yeboyebo llevamos casi 25 años creando software a medida para nuestros clientes. Hemos
-                            trabajado con empresas de sectores muy distintos y las hemos acompañado en sus procesos de
-                            crecimiento y expansión.
-                        </p>
-                        <p>
-                            Con toda esa experiencia hemos creado Olula: lo mejor de nuestros proyectos, generalizado y
-                            adaptado para encajar en un software de gestión completo.
-                        </p>
-                        <p>
-                            Olula está pensado para crecer con tu empresa. De tu tienda local a tu cadena internacional,
-                            de tu almacén a tus centros de distribución: trabajamos con clientes de todos los tamaños y
-                            de sectores muy diferentes.
-                        </p>
+                        <p>{t("landing.origen1")}</p>
+                        <p>{t("landing.origen2")}</p>
+                        <p>{t("landing.origen3")}</p>
                     </div>
                 </section>
 
                 <section className={`${estilos.seccion} ${estilos.camino}`} aria-labelledby="titulo-camino">
-                    <span className={estilos.antetitulo}>Tu camino con Olula</span>
-                    <h2 id="titulo-camino">Empieza con lo justo. Crece sin cambiar de programa.</h2>
+                    <span className={estilos.antetitulo}>{t("landing.tuCamino")}</span>
+                    <h2 id="titulo-camino">{t("landing.caminoTitulo")}</h2>
 
                     <ol className={estilos.pasos}>
                         {PASOS.map(({ Icono, titulo, lema, texto }, i) => (
                             <li key={titulo} className={estilos.paso}>
                                 <span className={estilos.pasoIcono} aria-hidden="true"><Icono size={26} stroke={1.6} /></span>
-                                <span className={estilos.pasoNumero}>Paso {i + 1}</span>
+                                <span className={estilos.pasoNumero}>{t("landing.paso", { n: i + 1 })}</span>
                                 <h3>{titulo}</h3>
                                 <p className={estilos.pasoLema}>{lema}</p>
                                 <p>{texto}</p>
@@ -211,11 +197,10 @@ export const Landing = () => {
 
                     <div className={estilos.caminosPanel}>
                         <div className={estilos.caminosCabecera}>
-                            <h3>Caminos de ejemplo</h3>
+                            <h3>{t("landing.caminosDeEjemplo")}</h3>
                             <p>
-                                Ninguna empresa encaja exactamente en un único sector. Por eso{" "}
-                                <strong>todas las capacidades de Olula son compatibles entre sí</strong>: no hay
-                                divisiones por sector y puedes activar todas las que te sean útiles.
+                                {t("landing.ningunaEmpresa")}{" "}
+                                <strong>{t("landing.compatibles")}</strong>{t("landing.sinDivisiones")}
                             </p>
                         </div>
                         <ul className={estilos.caminos}>
@@ -225,7 +210,7 @@ export const Landing = () => {
                                         <Icono size={20} stroke={1.7} aria-hidden="true" />
                                         {sector}
                                     </span>
-                                    <ol aria-label={`Camino de ${sector}`}>
+                                    <ol aria-label={t("landing.caminoDe", { sector })}>
                                         {pasos.map((paso) => <li key={paso}>{paso}</li>)}
                                     </ol>
                                 </li>
@@ -235,53 +220,48 @@ export const Landing = () => {
 
                     <div className={estilos.taller}>
                         <div>
-                            <h3>Un taller de software detrás</h3>
-                            <p>
-                                Para ofrecerte estos precios, Olula SaaS incluye un conjunto cerrado de capacidades y un
-                                soporte semiautomatizado por correo electrónico. En Yeboyebo seguimos siendo un taller de
-                                software a medida: cuando quieras, pasas a cliente a medida y trabajas con nuestro equipo
-                                de consultoría y desarrollo. El cambio es inmediato y no necesita ninguna migración.
-                            </p>
+                            <h3>{t("landing.tallerTitulo")}</h3>
+                            <p>{t("landing.tallerTexto")}</p>
                         </div>
-                        <a className={estilos.botonTaller} href={ENLACE_CONTACTO}>Habla con nosotros</a>
+                        <a className={estilos.botonTaller} href={ENLACE_CONTACTO}>{t("landing.hablaConNosotros")}</a>
                     </div>
                 </section>
 
                 <section className={estilos.seccion} aria-labelledby="titulo-ventajas">
-                    <h2 id="titulo-ventajas">Lo que encuentras en Olula</h2>
+                    <h2 id="titulo-ventajas">{t("landing.loQueEncuentras")}</h2>
                     <ul className={estilos.ventajas}>
                         <li>
-                            <h3>Un precio por empresa</h3>
-                            <p>Cada plan incluye usuarios, sin pagar por cada persona que entra a trabajar.</p>
+                            <h3>{t("landing.v1Titulo")}</h3>
+                            <p>{t("landing.v1Texto")}</p>
                         </li>
                         <li>
-                            <h3>Asistente con IA en todos los planes</h3>
-                            <p>Pregúntale por tus ventas, tu stock o tus clientes y te contesta con tus propios datos.</p>
+                            <h3>{t("landing.v2Titulo")}</h3>
+                            <p>{t("landing.v2Texto")}</p>
                         </li>
                         <li>
-                            <h3>Conecta tu ERP con Claude o ChatGPT</h3>
+                            <h3>{t("landing.v3Titulo")}</h3>
                             <p>
-                                El conector MCP te deja usar tu ERP desde tu asistente favorito
-                                {planMcp ? `, desde el plan ${planMcp}` : ""}.
+                                {t("landing.v3Texto")}
+                                {planMcp ? t("landing.desdeElPlan", { plan: planMcp }) : ""}.
                             </p>
                         </li>
                         <li>
-                            <h3>Facturas con Verifactu</h3>
-                            <p>Emite facturas que cumplen la normativa sin herramientas aparte.</p>
+                            <h3>{t("landing.v4Titulo")}</h3>
+                            <p>{t("landing.v4Texto")}</p>
                         </li>
                         <li>
-                            <h3>Almacén de verdad y TPV</h3>
-                            <p>Stock por almacén, movimientos, inventarios y caja de tienda conectados con la facturación.</p>
+                            <h3>{t("landing.v5Titulo")}</h3>
+                            <p>{t("landing.v5Texto")}</p>
                         </li>
                         <li>
-                            <h3>Tus datos son tuyos</h3>
-                            <p>Te llevas tu base de datos completa cuando quieras. Sin letra pequeña.</p>
+                            <h3>{t("landing.v6Titulo")}</h3>
+                            <p>{t("landing.v6Texto")}</p>
                         </li>
                     </ul>
                 </section>
 
                 <section className={estilos.seccion} aria-labelledby="titulo-capturas">
-                    <h2 id="titulo-capturas">Así se trabaja en Olula</h2>
+                    <h2 id="titulo-capturas">{t("landing.asiSeTrabaja")}</h2>
                     <div className={estilos.filas}>
                         {FILAS_CAPTURAS.map((f) => (
                             <article key={f.imagen} className={estilos.fila}>
@@ -302,67 +282,67 @@ export const Landing = () => {
                 </section>
 
                 <section id={ANCLA_PLANES} className={estilos.seccion} aria-labelledby="titulo-planes">
-                    <h2 id="titulo-planes">Planes</h2>
+                    <h2 id="titulo-planes">{t("landing.planes")}</h2>
                     {catalogo && tarjetas.length > 0 ? (
                         <>
-                            <div className={estilos.periodicidad} role="radiogroup" aria-label="Periodicidad de facturación">
+                            <div className={estilos.periodicidad} role="radiogroup" aria-label={t("landing.periodicidadFacturacion")}>
                                 {(["mensual", "anual"] as Periodicidad[]).map((p) => (
                                     <button key={p} type="button" role="radio" aria-checked={periodicidad === p}
                                         className={periodicidad === p ? estilos.activo : ""}
                                         onClick={() => setPeriodicidad(p)}>
-                                        {p === "mensual" ? "Mensual" : "Anual"}
+                                        {p === "mensual" ? t("landing.mensual") : t("landing.anual")}
                                     </button>
                                 ))}
                             </div>
                             <ul className={estilos.planes}>
-                                {tarjetas.map((t) => (
-                                    <li key={t.id} className={`${estilos.plan} ${t.destacado ? estilos.destacado : ""}`}>
-                                        {t.destacado && <span className={estilos.etiqueta}>Recomendado</span>}
-                                        <h3>{t.nombre}</h3>
-                                        <p className={estilos.precio}>{t.precio}</p>
-                                        {t.ahorro && <p className={estilos.ahorro}>{t.ahorro}</p>}
-                                        {t.descripcion && <p className={estilos.descripcionPlan}>{t.descripcion}</p>}
+                                {tarjetas.map((tarjeta) => (
+                                    <li key={tarjeta.id} className={`${estilos.plan} ${tarjeta.destacado ? estilos.destacado : ""}`}>
+                                        {tarjeta.destacado && <span className={estilos.etiqueta}>{t("landing.recomendado")}</span>}
+                                        <h3>{tarjeta.nombre}</h3>
+                                        <p className={estilos.precio}>{tarjeta.precio}</p>
+                                        {tarjeta.ahorro && <p className={estilos.ahorro}>{tarjeta.ahorro}</p>}
+                                        {tarjeta.descripcion && <p className={estilos.descripcionPlan}>{tarjeta.descripcion}</p>}
                                         <ul className={estilos.incluye}>
-                                            {t.usuarios && <li>{t.usuarios}</li>}
-                                            {t.consultasIa && <li>{t.consultasIa}</li>}
-                                            {t.modulos.map((m) => <li key={m}>{m}</li>)}
+                                            {tarjeta.usuarios && <li>{tarjeta.usuarios}</li>}
+                                            {tarjeta.consultasIa && <li>{tarjeta.consultasIa}</li>}
+                                            {tarjeta.modulos.map((m) => <li key={m}>{m}</li>)}
                                         </ul>
-                                        {t.diasPrueba > 0 && <p className={estilos.nota}>{t.diasPrueba} días gratis, sin tarjeta</p>}
+                                        {tarjeta.diasPrueba > 0 && <p className={estilos.nota}>{t("landing.diasGratisSinTarjeta", { dias: tarjeta.diasPrueba })}</p>}
                                         <button type="button"
-                                            className={t.destacado ? estilos.botonPrimario : estilos.botonSecundario}
-                                            onClick={() => elegirPlan(t.id)}>
-                                            Empezar con este plan
+                                            className={tarjeta.destacado ? estilos.botonPrimario : estilos.botonSecundario}
+                                            onClick={() => elegirPlan(tarjeta.id)}>
+                                            {t("landing.empezarConEstePlan")}
                                         </button>
                                     </li>
                                 ))}
                             </ul>
-                            <p className={estilos.nota}>Precios sin IVA.</p>
+                            <p className={estilos.nota}>{t("landing.preciosSinIva")}</p>
                         </>
                     ) : (
                         <p className={estilos.aviso} role="status">
                             {cargando
-                                ? "Cargando planes…"
-                                : "Ahora mismo no podemos mostrar los planes. Puedes crear tu empresa igualmente: empezarás con el plan Pro y su prueba gratuita."}
+                                ? t("landing.cargandoPlanes")
+                                : t("landing.sinPlanes")}
                         </p>
                     )}
                 </section>
 
                 <section id={ANCLA_REGISTRO} className={`${estilos.seccion} ${estilos.registro}`} aria-labelledby="titulo-registro">
-                    <h2 id="titulo-registro">{enviado ? "Revisa tu correo" : "Crea tu empresa"}</h2>
+                    <h2 id="titulo-registro">{enviado ? t("landing.revisaTuCorreo") : t("landing.creaTuEmpresa")}</h2>
                     {!enviado && dias > 0 && (
-                        <p className={estilos.nota}>{dias} días gratis, sin tarjeta.</p>
+                        <p className={estilos.nota}>{t("landing.diasGratis", { dias })}</p>
                     )}
                     <div className={estilos.cajaRegistro}>
                         <FormularioRegistro plan={plan} tituloAviso={false} onEnviado={() => setEnviado(true)} />
                     </div>
                     <p className={estilos.yaCuenta}>
-                        ¿Ya tienes cuenta? <Link to="/login">Entrar</Link>
+                        {t("landing.yaTienesCuenta")} <Link to="/login">{t("landing.entrar")}</Link>
                     </p>
                 </section>
 
                 <div className={estilos.bandaFinal}>
                     <section className={estilos.seccion} aria-labelledby="titulo-faq">
-                        <h2 id="titulo-faq">Preguntas frecuentes</h2>
+                        <h2 id="titulo-faq">{t("landing.preguntasFrecuentes")}</h2>
                         <dl className={estilos.preguntas}>
                             {PREGUNTAS.map((p) => (
                                 <div key={p.pregunta}>
@@ -374,14 +354,11 @@ export const Landing = () => {
 
                         <div className={estilos.contacto}>
                             <div>
-                                <h3>¿Prefieres hablar con una persona?</h3>
-                                <p>
-                                    Te contamos cómo encaja Olula en tu empresa, te ayudamos a traer tus datos
-                                    o a migrar desde Eneboo. Escríbenos y te respondemos nosotros, sin bots.
-                                </p>
+                                <h3>{t("landing.prefieresPersona")}</h3>
+                                <p>{t("landing.contamos")}</p>
                             </div>
                             <a className={estilos.botonContacto} href={ENLACE_CONTACTO}>
-                                Escríbenos
+                                {t("landing.escribenos")}
                             </a>
                         </div>
                     </section>
@@ -391,14 +368,14 @@ export const Landing = () => {
             <footer className={estilos.pie}>
                 <div className={estilos.pieContenido}>
                     <span>
-                        Olula es el ERP en la nube de{" "}
-                        <a href="https://yeboyebo.es" target="_blank" rel="noopener noreferrer">yeboyebo</a>,
-                        casi 25 años creando software a medida para empresas.
+                        {t("landing.pieOlulaEs")}{" "}
+                        <a href="https://yeboyebo.es" target="_blank" rel="noopener noreferrer">yeboyebo</a>
+                        {t("landing.pieAnios")}
                     </span>
-                    <nav className={estilos.pieEnlaces} aria-label="Enlaces del pie">
-                        <a href={ENLACE_CONTACTO}>Contacto</a>
+                    <nav className={estilos.pieEnlaces} aria-label={t("landing.enlacesDelPie")}>
+                        <a href={ENLACE_CONTACTO}>{t("landing.contacto")}</a>
                         <a href="https://yeboyebo.es" target="_blank" rel="noopener noreferrer">yeboyebo.es</a>
-                        <Link to="/login">Entrar</Link>
+                        <Link to="/login">{t("landing.entrar")}</Link>
                     </nav>
                 </div>
             </footer>

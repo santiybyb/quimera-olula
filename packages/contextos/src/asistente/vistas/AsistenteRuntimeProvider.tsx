@@ -31,6 +31,7 @@ import type {
     A2uiClientAction, AccionDescarga, AccionNavegacion, AdjuntoHiloIa, AdjuntoIa, AdjuntoMensaje, ConsultaIa, MensajeAsistente,
     RespuestaIa,
 } from "#/asistente/diseño.ts";
+import { tAsistente } from "#/asistente/i18n/index.ts";
 
 const ASISTENTE_MOCK_ENABLED = import.meta.env.VITE_ASISTENTE_MOCK === "true";
 
@@ -387,13 +388,13 @@ export function AsistenteRuntimeProvider({ children, onAccionNavegacion }: Props
                                 if (accionLimite?.url) {
                                     setAccionNavegacionPorMensaje(prev => ({
                                         ...prev,
-                                        [assistantId]: { ruta: accionLimite.url!, descripcion: "Mi suscripción" },
+                                        [assistantId]: { ruta: accionLimite.url!, descripcion: tAsistente("chat.miSuscripcion") },
                                     }));
                                 }
                                 const textoError = limite
                                     ? [limite.mensaje, accionLimite && !accionLimite.url ? accionLimite.texto : null]
                                         .filter(Boolean).join(" ")
-                                    : `Error: ${evento.contenido}`;
+                                    : tAsistente("chat.error", { detalle: evento.contenido });
                                 setMensajes(prev =>
                                     prev.map(m => (m.id === assistantId ? { ...m, texto: textoError } : m))
                                 );
@@ -435,7 +436,7 @@ export function AsistenteRuntimeProvider({ children, onAccionNavegacion }: Props
                 if (accionErr?.url) {
                     setAccionNavegacionPorMensaje(prev => ({
                         ...prev,
-                        [idErr]: { ruta: accionErr.url!, descripcion: "Mi suscripción" },
+                        [idErr]: { ruta: accionErr.url!, descripcion: tAsistente("chat.miSuscripcion") },
                     }));
                 }
                 setMensajes(prev => [
@@ -444,7 +445,7 @@ export function AsistenteRuntimeProvider({ children, onAccionNavegacion }: Props
                         id: idErr, rol: "assistant",
                         texto: limiteErr
                             ? [limiteErr.mensaje, accionErr && !accionErr.url ? accionErr.texto : null].filter(Boolean).join(" ")
-                            : `Error: ${textoErr}`,
+                            : tAsistente("chat.error", { detalle: textoErr }),
                     },
                 ]);
             } finally {

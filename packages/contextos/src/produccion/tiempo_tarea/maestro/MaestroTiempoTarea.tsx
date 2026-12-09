@@ -23,30 +23,33 @@ import {
 } from "../infraestructura.ts";
 import { metaTablaTiempos } from "./diseño.ts";
 import "./MaestroTiempoTarea.css";
+import { useTProduccion } from "../../i18n/index.ts";
 
 const consultas = { getUno: getTiempoTarea, getLista: getTiemposTarea };
 
 const guardar = (t: TiempoTarea) => patchTiempoTarea(t.id, t);
 
 /** Producción > Tiempos de tarea (pr_costestarea): minutos de cada tarea por tipo de centro y artículo. */
-export const MaestroTiempoTarea = () => (
+export const MaestroTiempoTarea = () => {
+    const t = useTProduccion();
+    return (
     <MaestroSimple<TiempoTarea>
         clase="MaestroTiempoTarea"
-        titulo="Tiempos de tarea"
-        textoNuevo="Nuevo tiempo de tarea"
+        titulo={t("tiempo_tarea.titulo")}
+        textoNuevo={t("tiempo_tarea.nuevo")}
         metaTabla={metaTablaTiempos}
         consultas={consultas}
-        tarjeta={(t) => (
-            <div key={t.id}>
-                <div>{tareaDelTiempo(t)}</div>
-                <div>{t.tipoCentro || t.tipoCentroId} · {articuloDelTiempo(t)}</div>
+        tarjeta={(x) => (
+            <div key={x.id}>
+                <div>{tareaDelTiempo(x)}</div>
+                <div>{x.tipoCentro || x.tipoCentroId} · {articuloDelTiempo(x)}</div>
             </div>
         )}
         crear={(publicar) => (
             <CrearSimple
                 publicar={publicar}
                 nombre="crearTiempoTarea"
-                titulo="Nuevo tiempo de tarea"
+                titulo={t("tiempo_tarea.nuevo")}
                 clase="CrearTiempoTarea FormTiempoTarea"
                 meta={metaNuevoTiempoTarea}
                 vacio={nuevoTiempoTareaVacio}
@@ -55,9 +58,9 @@ export const MaestroTiempoTarea = () => (
                     <>
                         <SelectorTipoCentroCoste {...uiProps("tipoCentroId")} />
                         <SelectorTareaProceso {...uiProps("tareaProcesoId")} />
-                        <Articulo label="Artículo (vacío: todos)" {...uiProps("articuloId", "articulo")} opcional />
-                        <QInput label="Tiempo inicial (min)" {...uiProps("costeInicial")} />
-                        <QInput label="Tiempo por unidad (min)" {...uiProps("costeUnidad")} />
+                        <Articulo label={t("tiempo_tarea.articuloVacioTodos")} {...uiProps("articuloId", "articulo")} opcional />
+                        <QInput label={t("tiempo_tarea.tiempoInicialMin")} {...uiProps("costeInicial")} />
+                        <QInput label={t("tiempo_tarea.tiempoPorUnidadMin")} {...uiProps("costeUnidad")} />
                     </>
                 )}
             />
@@ -71,20 +74,21 @@ export const MaestroTiempoTarea = () => (
                 guardar={guardar}
                 vacia={tiempoTareaVacio}
                 meta={metaTiempoTarea}
-                titulo={(t) => `${t.tipoCentroId} · ${tareaDelTiempo(t)}`}
-                tituloBorrar="Borrar tiempo de tarea"
-                mensajeBorrar={(t) => `¿Está seguro de que desea borrar el tiempo de ${tareaDelTiempo(t)} en ${t.tipoCentroId}?`}
+                titulo={(x) => `${x.tipoCentroId} · ${tareaDelTiempo(x)}`}
+                tituloBorrar={t("tiempo_tarea.borrar")}
+                mensajeBorrar={(x) => t("tiempo_tarea.confirmarBorrar", { tarea: tareaDelTiempo(x), tipoCentro: x.tipoCentroId })}
                 borrar={deleteTiempoTarea}
                 campos={({ modelo, entidad }) => (
                     <quimera-formulario>
                         <SelectorTipoCentroCoste {...modelo.uiProps("tipoCentroId")} descripcionActual={entidad.tipoCentro} />
                         <SelectorTareaProceso {...modelo.uiProps("tareaProcesoId")} descripcionActual={tareaDelTiempo(entidad)} />
-                        <Articulo label="Artículo (vacío: todos)" {...modelo.uiProps("articuloId", "articulo")} opcional />
-                        <QInput label="Tiempo inicial (min)" {...modelo.uiProps("costeInicial")} />
-                        <QInput label="Tiempo por unidad (min)" {...modelo.uiProps("costeUnidad")} />
+                        <Articulo label={t("tiempo_tarea.articuloVacioTodos")} {...modelo.uiProps("articuloId", "articulo")} opcional />
+                        <QInput label={t("tiempo_tarea.tiempoInicialMin")} {...modelo.uiProps("costeInicial")} />
+                        <QInput label={t("tiempo_tarea.tiempoPorUnidadMin")} {...modelo.uiProps("costeUnidad")} />
                     </quimera-formulario>
                 )}
             />
         )}
     />
-);
+    );
+};

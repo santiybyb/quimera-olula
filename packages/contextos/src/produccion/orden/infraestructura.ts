@@ -24,6 +24,7 @@ import {
 } from "./diseño.ts";
 import { TareaApi, tareaDesdeApi } from "../tarea/infraestructura.ts";
 import { AGREGADO_ORDEN, cantidadDesdeTexto } from "./dominio.ts";
+import { tProduccion } from "#/produccion/i18n/index.ts";
 
 const baseUrl = `/produccion/orden`;
 
@@ -159,32 +160,32 @@ export const getOrdenes: GetOrdenes = async (criteria: Criteria) =>
 export const getAccionesOrden = (id: string): Promise<AccionesCicloVida> => getAccionesCicloVida(AGREGADO_ORDEN, id);
 
 export const postOrden: PostOrden = async (nueva) => {
-    const respuesta = await RestAPI.post(baseUrl, nuevaOrdenAApi(nueva), "Error al crear la orden de producción");
+    const respuesta = await RestAPI.post(baseUrl, nuevaOrdenAApi(nueva), tProduccion("orden.errCrear"));
     return respuesta.id;
 };
 
 export const patchOrden: PatchOrden = async (id, cambios) => {
-    await RestAPI.patch(url(id), cambiosOrdenAApi(cambios), "Error al guardar la orden de producción");
+    await RestAPI.patch(url(id), cambiosOrdenAApi(cambios), tProduccion("orden.errGuardar"));
 };
 
 export const deleteOrden: DeleteOrden = async (id) => {
-    await RestAPI.delete(url(id), "Error al borrar la orden de producción");
+    await RestAPI.delete(url(id), tProduccion("orden.errBorrar"));
 };
 
 export const postLoteOrden: PostLoteOrden = async (id, lote) => {
-    await RestAPI.post(`${url(id)}/lote`, loteAApi(lote), "Error al añadir el lote");
+    await RestAPI.post(`${url(id)}/lote`, loteAApi(lote), tProduccion("orden.errAnadirLote"));
 };
 
 export const patchLoteOrden: PatchLoteOrden = async (id, loteId, cambios) => {
-    await RestAPI.patch(urlLote(id, loteId), cambiosLoteAApi(cambios), "Error al cambiar el lote");
+    await RestAPI.patch(urlLote(id, loteId), cambiosLoteAApi(cambios), tProduccion("orden.errCambiarLote"));
 };
 
 export const deleteLoteOrden: DeleteLoteOrden = async (id, loteId) => {
-    await RestAPI.delete(urlLote(id, loteId), "Error al quitar el lote");
+    await RestAPI.delete(urlLote(id, loteId), tProduccion("orden.errQuitarLote"));
 };
 
 export const postLanzarOrden: PostLanzarOrden = async (id) => {
-    await RestAPI.post(`${url(id)}/lanzar`, {}, "Error al lanzar la orden de producción");
+    await RestAPI.post(`${url(id)}/lanzar`, {}, tProduccion("orden.errLanzar"));
 };
 
 /** Cuerpo de «Terminar orden»: el trabajador solo si se indica. */
@@ -192,11 +193,11 @@ export const terminarOrdenAApi = (trabajadorId?: string): { trabajador_id?: stri
     trabajadorId && trabajadorId.trim() ? { trabajador_id: trabajadorId.trim() } : {};
 
 export const postTerminarOrden: PostTerminarOrden = async (id, trabajadorId) => {
-    await RestAPI.post(`${url(id)}/terminar`, terminarOrdenAApi(trabajadorId), "Error al terminar la orden de producción");
+    await RestAPI.post(`${url(id)}/terminar`, terminarOrdenAApi(trabajadorId), tProduccion("orden.errTerminar"));
 };
 
 export const postSacarProcesoOrden: PostSacarProcesoOrden = async (id) => {
-    await RestAPI.post(`${url(id)}/sacar_proceso`, {}, "Error al sacar el proceso de la orden");
+    await RestAPI.post(`${url(id)}/sacar_proceso`, {}, tProduccion("orden.errSacarProceso"));
 };
 
 /** Hoja de orden (PDF): la de `id` o, con `hasta`, las de `id` a `hasta` (como mucho 200). */
@@ -206,4 +207,4 @@ export const urlHojaOrden = (id: string, hasta?: string): string => {
 };
 
 export const getHojaOrden = async (id: string, hasta?: string): Promise<Blob> =>
-    RestAPI.blob(urlHojaOrden(id, hasta), "Error al imprimir la hoja de orden");
+    RestAPI.blob(urlHojaOrden(id, hasta), tProduccion("orden.errImprimirHoja"));

@@ -1,3 +1,5 @@
+import { accionesEnvioEmailMaestro } from "#/comun/correo/documentos/maestro/dominio.ts";
+import { parteDocumentoVenta } from "#/ventas/comun/correo.ts";
 import { EstadoEtiqueta } from "#/comun/diseño.ts";
 import { EstadoDocumento } from "#/ventas/comun/componentes/TarjetaDocumentoVenta.tsx";
 import { pedidoEsEditable, pedidoPendiente } from "#/ventas/pedido/dominio.ts";
@@ -158,3 +160,9 @@ const etiquetasServido = (): Record<EstadoDocumento, EstadoEtiqueta> => ({
 
 export const etiquetaEstadoPedido = (pedido: { servido?: string }): EstadoEtiqueta =>
     etiquetasServido()[estadoServidoPedido(pedido)];
+
+/** Envío por correo de los pedidos seleccionados: un correo por cliente. */
+export const EnvioEmail = accionesEnvioEmailMaestro<EstadoMaestroPedido, ContextoMaestroPedido, Pedido>(
+    (contexto) => contexto.pedidos.lista,
+    parteDocumentoVenta,
+);

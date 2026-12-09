@@ -1,6 +1,7 @@
 import { QIcono } from "@olula/componentes/atomos/qicono.tsx";
 import { QInput } from "@olula/componentes/atomos/qinput.tsx";
 import "./RejillaPlan.css";
+import { useTSaas } from "../../i18n/index.ts";
 
 /** Buscador y filtros (con su recuento) encima de las rejillas de módulos y límites del plan. */
 export const BarraRejillaPlan = <F extends string>({
@@ -19,13 +20,15 @@ export const BarraRejillaPlan = <F extends string>({
     onFiltro: (filtro: F) => void;
     etiquetas: Record<F, string>;
     recuento: Record<F, number>;
-}) => (
+}) => {
+    const t = useTSaas();
+    return (
     <div className="barra-rejilla-plan">
         <div className="buscador-rejilla-plan">
             <QIcono nombre="buscar" tamaño="sm" />
-            <QInput label="Buscar" nombre={`buscar_${nombre}`} condensado placeholder="Nombre o descripción" valor={texto} onChange={onTexto} />
+            <QInput label={t("plan.buscar")} nombre={`buscar_${nombre}`} condensado placeholder={t("plan.nombreODescripcion")} valor={texto} onChange={onTexto} />
         </div>
-        <div className="filtros-rejilla-plan" role="radiogroup" aria-label="Filtrar">
+        <div className="filtros-rejilla-plan" role="radiogroup" aria-label={t("plan.filtrar")}>
             {(Object.keys(etiquetas) as F[]).map((f) => (
                 <button key={f} type="button" role="radio" aria-checked={filtro === f}
                     className={filtro === f ? "activo" : ""} onClick={() => onFiltro(f)}>
@@ -34,7 +37,8 @@ export const BarraRejillaPlan = <F extends string>({
             ))}
         </div>
     </div>
-);
+    );
+};
 
 /** Botonera de opciones excluyentes (modo del módulo, modo MCP…). */
 export const SelectorSegmentado = <T extends string>({

@@ -1,0 +1,19 @@
+.ListaRegalos-filtros {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: var(--espaciado-s);
+    margin-bottom: 8px;
+}
+
+.ListaRegalos-tarjeta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaciado-xs);
+}
+
+.ListaRegalos-tarjeta-fila {
+    display: flex;
+    gap: var(--espaciado-s);
+    align-items: center;
+    justify-content: space-between;
+}

@@ -26,7 +26,7 @@ export const QTarjetaResumen = ({
         <quimera-tarjeta-resumen data-cargando={cargando || undefined} title={aviso}>
             <div className="cabecera">
                 <span className="titulo">{titulo}</span>
-                {icono && <QIcono nombre={icono} tamaño="sm" color="var(--gris-6)" />}
+                {icono && <QIcono nombre={icono} tamaño="sm" color="var(--color-texto-secundario)" />}
             </div>
             <span className="valor">{valor}</span>
             {comparacion && (

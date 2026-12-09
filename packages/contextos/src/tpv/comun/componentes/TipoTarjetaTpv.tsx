@@ -1,6 +1,7 @@
 import { getTpvConfig } from "#/tpv/comun/dominio.ts";
 import { QRadio, QRadioProps } from "@olula/componentes/index.js";
 import { useEffect, useState } from "react";
+import { tTpv } from "#/tpv/i18n/index.ts";
 
 type TipoTarjetaProps = Omit<QRadioProps, "opciones" | "label" | "nombre"> & {
     label?: string;
@@ -10,7 +11,7 @@ type TipoTarjetaProps = Omit<QRadioProps, "opciones" | "label" | "nombre"> & {
 export const TipoTarjetaTpv = ({
     valor,
     nombre = "tipo_tarjeta",
-    label = "Tipo de tarjeta",
+    label = tTpv("comun.tipoDeTarjeta"),
     onChange,
     ...props
 }: TipoTarjetaProps) => {

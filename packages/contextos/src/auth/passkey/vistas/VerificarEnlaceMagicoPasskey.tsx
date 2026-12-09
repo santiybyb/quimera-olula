@@ -3,10 +3,12 @@ import { useNavigate, useSearchParams } from "react-router";
 import { verificarEnlaceMagico } from "../dominio.ts";
 import { BotonRegistrarPasskey } from "./BotonRegistrarPasskey.tsx";
 import estilos from "./VerificarEnlaceMagicoPasskey.module.css";
+import { useTAuth } from "#/auth/i18n/index.ts";
 
 type Estado = "cargando" | "verificado" | "error";
 
 export const VerificarEnlaceMagicoPasskey = () => {
+    const t = useTAuth();
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
     const [estado, setEstado] = useState<Estado>("cargando");
@@ -26,7 +28,7 @@ export const VerificarEnlaceMagicoPasskey = () => {
         return (
             <section className={estilos.pagina}>
                 <div className={estilos.cuerpo}>
-                    <p className={estilos.cargando}>Verificando enlace...</p>
+                    <p className={estilos.cargando}>{t("passkey.verificandoEnlace")}</p>
                 </div>
             </section>
         );
@@ -37,10 +39,10 @@ export const VerificarEnlaceMagicoPasskey = () => {
             <section className={estilos.pagina}>
                 <div className={estilos.cuerpo}>
                     <p className={estilos.error}>
-                        El enlace no es válido o ha expirado.
+                        {t("passkey.enlaceNoValido")}
                     </p>
                     <button className={estilos.botonVolver} onClick={() => navigate("/login")}>
-                        Volver al inicio de sesión
+                        {t("passkey.volverAlInicioDeSesion")}
                     </button>
                 </div>
             </section>
@@ -49,11 +51,10 @@ export const VerificarEnlaceMagicoPasskey = () => {
 
     return (
         <section className={estilos.pagina}>
-            <h1>Crear passkey</h1>
+            <h1>{t("passkey.crearPasskey")}</h1>
             <div className={estilos.cuerpo}>
                 <p>
-                    Enlace verificado correctamente. Ahora puedes registrar tu passkey
-                    para acceder sin contraseña.
+                    {t("passkey.enlaceVerificado")}
                 </p>
                 <BotonRegistrarPasskey onExito={() => navigate("/")} />
             </div>

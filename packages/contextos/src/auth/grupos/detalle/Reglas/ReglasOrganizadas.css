@@ -9,23 +9,48 @@
             justify-content: space-between;
             align-items: center;
             padding: 0.5rem 0;
-            border-top: 1px solid var(--gris-5);
+            border-top: 1px solid var(--color-borde-fuerte);
             padding-left: 1rem;
 
             &.subRegla {
                 padding-left: 2rem;
                 border: none;
             }
+
+            .reglaDescripcion {
+                flex: 1;
+                display: flex;
+                align-items: center;
+                gap: 0.25rem;
+                text-align: left;
+            }
+
+            .reglaToggle {
+                background: none;
+                border: none;
+                padding: 0;
+                font: inherit;
+                color: inherit;
+                cursor: pointer;
+
+                svg {
+                    transition: transform .3s ease;
+                }
+
+                &.abierto svg {
+                    transform: rotate(90deg);
+                }
+            }
         }
     }
 
     .categoria-reglas {
         margin: 1rem 0;
-        border-bottom: 1px solid var(--gris-5);
+        border-bottom: 1px solid var(--color-borde-fuerte);
     }
 
     .categoria-item:nth-child(odd) {
-        background-color: var(--color-deshabilitado);
+        background-color: light-dark(var(--gris-3), var(--gris-oscuro-elevada));
     }
 
     .categoria-item:nth-child(even) {
@@ -39,14 +64,17 @@
         padding: 0.5rem 0;
         text-transform: capitalize;
 
-        h3:before {
-            content: "➡️";
-            display: inline-block;
-            transition: transform .3s ease;
-            margin-right: 5px;
+        h3 {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+
+            svg {
+                transition: transform .3s ease;
+            }
         }
 
-        &.abierto h3:before {
+        &.abierto h3 svg {
             transform: rotate(90deg);
         }
     }
@@ -56,10 +84,5 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-    }
-
-    .categoria-header.sin-toggle h3:before {
-        content: "";
-        margin-right: 0;
     }
 }

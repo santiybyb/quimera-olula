@@ -3,10 +3,12 @@ import { QInput } from "@olula/componentes/atomos/qinput.tsx";
 import { useState } from "react";
 import { solicitarResetPasswordAPI } from "../infraestructura.ts";
 import estilos from "./OlvideMiContrasena.module.css";
+import { useTAuth } from "#/auth/i18n/index.ts";
 
 type Estado = "idle" | "cargando" | "enviado" | "error";
 
 export const OlvideMiContrasena = () => {
+    const t = useTAuth();
     const [estado, setEstado] = useState<Estado>("idle");
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     const [email, setEmail] = useState("");
@@ -21,7 +23,7 @@ export const OlvideMiContrasena = () => {
     if (estado === "enviado") {
         return (
             <p className={estilos.exito}>
-                Revisa tu email. Te hemos enviado un enlace para restablecer tu contraseña.
+                {t("login.revisaTuEmail")}
             </p>
         );
     }
@@ -30,7 +32,7 @@ export const OlvideMiContrasena = () => {
         return (
             <div className={estilos.olvideMiContrasena}>
                 <button className={estilos.link} onClick={() => setMostrarFormulario(true)}>
-                    ¿Olvidaste tu contraseña?
+                    {t("login.olvidasteTuContrasena")}
                 </button>
             </div>
         );
@@ -39,11 +41,11 @@ export const OlvideMiContrasena = () => {
     return (
         <div>
             <p className={estilos.descripcion}>
-                Introduce tu email y te enviaremos un enlace para restablecer tu contraseña.
+                {t("login.introduceTuEmail")}
             </p>
             <quimera-formulario>
                 <QInput
-                    label="Email"
+                    label={t("login.email")}
                     nombre="email"
                     tipo="email"
                     valor={email}
@@ -51,13 +53,13 @@ export const OlvideMiContrasena = () => {
                 />
                 <div>
                     <QBoton tamaño="mediano" ancho deshabilitado={estado === "cargando"} onClick={handleEnviar}>
-                        {estado === "cargando" ? "Enviando..." : "Enviar enlace"}
+                        {estado === "cargando" ? t("login.enviando") : t("login.enviarEnlace")}
                     </QBoton>
                 </div>
             </quimera-formulario>
             {estado === "error" && (
                 <p className={estilos.error}>
-                    No se pudo enviar el enlace. Inténtalo de nuevo.
+                    {t("login.noSePudoEnviarElEnlace")}
                 </p>
             )}
         </div>

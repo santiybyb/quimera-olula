@@ -24,6 +24,7 @@ import {
     TipoProduccion,
     UnidadTiempo,
 } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 const baseUrl = `/produccion/tipo_proceso`;
 
@@ -179,47 +180,47 @@ export const postTipoProceso: PostTipoProceso = async (nuevo: NuevoTipoProceso) 
             fabricacion: comoBooleano(nuevo.fabricacion),
             secuencial: comoBooleano(nuevo.secuencial),
         },
-        "Error al crear el tipo de proceso");
+        tProduccion("tipo_proceso.errCrear"));
     return respuesta.id;
 };
 
 export const patchTipoProceso: PatchTipoProceso = async (id, cambios) => {
-    await RestAPI.patch(url(id), cambiosTipoProcesoAApi(cambios), "Error al guardar el tipo de proceso");
+    await RestAPI.patch(url(id), cambiosTipoProcesoAApi(cambios), tProduccion("tipo_proceso.errGuardar"));
 };
 
 export const deleteTipoProceso: DeleteTipoProceso = async (id) => {
-    await RestAPI.delete(url(id), "Error al borrar el tipo de proceso");
+    await RestAPI.delete(url(id), tProduccion("tipo_proceso.errBorrar"));
 };
 
 export const copiarTipoProceso: CopiarTipoProceso = async (id, copia) => {
     const respuesta = await RestAPI.post(
         `${url(id)}/copiar`,
         { nuevo_id: copia.nuevoId.trim(), descripcion: copia.descripcion?.trim() || null },
-        "Error al copiar el tipo de proceso");
+        tProduccion("tipo_proceso.errCopiar"));
     return respuesta.id;
 };
 
 export const postTareaProceso: PostTareaProceso = async (id, tarea) => {
-    await RestAPI.post(`${url(id)}/tarea`, tareaAApi(tarea), "Error al añadir la tarea");
+    await RestAPI.post(`${url(id)}/tarea`, tareaAApi(tarea), tProduccion("tipo_proceso.errAnadirTarea"));
 };
 
 export const patchTareaProceso: PatchTareaProceso = async (id, tareaId, tarea) => {
     await RestAPI.patch(
-        `${url(id)}/tarea/${encodeURIComponent(tareaId)}`, tareaAApi(tarea), "Error al cambiar la tarea");
+        `${url(id)}/tarea/${encodeURIComponent(tareaId)}`, tareaAApi(tarea), tProduccion("tipo_proceso.errCambiarTarea"));
 };
 
 export const deleteTareaProceso: DeleteTareaProceso = async (id, tareaId) => {
-    await RestAPI.delete(`${url(id)}/tarea/${encodeURIComponent(tareaId)}`, "Error al quitar la tarea");
+    await RestAPI.delete(`${url(id)}/tarea/${encodeURIComponent(tareaId)}`, tProduccion("tipo_proceso.errQuitarTarea"));
 };
 
 export const postSecuencia: PostSecuencia = async (id, inicioId, finId, requerida) => {
     await RestAPI.post(
         `${url(id)}/secuencia`, { tarea_inicio_id: inicioId, tarea_fin_id: finId, requerida },
-        "Error al añadir la secuencia");
+        tProduccion("tipo_proceso.errAnadirSecuencia"));
 };
 
 export const deleteSecuencia: DeleteSecuencia = async (id, inicioId, finId) => {
     await RestAPI.delete(
         `${url(id)}/secuencia/${encodeURIComponent(inicioId)}/${encodeURIComponent(finId)}`,
-        "Error al quitar la secuencia");
+        tProduccion("tipo_proceso.errQuitarSecuencia"));
 };

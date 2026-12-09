@@ -26,6 +26,8 @@ export interface Lead extends Entidad {
     fuente_id: string;
     fuente: string;
     responsable_id: string;
+    agente_id: string | null;
+    nombre_agente: string | null;
 }
 
 export interface LeadAPI extends Entidad {
@@ -45,6 +47,8 @@ export interface LeadAPI extends Entidad {
     fuente_id: string;
     fuente: string;
     responsable_id: string;
+    agente_id: string | null;
+    nombre_agente: string | null;
 }
 
 export type ContactoLead = {

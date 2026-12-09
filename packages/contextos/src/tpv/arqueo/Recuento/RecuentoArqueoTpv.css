@@ -53,7 +53,7 @@
     .tabla-tipo-tarjeta th,
     .tabla-tipo-tarjeta td {
         padding: 4px 8px;
-        border: 1px solid #ccc;
+        border: 1px solid var(--color-borde-fuerte);
         text-align: right;
     }
 

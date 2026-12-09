@@ -1,6 +1,8 @@
 import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEstado.tsx";
 import { useDatosClaveDocumentoCompra } from "#/compras/comun/vistas/useDatosClaveDocumentoCompra.ts";
 import { ModalTraza } from "#/comun/componentes/traza/ModalTraza.tsx";
+import { EnviarDocumentoPorEmail } from "#/comun/correo/documentos/enviar/EnviarDocumentoPorEmail.tsx";
+import { useTComun } from "#/comun/i18n/index.ts";
 import { CambiarDivisa } from "#/ventas/comun/componentes/moleculas/CambiarDivisa/CambiarDivisa.tsx";
 import { CambioProveedor } from "#/compras/comun/componentes/moleculas/CambioProveedor/CambioProveedor.tsx";
 import { Detalle } from "@olula/componentes/detalle/Detalle.tsx";
@@ -16,6 +18,7 @@ import { FacturaGenerada } from "../facturar/FacturaGenerada.tsx";
 import { FacturarAlbaran } from "../facturar/FacturarAlbaran.tsx";
 import { Albaran } from "../diseño.ts";
 import { albaranFacturado, etiquetaEstadoAlbaran } from "../dominio.ts";
+import { documentoCorreoAlbaran } from "../enviar_email/correo.ts";
 import { getReportAlbaran, getTrazaAlbaran } from "../infraestructura.ts";
 import {
     contextoDetalleAlbaranInicial,
@@ -39,6 +42,7 @@ export const DetalleAlbaran = ({
     publicar?: EmitirEvento;
 }) => {
     const t = useTCompras();
+    const tComun = useTComun();
     const { ctx, emitir } = useMaquina(getMaquina, contextoDetalleAlbaranInicial, publicar);
 
     const autoGuardar = useCallback(
@@ -71,6 +75,7 @@ export const DetalleAlbaran = ({
 
     const accionesAlbaran = [
         { texto: t("comun.botones.imprimir"), onClick: imprimir },
+        { texto: tComun("correoDocumentos.enviarEmail"), onClick: () => emitir("envio_email_solicitado") },
         { texto: t("comun.botones.documentosRelacionados"), onClick: () => emitir("traza_solicitada") },
         {
             texto: t("albaran.detalle.facturar"),
@@ -161,6 +166,14 @@ export const DetalleAlbaran = ({
 
             {estado === "BORRANDO" && (
                 <BorrarAlbaran albaran={albaran} publicar={emitir} />
+            )}
+
+            {estado === "ENVIANDO_EMAIL" && (
+                <EnviarDocumentoPorEmail
+                    documento={documentoCorreoAlbaran}
+                    aEnviar={albaran}
+                    publicar={emitir}
+                />
             )}
 
             {estado === "VIENDO_TRAZA" && (

@@ -1,0 +1,16 @@
+.DiasCalendario {
+    display: grid;
+    gap: var(--espaciado-m);
+
+    /* Cuatro acciones en el detalle a media pantalla: pasan a otra línea en vez de desbordar */
+    > .botones {
+        flex-wrap: wrap;
+        margin: 0;
+    }
+
+    h3 {
+        font-size: var(--tamaño-letra-m);
+        font-weight: var(--grosor-letra-6);
+        color: var(--color-texto-primario);
+    }
+}

@@ -8,7 +8,7 @@
 }
 
 .TabHistorial .ejecucion {
-    border-left: 3px solid var(--color-borde, #ccc);
+    border-left: 3px solid var(--color-borde-sutil);
     padding: 6px 10px;
 }
 
@@ -20,18 +20,18 @@
 }
 
 .TabHistorial .ejecucion.estado-ok {
-    border-left-color: var(--color-exito, #2e7d32);
+    border-left-color: var(--color-exito);
 }
 
 .TabHistorial .ejecucion.estado-bloqueada {
-    border-left-color: var(--color-aviso, #ed6c02);
+    border-left-color: var(--color-advertencia);
 }
 
 .TabHistorial .ejecucion.estado-error {
-    border-left-color: var(--color-error, #d32f2f);
+    border-left-color: var(--color-error);
 }
 
 .TabHistorial .ejecucion-resumen {
     margin: 4px 0 0;
-    color: var(--color-texto-secundario, #555);
+    color: var(--color-texto-secundario);
 }

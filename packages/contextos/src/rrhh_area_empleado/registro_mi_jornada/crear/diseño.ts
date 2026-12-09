@@ -1,4 +1,5 @@
 import { MetaModelo } from "@olula/lib/dominio.js";
+import { tRrhh } from "#/rrhh_comun/i18n/index.ts";
 
 export type NuevaJornadaForm = {
     fecha: Date;
@@ -18,7 +19,7 @@ export const ERR_HORA_SALIDA_NUEVA_JORNADA = "La hora de salida no puede ser ant
 
 const horaSalidaValida = (jornada: NuevaJornadaForm): boolean | string => {
     if (jornada.horaSalida && jornada.horaEntrada && jornada.horaSalida < jornada.horaEntrada) {
-        return ERR_HORA_SALIDA_NUEVA_JORNADA;
+        return tRrhh("jornada.errHoraSalidaNuevaJornada");
     }
     return true;
 };

@@ -165,10 +165,10 @@ const FormAltaFactura = ({
       </quimera-formulario>
       <div className="botones">
         <QBoton onClick={crear} deshabilitado={!actual.valido}>
-          Guardar
+          {t("comun.guardar")}
         </QBoton>
         <QBoton onClick={cancelarModal} variante="texto">
-          Cancelar
+          {t("comun.cancelar")}
         </QBoton>
       </div>
     </>

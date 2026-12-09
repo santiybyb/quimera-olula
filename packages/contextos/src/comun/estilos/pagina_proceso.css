@@ -22,7 +22,7 @@
 .PaginaProceso > p {
     margin: 0;
     max-width: 52rem;
-    color: var(--color-texto-secundario, var(--gris-5));
+    color: var(--color-texto-secundario);
     line-height: var(--altura-linea-normal, 1.45);
 }
 
@@ -33,9 +33,9 @@
         var(--color-superficie) 0%,
         var(--color-superficie-elevada) 100%
     );
-    border: var(--tamaño-borde-s, 1px) solid var(--color-borde-sutil, var(--gris-2));
+    border: var(--tamaño-borde-s, 1px) solid var(--color-borde-sutil);
     border-radius: var(--redondeo-borde-m, 8px);
-    box-shadow: var(--sombra-xs, 0 1px 2px rgba(0, 0, 0, 0.04));
+    box-shadow: var(--sombra-xs);
     padding: var(--espaciado-m, 1rem);
 }
 
@@ -54,8 +54,8 @@
 }
 
 .InformeContable > .informe-cabecera {
-    background: var(--color-superficie-sunken, var(--gris-1));
-    border: var(--tamaño-borde-s, 1px) solid var(--color-borde-sutil, var(--gris-2));
+    background: var(--color-superficie-sunken);
+    border: var(--tamaño-borde-s, 1px) solid var(--color-borde-sutil);
     border-radius: var(--redondeo-borde-m, 8px);
     padding: var(--espaciado-m, 1rem);
 }

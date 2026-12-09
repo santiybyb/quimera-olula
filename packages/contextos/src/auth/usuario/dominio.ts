@@ -2,6 +2,7 @@ import { MetaModelo, stringNoVacio } from '@olula/lib/dominio.ts';
 import { tokenAcceso, tokenRefresco } from '../login/infraestructura.ts';
 import { Usuario } from "./diseño";
 import { logout as logoutAPI } from './infraestructura.ts';
+import { tAuth } from "#/auth/i18n/index.ts";
 
 
 export const logout = async () => {
@@ -50,6 +51,6 @@ export const metaNuevoUsuario: MetaModelo<Partial<Usuario>> = {
 
 export const metaTablaUsuario = [
     // { id: "id", cabecera: "ID" },
-    { id: "nombre", cabecera: "Nombre" },
-    { id: "grupo_id", cabecera: "Grupo" },
+    { id: "nombre", get cabecera() { return tAuth("usuario.nombre"); } },
+    { id: "grupo_id", get cabecera() { return tAuth("usuario.grupo"); } },
 ];

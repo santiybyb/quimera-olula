@@ -77,7 +77,8 @@ Ejecuta las siguientes verificaciones comparando el módulo con la plantilla.
 | **Ficheros extra no contemplados** | Ficheros en el módulo que no tienen equivalente en la plantilla |
 | **Carpetas en snake_case** | Todas las carpetas usan snake_case, NO PascalCase |
 | **Nombre de operaciones de línea** | `crear_linea/`, `cambiar_linea/`, `borrar_linea/` — no `editar_linea/`, no `nueva_linea/` |
-| **Ubicación de operaciones de línea** | En el nivel raíz del módulo (o `vistas/`), NO dentro de `detalle/` ni de `lineas/` |
+| **Ubicación de operaciones de línea** | En el nivel raíz del módulo, NO dentro de `detalle/`, `lineas/` ni `vistas/` |
+| **Sin carpeta `vistas/`** | Las pantallas y operaciones van en carpetas propias en la raíz (`maestro/`, `detalle/`, `crear/`…); una `vistas/` heredada es desviación (→ alinear) |
 | **Orquestador de líneas** | En `detalle/lineas/LineasXxx.tsx`, no en otra ubicación |
 
 ### 3.2 Patrones de diseño.ts

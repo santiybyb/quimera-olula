@@ -11,6 +11,7 @@ import {
     RespuestaNecesidades,
 } from "./diseño.ts";
 import { queryNecesidades } from "./dominio.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 export interface NecesidadApi {
     id: string;
@@ -117,12 +118,12 @@ export const ordenesGeneradasDesdeApi = (api: OrdenesGeneradasApi): OrdenesGener
 
 export const getNecesidades: GetNecesidades = async (filtros) => {
     const api = await RestAPI.get<RespuestaNecesidadesApi>(
-        `/produccion/necesidades${queryNecesidades(filtros)}`, "Error al buscar las necesidades de fabricación");
+        `/produccion/necesidades${queryNecesidades(filtros)}`, tProduccion("necesidad.errBuscar"));
     return respuestaNecesidadesDesdeApi(api);
 };
 
 export const postGenerarOrdenes: PostGenerarOrdenes = async (peticion) => {
     const api = await RestAPI.query<ReturnType<typeof peticionGenerarAApi>, OrdenesGeneradasApi>(
-        "/produccion/orden/generar", peticionGenerarAApi(peticion), "Error al generar las órdenes de producción");
+        "/produccion/orden/generar", peticionGenerarAApi(peticion), tProduccion("necesidad.errGenerar"));
     return ordenesGeneradasDesdeApi(api);
 };

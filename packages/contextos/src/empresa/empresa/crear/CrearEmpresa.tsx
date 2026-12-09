@@ -9,6 +9,7 @@ import { useCallback, useMemo } from "react";
 import { postEmpresa } from "../infraestructura.js";
 import "./CrearEmpresa.css";
 import { metaNuevaEmpresa, nuevaEmpresaInicial } from "./crear.js";
+import { useTEmpresa } from "#/empresa/i18n/index.ts";
 
 export const CrearEmpresa = ({
     publicar,
@@ -17,6 +18,7 @@ export const CrearEmpresa = ({
 }) => {
     // useModelo reinicia el modelo cuando cambia la identidad del inicial, así que
     // crearlo en cada render entra en bucle y borra lo escrito.
+    const t = useTEmpresa();
     const inicial = useMemo(nuevaEmpresaInicial, []);
 
     const { modelo: empresa, uiProps, valido } = useModelo(
@@ -45,20 +47,20 @@ export const CrearEmpresa = ({
         <QModal
             abierto={true}
             nombre="mostrar"
-            titulo="Crear empresa"
+            titulo={t("empresa.crearEmpresa")}
             onCerrar={cancelar}
         >
             <div className="CrearEmpresa">
                 <quimera-formulario>
-                    <QInput label="Nombre" {...uiProps("nombre")} ref={focus} />
-                    <QInput label="CIF / NIF" {...uiProps("cifNif")} />
-                    <QInput label="Administrador" {...uiProps("administrador")} />
-                    <QInput label="Ejercicio" {...uiProps("ejercicioId")} />
+                    <QInput label={t("empresa.nombre")} {...uiProps("nombre")} ref={focus} />
+                    <QInput label={t("empresa.cifNifEspaciado")} {...uiProps("cifNif")} />
+                    <QInput label={t("empresa.administrador")} {...uiProps("administrador")} />
+                    <QInput label={t("empresa.ejercicio")} {...uiProps("ejercicioId")} />
                 </quimera-formulario>
 
                 <div className="botones maestro-botones">
                     <QBoton onClick={crear} deshabilitado={!valido}>
-                        Crear
+                        {t("empresa.crear")}
                     </QBoton>
                 </div>
             </div>

@@ -1,7 +1,15 @@
+/** Cómo está guardado el origen: unidades sueltas, una caja cerrada (se lleva entera) o un palé
+ * que se abre en cajas de su caja de proveedor (que se etiquetan al cogerlas). */
+export type FormaOrigen = "SUELTO" | "CAJA" | "PALET";
+
 export interface OrigenReposicion {
     ubicacionId: string;
     ubicacion: string;
     cantidad: number;
+    forma: FormaOrigen;
+    cajaId: string | null;
+    lpn: string | null;
+    loteId: string | null;
 }
 
 export interface NecesidadReposicion {

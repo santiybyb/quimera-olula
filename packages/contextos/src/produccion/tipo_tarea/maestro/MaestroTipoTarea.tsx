@@ -13,11 +13,12 @@ import {
     tipoTareaVacio,
 } from "../dominio.ts";
 import { deleteTipoTarea, getTipoTarea, getTiposTarea, patchTipoTarea, postTipoTarea } from "../infraestructura.ts";
+import { tProduccion, useTProduccion } from "../../i18n/index.ts";
 
 const metaTabla: MetaTabla<TipoTarea> = [
-    { id: "id", cabecera: "Código", estilo: "secundario", ancho: "25%" },
-    { id: "descripcion", cabecera: "Descripción", estilo: "destacado" },
-    { id: "tiempo_medio", cabecera: "Tiempo medio", ancho: "20%", render: (t) => t.tiempoMedio ?? "" },
+    { id: "id", get cabecera() { return tProduccion("comun.codigo"); }, estilo: "secundario", ancho: "25%" },
+    { id: "descripcion", get cabecera() { return tProduccion("comun.descripcion"); }, estilo: "destacado" },
+    { id: "tiempo_medio", get cabecera() { return tProduccion("tipo_tarea.tiempoMedio"); }, ancho: "20%", render: (t) => t.tiempoMedio ?? "" },
 ];
 
 const consultas = { getUno: getTipoTarea, getLista: getTiposTarea };
@@ -25,33 +26,35 @@ const consultas = { getUno: getTipoTarea, getLista: getTiposTarea };
 const guardar = (t: TipoTarea) => patchTipoTarea(t.id, t);
 
 /** Producción > Tipos de tarea (pr_tipostarea). */
-export const MaestroTipoTarea = () => (
+export const MaestroTipoTarea = () => {
+    const t = useTProduccion();
+    return (
     <MaestroSimple<TipoTarea>
         clase="MaestroTipoTarea"
-        titulo="Tipos de tarea"
-        textoNuevo="Nuevo tipo de tarea"
+        titulo={t("tipo_tarea.titulo")}
+        textoNuevo={t("tipo_tarea.nuevo")}
         metaTabla={metaTabla}
         consultas={consultas}
-        tarjeta={(t) => (
-            <div key={t.id}>
-                <div>{t.id}</div>
-                <div>{t.descripcion}</div>
+        tarjeta={(x) => (
+            <div key={x.id}>
+                <div>{x.id}</div>
+                <div>{x.descripcion}</div>
             </div>
         )}
         crear={(publicar) => (
             <CrearSimple
                 publicar={publicar}
                 nombre="crearTipoTarea"
-                titulo="Nuevo tipo de tarea"
+                titulo={t("tipo_tarea.nuevo")}
                 clase="CrearTipoTarea"
                 meta={metaNuevoTipoTarea}
                 vacio={nuevoTipoTareaVacio}
                 crear={postTipoTarea}
                 campos={({ uiProps }, focus) => (
                     <>
-                        <QInput label="Código" {...uiProps("id")} maxLength={LONGITUD_CODIGO_TIPO_TAREA} ref={focus} />
-                        <QInput label="Descripción" {...uiProps("descripcion")} maxLength={LONGITUD_DESCRIPCION_TIPO_TAREA} />
-                        <QInput label="Tiempo medio" {...uiProps("tiempoMedio")} />
+                        <QInput label={t("comun.codigo")} {...uiProps("id")} maxLength={LONGITUD_CODIGO_TIPO_TAREA} ref={focus} />
+                        <QInput label={t("comun.descripcion")} {...uiProps("descripcion")} maxLength={LONGITUD_DESCRIPCION_TIPO_TAREA} />
+                        <QInput label={t("tipo_tarea.tiempoMedio")} {...uiProps("tiempoMedio")} />
                     </>
                 )}
             />
@@ -65,19 +68,19 @@ export const MaestroTipoTarea = () => (
                 guardar={guardar}
                 vacia={tipoTareaVacio}
                 meta={metaTipoTarea}
-                titulo={(t) => `${t.id} - ${t.descripcion}`}
-                tituloBorrar="Borrar tipo de tarea"
-                mensajeBorrar={(t) =>
-                    `¿Está seguro de que desea borrar el tipo de tarea "${t.id}"? No se puede si lo usan tipos de proceso.`}
+                titulo={(x) => `${x.id} - ${x.descripcion}`}
+                tituloBorrar={t("tipo_tarea.borrar")}
+                mensajeBorrar={(x) => t("tipo_tarea.confirmarBorrar", { id: x.id })}
                 borrar={deleteTipoTarea}
                 campos={({ modelo, entidad }) => (
                     <quimera-formulario>
-                        <QInput label="Código" nombre="id" valor={entidad.id} soloLectura />
-                        <QInput label="Descripción" {...modelo.uiProps("descripcion")} maxLength={LONGITUD_DESCRIPCION_TIPO_TAREA} />
-                        <QInput label="Tiempo medio" {...modelo.uiProps("tiempoMedio")} />
+                        <QInput label={t("comun.codigo")} nombre="id" valor={entidad.id} soloLectura />
+                        <QInput label={t("comun.descripcion")} {...modelo.uiProps("descripcion")} maxLength={LONGITUD_DESCRIPCION_TIPO_TAREA} />
+                        <QInput label={t("tipo_tarea.tiempoMedio")} {...modelo.uiProps("tiempoMedio")} />
                     </quimera-formulario>
                 )}
             />
         )}
     />
-);
+    );
+};

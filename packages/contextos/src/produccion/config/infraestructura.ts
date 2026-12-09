@@ -1,5 +1,6 @@
 import { RestAPI } from "@olula/lib/api/rest_api.ts";
 import { ConfigProduccion, GetConfigProduccion, PatchConfigProduccion } from "./diseño.ts";
+import { tProduccion } from "../i18n/index.ts";
 
 const baseUrl = `/produccion/config`;
 
@@ -26,10 +27,10 @@ export const configProduccionAApi = (c: ConfigProduccion): ConfigProduccionApi =
 
 /** Sin filas el servidor devuelve todo a falso (no hay 404). */
 export const getConfigProduccion: GetConfigProduccion = async () => {
-    const respuesta = await RestAPI.get<{ datos: ConfigProduccionApi }>(baseUrl, "Error al leer la configuración de producción");
+    const respuesta = await RestAPI.get<{ datos: ConfigProduccionApi }>(baseUrl, tProduccion("config.errLeer"));
     return configProduccionDesdeApi(respuesta.datos);
 };
 
 export const patchConfigProduccion: PatchConfigProduccion = async (config) => {
-    await RestAPI.patch(baseUrl, configProduccionAApi(config), "Error al guardar la configuración de producción");
+    await RestAPI.patch(baseUrl, configProduccionAApi(config), tProduccion("config.errGuardar"));
 };

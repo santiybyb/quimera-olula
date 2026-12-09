@@ -3,6 +3,7 @@ import { ContextoError } from "@olula/lib/contexto.ts";
 import { useContext } from "react";
 import { OrdenProduccion } from "../diseño.ts";
 import { postSacarProcesoOrden } from "../infraestructura.ts";
+import { useTProduccion } from "#/produccion/i18n/index.ts";
 
 /** «Sacar proceso»: la orden vuelve a pendiente sin lanzar; se recarga con error o sin él. */
 export const SacarProcesoOrden = ({
@@ -14,6 +15,7 @@ export const SacarProcesoOrden = ({
     cerrar: () => void;
     recargar: () => Promise<void>;
 }) => {
+    const t = useTProduccion();
     const { intentar } = useContext(ContextoError);
     const sacar = async () => {
         try {
@@ -30,9 +32,9 @@ export const SacarProcesoOrden = ({
         <QModalConfirmacion
             nombre="sacarProcesoOrden"
             abierto={true}
-            titulo="Sacar proceso"
-            mensaje={`Se saca de producción el proceso de la orden ${orden.id}: sus tareas pasan a inactivas y se borran sus movimientos de stock pendientes. La orden vuelve a pendiente y se puede cambiar o lanzar de nuevo.`}
-            labelAceptar="Sacar proceso"
+            titulo={t("orden.sacarProceso")}
+            mensaje={t("orden.textoSacarProceso", { orden: orden.id })}
+            labelAceptar={t("orden.sacarProceso")}
             destructivo
             onCerrar={cerrar}
             onAceptar={sacar}

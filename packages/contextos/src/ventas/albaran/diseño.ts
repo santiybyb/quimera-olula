@@ -1,3 +1,4 @@
+import { ContextoEnvioEmailMaestro } from "#/comun/correo/documentos/diseño.ts";
 import { CambioAgente } from "#/ventas/comun/componentes/moleculas/CambiarAgente/diseño.ts";
 import { CambioDivisa } from "#/ventas/comun/componentes/moleculas/CambiarDivisa/diseño.ts";
 import { Filtro, Orden, Paginacion, RespuestaLista } from "@olula/lib/diseño.ts";
@@ -74,7 +75,7 @@ export type FacturaCreada = {
 export type PatchFacturarAlbaran = (id: string) => Promise<FacturaCreada>;
 
 export type EstadoAlbaran = (
-    'INICIAL' | 'ABIERTO' | 'VIENDO_TRAZA' | 'FACTURADO'
+    'INICIAL' | 'ABIERTO' | 'VIENDO_TRAZA' | 'ENVIANDO_EMAIL' | 'FACTURADO'
     | 'BORRANDO_ALBARAN'
     | 'FACTURANDO_ALBARAN' | 'FACTURA_CREADA'
     | 'CAMBIANDO_CLIENTE'
@@ -84,7 +85,7 @@ export type EstadoAlbaran = (
     | 'CREANDO_LINEA' | 'BORRANDO_LINEA' | 'CAMBIANDO_LINEA'
 );
 
-export type EstadoMaestroAlbaran = ('INICIAL' | 'CREANDO_ALBARAN');
+export type EstadoMaestroAlbaran = ('INICIAL' | 'CREANDO_ALBARAN' | 'ENVIANDO_EMAIL' | 'RESUMEN_ENVIO_EMAIL');
 
 export type ContextoAlbaran = {
     estado: EstadoAlbaran;
@@ -97,4 +98,4 @@ export type ContextoAlbaran = {
 export type ContextoMaestroAlbaran = {
     estado: EstadoMaestroAlbaran;
     albaranes: ListaActivaEntidades<Albaran>;
-};
+} & ContextoEnvioEmailMaestro;

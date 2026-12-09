@@ -1,5 +1,7 @@
+import { EnviarDocumentoPorEmail } from "#/comun/correo/documentos/enviar/EnviarDocumentoPorEmail.tsx";
 import { EtiquetaEstado } from "#/comun/componentes/etiqueta_estado/EtiquetaEstado.tsx";
 import { ModalTraza } from "#/comun/componentes/traza/ModalTraza.tsx";
+import { useTComun } from "#/comun/i18n/index.ts";
 import { AsientoDeDocumento } from "#/contabilidad/asiento/vistas/detalle/AsientoDeDocumento.tsx";
 import { CobrosOnline } from "#/tesoreria/cobro_online/componentes/CobrosOnline.tsx";
 import { EnlacePagoTarjeta } from "#/tesoreria/cobro_online/componentes/EnlacePagoTarjeta.tsx";
@@ -32,6 +34,7 @@ import { BorrarFactura } from "../borrar/BorrarFactura.tsx";
 import { Factura } from "../diseño.ts";
 import { etiquetaEstadoFactura, facturaEmitible, facturaVacia } from "../dominio.ts";
 import { EmitirFactura } from "../emitir/EmitirFactura.tsx";
+import { documentoCorreoFactura } from "../enviar_email/correo.ts";
 import { getReportFactura, getTrazaFactura } from "../infraestructura.ts";
 import "./DetalleFactura.css";
 import { editable, metaFactura } from "./diseño.ts";
@@ -50,6 +53,7 @@ export const DetalleFactura = ({
   publicar?: EmitirEvento;
 }) => {
   const t = useTVentas();
+  const tComun = useTComun();
   const params = useParams();
   const facturaId = id ?? params.id;
 
@@ -116,6 +120,12 @@ export const DetalleFactura = ({
       icono: "imprimir",
       texto: t("documento.detalle.imprimir"),
       onClick: imprimir,
+    },
+    {
+      id: "enviar_email",
+      icono: "correo",
+      texto: tComun("correoDocumentos.enviarEmail"),
+      onClick: () => emitir("envio_email_solicitado"),
     },
     ...(pasarelaHabilitada
       ? [
@@ -249,6 +259,14 @@ export const DetalleFactura = ({
             setRecargaCobros((n) => n + 1);
             emitir("enlace_tarjeta_cerrado");
           }}
+        />
+      )}
+
+      {estado === "ENVIANDO_EMAIL" && (
+        <EnviarDocumentoPorEmail
+          documento={documentoCorreoFactura}
+          aEnviar={ctx.factura}
+          publicar={emitir}
         />
       )}
 

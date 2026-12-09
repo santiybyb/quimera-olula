@@ -3,6 +3,8 @@ import { fechaDesdeApi } from "../comun/infraestructura.js";
 import ApiUrls from "../comun/urls.js";
 import { MovimientoReciboApi } from "../recibo_venta/infraestructura.js";
 import {
+    AgruparRecibosCompra,
+    DesagruparReciboCompra,
     GetReciboCompra,
     GetRecibosCompra,
     MovimientoReciboCompra,
@@ -30,6 +32,8 @@ export interface ReciboCompraApi {
     divisa_id?: string;
     divisa_empresa_id?: string | null;
     pagos?: MovimientoReciboApi[];
+    grupo_id?: string | null;
+    recibos_agrupados?: ReciboCompraApi[];
 }
 
 const baseUrl = new ApiUrls().RECIBO_COMPRA;
@@ -62,6 +66,8 @@ export const reciboCompraDesdeApi = (api: ReciboCompraApi): ReciboCompra => ({
         urlPanel: null,
         incidenciaPasarela: null,
     })),
+    grupoId: api.grupo_id ?? "",
+    recibosAgrupados: (api.recibos_agrupados ?? []).map(reciboCompraDesdeApi),
 });
 
 export const getReciboCompra: GetReciboCompra = async (id) => {
@@ -153,4 +159,25 @@ export const patchCambiarReciboCompra = async (
         },
         tTesoreria("recibo_compra.errorAlGuardarElRecibo")
     );
+};
+
+/** Agrupa los recibos en un recibo de grupo nuevo (`GRP...`) y devuelve su id. */
+export const agruparRecibosCompra: AgruparRecibosCompra = async (id, reciboIds) => {
+    const respuesta = (await RestAPI.patch(
+        `${baseUrl}/${id}/agrupar`,
+        { recibo_ids: reciboIds },
+        tTesoreria("recibo_compra.errorAlAgruparLosRecibos")
+    )) as unknown as { grupo_id: string };
+
+    return respuesta.grupo_id;
+};
+
+export const desagruparReciboCompra: DesagruparReciboCompra = async (id) => {
+    const respuesta = (await RestAPI.patch(
+        `${baseUrl}/${id}/desagrupar`,
+        {},
+        tTesoreria("recibo_compra.errorAlDeshacerLaAgrupacion")
+    )) as unknown as { grupo_id: string };
+
+    return respuesta.grupo_id;
 };

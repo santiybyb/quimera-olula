@@ -1,6 +1,6 @@
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.ts";
-import { MetaTabla, QEtiqueta } from "@olula/componentes/index.js";
+import { QEtiqueta } from "@olula/componentes/index.js";
 import { Listado } from "@olula/componentes/maestro/Listado.js";
 import {
     filtroFechas,
@@ -18,37 +18,20 @@ import { ReciboCompra } from "../diseño.js";
 import {
     ESTADOS_RECIBO_COMPRA_DEFECTO,
     opcionesEstadoReciboCompra,
+    puedenAgruparseCompra,
 } from "../dominio.js";
 import {
     estadosDesdeFiltro,
     filtroEstadoReciboVenta,
-    varianteEstadoReciboVenta,
 } from "../../recibo_venta/dominio.js";
+import { AgruparRecibosCompra } from "./AgruparRecibosCompra.js";
+import { metaTablaReciboCompra } from "./metatabla_recibo_compra.js";
 import { recibosSeleccionados } from "./maestro.js";
 import "./MaestroConDetalleReciboCompra.css";
 import { getMaquina } from "./maquina.js";
 import { RemesarRecibosCompra } from "./RemesarRecibosCompra.js";
 import { tTesoreria, useTTesoreria } from "../../i18n/index.ts";
 import { textoEstado } from "../../comun/estados.ts";
-
-const metaTablaReciboCompra: MetaTabla<ReciboCompra> = [
-    { id: 'codigo', get cabecera() { return tTesoreria("recibo_compra.codigo"); } },
-    { id: 'nombreProveedor', get cabecera() { return tTesoreria("recibo_compra.proveedor"); } },
-    { id: 'idFiscal', get cabecera() { return tTesoreria("recibo_compra.idFiscal"); } },
-    { id: 'fechaEmision', get cabecera() { return tTesoreria("recibo_compra.fEmision"); }, tipo: 'fecha' },
-    { id: 'fechaVencimiento', get cabecera() { return tTesoreria("recibo_compra.fVencimiento"); }, tipo: 'fecha' },
-    {
-        id: 'estado',
-        get cabecera() { return tTesoreria("recibo_compra.estado"); },
-        // Como en recibos de cobro: emitido neutro, pagado en verde, devuelto en rojo, remesado en ámbar.
-        render: (recibo: ReciboCompra) => (
-            <QEtiqueta variante={varianteEstadoReciboVenta(recibo.estado)}>
-                {textoEstado(recibo.estado)}
-            </QEtiqueta>
-        ),
-    },
-    { id: 'importe', get cabecera() { return tTesoreria("recibo_compra.importe"); }, tipo: 'moneda' },
-];
 
 // Filtros como en recibos de cobro: el estado con una casilla por estado y, por defecto, los pendientes.
 const metaFiltroReciboCompra: MetaFiltro = {
@@ -110,10 +93,12 @@ export const MaestroConDetalleReciboCompra = () => {
 
     const { estado, recibos, seleccionados, remesaCreada } = ctx;
 
-    // Las remesas de pago solo se ofrecen con su plugin activo.
+    // Agrupar va siempre; las remesas de pago solo se ofrecen con su plugin activo.
     const remesasActivas = plugin("remesa_pago") === "activo";
     const [multiseleccion, setMultiseleccion] = useState(false);
     const elegidos = recibosSeleccionados(seleccionados, recibos.lista);
+    const agrupables = puedenAgruparseCompra(elegidos);
+    const bloqueoAgrupar = elegidos.length > 0 && !agrupables;
 
     useEffect(() => {
         if (remesaCreada) navigate(`/tesoreria/remesa_pago?id=${remesaCreada}`);
@@ -142,21 +127,32 @@ export const MaestroConDetalleReciboCompra = () => {
                             entidades={recibos.lista}
                             totalEntidades={recibos.total}
                             seleccionada={recibos.activo}
-                            {...(remesasActivas && {
-                                seleccionadas: seleccionados,
-                                onMultiSeleccion: (ids: string[]) => emitir("seleccionados_cambiados", ids),
-                                modoMultiseleccion: multiseleccion,
-                                onModoMultiseleccionChanged: setMultiseleccion,
-                            })}
+                            seleccionadas={seleccionados}
+                            onMultiSeleccion={(ids) => emitir("seleccionados_cambiados", ids)}
+                            modoMultiseleccion={multiseleccion}
+                            onModoMultiseleccionChanged={setMultiseleccion}
                             renderAcciones={() =>
-                                remesasActivas && multiseleccion && (
+                                multiseleccion && (
                                     <div className="maestro-botones">
+                                        {bloqueoAgrupar && (
+                                            <QEtiqueta variante="advertencia">
+                                                {t("recibo_compra.soloSeAgrupanRecibosDeUn")}
+                                            </QEtiqueta>
+                                        )}
                                         <QBoton
-                                            onClick={() => emitir("remesado_solicitado")}
-                                            deshabilitado={elegidos.length === 0}
+                                            onClick={() => emitir("agrupado_solicitado")}
+                                            deshabilitado={!agrupables}
                                         >
-                                            {t("recibo_compra.remesarLength", { length: elegidos.length })}
+                                            {t("recibo_compra.agruparLength", { length: elegidos.length })}
                                         </QBoton>
+                                        {remesasActivas && (
+                                            <QBoton
+                                                onClick={() => emitir("remesado_solicitado")}
+                                                deshabilitado={elegidos.length === 0}
+                                            >
+                                                {t("recibo_compra.remesarLength", { length: elegidos.length })}
+                                            </QBoton>
+                                        )}
                                     </div>
                                 )
                             }
@@ -170,6 +166,10 @@ export const MaestroConDetalleReciboCompra = () => {
                 seleccionada={recibos.activo}
                 modoDisposicion="maestro-50"
             />
+
+            {estado === "AGRUPANDO" && (
+                <AgruparRecibosCompra recibos={elegidos} publicar={emitir} />
+            )}
 
             {estado === "REMESANDO" && (
                 <RemesarRecibosCompra recibos={elegidos} publicar={emitir} />

@@ -6,7 +6,7 @@ import { Criteria } from "@olula/lib/diseño.ts";
 import { criteriaDefecto } from "@olula/lib/dominio.ts";
 import { useCallback, useEffect, useState } from "react";
 import { PeriodoPrediccion, PrediccionFacturacion, PrediccionVentasReferencia, PrediccionVentasSubfamilia } from "../diseño.ts";
-import { agruparPorSubfamilia, calcularTarjetas, NOMBRES_MES } from "../dominio.ts";
+import { agruparPorSubfamilia, calcularTarjetas, nombreMes } from "../dominio.ts";
 import {
     obtenerPrediccionesFacturacionMensual,
     obtenerPrediccionesFacturacionSemanal,
@@ -15,23 +15,24 @@ import {
 } from "../infraestructura.ts";
 import { GraficoMensual, GraficoSemanal, GraficoSubfamilia } from "./graficos.tsx";
 import "./ventas.css";
+import { tPredicciones, useTPredicciones } from "#/predicciones/i18n/index.ts";
 
 const metaTablaVentasRef: MetaTabla<PrediccionVentasReferencia> = [
-    { id: "referencia", cabecera: "Referencia" },
-    { id: "subfamilia", cabecera: "Subfamilia" },
-    { id: "familia", cabecera: "Familia" },
-    { id: "pvp", cabecera: "PVP", tipo: "moneda" },
+    { id: "referencia", get cabecera() { return tPredicciones("dashboard.referencia"); } },
+    { id: "subfamilia", get cabecera() { return tPredicciones("dashboard.subfamilia"); } },
+    { id: "familia", get cabecera() { return tPredicciones("dashboard.familia"); } },
+    { id: "pvp", get cabecera() { return tPredicciones("dashboard.pvp"); }, tipo: "moneda" },
     {
         id: "fecha",
-        cabecera: "Mes",
+        get cabecera() { return tPredicciones("dashboard.mes"); },
         render: (e) => {
             const fecha = new Date(e.fecha);
-            return `${NOMBRES_MES[fecha.getMonth()]} ${fecha.getFullYear()}`;
+            return `${nombreMes(fecha.getMonth())} ${fecha.getFullYear()}`;
         },
     },
     {
         id: "ventasPrediccion",
-        cabecera: "Predicción",
+        get cabecera() { return tPredicciones("dashboard.prediccion"); },
         tipo: "numero",
         render: (e) => Math.round(e.ventasPrediccion).toLocaleString(),
     },
@@ -44,6 +45,7 @@ const criteriaInicialRef: Criteria = {
 };
 
 export const Ventas = () => {
+    const t = useTPredicciones();
     const [periodo, setPeriodo] = useState<PeriodoPrediccion>("mensual");
     const [datosMensual, setDatosMensual] = useState<PrediccionFacturacion[]>([]);
     const [datosSemanal, setDatosSemanal] = useState<PrediccionFacturacion[]>([]);
@@ -93,16 +95,16 @@ export const Ventas = () => {
 
     return (
         <div className="dashboard">
-            <h1>Predicciones de Ventas</h1>
+            <h1>{t("dashboard.prediccionesDeVentas")}</h1>
 
             <div className="dashboard-tarjetas">
-                {tarjetas.map((t) => (
+                {tarjetas.map((tarjeta) => (
                     <QTarjetaResumen
-                        key={t.titulo}
-                        titulo={t.titulo}
-                        valor={t.valor}
-                        icono={t.icono}
-                        comparacion={t.comparacion}
+                        key={tarjeta.titulo}
+                        titulo={tarjeta.titulo}
+                        valor={tarjeta.valor}
+                        icono={tarjeta.icono}
+                        comparacion={tarjeta.comparacion}
                     />
                 ))}
             </div>
@@ -111,7 +113,7 @@ export const Ventas = () => {
                 <div className="dashboard-seccion dashboard-fila-principal">
                     <div className="dashboard-seccion-cabecera">
                         <h2>
-                            Evolución de facturación {periodo === "mensual" ? "mensual" : "semanal"}
+                            {periodo === "mensual" ? t("dashboard.evolucionMensual") : t("dashboard.evolucionSemanal")}
                         </h2>
                         <div className="dashboard-periodo">
                             <QBoton
@@ -119,20 +121,20 @@ export const Ventas = () => {
                                 tamaño="pequeño"
                                 onClick={() => setPeriodo("mensual")}
                             >
-                                Mensual
+                                {t("dashboard.mensual")}
                             </QBoton>
                             <QBoton
                                 variante={periodo === "semanal" ? "solido" : "borde"}
                                 tamaño="pequeño"
                                 onClick={() => setPeriodo("semanal")}
                             >
-                                Semanal
+                                {t("dashboard.semanal")}
                             </QBoton>
                         </div>
                     </div>
                     <div className="dashboard-grafico">
                         {cargandoGrafico ? (
-                            <div className="dashboard-grafico-cargando">Cargando datos...</div>
+                            <div className="dashboard-grafico-cargando">{t("dashboard.cargandoDatos")}</div>
                         ) : periodo === "mensual" ? (
                             <GraficoMensual datos={datosMensual} />
                         ) : (
@@ -142,10 +144,10 @@ export const Ventas = () => {
                 </div>
 
                 <div className="dashboard-seccion dashboard-fila-secundaria">
-                    <h2>Predicción semanal por subfamilia</h2>
+                    <h2>{t("dashboard.prediccionSemanalPorSubfamilia")}</h2>
                     <div className="dashboard-grafico">
                         {cargandoVentasSubfamilia ? (
-                            <div className="dashboard-grafico-cargando">Cargando datos...</div>
+                            <div className="dashboard-grafico-cargando">{t("dashboard.cargandoDatos")}</div>
                         ) : (
                             <GraficoSubfamilia datos={ventasSubfamilia} />
                         )}
@@ -154,7 +156,7 @@ export const Ventas = () => {
             </div>
 
             <div className="dashboard-seccion">
-                <h2>Predicción de ventas por referencia</h2>
+                <h2>{t("dashboard.prediccionPorReferencia")}</h2>
                 <Listado<PrediccionVentasReferencia>
                     metaTabla={metaTablaVentasRef}
                     criteriaInicial={criteriaInicialRef}

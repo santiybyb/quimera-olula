@@ -1,4 +1,5 @@
 import { MetaFiltro } from "@olula/componentes/maestro/maestroFiltros/MaestroFiltrosActivoControlado.tsx";
+import { tFiscal } from "#/fiscal/i18n/index.ts";
 
 /** Filtro "contiene" de los listados de Fiscalidad. */
 export const filtroTexto = (campo: string, label: string) => ({
@@ -12,8 +13,8 @@ export const filtroTexto = (campo: string, label: string) => ({
 });
 
 export const metaFiltroCodigoDescripcion: MetaFiltro = {
-    id: filtroTexto("id", "Código"),
-    descripcion: filtroTexto("descripcion", "Descripción"),
+    get id() { return filtroTexto("id", tFiscal("comun.codigo")); },
+    get descripcion() { return filtroTexto("descripcion", tFiscal("comun.descripcion")); },
 };
 
 export const texto = (valor: unknown): string => (valor === null || valor === undefined ? "" : String(valor));

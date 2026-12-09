@@ -16,6 +16,7 @@ import {
 } from "../dominio.js";
 import { BarraRejillaPlan } from "./BarraRejillaPlan.js";
 import "./TabLimitesPlan.css";
+import { useTSaas } from "../../i18n/index.ts";
 
 /**
  * Rejilla de límites del catálogo con buscador y filtro. Cada tarjeta resume el valor del plan
@@ -30,6 +31,7 @@ export const TabLimitesPlan = ({
     limites: LimiteCatalogo[];
     onChange: (plan: Plan) => void;
 }) => {
+    const t = useTSaas();
     const [texto, setTexto] = useState("");
     const [filtro, setFiltro] = useState<FiltroLimite>("todos");
     const [abierto, setAbierto] = useState<string | null>(null);
@@ -41,7 +43,7 @@ export const TabLimitesPlan = ({
             <BarraRejillaPlan nombre="limites" texto={texto} onTexto={setTexto} filtro={filtro} onFiltro={setFiltro}
                 etiquetas={etiquetaFiltroLimite} recuento={recuentoLimites(plan)} />
 
-            {visibles.length === 0 && <p className="rejilla-plan-vacia">Ningún límite coincide con la búsqueda.</p>}
+            {visibles.length === 0 && <p className="rejilla-plan-vacia">{t("plan.ningunLimite")}</p>}
 
             <div className="rejilla-plan">
                 {visibles.map((limite) => {
@@ -73,6 +75,7 @@ const TarjetaLimitePlan = ({
     abierta: boolean;
     onAbrir: () => void;
 }) => {
+    const t = useTSaas();
     const ilimitado = pl.valor === null;
     const estado = ilimitado ? "ilimitado" : pl.valor === 0 ? "sin_incluir" : "con_tope";
     return (
@@ -83,24 +86,24 @@ const TarjetaLimitePlan = ({
                 <span className="tarjeta-plan-valor">{resumenLimite(limite, pl)}</span>
                 <span className="tarjeta-plan-estado">
                     {etiquetaTipoLimite[limite.tipo]}
-                    {pl.ampliable && <span className="insignia-ampliable">Ampliable</span>}
+                    {pl.ampliable && <span className="insignia-ampliable">{t("plan.ampliable")}</span>}
                 </span>
             </button>
 
             {abierta && (
                 <div className="tarjeta-plan-config">
                     <div className="tarjeta-plan-precios">
-                        <QInput label={`Valor (${limite.unidad}${limite.tipo === "consumo_mensual" ? " al mes" : ""})`}
-                            nombre={`valor_${limite.id}`} tipo="entero" condensado opcional placeholder="Ilimitado"
+                        <QInput label={t("plan.valor", { unidad: `${limite.unidad}${limite.tipo === "consumo_mensual" ? t("plan.alMes") : ""}` })}
+                            nombre={`valor_${limite.id}`} tipo="entero" condensado opcional placeholder={t("plan.ilimitado")}
                             valor={ilimitado ? "" : String(pl.valor)}
                             onChange={(v) => onChange(cambiarLimite(plan, limite.id, { valor: valorLimiteDesdeTexto(v) }))} />
-                        <QCheckbox label="Ilimitado" nombre={`ilimitado_${limite.id}`} valor={ilimitado} condensado
+                        <QCheckbox label={t("plan.ilimitado")} nombre={`ilimitado_${limite.id}`} valor={ilimitado} condensado
                             onChange={(v) => onChange(cambiarLimite(plan, limite.id, { valor: v === "true" ? null : 0 }))} />
-                        <QCheckbox label="Ampliable con extras" nombre={`ampliable_${limite.id}`} valor={pl.ampliable} condensado
+                        <QCheckbox label={t("plan.ampliableConExtras")} nombre={`ampliable_${limite.id}`} valor={pl.ampliable} condensado
                             onChange={(v) => onChange(cambiarLimite(plan, limite.id, { ampliable: v === "true" }))} />
                     </div>
                     <p className="tarjeta-plan-detalle">
-                        Vacío = ilimitado. Con «Ampliable», la empresa puede comprar extras que suben este límite.
+                        {t("plan.ayudaLimite")}
                     </p>
                 </div>
             )}

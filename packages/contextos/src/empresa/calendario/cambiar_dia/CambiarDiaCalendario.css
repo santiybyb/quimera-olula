@@ -1,0 +1,19 @@
+.CambiarDiaCalendario {
+    quimera-select[nombre="tipo"] {
+        grid-column: span 12;
+    }
+
+    quimera-input[nombre="descripcion"] {
+        grid-column: span 12;
+    }
+
+    quimera-autocompletar[nombre="turnoId"] {
+        grid-column: span 12;
+    }
+}
+
+@media (min-width: 1025px) {
+    quimera-modal[nombre="cambiarDiaCalendario"] dialog {
+        width: 480px;
+    }
+}
