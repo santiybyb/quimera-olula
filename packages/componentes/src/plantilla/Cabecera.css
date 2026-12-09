@@ -39,10 +39,6 @@
     display: flex;
     align-items: center;
     height: 100%;
-
-    quimera-icono {
-        fill: var(--color-texto-menu);
-    }
 }
 
 #boton-asistente {
@@ -83,9 +79,22 @@
     align-items: center;
     height: 100%;
     cursor: pointer;
+}
+
+/* Iconos de la cabecera en el mismo tono que voz y personalizar: los de Tabler son
+   de trazo (stroke: currentColor), así que el tono lo da `color`, no `fill`. */
+#etiqueta-menu-abierto,
+#etiqueta-asistente-abierto,
+#etiqueta-menu-usuario-abierto {
+    color: var(--color-texto-menu);
+    opacity: 0.7;
+
+    &:hover {
+        opacity: 1;
+    }
 
     quimera-icono {
-        fill: var(--color-texto-menu);
+        fill: currentColor;
     }
 }
 
