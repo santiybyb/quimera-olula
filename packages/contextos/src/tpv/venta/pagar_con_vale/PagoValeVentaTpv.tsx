@@ -60,15 +60,14 @@ export const PagoValeVentaTpv = ({
     const vale = await intentar(() => getVale(barcode));
     setVale(vale);
 
-    const saldoPendiente = vale.saldo_pendiente;
-    console.log("saldoPendiente", saldoPendiente, "pendiente", pendiente);
+    const saldoPendiente = redondeaMoneda(vale.saldo_pendiente, venta.divisa_id);
     const importe = Math.min(saldoPendiente, pendiente);
 
     set({
       ...modelo,
       importe: importe,
       vale_id: vale.id,
-      saldoVale: vale.saldo_pendiente,
+      saldoVale: saldoPendiente,
     });
   };
 
