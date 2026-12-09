@@ -14,6 +14,9 @@ export interface ItemPlanProduccion extends Entidad {
     fechaProveedor: string | null;
     estado: EstadoPlanProduccion;
     cantidad: number;
+    /** Código y nombre de los proveedores de sus líneas (separados por " | " si hay varios). */
+    codigoProveedor: string | null;
+    proveedor: string | null;
     /** Pedidos de compra vinculados al plan, del más antiguo al más reciente. */
     pedidos: PedidoPlan[];
 }

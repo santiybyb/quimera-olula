@@ -2,8 +2,10 @@ import { descargarDocumento } from "@olula/lib/api/documentos.ts";
 import { Criteria, ProcesarContexto } from "@olula/lib/diseño.ts";
 import { accionesListaActivaEntidades, ProcesarListaActivaEntidades } from "@olula/lib/ListaActivaEntidades.ts";
 import { FormatoExportacion, ItemPlanProduccion, PlanConDestino } from "../diseño.ts";
-import { nombreExportacion, planesAExportar } from "../dominio.ts";
-import { exportarPlanesProduccion, getPlanesProduccion, getPlanProduccion } from "../infraestructura.ts";
+import { nombreExportacion, planesAExportar, validarProveedoresExportacion } from "../dominio.ts";
+import {
+    exportarPlanesProduccion, getPlanesProduccion, getPlanProduccion, getResumenPlanes,
+} from "../infraestructura.ts";
 import { ContextoMaestroPlanProduccion, EstadoMaestroPlanProduccion } from "./diseño.ts";
 
 type ProcesarMaestro = ProcesarContexto<EstadoMaestroPlanProduccion, ContextoMaestroPlanProduccion>;
@@ -50,11 +52,16 @@ export const cambiarSeleccionados: ProcesarMaestro = async (contexto, payload) =
 
 /**
  * Descarga la propuesta de pedido (Excel o, con payload "pdf", informe PDF) de los planes
- * marcados con la multiselección o, si no hay ninguno marcado, del plan activo.
+ * marcados con la multiselección o, si no hay ninguno marcado, del plan activo. Si son
+ * varios planes, todos deben ser del mismo proveedor.
  */
 export const exportarSeleccionados: ProcesarMaestro = async (contexto, payload) => {
     const ids = planesAExportar(contexto.seleccionados, contexto.planes.activo);
     if (ids.length === 0) return contexto;
+    if (ids.length > 1) {
+        const { proveedores } = await getResumenPlanes([], ids);
+        validarProveedoresExportacion(ids, proveedores);
+    }
     const formato: FormatoExportacion = payload === "pdf" ? "pdf" : "xlsx";
     const fichero = await exportarPlanesProduccion(ids, formato);
     await descargarDocumento(fichero, nombreExportacion(new Date(), formato));

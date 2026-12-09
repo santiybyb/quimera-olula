@@ -5,7 +5,8 @@ import {
     parsearCantidad, parsearPegado, quitarLineas, rejillaModificada, resolverPegado, totalColumna, totalGeneral,
     totalLinea, ALMACEN_DEFECTO, conservarDestinoSinLineas, destinoCopia, destinoPlanNuevo, lineasDeReferencias,
     resumenPedido, cabeceraPlanVacia, cabeceraAlCargar, planesAExportar, repartirCantidad, destinoLineaNueva, referenciasSinPedido, parsearFechaEntrega, unMesDespues, filtrarAlmacenes, filtrarProveedores, textoExportar, ordenSoloPorColumnasDelServidor, porcentajeResumen, ambitoResumen,
-    proveedoresPorDefecto, aplicarProveedorPegado,
+    proveedoresPorDefecto, aplicarProveedorPegado, validarProveedoresExportacion, abreviarProveedores,
+    listaProveedores, ORDEN_PLANES,
 } from "./dominio.ts";
 
 const tallasLetra = ["S", "M", "L", "XL", "XXL"].map((t, i) => ({
@@ -345,6 +346,22 @@ describe("planesAExportar", () => {
     });
 });
 
+describe("validarProveedoresExportacion", () => {
+    test("deja exportar varios planes del mismo proveedor", () => {
+        expect(() => validarProveedoresExportacion(["A", "B"], 1)).not.toThrow();
+        expect(() => validarProveedoresExportacion(["A", "B"], 0)).not.toThrow();
+    });
+
+    test("no deja exportar varios planes de distintos proveedores", () => {
+        expect(() => validarProveedoresExportacion(["A", "B"], 2))
+            .toThrow("No se pueden exportar planes de distintos proveedores");
+    });
+
+    test("un solo plan se exporta aunque sus líneas sean de varios proveedores", () => {
+        expect(() => validarProveedoresExportacion(["A"], 3)).not.toThrow();
+    });
+});
+
 describe("repartirCantidad", () => {
     test("sin escandallo reparte a partes iguales en enteros que suman el total", () => {
         expect(repartirCantidad(camisa, 100)).toEqual({ S: 20, M: 20, L: 20, XL: 20, XXL: 20 });
@@ -494,5 +511,32 @@ describe("resumen de planes", () => {
         expect(ambitoResumen(0)).toBe("Planes según los filtros aplicados");
         expect(ambitoResumen(1)).toBe("1 plan seleccionado");
         expect(ambitoResumen(3)).toBe("3 planes seleccionados");
+    });
+});
+
+describe("abreviarProveedores", () => {
+    test("muestra hasta el máximo y '...' si hay más", () => {
+        expect(abreviarProveedores("502171 | 010042 | 300001", 2)).toBe("502171, 010042...");
+        expect(abreviarProveedores("502171 | 010042", 2)).toBe("502171, 010042");
+        expect(abreviarProveedores("PREMAN, S.L. | GALAXY SUN", 1)).toBe("PREMAN, S.L....");
+        expect(abreviarProveedores("PREMAN, S.L.", 1)).toBe("PREMAN, S.L.");
+    });
+
+    test("sin proveedores, vacío", () => {
+        expect(abreviarProveedores(null, 2)).toBe("");
+        expect(abreviarProveedores("", 1)).toBe("");
+    });
+});
+
+describe("listaProveedores", () => {
+    test("todos los proveedores, uno por línea (para el título al pasar el ratón)", () => {
+        expect(listaProveedores("PREMAN, S.L. | GALAXY SUN")).toBe("PREMAN, S.L.\nGALAXY SUN");
+        expect(listaProveedores(null)).toBe("");
+    });
+});
+
+describe("ORDEN_PLANES", () => {
+    test("abiertos primero, luego por fecha descendente y código del plan", () => {
+        expect(ORDEN_PLANES).toEqual(["estado", "ASC", "fecha", "DESC", "id", "ASC"]);
     });
 });

@@ -1,8 +1,11 @@
 import { QBoton } from "@olula/componentes/atomos/qboton.tsx";
+import { QEtiqueta } from "@olula/componentes/atomos/qetiqueta.tsx";
 import { useMaquina } from "@olula/componentes/hook/useMaquina.ts";
 import { MetaTabla } from "@olula/componentes/index.js";
 import { Listado } from "@olula/componentes/maestro/Listado.js";
 import { MaestroDetalle } from "@olula/componentes/maestro/MaestroDetalle.tsx";
+import { camelASnake } from "@olula/componentes/maestro/maestroFiltros/dominio.ts";
+import { getMetaFiltroDefecto } from "@olula/componentes/maestro/maestroFiltros/MaestroFiltrosActivoControlado.tsx";
 import { criteriaDefecto } from "@olula/lib/dominio.ts";
 import { listaActivaEntidadesInicial } from "@olula/lib/ListaActivaEntidades.ts";
 import { getUrlParams, useUrlParams } from "@olula/lib/url-params.ts";
@@ -10,9 +13,10 @@ import { useEffect, useMemo } from "react";
 import { CopiarPlanProduccion } from "../copiar/CopiarPlanProduccion.tsx";
 import { CrearPlanProduccion } from "../crear/CrearPlanProduccion.tsx";
 import { DetallePlanProduccion } from "../detalle/DetallePlanProduccion.tsx";
-import { ItemPlanProduccion, PedidoPlan } from "../diseño.ts";
+import { EstadoPlanProduccion, ItemPlanProduccion, PedidoPlan } from "../diseño.ts";
 import {
-    MAXIMO_PLANES_EXPORTAR, ordenSoloPorColumnasDelServidor, textoExportar, urlPedidoProveedor,
+    abreviarProveedores, listaProveedores, MAXIMO_PLANES_EXPORTAR, ORDEN_PLANES,
+    ordenSoloPorColumnasDelServidor, textoExportar, urlPedidoProveedor,
 } from "../dominio.ts";
 import "./MaestroConDetallePlanProduccion.css";
 import { ResumenPlanes } from "./ResumenPlanes.tsx";
@@ -22,11 +26,34 @@ const metaTablaPlan: MetaTabla<ItemPlanProduccion> = [
     { id: "id", cabecera: "Código" },
     { id: "descripcion", cabecera: "Descripción" },
     { id: "fecha", cabecera: "Fecha", tipo: "fecha" },
-    // data-estado: el CSS colorea la fila entera (Abierto en verde, Cerrado en rojo)
-    { id: "estado", cabecera: "Estado", render: (plan) => <span data-estado={plan.estado}>{plan.estado}</span> },
+    { id: "estado", cabecera: "Estado", render: (plan) => <EstadoPlan estado={plan.estado} /> },
+    {
+        id: "codigoProveedor", cabecera: "Cód. proveedor",
+        render: (plan) => <Proveedores texto={plan.codigoProveedor} maximo={MAXIMO_CODIGOS_PROVEEDOR} />,
+    },
+    {
+        id: "proveedor", cabecera: "Proveedor",
+        render: (plan) => <Proveedores texto={plan.proveedor} maximo={MAXIMO_NOMBRES_PROVEEDOR} />,
+    },
     { id: "cantidad", cabecera: "Cantidad", tipo: "numero" },
     { id: "pedidos", cabecera: "Pedidos", render: (plan) => <PedidosPlan pedidos={plan.pedidos} /> },
 ];
+
+/** Filtros por defecto de las columnas, con el nombre del campo en snake_case de la API. */
+const metaFiltroPlan = getMetaFiltroDefecto(metaTablaPlan, { campoApi: camelASnake });
+
+const MAXIMO_CODIGOS_PROVEEDOR = 2;
+const MAXIMO_NOMBRES_PROVEEDOR = 1;
+
+/** Los primeros proveedores del plan; todos, al pasar el ratón. */
+const Proveedores = ({ texto, maximo }: { texto: string | null; maximo: number }) => (
+    <span title={listaProveedores(texto)}>{abreviarProveedores(texto, maximo)}</span>
+);
+
+/** Estado del plan como badge: Abierto en verde, Cerrado en rojo. */
+const EstadoPlan = ({ estado }: { estado: EstadoPlanProduccion }) => (
+    <QEtiqueta variante={estado === "Abierto" ? "exito" : "error"}>{estado}</QEtiqueta>
+);
 
 /** Códigos de los pedidos de compra del plan; cada uno abre el pedido en otra pestaña. */
 const PedidosPlan = ({ pedidos }: { pedidos: PedidoPlan[] }) => (
@@ -47,7 +74,7 @@ const PedidosPlan = ({ pedidos }: { pedidos: PedidoPlan[] }) => (
 );
 
 export const MaestroConDetallePlanProduccion = () => {
-    const criteriaBase = useMemo(() => criteriaDefecto, []);
+    const criteriaBase = useMemo(() => ({ ...criteriaDefecto, orden: ORDEN_PLANES }), []);
 
     const { id, criteria } = getUrlParams();
     const criteriaInicial = criteria.filtro.length > 0 ? criteria : criteriaBase;
@@ -81,6 +108,7 @@ export const MaestroConDetallePlanProduccion = () => {
                         />
                         <Listado<ItemPlanProduccion>
                             metaTabla={metaTablaPlan}
+                            metaFiltro={metaFiltroPlan}
                             criteria={planes.criteria}
                             modoInicial="tabla"
                             tarjeta={TarjetaPlan}
@@ -139,9 +167,16 @@ export const MaestroConDetallePlanProduccion = () => {
 };
 
 const TarjetaPlan = (plan: ItemPlanProduccion) => (
-    <div className="tarjeta-plan-produccion" key={plan.id} data-estado={plan.estado}>
+    <div className="tarjeta-plan-produccion" key={plan.id}>
         <div>{plan.id} - {plan.descripcion}</div>
-        <div>{plan.estado} · {plan.cantidad} uds.</div>
+        {plan.proveedor && (
+            <div>
+                <Proveedores texto={plan.codigoProveedor} maximo={MAXIMO_CODIGOS_PROVEEDOR} />
+                {" - "}
+                <Proveedores texto={plan.proveedor} maximo={MAXIMO_NOMBRES_PROVEEDOR} />
+            </div>
+        )}
+        <div><EstadoPlan estado={plan.estado} /> · {plan.cantidad} uds.</div>
         {plan.pedidos.length > 0 && <PedidosPlan pedidos={plan.pedidos} />}
     </div>
 );

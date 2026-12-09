@@ -30,6 +30,8 @@ export const cabeceraPlanVacia: CabeceraPlanProduccion = {
     fechaProveedor: null,
     estado: "Abierto",
     cantidad: 0,
+    codigoProveedor: null,
+    proveedor: null,
     pedidos: [],
     observaciones: "",
     proveedorId: null,
@@ -682,6 +684,20 @@ export const nombreExportacion = (fecha: Date, formato: FormatoExportacion = "xl
 export const planesAExportar = (seleccionados: string[], activo: string | null | undefined): string[] =>
     seleccionados.length > 0 ? seleccionados : activo ? [activo] : [];
 
+/**
+ * La propuesta de pedido es para un único proveedor: varios planes solo se exportan juntos
+ * si sus líneas son del mismo. `proveedores` es el número de proveedores distintos de las
+ * líneas de esos planes (el del resumen).
+ */
+export const validarProveedoresExportacion = (ids: string[], proveedores: number): void => {
+    if (ids.length > 1 && proveedores > 1) {
+        throw new Error(
+            `No se pueden exportar planes de distintos proveedores: los ${ids.length} planes`
+            + ` seleccionados tienen ${proveedores} proveedores`
+        );
+    }
+};
+
 /** Referencias de la rejilla que aún no tienen pedido de proveedor. */
 export const referenciasSinPedido = (rejilla: LineaPlanProduccion[]): string[] =>
     rejilla.filter((l) => !l.pedidoId).map((l) => l.referencia);
@@ -722,6 +738,25 @@ export const textoExportar = (seleccionados: number, formato: FormatoExportacion
     }
     return seleccionados > 0 ? `${texto} (${seleccionados})` : texto;
 };
+
+/** Orden del listado de planes: abiertos primero, luego por fecha descendente y código. */
+export const ORDEN_PLANES = ["estado", "ASC", "fecha", "DESC", "id", "ASC"];
+
+/** Separador de los proveedores de un plan en el listado (los nombres pueden tener comas). */
+const SEPARADOR_PROVEEDORES = " | ";
+
+const proveedoresDe = (texto: string | null): string[] =>
+    texto ? texto.split(SEPARADOR_PROVEEDORES) : [];
+
+/** Los `maximo` primeros proveedores separados por comas, con "..." si hay más. */
+export const abreviarProveedores = (texto: string | null, maximo: number): string => {
+    const proveedores = proveedoresDe(texto);
+    const visibles = proveedores.slice(0, maximo).join(", ");
+    return proveedores.length > maximo ? `${visibles}...` : visibles;
+};
+
+/** Todos los proveedores, uno por línea. */
+export const listaProveedores = (texto: string | null): string => proveedoresDe(texto).join("\n");
 
 /** Columnas del listado de planes que no ordena el servidor (se calculan aparte). */
 const COLUMNAS_SIN_ORDEN = ["pedidos"];

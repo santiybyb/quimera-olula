@@ -50,6 +50,8 @@ interface ItemPlanApi {
     fecha_proveedor: string | null;
     estado: EstadoPlanProduccion;
     cantidad: number;
+    codigo_proveedor?: string | null;
+    proveedor?: string | null;
     pedidos?: { id: string; codigo: string }[];
 }
 
@@ -107,6 +109,8 @@ export const itemPlanDesdeApi = (p: ItemPlanApi): ItemPlanProduccion => ({
     fechaProveedor: p.fecha_proveedor,
     estado: p.estado,
     cantidad: p.cantidad,
+    codigoProveedor: p.codigo_proveedor ?? null,
+    proveedor: p.proveedor ?? null,
     pedidos: (p.pedidos ?? []).map((pedido) => ({ id: String(pedido.id), codigo: pedido.codigo })),
 });
 
