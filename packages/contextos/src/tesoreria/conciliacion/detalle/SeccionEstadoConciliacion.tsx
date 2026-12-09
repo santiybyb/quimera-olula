@@ -48,7 +48,8 @@ const ItemReciboConciliado = ({ item, divisa }: { item: ItemConciliacion; divisa
         <div className="item-recibo-conciliado">
             <p className="tipo-item-recibo">{etiquetaTipoConciliacion(item.tipo)}</p>
             <quimera-formulario>
-                <QInput nombre="ir-codigo" label={tTesoreria("conciliacion.codigo")} soloLectura valor={recibo.codigo} />
+                <QInput nombre="ir-codigo" label={tTesoreria("conciliacion.codigo")} soloLectura valor={recibo.codigo}
+                    urlFicha={urlReciboConciliacion(item)} />
                 <QInput nombre="ir-tercero" label={etiquetaTercero(item.tipo)} soloLectura valor={recibo.tercero ?? "—"} />
                 <QInput nombre="ir-importe" label={tTesoreria("conciliacion.importe")} soloLectura valor={formatearMoneda(recibo.importe, divisa)} />
                 <QInput nombre="ir-fecha-emision" label={tTesoreria("conciliacion.fechaEmision")} soloLectura

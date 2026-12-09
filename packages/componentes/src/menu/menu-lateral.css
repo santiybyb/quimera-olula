@@ -446,7 +446,7 @@ menu-lateral[data-modo] {
         margin-bottom: 22px;
         height: 2px;
         width: 24px;
-        background-color: var(--color-fondo);
-        box-shadow: 0 6px 0 0 var(--color-fondo), 0 12px 0 0 var(--color-fondo);
+        background-color: currentColor;
+        box-shadow: 0 6px 0 0 currentColor, 0 12px 0 0 currentColor;
     }
 }

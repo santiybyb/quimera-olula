@@ -163,6 +163,18 @@
     box-sizing: border-box;
 }
 
+/* Lista desplegable de un <select> nativo: los select tienen fondo transparente y,
+   sin un fondo propio en las opciones, en modo oscuro el navegador las pinta sobre
+   su gris por defecto con el texto claro del tema (poco contraste, muy brillante). */
+select option {
+    background-color: var(--color-superficie-elevada);
+    color: var(--color-texto-primario);
+
+    &:checked {
+        background-color: var(--color-superficie-hover);
+    }
+}
+
 html {
     font-family: var(--font-system-ui);
 

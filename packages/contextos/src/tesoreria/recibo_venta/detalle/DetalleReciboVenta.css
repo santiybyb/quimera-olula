@@ -40,24 +40,5 @@
 
     .PagosReciboVenta {
         margin-block-start: var(--espaciado-l);
-
-        .pasarela {
-            display: inline-flex;
-            flex-direction: column;
-            gap: 0.125rem;
-
-            a {
-                display: inline-flex;
-                align-items: center;
-                gap: 0.25rem;
-                white-space: nowrap;
-            }
-
-            .incidencia {
-                color: var(--color-advertencia, inherit);
-                font-size: 0.875rem;
-                white-space: normal;
-            }
-        }
     }
 }
