@@ -16,6 +16,9 @@ export type QInputProps = FormInputProps & {
   soloLectura?: boolean;
   /** En solo lectura: plantilla de la URL de la ficha del valor (`{id}` = el valor). */
   enlace?: string;
+  /** En solo lectura: URL ya resuelta de la ficha, cuando no sale del valor mostrado (se
+   *  muestra el código y la ficha va por id). Tiene prioridad sobre `enlace`. */
+  urlFicha?: string | null;
 };
 
 const formatearValorNumerico = (
@@ -45,6 +48,7 @@ export const QInput = ({
   modificado,
   soloLectura,
   enlace,
+  urlFicha,
   valor,
   divisa,
   decimales,
@@ -58,6 +62,7 @@ export const QInput = ({
     const valorMostrado = esNumerico
       ? formatearValorNumerico(valor || "", tipo, divisa, decimales)
       : (valor || "—");
+    const href = urlFicha || urlEnlace(enlace, valor);
 
     return (
       <quimera-input
@@ -76,9 +81,9 @@ export const QInput = ({
           ) : (
             <span className="valor-solo-lectura">
               {valorMostrado}
-              {urlEnlace(enlace, valor) && (
+              {href && (
                 <EnlaceFicha
-                  href={urlEnlace(enlace, valor)!}
+                  href={href}
                   className="enlace-solo-lectura"
                   etiqueta={`${t("campos.abrir", { que: label ?? t("campos.ficha") })} ${valor}`}
                 />
