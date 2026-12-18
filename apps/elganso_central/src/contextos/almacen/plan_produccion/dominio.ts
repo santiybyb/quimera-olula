@@ -331,7 +331,10 @@ export interface FilaPegada {
     descripcion: string;
     /** Cantidad por etiqueta de talla de la Excel (solo celdas con valor). */
     cantidades: Record<string, number>;
-    /** Fecha de la columna Delivery Date (YYYY-MM-DD); null si no hay columna o celda vacía. */
+    /**
+     * Fecha de la columna Delivery Date (YYYY-MM-DD). Si la celda está vacía, la última
+     * fecha encontrada en las filas anteriores; null si no hay columna ni fecha previa.
+     */
     fechaEntrega: string | null;
     errores: string[];
 }
@@ -408,7 +411,10 @@ const COLUMNAS_IGNORADAS = [
 const esColumnaIgnorada = (cabecera: string): boolean =>
     COLUMNAS_IGNORADAS.some((palabra) => cabecera.includes(palabra));
 
-/** Parsea el TSV que Excel deja en el portapapeles (con la fila de cabecera). */
+/**
+ * Parsea el TSV que Excel deja en el portapapeles (con la fila de cabecera). Una fila
+ * con la Delivery Date vacía toma la última fecha encontrada en las filas anteriores.
+ */
 export const parsearPegado = (texto: string): ResultadoParseo => {
     const lineas = texto.split(/\r\n|\n|\r/);
     const indiceCabecera = lineas.findIndex((l) => l.trim() !== "");
@@ -435,6 +441,7 @@ export const parsearPegado = (texto: string): ResultadoParseo => {
     if (colReferencia < 0) return sinCabecera;
 
     const filas: FilaPegada[] = [];
+    let ultimaFecha: string | null = null;
     lineas.slice(indiceCabecera + 1).forEach((linea, i) => {
         if (linea.trim() === "") return;
         const celdas = linea.split("\t");
@@ -452,13 +459,14 @@ export const parsearPegado = (texto: string): ResultadoParseo => {
             ? parsearFechaEntrega(celdas[colFechaEntrega] ?? "")
             : { valor: null };
         if (fecha.error) errores.push(`Delivery Date: ${fecha.error}`);
+        if (fecha.valor) ultimaFecha = fecha.valor;
 
         filas.push({
             fila: indiceCabecera + 2 + i,
             referencia,
             descripcion: colDescripcion >= 0 ? (celdas[colDescripcion] ?? "").trim() : "",
             cantidades,
-            fechaEntrega: fecha.valor,
+            fechaEntrega: fecha.valor ?? (fecha.error ? null : ultimaFecha),
             errores,
         });
     });

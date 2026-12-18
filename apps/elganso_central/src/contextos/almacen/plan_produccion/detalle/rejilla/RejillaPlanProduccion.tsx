@@ -124,7 +124,7 @@ export const RejillaPlanProduccion = ({
                         onClick={alternarSeleccion}
                         deshabilitado={rejilla.length === 0 && !seleccionando}
                     >
-                        {seleccionando ? "Terminar selección" : "Seleccionar"}
+                        {seleccionando ? "Ocultar selección" : "Seleccionar"}
                     </QBoton>
                     {seleccionando && (
                         <>
@@ -134,7 +134,7 @@ export const RejillaPlanProduccion = ({
                                 onClick={quitarSeleccionadas}
                                 deshabilitado={seleccionadas.length === 0}
                             >
-                                Quitar seleccionadas ({seleccionadas.length})
+                                Eliminar seleccionados ({seleccionadas.length})
                             </QBoton>
                         </>
                     )}

@@ -248,7 +248,25 @@ describe("pegado de la hoja exportada", () => {
         expect(r.find((l) => l.referencia === vestir.referencia)?.fechaEntrega).toBe("2026-11-02");
     });
 
-    test("sin Delivery Date en la fila, la línea nueva toma la de la cabecera", () => {
+    test("una fila sin Delivery Date toma la última fecha encontrada en las anteriores", () => {
+        const r = parsearPegado(
+            "Delivery Date\tReferencia\tS\n10-26-26\tA1\t1\n\tA2\t2\n11-02-26\tA3\t3\n\tA4\t4\n\tA5\t5"
+        );
+        expect(r.filas.map((f) => f.fechaEntrega)).toEqual([
+            "2026-10-26", "2026-10-26", "2026-11-02", "2026-11-02", "2026-11-02",
+        ]);
+        const filas = resolverPegado(parsearPegado(
+            "Delivery Date\tReferencia\tS\t37\n10-26-26\t1050s270001\t5\t\n\t1050s270113\t\t3"
+        ).filas, [camisa, vestir]);
+        expect(fusionarPegado([], filas, destino).map((l) => l.fechaEntrega)).toEqual(["2026-10-26", "2026-10-26"]);
+    });
+
+    test("una Delivery Date no válida no se arrastra ni toma la anterior", () => {
+        const r = parsearPegado("Delivery Date\tReferencia\tS\n10-26-26\tA1\t1\nmañana\tA2\t2\n\tA3\t3");
+        expect(r.filas.map((f) => f.fechaEntrega)).toEqual(["2026-10-26", null, "2026-10-26"]);
+    });
+
+    test("sin Delivery Date en la fila ni en las anteriores, la línea nueva toma la de la cabecera", () => {
         const filas = resolverPegado(parsearPegado("Delivery Date\tReferencia\tS\n\t1050s270001\t5").filas, [camisa]);
         expect(fusionarPegado([], filas, destino)[0].fechaEntrega).toBe("2027-01-10");
     });

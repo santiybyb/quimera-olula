@@ -84,7 +84,7 @@ export const PegarExcelPlanProduccion = ({
         >
             <div className="PegarExcelPlanProduccion">
                 <p>
-                    Copia en Excel desde la celda «Referencia» hasta la última talla, incluyendo la
+                    Copia en Excel desde la celda «Delivery Date» hasta la última talla, incluyendo la
                     fila de cabecera, y pégala aquí (Ctrl+V).
                 </p>
                 <QTextArea
